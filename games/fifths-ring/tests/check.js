@@ -1059,6 +1059,66 @@ ok('R2: no audio dependency in review summaries', (function () {
   return seg.indexOf('ensureAudio') === -1 && seg.indexOf('document.') === -1;
 })());
 
+/* ---------- 34. 复习时间线 ---------- */
+ok('T3: empty timeline', m.reviewTimeline({ reviewHistory: [] }).length === 0);
+ok('T3: timeline marks missing time', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [{ id: 'r-c-major', mode: 'original', outcome: 'done', hints: 0 }] });
+  return rows.length === 1 && rows[0].date === '时间未记录';
+})());
+ok('T3: timeline sorts newest first', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [
+    { id: 'r-c-major', at: 1000, mode: 'original', outcome: 'done', hints: 1 },
+    { id: 'r-meter', at: 3000, mode: 'variant', outcome: 'done', hints: 0 },
+    { id: 'r-cp1', at: 2000, mode: 'original', outcome: 'skipped', hints: 2 }
+  ] });
+  return rows[0].at === 3000 && rows[1].at === 2000 && rows[2].at === 1000;
+})());
+ok('T3: missing time falls to the end', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [
+    { id: 'r-c-major', mode: 'original', outcome: 'skipped' },
+    { id: 'r-meter', at: 5000, mode: 'original', outcome: 'done', hints: 0 }
+  ] });
+  return rows[0].at === 5000 && rows[1].at === null;
+})());
+ok('T3: four outcomes are distinguished', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [
+    { id: 'r-c-major', at: 1, mode: 'original', outcome: 'done', hints: 0 },
+    { id: 'r-meter', at: 2, mode: 'variant', outcome: 'done', hints: 1 },
+    { id: 'r-cp1', at: 3, mode: 'original', outcome: 'skipped' },
+    { id: 'r-func', at: 4, mode: 'original', outcome: 'left', hints: 2 }
+  ] });
+  const labels = rows.map((r) => r.label);
+  return labels.indexOf('原题通过') !== -1 && labels.indexOf('迁移题通过') !== -1 &&
+    labels.indexOf('原题跳过') !== -1 && labels.indexOf('原题中途退出') !== -1;
+})());
+ok('T3: timeline carries room and district', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [{ id: 'r-c-major', at: 1, mode: 'original', outcome: 'done', hints: 0 }] });
+  const room = rooms.find((r) => r.id === 'r-c-major');
+  return rows[0].title === room.title && !!rows[0].district;
+})());
+ok('T3: line names hints and mastery change', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [
+    { id: 'r-c-major', at: 1, mode: 'variant', outcome: 'done', hints: 0, masteryBefore: 'proficient', masteryAfter: 'transfer' }
+  ] });
+  const line = m.reviewTimelineLine(rows[0]);
+  return /零提示/.test(line) && /熟练→迁移/.test(line);
+})());
+ok('T3: line handles missing hints and mastery', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [{ id: 'r-c-major', at: 1, mode: 'original', outcome: 'skipped' }] });
+  const line = m.reviewTimelineLine(rows[0]);
+  return /跳过/.test(line) && /掌握未记录/.test(line);
+})());
+ok('T3: timeline is capped', m.reviewTimeline({ reviewHistory: new Array(20).fill(0).map((_, i) => ({ id: 'r-c-major', at: i, mode: 'original', outcome: 'done', hints: 0 })) }, 8).length === 8);
+ok('T3: timeline is rendered in the archive', src.indexOf("tlh.textContent = '复习时间线'") !== -1);
+ok('T3: timeline empty state exists', src.indexOf('还没有复习记录。走一次复习或巡演后') !== -1);
+ok('T3: timeline does not touch the main line', (function () {
+  const seg = src.slice(src.indexOf('function reviewTimeline('), src.indexOf('function reviewTimelineLine('));
+  return seg.indexOf('cleared') === -1 && seg.indexOf('seals') === -1 && seg.indexOf('ensureAudio') === -1;
+})());
+ok('T3: outcome is not colour-only', src.indexOf('REVIEW_OUTCOME_TEXT[r.outcome]') !== -1 &&
+  src.indexOf("li.className = 'timeline-item'") !== -1 &&
+  src.indexOf("head.textContent = e.date + ' · ' + e.label") !== -1);
+
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));
