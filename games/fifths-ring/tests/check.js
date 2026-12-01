@@ -1108,6 +1108,21 @@ ok('L2: legacy save without listen state is safe', src.indexOf("if (d.listen && 
 ok('L2: entry is labelled as a challenge', src.indexOf("'听辨挑战 · 3 题'") !== -1);
 ok('L2: results stay separate from the main line', src.indexOf('听辨结果单独统计') !== -1);
 
+/* ---------- 36. 听辨：刷新恢复与可访问 ---------- */
+ok('L3: skipped question can be answered again', (function () {
+  m.listenSkip('repeat');
+  const r = m.listenAnswer('repeat', 'same');
+  return r.ok === true && m.listenState().answers.repeat.skipped !== true;
+})());
+ok('L3: listen state is serialised', src.indexOf('listen: state.listen') !== -1);
+ok('L3: listen state is restored on load', src.indexOf("state.listen = { answers: d.listen.answers || {}") !== -1);
+ok('L3: resume picks the first unanswered question', src.indexOf("if (!st.answers[LISTEN_CHALLENGES[i].id]) { idx = i; break; }") !== -1);
+ok('L3: options are real buttons', src.indexOf("actions.push({ label: o.label, cls: 'btn btn-ink'") !== -1);
+ok('L3: panel has no autoplay on resume', (function () {
+  const seg = src.slice(src.indexOf('function renderListen'), src.indexOf('function renderListen') + 1500);
+  return seg.indexOf('tone(') === -1;
+})());
+
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));

@@ -7222,6 +7222,7 @@ if (typeof module !== 'undefined' && module.exports) {
     reviewSummaryFor: reviewSummaryFor, reviewSummaryLine: reviewSummaryLine, reviewOverview: reviewOverview, formatReviewDate: formatReviewDate,
     LISTEN_CHALLENGES: LISTEN_CHALLENGES, LISTEN_TOTAL: LISTEN_TOTAL, listenChallenge: listenChallenge,
     listenPlan: listenPlan, listenAnswer: listenAnswer, listenSkip: listenSkip, listenStats: listenStats, listenPlay: listenPlay,
+    listenState: listenState,
     predictFeedback: predictFeedback, localCompareText: localCompareText, explainLevels: explainLevels,
     firstDiffOf: firstDiffOf, playCompare: playCompare, playOwn: playOwn,
     pendingDistricts: pendingDistricts, droneDetuneCents: droneDetuneCents,
