@@ -1059,6 +1059,55 @@ ok('R2: no audio dependency in review summaries', (function () {
   return seg.indexOf('ensureAudio') === -1 && seg.indexOf('document.') === -1;
 })());
 
+/* ---------- 35. 听辨挑战 ---------- */
+ok('L2: exactly three challenges', m.LISTEN_CHALLENGES.length === 3 && m.LISTEN_TOTAL === 3);
+ok('L2: three different listening judgments',
+  new Set(m.LISTEN_CHALLENGES.map((q) => q.kind)).size === 3);
+ok('L2: every challenge has a unique answer key', m.LISTEN_CHALLENGES.every((q) =>
+  q.options.some((o) => o.id === q.answer)));
+ok('L2: every challenge has two segments and a why', m.LISTEN_CHALLENGES.every((q) =>
+  q.segs.a.notes.length > 0 && q.segs.b.notes.length > 0 && q.why.length > 8));
+ok('L2: playback plan is deterministic data', (function () {
+  const p1 = m.listenPlan('stable');
+  const p2 = m.listenPlan('stable');
+  return p1.length > 0 && JSON.stringify(p1) === JSON.stringify(p2);
+})());
+ok('L2: plan covers both segments', (function () {
+  const plan = m.listenPlan('repeat');
+  return new Set(plan.map((n) => n.seg)).size === 2;
+})());
+ok('L2: unknown id gives an empty plan', m.listenPlan('nope').length === 0);
+
+ok('L2: correct answer is marked right', (function () {
+  const r = m.listenAnswer('stable', 'a');
+  return r.ok === true && /稳定/.test(r.why) === false;
+})());
+ok('L2: wrong answer is marked wrong', m.listenAnswer('return', 'b').ok === false);
+ok('L2: skipping is recorded apart from right/wrong', (function () {
+  m.listenSkip('repeat');
+  const s = m.listenStats();
+  return s.skipped >= 1;
+})());
+ok('L2: stats count right and wrong', (function () {
+  const s = m.listenStats();
+  return s.total === 3 && s.right >= 1 && s.wrong >= 1;
+})());
+ok('L2: listening does not touch mastery', src.indexOf('listenAnswer') !== -1 && (function () {
+  const seg = src.slice(src.indexOf('function listenAnswer'), src.indexOf('function listenSkip'));
+  return seg.indexOf('mastery') === -1 && seg.indexOf('cleared') === -1;
+})());
+ok('L2: no autoplay on open', (function () {
+  const seg = src.slice(src.indexOf('function openListen'), src.indexOf('function listenNext'));
+  return seg.indexOf('ensureAudio') === -1 && seg.indexOf('tone(') === -1;
+})());
+ok('L2: audible gate is reused for playback', src.indexOf('function listenPlay') !== -1 &&
+  src.slice(src.indexOf('function listenPlay'), src.indexOf('function listenPlay') + 400).indexOf('ensureAudio') !== -1);
+ok('L2: visual fallback exists', src.indexOf('这台设备没能出声，下面是文字版') !== -1);
+ok('L2: challenge state is saved', src.indexOf('listen: state.listen') !== -1);
+ok('L2: legacy save without listen state is safe', src.indexOf("if (d.listen && typeof d.listen === 'object')") !== -1);
+ok('L2: entry is labelled as a challenge', src.indexOf("'听辨挑战 · 3 题'") !== -1);
+ok('L2: results stay separate from the main line', src.indexOf('听辨结果单独统计') !== -1);
+
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));
