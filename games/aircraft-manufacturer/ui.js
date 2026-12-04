@@ -170,6 +170,7 @@
     mask.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
   }
   function closeModal() {
+    unmountShop();
     $('#mask').classList.add('hidden'); $('#mask').innerHTML = '';
   }
   function modalOpen() { return !$('#mask').classList.contains('hidden'); }
@@ -215,7 +216,59 @@
     board: 'assets/prologue-board.jpg',
     runway: 'assets/prologue-runway.jpg'
   };
+  let shopApi = null;
+  function unmountShop() {
+    if (shopApi) { try { shopApi.dispose(); } catch (e) { /* ignore */ } shopApi = null; }
+  }
+  function showSceneAnnotation(a) {
+    if (!a) return;
+    openModal('<header><span class="t">' + esc(a.title) + '</span><span class="m">现场标注</span></header>' +
+      '<div class="body"><p>' + esc(a.text) + '</p>' +
+      '<p style="font-size:10px;color:var(--ink-40)">点击场景里的筒段、型架或图纸都能看这条。</p></div>' +
+      '<footer><button class="btn" data-close>关闭</button></footer>');
+  }
+  function mountShop() {
+    const canvas = document.querySelector('[data-shop]');
+    if (!canvas) return;
+    const fb = document.querySelector('.shop-fb');
+    const toFallback = function () {
+      if (canvas) canvas.style.display = 'none';
+      if (fb) fb.style.display = 'block';
+    };
+    const S3 = window.ShopScene;
+    if (!S3 || typeof S3.createShopScene !== 'function') { toFallback(); return; }
+    if (!S3.hasWebGL()) { toFallback(); return; }
+    unmountShop();
+    shopApi = S3.createShopScene(canvas, S3.SHOP_SCENE, {
+      quality: window.innerWidth < 720 ? 'low' : 'high',
+      onFallback: toFallback,
+      onPick: showSceneAnnotation
+    });
+    if (!shopApi) { toFallback(); return; }
+    canvas.addEventListener('click', function (ev) {
+      const r = canvas.getBoundingClientRect();
+      const hit = shopApi && shopApi.pick(ev.clientX - r.left, ev.clientY - r.top);
+      if (hit) showSceneAnnotation(hit);
+    });
+    canvas.addEventListener('pointermove', function (ev) {
+      const r = canvas.getBoundingClientRect();
+      if (!shopApi) return;
+      shopApi.setParallax((ev.clientX - r.left) / r.width - 0.5, (ev.clientY - r.top) / r.height - 0.5);
+    });
+  }
+  window.addEventListener('shopscene:ready', function () {
+    if (document.querySelector('[data-shop]')) mountShop();
+  });
+
   function artBlock(key) {
+    if (key === 'shop') {
+      if (ASSET_OK.shop) {
+        return '<div class="proart"><img class="artimg" src="' + PHOTO_SRC.shop + '" alt=""></div>';
+      }
+      return '<div class="proart shopwrap"><canvas class="shopcanvas" data-shop></canvas>' +
+        '<div class="shophint">点击筒段 / 型架 / 图纸看标注</div>' +
+        '<div class="artfallback shop-fb" style="display:none">' + (PROLOGUE_ART.shop || '') + '</div></div>';
+    }
     const svg = PROLOGUE_ART[key] || '';
     const src = PHOTO_SRC[key];
     if (!src || !ASSET_OK[key]) return '<div class="proart">' + svg + '</div>';
@@ -412,6 +465,7 @@
       <div class="body">${body}</div>
       <footer>${p.choice ? '<span style="font-size:9.5px;color:var(--ink-40);align-self:center;margin-right:auto">选完继续</span>' : ''}
         <button class="btn" id="proNext">${i < PROLOGUE.length - 1 ? '继续' : '开始立项'}</button></footer>`);
+    if (p.art === 'shop') setTimeout(mountShop, 0);
     const next = $('#proNext');
     if (next) next.style.display = p.choice ? 'none' : '';
     if (next) next.onclick = () => {
@@ -1519,6 +1573,10 @@
   if (QA === 'preview') {
     const b = document.querySelector('[data-preview]');
     if (b) b.click();
+  }
+  if (QA === 'shop') {
+    showPrologue(1);
+    return;
   }
   if (QA === 'pc' || QA === 'review') {
     // QA：用真实规则快进到第 15 季（PC 之后），再压低成熟度，保证状态自洽

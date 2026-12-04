@@ -249,6 +249,30 @@ assert(typeof beforeDel === 'number', '历史交付计数不受反馈影响');
 const reinit = E.newGame({ seed: 20260419 });
 assert(reinit.maturity === E.CONFIG.maturityStart && reinit.feedback.length === 0 && reinit.configLoad === 0, '重开应清空 Phase 2 状态');
 
+/* --- Phase 3：Three.js 场景垂直切片 --- */
+const sceneDir = resolve(ROOT, 'scene');
+['shop-scene.js', 'scene-runtime.js'].forEach((f) => assert(existsSync(resolve(sceneDir, f)), '缺少 scene/' + f));
+const shopMod = await import('../scene/shop-scene.js');
+const rtMod = await import('../scene/scene-runtime.js');
+const sc = shopMod.SHOP_SCENE;
+assert(sc && sc.id === 'prologue-shop', '场景 id 应为 prologue-shop');
+assert(sc.annotations.length >= 3, '场景应至少 3 个标注，实际 ' + sc.annotations.length);
+['barrel', 'jig', 'drawing'].forEach((tag) => assert(sc.annotations.some((a) => a.tag === tag), '缺少标注 ' + tag));
+assert(sc.annotations.every((a) => a.title && a.text), '每条标注都要有标题与正文');
+assert(sc.parts.length >= 20, '程序化部件应 ≥20，实际 ' + sc.parts.length);
+['floor', 'rail-a', 'safe-1', 'barrel', 'jig-a', 'crane-trolley', 'cart', 'drawing', 'warn-lamp'].forEach((id) =>
+  assert(sc.parts.some((p) => p.id === id), '缺少部件 ' + id));
+assert(typeof rtMod.createShopScene === 'function', '运行器应导出 createShopScene');
+assert(typeof rtMod.hasWebGL === 'function' && typeof rtMod.prefersReducedMotion === 'function', '运行器应导出能力探测');
+const sceneSrc = readFileSync(resolve(sceneDir, 'scene-runtime.js'), 'utf8');
+assert(sceneSrc.indexOf('prefers-reduced-motion') >= 0, '运行器应处理 prefers-reduced-motion');
+assert(sceneSrc.indexOf('Airworthy') < 0 && sceneSrc.indexOf('engine') < 0, '场景模块不得触碰引擎状态');
+const uiSrc3 = readFileSync(resolve(ROOT, 'ui.js'), 'utf8');
+assert(uiSrc3.indexOf("key === 'shop'") >= 0 && uiSrc3.indexOf('ASSET_OK.shop') >= 0, '序章应优先真实照片');
+assert(uiSrc3.indexOf('createShopScene') >= 0, '序章应接入 Three.js 场景层');
+assert(uiSrc3.indexOf('shop-fb') >= 0, '场景失败时应回退线稿');
+assert(uiSrc3.indexOf("QA === 'shop'") >= 0, '应保留场景截图入口');
+
 /* --- Phase 2.6：成熟度历史 --- */
 const histS = E.newGame({ seed: 20260419 });
 assert(Array.isArray(histS.maturityHistory) && histS.maturityHistory.length === 0, '重开应清空成熟度历史');
