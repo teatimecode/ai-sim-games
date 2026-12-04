@@ -2175,7 +2175,9 @@ var state = {
   variant: null,
   tourHistory: [],
   review: null,
-  reviewHistory: []
+  reviewHistory: [],
+  listen: { answers: {}, visual: {}, plays: 0 },
+  listenIndex: 0
 };
 
 function totalSlots(level) {
@@ -2200,7 +2202,7 @@ function saveState() {
       compass: state.compass, rhythm: state.rhythm, warmupDone: state.warmupDone,
       mastery: state.mastery, evidence: state.evidence, tour: state.tour, tourRuns: state.tourRuns,
       variant: state.variant, tourHistory: state.tourHistory,
-      review: state.review, reviewHistory: state.reviewHistory
+      review: state.review, reviewHistory: state.reviewHistory, listen: state.listen
     }));
   } catch (e) { /* 存档不可用不影响游玩 */ }
 }
@@ -2223,6 +2225,9 @@ function loadState() {
     if (Array.isArray(d.tourHistory)) state.tourHistory = d.tourHistory.slice(-3);
     if (d.review && typeof d.review === 'object') state.review = d.review;
     if (Array.isArray(d.reviewHistory)) state.reviewHistory = d.reviewHistory.slice(-10);
+    if (d.listen && typeof d.listen === 'object') {
+      state.listen = { answers: d.listen.answers || {}, visual: d.listen.visual || {}, plays: d.listen.plays || 0 };
+    }
     if (Number.isInteger(d.avatarSeed)) state.avatarSeed = d.avatarSeed;
     if (d.avatarConfirmed) state.avatarConfirmed = true;
     if (d.district && districtById(d.district)) state.district = d.district;
@@ -2556,6 +2561,131 @@ function reviewOverview(s) {
   };
 }
 
+
+/* ================= 20. 听辨挑战（独立统计） ================= */
+
+var LISTEN_CHALLENGES = [
+  {
+    id: 'stable',
+    title: '哪一段更稳定？',
+    kind: '稳定 / 紧张',
+    options: [{ id: 'a', label: '第一段' }, { id: 'b', label: '第二段' }],
+    answer: 'a',
+    segs: {
+      a: { label: '第一段', notes: [60, 64, 67], mode: 'chord' },
+      b: { label: '第二段', notes: [60, 65, 66], mode: 'chord' }
+    },
+    visual: '第一段是 C–E–G（大三和弦）；第二段是 C–F–F♯，里面挤着半音。',
+    why: '大三和弦的音程是 4+3，听起来稳；第二段把半音堆在一起，所以更紧张。'
+  },
+  {
+    id: 'return',
+    title: '哪一段回到了主音？',
+    kind: '回归 / 不回归',
+    options: [{ id: 'a', label: '第一段' }, { id: 'b', label: '第二段' }],
+    answer: 'a',
+    segs: {
+      a: { label: '第一段', notes: [67, 72], mode: 'seq' },
+      b: { label: '第二段', notes: [67, 69], mode: 'seq' }
+    },
+    visual: '第一段 G→C；第二段 G→A。主音是 C。',
+    why: 'G 往上四度回到 C 是收束；G 走到 A 没有回到主音。'
+  },
+  {
+    id: 'repeat',
+    title: '两段是重复还是变化？',
+    kind: '重复 / 变化',
+    options: [{ id: 'same', label: '重复' }, { id: 'diff', label: '有变化' }],
+    answer: 'same',
+    segs: {
+      a: { label: '第一段', notes: [60, 62, 64, 65], mode: 'seq' },
+      b: { label: '第二段', notes: [60, 62, 64, 65], mode: 'seq' }
+    },
+    visual: '两段都是 C–D–E–F 上行。',
+    why: '音高顺序完全相同，是重复；只要有一个音改了，才算变化。'
+  }
+];
+
+var LISTEN_TOTAL = LISTEN_CHALLENGES.length;
+
+function listenChallenge(id) {
+  for (var i = 0; i < LISTEN_CHALLENGES.length; i++) {
+    if (LISTEN_CHALLENGES[i].id === id) return LISTEN_CHALLENGES[i];
+  }
+  return null;
+}
+
+// 播放计划：纯数据，便于测试
+function listenPlan(id) {
+  var q = listenChallenge(id);
+  if (!q) return [];
+  var plan = [];
+  var t = 0.1;
+  ['a', 'b'].forEach(function (key, si) {
+    var seg = q.segs[key];
+    seg.notes.forEach(function (m, i) {
+      plan.push({ seg: key, midi: m, at: t + (seg.mode === 'chord' ? 0 : i * 0.42), dur: seg.mode === 'chord' ? 0.5 : 0.36 });
+    });
+    t += seg.mode === 'chord' ? 0.75 : (seg.notes.length * 0.42 + 0.35);
+  });
+  return plan;
+}
+
+function listenState(s) {
+  s = s || state;
+  if (!s.listen) s.listen = { answers: {}, visual: {}, plays: 0 };
+  if (!s.listen.answers) s.listen.answers = {};
+  if (!s.listen.visual) s.listen.visual = {};
+  return s.listen;
+}
+
+function listenAnswer(id, choice) {
+  var q = listenChallenge(id);
+  if (!q) return null;
+  var st = listenState();
+  var ok = choice === q.answer;
+  st.answers[id] = { choice: choice, ok: ok, at: Date.now() };
+  saveState();
+  return { ok: ok, why: q.why, correct: q.answer };
+}
+
+function listenSkip(id) {
+  var st = listenState();
+  st.answers[id] = { choice: null, ok: false, skipped: true, at: Date.now() };
+  saveState();
+}
+
+function listenStats(s) {
+  s = s || state;
+  var st = listenState(s);
+  var right = 0, wrong = 0, skipped = 0;
+  LISTEN_CHALLENGES.forEach(function (q) {
+    var a = st.answers[q.id];
+    if (!a) return;
+    if (a.skipped) skipped++;
+    else if (a.ok) right++;
+    else wrong++;
+  });
+  return { total: LISTEN_TOTAL, right: right, wrong: wrong, skipped: skipped, answered: right + wrong + skipped };
+}
+
+function listenPlay(id) {
+  var q = listenChallenge(id);
+  if (!q) return false;
+  var c = ensureAudio();
+  listenState().plays++;
+  if (!c) {
+    listenState().visual[id] = true;
+    saveState();
+    renderListen();
+    return false;
+  }
+  listenPlan(id).forEach(function (n) {
+    tone(n.midi, c.currentTime + n.at, n.dur, 0.13);
+  });
+  saveState();
+  return true;
+}
 
 /* ================= 19. 复习时间线 ================= */
 
@@ -3046,8 +3176,107 @@ function renderMap() {
 
   renderTourEntry();
   renderArchiveEntry();
+  renderListenEntry();
   renderDistrictPanel();
   saveState();
+}
+
+
+/* 听辨挑战的入口与面板 */
+function listenStatsLine(s) {
+  var st = listenStats(s);
+  if (!st.answered) return '还没做过';
+  return '已做 ' + st.answered + ' / ' + st.total + ' · 对 ' + st.right + ' · 错 ' + st.wrong + (st.skipped ? ' · 跳过 ' + st.skipped : '');
+}
+
+function renderListenEntry() {
+  var host = document.getElementById('listenEntry');
+  if (!host) return;
+  host.innerHTML = '';
+  var b = mkBtn('听辨挑战 · 3 题', 'btn btn-quiet btn-mini', openListen);
+  b.id = 'listenBtn';
+  host.appendChild(b);
+  var note = document.createElement('span');
+  note.className = 'tour-hint';
+  note.textContent = listenStatsLine(state);
+  host.appendChild(note);
+}
+
+function openListen() {
+  var st = listenState();
+  var idx = 0;
+  for (var i = 0; i < LISTEN_CHALLENGES.length; i++) {
+    if (!st.answers[LISTEN_CHALLENGES[i].id]) { idx = i; break; }
+    if (i === LISTEN_CHALLENGES.length - 1) idx = i;
+  }
+  state.listenIndex = idx;
+  renderListen();
+}
+
+function listenNext() {
+  var st = listenState();
+  for (var i = state.listenIndex + 1; i < LISTEN_CHALLENGES.length; i++) {
+    if (!st.answers[LISTEN_CHALLENGES[i].id]) { state.listenIndex = i; renderListen(); return; }
+  }
+  for (var j = 0; j < LISTEN_CHALLENGES.length; j++) {
+    if (!st.answers[LISTEN_CHALLENGES[j].id]) { state.listenIndex = j; renderListen(); return; }
+  }
+  showListenSummary();
+}
+
+function showListenSummary() {
+  var st = listenStats();
+  var body = [];
+  body.push('答对 ' + st.right + ' 题，答错 ' + st.wrong + ' 题' + (st.skipped ? '，跳过 ' + st.skipped + ' 题' : '') + '。');
+  body.push('听辨结果单独统计，不影响主线通关、印记和掌握度。');
+  showVerdict({
+    eyebrow: '听辨挑战',
+    title: st.right === st.total ? '三题全对' : '做完了',
+    paras: body,
+    list: LISTEN_CHALLENGES.map(function (q) {
+      var a = listenState().answers[q.id];
+      var mark = !a ? '未做' : a.skipped ? '跳过' : a.ok ? '对' : '错';
+      return q.kind + '：' + q.title + ' — ' + mark;
+    }),
+    actions: [
+      { label: '再听一遍', cls: 'btn btn-quiet', fn: function () { state.listenIndex = 0; renderListen(); } },
+      { label: '关闭', cls: 'btn', fn: hideVerdict }
+    ]
+  });
+}
+
+function renderListen() {
+  var q = LISTEN_CHALLENGES[state.listenIndex];
+  if (!q) { hideVerdict(); return; }
+  var st = listenState();
+  var a = st.answers[q.id];
+  var paras = [];
+  if (!a) paras.push('先点「播放 / 重听」，听完再选。');
+  if (st.visual[q.id]) paras.push('这台设备没能出声，下面是文字版：' + q.visual);
+  if (a && !a.skipped) {
+    paras.push(a.ok ? '答对了。' + q.why : '这次不对。' + q.why);
+  } else if (a && a.skipped) {
+    paras.push('这题跳过了。' + q.why);
+  }
+
+  var actions = [];
+  actions.push({ label: (st.plays ? '重听' : '播放'), cls: 'btn', fn: function () { listenPlay(q.id); } });
+  if (!a || a.skipped) {
+    q.options.forEach(function (o) {
+      actions.push({ label: o.label, cls: 'btn btn-ink', fn: function () { listenAnswer(q.id, o.id); renderListen(); } });
+    });
+    actions.push({ label: '跳过本题', cls: 'btn btn-quiet', fn: function () { listenSkip(q.id); renderListen(); } });
+  } else {
+    actions.push({ label: state.listenIndex < LISTEN_CHALLENGES.length - 1 ? '下一题' : '看结果', cls: 'btn btn-ink', fn: listenNext });
+  }
+  actions.push({ label: '关闭', cls: 'btn btn-quiet', fn: hideVerdict });
+
+  showVerdict({
+    eyebrow: '听辨挑战 ' + (state.listenIndex + 1) + ' / ' + LISTEN_CHALLENGES.length + ' · ' + q.kind,
+    title: q.title,
+    paras: paras,
+    actions: actions
+  });
 }
 
 function renderArchiveEntry() {
@@ -7080,6 +7309,10 @@ if (typeof module !== 'undefined' && module.exports) {
     archiveFacts: archiveFacts, archiveFiltered: archiveFiltered, recordTourHistory: recordTourHistory,
     reviewPlan: reviewPlan, NEXT_STEP_TEXT: NEXT_STEP_TEXT, reviewStart: reviewStart, reviewSkip: reviewSkip, reviewFinish: reviewFinish,
     reviewSummaryFor: reviewSummaryFor, reviewSummaryLine: reviewSummaryLine, reviewOverview: reviewOverview, formatReviewDate: formatReviewDate,
+    LISTEN_CHALLENGES: LISTEN_CHALLENGES, LISTEN_TOTAL: LISTEN_TOTAL, listenChallenge: listenChallenge,
+    listenPlan: listenPlan, listenAnswer: listenAnswer, listenSkip: listenSkip, listenStats: listenStats, listenPlay: listenPlay,
+    listenState: listenState,
+
     reviewTimeline: reviewTimeline, reviewTimelineLine: reviewTimelineLine, REVIEW_OUTCOME_TEXT: REVIEW_OUTCOME_TEXT,
     predictFeedback: predictFeedback, localCompareText: localCompareText, explainLevels: explainLevels,
     firstDiffOf: firstDiffOf, playCompare: playCompare, playOwn: playOwn,

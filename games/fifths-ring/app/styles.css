@@ -744,6 +744,9 @@ body{
 .archive-review-list li{padding:2px 0;border-bottom:1px dashed #ddd0bd}
 .archive-review-list li:last-child{border-bottom:0}
 
+/* 听辨挑战 */
+#listenEntry .tour-hint{font-size:11px}
+
 /* 复习时间线 */
 .timeline-list{list-style:none;margin:8px 0 0;padding:0}
 .timeline-item{padding:7px 0 7px 12px;border-left:2px solid #d8cdbd;margin-left:4px}
