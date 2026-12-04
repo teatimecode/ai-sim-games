@@ -2556,6 +2556,59 @@ function reviewOverview(s) {
   };
 }
 
+
+/* ================= 19. 复习时间线 ================= */
+
+var REVIEW_OUTCOME_TEXT = { done: '通过', skipped: '跳过', left: '中途退出' };
+
+function reviewTimeline(s, limit) {
+  s = s || state;
+  limit = limit || 8;
+  var hist = (s.reviewHistory || []).slice();
+  var entries = hist.map(function (r, i) {
+    var room = ROOM_INDEX[r.id] || null;
+    var mode = r.mode === 'variant' ? '迁移题' : '原题';
+    var outcome = REVIEW_OUTCOME_TEXT[r.outcome] || '结果未记录';
+    var at = typeof r.at === 'number' ? r.at : null;
+    return {
+      index: i,
+      at: at,
+      date: at ? formatReviewDate(at) : '时间未记录',
+      id: r.id,
+      title: room ? room.title : (r.id || '未知房间'),
+      district: room ? ((districtById(room.district) || {}).name || '') : '',
+      mode: mode,
+      outcome: outcome,
+      label: mode + outcome,
+      hints: r.hints == null ? null : r.hints,
+      masteryBefore: r.masteryBefore || null,
+      masteryAfter: r.masteryAfter || null,
+      isDone: r.outcome === 'done',
+      isVariant: r.mode === 'variant'
+    };
+  });
+  entries.sort(function (a, b) {
+    if (a.at == null && b.at == null) return b.index - a.index;
+    if (a.at == null) return 1;
+    if (b.at == null) return -1;
+    return b.at - a.at || b.index - a.index;
+  });
+  return entries.slice(0, limit);
+}
+
+function reviewTimelineLine(e) {
+  var bits = [e.date, e.title + (e.district ? '（' + e.district + '）' : ''), e.label];
+  if (e.isDone) bits.push(e.hints == null ? '提示未记录' : (e.hints === 0 ? '零提示' : '提示 ' + e.hints + ' 次'));
+  if (e.masteryBefore || e.masteryAfter) {
+    var b = e.masteryBefore ? MASTERY_LABEL[e.masteryBefore] : '未记录';
+    var a = e.masteryAfter ? MASTERY_LABEL[e.masteryAfter] : '未记录';
+    bits.push(b === a ? '掌握 ' + a : '掌握 ' + b + '→' + a);
+  } else {
+    bits.push('掌握未记录');
+  }
+  return bits.join(' · ');
+}
+
 function archiveFacts(s) {
   s = s || state;
   var cleared = s.cleared || {};
@@ -2802,6 +2855,43 @@ function renderArchive() {
     });
     body.appendChild(sec);
   });
+
+  var tl = document.createElement('section');
+  tl.className = 'archive-sec timeline-sec';
+  var tlh = document.createElement('h3');
+  var tlRows = reviewTimeline(state, 8);
+  tlh.textContent = '复习时间线' + (tlRows.length ? '（最近 ' + tlRows.length + ' 条）' : '');
+  tl.appendChild(tlh);
+  if (!tlRows.length) {
+    var tln = document.createElement('p');
+    tln.className = 'archive-note';
+    tln.textContent = '还没有复习记录。走一次复习或巡演后，这里会按时间倒序列出最近的活动。';
+    tl.appendChild(tln);
+  } else {
+    var ol = document.createElement('ol');
+    ol.className = 'timeline-list';
+    tlRows.forEach(function (e) {
+      var li = document.createElement('li');
+      li.className = 'timeline-item' + (e.isDone ? ' is-done' : ' is-open');
+      var head = document.createElement('span');
+      head.className = 'timeline-head';
+      head.textContent = e.date + ' · ' + e.label;
+      li.appendChild(head);
+      var body = document.createElement('span');
+      body.className = 'timeline-body';
+      body.textContent = e.title + (e.district ? '（' + e.district + '）' : '') +
+        (e.isDone ? ' · ' + (e.hints == null ? '提示未记录' : (e.hints === 0 ? '零提示' : '提示 ' + e.hints + ' 次')) : '') +
+        ' · ' + ((e.masteryBefore || e.masteryAfter)
+          ? ((e.masteryBefore ? MASTERY_LABEL[e.masteryBefore] : '未记录') === (e.masteryAfter ? MASTERY_LABEL[e.masteryAfter] : '未记录')
+            ? '掌握 ' + (e.masteryAfter ? MASTERY_LABEL[e.masteryAfter] : '未记录')
+            : '掌握 ' + (e.masteryBefore ? MASTERY_LABEL[e.masteryBefore] : '未记录') + '→' + (e.masteryAfter ? MASTERY_LABEL[e.masteryAfter] : '未记录'))
+          : '掌握未记录');
+      li.appendChild(body);
+      ol.appendChild(li);
+    });
+    tl.appendChild(ol);
+  }
+  body.appendChild(tl);
 
   var hist = document.createElement('section');
   hist.className = 'archive-sec';
@@ -6990,6 +7080,7 @@ if (typeof module !== 'undefined' && module.exports) {
     archiveFacts: archiveFacts, archiveFiltered: archiveFiltered, recordTourHistory: recordTourHistory,
     reviewPlan: reviewPlan, NEXT_STEP_TEXT: NEXT_STEP_TEXT, reviewStart: reviewStart, reviewSkip: reviewSkip, reviewFinish: reviewFinish,
     reviewSummaryFor: reviewSummaryFor, reviewSummaryLine: reviewSummaryLine, reviewOverview: reviewOverview, formatReviewDate: formatReviewDate,
+    reviewTimeline: reviewTimeline, reviewTimelineLine: reviewTimelineLine, REVIEW_OUTCOME_TEXT: REVIEW_OUTCOME_TEXT,
     predictFeedback: predictFeedback, localCompareText: localCompareText, explainLevels: explainLevels,
     firstDiffOf: firstDiffOf, playCompare: playCompare, playOwn: playOwn,
     pendingDistricts: pendingDistricts, droneDetuneCents: droneDetuneCents,
