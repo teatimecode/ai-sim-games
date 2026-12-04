@@ -4,7 +4,7 @@ export const SHOP_SCENE = {
   id: 'prologue-shop',
   title: '总装车间 · 01 工位',
   camera: { pos: [8.6, 6.2, 11.4], target: [0, 2.3, 0], fov: 34, parallax: 0.035 },
-  light: { dir: [-0.45, -0.82, -0.35], warm: [1.0, 0.93, 0.80], ambient: 0.42, fog: [0.92, 0.90, 0.84] },
+  light: { dir: [-0.45, -0.82, -0.35], warm: [1.0, 0.96, 0.90], ambient: 0.26, fog: [0.92, 0.90, 0.84] },
 
   parts: [
     // 地面与安全线

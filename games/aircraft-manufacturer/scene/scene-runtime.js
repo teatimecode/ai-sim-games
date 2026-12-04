@@ -105,7 +105,10 @@ export function createShopScene(canvas, scene, opts) {
   const fs = 'precision mediump float;varying vec3 vN;varying vec3 vC;varying vec3 vP;' +
     'uniform vec3 uLight;uniform vec3 uWarm;uniform float uAmb;uniform vec3 uFog;' +
     'void main(){vec3 n=normalize(vN);float d=max(dot(n,normalize(-uLight)),0.0);' +
-    'vec3 col=vC*(uAmb+d)*uWarm;float dist=length(vP);float f=clamp((dist-8.0)/16.0,0.0,0.55);' +
+    'float rim=pow(d,2.0)*0.14;' +
+    'float ground=1.0-clamp(length(vP.xz)/9.5,0.0,0.55);' +   // 越靠边缘越暗，制造纵深
+    'vec3 col=vC*(uAmb+d*0.96+rim)*uWarm*(0.78+0.22*ground);' +
+    'float dist=length(vP);float f=clamp((dist-9.0)/18.0,0.0,0.5);' +
     'gl_FragColor=vec4(mix(col,uFog,f),1.0);}';
 
   function sh(type, src) {

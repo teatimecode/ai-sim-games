@@ -272,6 +272,11 @@ assert(sceneSrc.indexOf('prefers-reduced-motion') >= 0, '运行器应处理 pref
 ['trolley', 'cable', 'cart', 'lamp'].forEach((a) => assert(sceneSrc.indexOf("'" + a + "'") >= 0, '运行器未接入动画件 ' + a));
 assert(sceneSrc.indexOf('particleCount') >= 0 && sceneSrc.indexOf('gl.POINTS') >= 0, '运行器应绘制尘埃粒子');
 assert(sceneSrc.indexOf('reduced ? 0') >= 0, 'reduced-motion 时应关闭粒子');
+assert(sc.light.ambient <= 0.3, '环境光应压低以避免发白，实际 ' + sc.light.ambient);
+assert(sceneSrc.indexOf('ground') >= 0 && sceneSrc.indexOf('0.78+0.22*ground') >= 0, '着色器应有地面/边缘渐变');
+const cssSrc3 = readFileSync(resolve(ROOT, 'game.css'), 'utf8');
+const maskZ = (cssSrc3.match(/\.mask\{[^}]*z-index:(\d+)/) || [])[1];
+assert(Number(maskZ) >= 100, '弹窗遮罩应高于助理浮层，实际 z-index ' + maskZ);
 assert(sceneSrc.indexOf('Airworthy') < 0 && sceneSrc.indexOf('engine') < 0, '场景模块不得触碰引擎状态');
 const uiSrc3 = readFileSync(resolve(ROOT, 'ui.js'), 'utf8');
 assert(uiSrc3.indexOf("key === 'shop'") >= 0 && uiSrc3.indexOf('ASSET_OK.shop') >= 0, '序章应优先真实照片');
