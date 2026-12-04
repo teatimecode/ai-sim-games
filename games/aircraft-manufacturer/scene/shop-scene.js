@@ -3,36 +3,36 @@
 export const SHOP_SCENE = {
   id: 'prologue-shop',
   title: '总装车间 · 01 工位',
-  camera: { pos: [7.2, 5.4, 9.6], target: [0, 2.0, 0], fov: 34, parallax: 0.035 },
+  camera: { pos: [8.6, 6.2, 11.4], target: [0, 2.3, 0], fov: 34, parallax: 0.035 },
   light: { dir: [-0.45, -0.82, -0.35], warm: [1.0, 0.93, 0.80], ambient: 0.42, fog: [0.92, 0.90, 0.84] },
 
   parts: [
     // 地面与安全线
-    { id: 'floor', kind: 'box', pos: [0, -0.05, 0], size: [14, 0.1, 10], color: [0.62, 0.60, 0.55] },
+    { id: 'floor', kind: 'box', pos: [0, -0.05, 0], size: [17, 0.1, 11], color: [0.62, 0.60, 0.55] },
     { id: 'rail-a', kind: 'box', pos: [0, 0.02, 2.6], size: [12, 0.04, 0.12], color: [0.35, 0.35, 0.34] },
     { id: 'rail-b', kind: 'box', pos: [0, 0.02, 3.4], size: [12, 0.04, 0.12], color: [0.35, 0.35, 0.34] },
     { id: 'safe-1', kind: 'box', pos: [0, 0.03, 1.9], size: [11, 0.02, 0.10], color: [0.80, 0.63, 0.16] },
     { id: 'safe-2', kind: 'box', pos: [0, 0.03, -3.2], size: [11, 0.02, 0.10], color: [0.80, 0.63, 0.16] },
 
     // 机身筒段（八棱柱近似）
-    { id: 'barrel', kind: 'cyl', pos: [0, 2.05, 0], radius: 1.05, length: 5.0, sides: 8, color: [0.78, 0.77, 0.72], tag: 'barrel' },
+    { id: 'barrel', kind: 'cyl', pos: [0, 2.55, 0], radius: 1.35, length: 6.6, sides: 10, color: [0.78, 0.77, 0.72], tag: 'barrel' },
 
     // 装配型架
-    { id: 'jig-a', kind: 'box', pos: [-2.4, 1.35, 1.5], size: [0.18, 2.7, 0.18], color: [0.42, 0.44, 0.46], tag: 'jig' },
-    { id: 'jig-b', kind: 'box', pos: [2.4, 1.35, 1.5], size: [0.18, 2.7, 0.18], color: [0.42, 0.44, 0.46], tag: 'jig' },
-    { id: 'jig-c', kind: 'box', pos: [-2.4, 1.35, -1.5], size: [0.18, 2.7, 0.18], color: [0.42, 0.44, 0.46], tag: 'jig' },
-    { id: 'jig-d', kind: 'box', pos: [2.4, 1.35, -1.5], size: [0.18, 2.7, 0.18], color: [0.42, 0.44, 0.46], tag: 'jig' },
-    { id: 'jig-beam', kind: 'box', pos: [0, 2.75, 1.5], size: [5.0, 0.16, 0.16], color: [0.45, 0.47, 0.49], tag: 'jig' },
+    { id: 'jig-a', kind: 'box', pos: [-3.2, 1.7, 1.6], size: [0.22, 3.4, 0.22], color: [0.42, 0.44, 0.46], tag: 'jig' },
+    { id: 'jig-b', kind: 'box', pos: [3.2, 1.7, 1.6], size: [0.22, 3.4, 0.22], color: [0.42, 0.44, 0.46], tag: 'jig' },
+    { id: 'jig-c', kind: 'box', pos: [-3.2, 1.7, -1.6], size: [0.22, 3.4, 0.22], color: [0.42, 0.44, 0.46], tag: 'jig' },
+    { id: 'jig-d', kind: 'box', pos: [3.2, 1.7, -1.6], size: [0.22, 3.4, 0.22], color: [0.42, 0.44, 0.46], tag: 'jig' },
+    { id: 'jig-beam', kind: 'box', pos: [0, 3.45, 1.6], size: [6.4, 0.20, 0.20], color: [0.45, 0.47, 0.49], tag: 'jig' },
 
     // 厂房结构
-    { id: 'col-a', kind: 'box', pos: [-5.2, 3.2, -2.6], size: [0.22, 6.4, 0.22], color: [0.52, 0.52, 0.50] },
-    { id: 'col-b', kind: 'box', pos: [5.2, 3.2, -2.6], size: [0.22, 6.4, 0.22], color: [0.52, 0.52, 0.50] },
-    { id: 'truss', kind: 'box', pos: [0, 6.2, -2.6], size: [11, 0.24, 0.24], color: [0.50, 0.50, 0.48] },
+    { id: 'col-a', kind: 'box', pos: [-6.2, 3.9, -3.0], size: [0.26, 7.8, 0.26], color: [0.52, 0.52, 0.50] },
+    { id: 'col-b', kind: 'box', pos: [6.2, 3.9, -3.0], size: [0.26, 7.8, 0.26], color: [0.52, 0.52, 0.50] },
+    { id: 'truss', kind: 'box', pos: [0, 7.5, -3.0], size: [13, 0.28, 0.28], color: [0.50, 0.50, 0.48] },
 
     // 吊车梁与小车（小车做缓慢往复）
-    { id: 'crane-rail', kind: 'box', pos: [0, 5.6, 0.6], size: [11, 0.14, 0.14], color: [0.55, 0.55, 0.52] },
-    { id: 'crane-trolley', kind: 'box', pos: [1.4, 5.35, 0.6], size: [0.7, 0.4, 0.5], color: [0.82, 0.66, 0.20], anim: 'trolley' },
-    { id: 'cable', kind: 'box', pos: [1.4, 4.0, 0.6], size: [0.04, 2.5, 0.04], color: [0.25, 0.25, 0.25], anim: 'cable' },
+    { id: 'crane-rail', kind: 'box', pos: [0, 6.6, 0.8], size: [13, 0.16, 0.16], color: [0.55, 0.55, 0.52] },
+    { id: 'crane-trolley', kind: 'box', pos: [1.4, 6.32, 0.8], size: [0.8, 0.44, 0.56], color: [0.82, 0.66, 0.20], anim: 'trolley' },
+    { id: 'cable', kind: 'box', pos: [1.4, 4.9, 0.8], size: [0.05, 2.9, 0.05], color: [0.25, 0.25, 0.25], anim: 'cable' },
 
     // 工具车
     { id: 'cart', kind: 'box', pos: [3.6, 0.55, 2.2], size: [1.2, 0.9, 0.7], color: [0.35, 0.48, 0.52], anim: 'cart' },
@@ -47,14 +47,16 @@ export const SHOP_SCENE = {
     { id: 'drawing-line2', kind: 'box', pos: [-3.6, 0.842, 2.62], size: [0.7, 0.005, 0.02], color: [0.30, 0.34, 0.38] },
 
     // 警示灯
-    { id: 'warn-lamp', kind: 'box', pos: [2.4, 2.95, 1.5], size: [0.22, 0.22, 0.22], color: [0.85, 0.45, 0.15], anim: 'lamp' }
+    { id: 'warn-lamp', kind: 'box', pos: [3.2, 3.62, 1.6], size: [0.26, 0.26, 0.26], color: [0.85, 0.45, 0.15], anim: 'lamp' }
   ],
 
   shadows: [
-    { pos: [0, 0.021, 0], size: [6.2, 0.02, 2.6], alpha: 0.22 },
+    { pos: [0, 0.021, 0], size: [7.8, 0.02, 3.0], alpha: 0.24 },
     { pos: [3.6, 0.021, 2.2], size: [1.5, 0.02, 1.0], alpha: 0.20 },
     { pos: [-3.6, 0.021, 2.6], size: [2.2, 0.02, 1.1], alpha: 0.18 }
   ],
+
+  particles: { count: 46, spread: [13, 6.5, 9], size: 2.2, drift: 0.16, color: [0.86, 0.83, 0.74] },
 
   annotations: [
     { tag: 'barrel', anchor: [0, 2.05, 0], title: '机身筒段',

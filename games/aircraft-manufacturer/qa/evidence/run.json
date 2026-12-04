@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "runId": "main-path",
-  "buildHash": "69980b3373f661e7",
+  "buildHash": "e58260d09c09b144",
   "environment": "Pacture sandbox Chromium 1440x900 (testedRuntime), static http.server on 127.0.0.1:47655",
   "startedAt": "2026-11-27T09:00:00Z",
   "inputTrace": [
@@ -107,10 +107,10 @@
         "screenshot 1440x900"
       ],
       "state": {
-        "visual": "qa/evidence/28-scene-1440.png",
+        "visual": "qa/evidence/31-polish-1440.png",
         "extraVisuals": [
-          "qa/evidence/29-scene-900.png",
-          "qa/evidence/30-scene-430.png"
+          "qa/evidence/32-polish-430.png",
+          "qa/evidence/29-scene-900.png"
         ],
         "fiveGatesVisible": true,
         "fiveDeptsVisible": true,

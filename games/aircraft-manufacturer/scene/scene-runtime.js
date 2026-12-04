@@ -120,17 +120,25 @@ export function createShopScene(canvas, scene, opts) {
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { onFallback('link'); return null; }
   gl.useProgram(prog);
 
+  function geoOf(p) { return p.kind === 'cyl' ? cylGeometry(p) : boxGeometry(p); }
+  const DYNAMIC = ['trolley', 'cable', 'cart', 'lamp'];
+  const dynamicParts = scene.parts.filter(function (p) { return p.anim && DYNAMIC.indexOf(p.anim) >= 0; });
   const data = [];
   scene.parts.forEach(function (p) {
-    const g = p.kind === 'cyl' ? cylGeometry(p) : boxGeometry(p);
+    if (p.anim && DYNAMIC.indexOf(p.anim) >= 0) return;
+    const g = geoOf(p);
     for (let i = 0; i < g.length; i += 1) data.push(g[i]);
   });
   // 接触阴影：贴着地面的深色薄片
   (scene.shadows || []).forEach(function (s) {
     data.push.apply(data, boxGeometry({ pos: s.pos, size: s.size, color: [0.18, 0.18, 0.17] }));
   });
+  const dynVerts = new Float32Array(dynamicParts.length * 36 * 9);
   const verts = new Float32Array(data);
   const buf = gl.createBuffer();
+  const dynBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, dynVerts.byteLength, gl.DYNAMIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
 
@@ -150,6 +158,33 @@ export function createShopScene(canvas, scene, opts) {
   gl.uniform3fv(uWarm, new Float32Array(scene.light.warm));
   gl.uniform1f(uAmb, scene.light.ambient);
   gl.uniform3fv(uFog, new Float32Array(scene.light.fog));
+
+  // 空气颗粒：单独的点精灵，低采样 + reduced-motion 关闭
+  const pCfg = scene.particles || { count: 0 };
+  const particleCount = reduced ? 0 : (quality === 'low' ? Math.round(pCfg.count * 0.4) : pCfg.count);
+  const pData = new Float32Array(Math.max(1, particleCount) * 3);
+  const pSeed = [];
+  for (let i = 0; i < particleCount; i += 1) {
+    const sp = pCfg.spread || [10, 6, 8];
+    pSeed.push([Math.random() * sp[0] - sp[0] / 2, Math.random() * sp[1], Math.random() * sp[2] - sp[2] / 2, Math.random() * 0.8 + 0.4]);
+  }
+  const pBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, pData, gl.DYNAMIC_DRAW);
+  const pvs = 'attribute vec3 aPos;uniform mat4 uVP;uniform float uSize;varying float vA;' +
+    'void main(){gl_Position=uVP*vec4(aPos,1.0);gl_PointSize=uSize;vA=clamp(1.0-abs(aPos.y)/7.0,0.15,0.55);}';
+  const pfs = 'precision mediump float;uniform vec3 uColor;varying float vA;' +
+    'void main(){vec2 d=gl_PointCoord-vec2(0.5);if(dot(d,d)>0.25)discard;gl_FragColor=vec4(uColor,vA*0.5);}';
+  const pProg = gl.createProgram();
+  (function () {
+    const a = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(a, pvs); gl.compileShader(a);
+    const b = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(b, pfs); gl.compileShader(b);
+    gl.attachShader(pProg, a); gl.attachShader(pProg, b); gl.linkProgram(pProg);
+  })();
+  const pPosLoc = gl.getAttribLocation(pProg, 'aPos');
+  const pVPLoc = gl.getUniformLocation(pProg, 'uVP');
+  const pSizeLoc = gl.getUniformLocation(pProg, 'uSize');
+  const pColorLoc = gl.getUniformLocation(pProg, 'uColor');
 
   const proj = mat4(), view = mat4(), vp = mat4();
   let px = 0, py = 0, raf = 0, t0 = 0, running = true;
@@ -178,6 +213,56 @@ export function createShopScene(canvas, scene, opts) {
     gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, stride, 12);
     gl.enableVertexAttribArray(aC); gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, stride, 24);
     gl.drawArrays(gl.TRIANGLES, 0, verts.length / 9);
+
+    // 动态件：吊车小车往复、缆绳跟随、工具车微摆、警示灯呼吸
+    if (dynamicParts.length) {
+      const bob = Math.sin(time * 0.9);
+      const swing = Math.sin(time * 1.4);
+      let o = 0;
+      dynamicParts.forEach(function (base) {
+        const p = Object.assign({}, base);
+        if (p.anim === 'trolley') { p.pos = [base.pos[0] + bob * 2.2, base.pos[1], base.pos[2]]; }
+        if (p.anim === 'cable') { p.pos = [base.pos[0] + bob * 2.2, base.pos[1], base.pos[2]]; }
+        if (p.anim === 'cart') { p.pos = [base.pos[0] + swing * 0.06, base.pos[1], base.pos[2]]; }
+        if (p.anim === 'lamp') {
+          const k = 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(time * 2.2));
+          p.color = [base.color[0] * k + 0.1, base.color[1] * k, base.color[2] * k];
+        }
+        const g = geoOf(p);
+        for (let i = 0; i < g.length; i += 1) dynVerts[o + i] = g[i];
+        o += g.length;
+      });
+      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynVerts);
+      gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, stride, 12);
+      gl.enableVertexAttribArray(aC); gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, stride, 24);
+      gl.drawArrays(gl.TRIANGLES, 0, dynVerts.length / 9);
+    }
+
+    // 尘埃：低幅上浮 + 缓慢横移
+    if (particleCount) {
+      for (let i = 0; i < particleCount; i += 1) {
+        const sd = pSeed[i];
+        const y = (sd[1] + time * pCfg.drift * sd[3]) % 6.5;
+        pData[i * 3] = sd[0] + Math.sin(time * 0.25 + i) * 0.25;
+        pData[i * 3 + 1] = y + 0.3;
+        pData[i * 3 + 2] = sd[2] + Math.cos(time * 0.2 + i) * 0.25;
+      }
+      gl.useProgram(pProg);
+      gl.uniformMatrix4fv(pVPLoc, false, vp);
+      gl.uniform1f(pSizeLoc, pCfg.size || 2);
+      gl.uniform3fv(pColorLoc, new Float32Array(pCfg.color || [0.85, 0.82, 0.74]));
+      gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, pData);
+      gl.enableVertexAttribArray(pPosLoc);
+      gl.vertexAttribPointer(pPosLoc, 3, gl.FLOAT, false, 0, 0);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.POINTS, 0, particleCount);
+      gl.disable(gl.BLEND);
+      gl.useProgram(prog);
+    }
     raf = requestAnimationFrame(draw);
   }
 
@@ -193,6 +278,8 @@ export function createShopScene(canvas, scene, opts) {
 
   const api = {
     annotations: scene.annotations,
+    dynamicCount: dynamicParts.length,
+    particleCount: particleCount,
     reduced: reduced,
     quality: quality,
     project: project,
@@ -210,7 +297,7 @@ export function createShopScene(canvas, scene, opts) {
     dispose: function () {
       running = false;
       cancelAnimationFrame(raf);
-      try { gl.deleteBuffer(buf); gl.deleteProgram(prog); } catch (e) { /* ignore */ }
+      try { gl.deleteBuffer(buf); gl.deleteBuffer(dynBuf); gl.deleteBuffer(pBuf); gl.deleteProgram(prog); gl.deleteProgram(pProg); } catch (e) { /* ignore */ }
       const ext = gl.getExtension('WEBGL_lose_context');
       if (ext) ext.loseContext();
     }

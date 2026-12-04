@@ -19,7 +19,7 @@ const failures = [];
 const assert = (cond, msg) => { if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js'];
+  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/shop-scene.js', 'scene/scene-runtime.js'];
   const h = createHash('sha256');
   for (const f of files) h.update(readFileSync(resolve(ROOT, f)));
   return h.digest('hex').slice(0, 16);
@@ -263,9 +263,15 @@ assert(sc.parts.length >= 20, '程序化部件应 ≥20，实际 ' + sc.parts.le
 ['floor', 'rail-a', 'safe-1', 'barrel', 'jig-a', 'crane-trolley', 'cart', 'drawing', 'warn-lamp'].forEach((id) =>
   assert(sc.parts.some((p) => p.id === id), '缺少部件 ' + id));
 assert(typeof rtMod.createShopScene === 'function', '运行器应导出 createShopScene');
+assert(sc.particles && sc.particles.count > 0, '场景应配置尘埃粒子');
+['trolley', 'cable', 'cart', 'lamp'].forEach((a) =>
+  assert(sc.parts.some((p) => p.anim === a), '缺少动画件 ' + a));
 assert(typeof rtMod.hasWebGL === 'function' && typeof rtMod.prefersReducedMotion === 'function', '运行器应导出能力探测');
 const sceneSrc = readFileSync(resolve(sceneDir, 'scene-runtime.js'), 'utf8');
 assert(sceneSrc.indexOf('prefers-reduced-motion') >= 0, '运行器应处理 prefers-reduced-motion');
+['trolley', 'cable', 'cart', 'lamp'].forEach((a) => assert(sceneSrc.indexOf("'" + a + "'") >= 0, '运行器未接入动画件 ' + a));
+assert(sceneSrc.indexOf('particleCount') >= 0 && sceneSrc.indexOf('gl.POINTS') >= 0, '运行器应绘制尘埃粒子');
+assert(sceneSrc.indexOf('reduced ? 0') >= 0, 'reduced-motion 时应关闭粒子');
 assert(sceneSrc.indexOf('Airworthy') < 0 && sceneSrc.indexOf('engine') < 0, '场景模块不得触碰引擎状态');
 const uiSrc3 = readFileSync(resolve(ROOT, 'ui.js'), 'utf8');
 assert(uiSrc3.indexOf("key === 'shop'") >= 0 && uiSrc3.indexOf('ASSET_OK.shop') >= 0, '序章应优先真实照片');
