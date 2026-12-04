@@ -9,6 +9,8 @@ mkdir -p "$DIST/games/fifths-ring" "$DIST/games/aircraft-manufacturer"
 
 cp "$ROOT/site/index.html" "$ROOT/site/site.css" "$DIST/"
 cp -R "$ROOT/games/fifths-ring/app/." "$DIST/games/fifths-ring/"
+mkdir -p "$DIST/games/aircraft-manufacturer/scene"
+cp -R "$ROOT/games/aircraft-manufacturer/scene/." "$DIST/games/aircraft-manufacturer/scene/"
 cp "$ROOT/games/aircraft-manufacturer/index.html" \
    "$ROOT/games/aircraft-manufacturer/game.css" \
    "$ROOT/games/aircraft-manufacturer/engine.js" \

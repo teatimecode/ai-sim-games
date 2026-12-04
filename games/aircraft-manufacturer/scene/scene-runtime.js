@@ -86,9 +86,17 @@ export function createShopScene(canvas, scene, opts) {
   const reduced = opts.forceReduced != null ? !!opts.forceReduced : prefersReducedMotion();
   const quality = o.quality || (window.innerWidth < 720 ? 'low' : 'high');
 
+  // 某些软件渲染器（SwiftShader）在 antialias:true 下拿不到上下文，逐级降级重试
   let gl = null;
-  try { gl = canvas.getContext('webgl', { antialias: quality === 'high', alpha: false, powerPreference: 'low-power' }) || canvas.getContext('experimental-webgl'); }
-  catch (e) { gl = null; }
+  const attempts = [
+    { antialias: quality === 'high', alpha: false, powerPreference: 'low-power' },
+    { antialias: false, alpha: false },
+    {}
+  ];
+  for (let i = 0; i < attempts.length && !gl; i += 1) {
+    try { gl = canvas.getContext('webgl', attempts[i]) || canvas.getContext('experimental-webgl', attempts[i]); }
+    catch (e) { gl = null; }
+  }
   if (!gl) { onFallback('no-webgl'); return null; }
 
   const vs = 'attribute vec3 aPos;attribute vec3 aNormal;attribute vec3 aColor;' +

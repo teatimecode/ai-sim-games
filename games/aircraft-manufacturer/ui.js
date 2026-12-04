@@ -236,8 +236,11 @@
       if (fb) fb.style.display = 'block';
     };
     const S3 = window.ShopScene;
-    if (!S3 || typeof S3.createShopScene !== 'function') { toFallback(); return; }
+    // 模块尚未就绪时先等 shopscene:ready，不要提前回退
+    if (!S3 || typeof S3.createShopScene !== 'function') return;
     if (!S3.hasWebGL()) { toFallback(); return; }
+    canvas.style.display = 'block';
+    if (fb) fb.style.display = 'none';
     unmountShop();
     shopApi = S3.createShopScene(canvas, S3.SHOP_SCENE, {
       quality: window.innerWidth < 720 ? 'low' : 'high',

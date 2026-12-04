@@ -82,3 +82,13 @@ verification:
 4. **音效未实现**：`ART_DIRECTION.md` 第 6 节的声音方向未落地，构建版为纯静音。
 5. **自动化与实机混合**：18 回合的连续通关在沙箱 Chromium 中由真实 DOM 点击完成并逐季记录状态；`qa/verify.mjs` 在 Node 上重跑同一引擎做回归，并用构建哈希校验实机记录与当前代码同源。沙箱内无 puppeteer/playwright，因此"点按钮→出画面"这条链无法由命令行复现，只由平台浏览器工具完成。
 6. **事件数量**：事件池 12 张，每局按种子抽 4–5 张；情节节拍 9 个（6 叙事 + 3 抉择）。
+
+## Phase 3 场景依赖说明（重要）
+
+`scene/shop-scene.js` 与 `scene/scene-runtime.js` 构成序章车间场景。**它不是 Three.js**。
+
+- 本机离线、镜像内不存在 `three.module.js`（全盘检索无结果，也无网络），无法 vendored 一个可审计的 Three.js 运行时。
+- 因此实现了一个约 260 行的最小 WebGL 运行器：盒子/棱柱几何、平行光+环境光+雾、接触阴影、屏幕空间拾取、指针视差、`prefers-reduced-motion` 降级、`dispose()`。
+- 接口按 Three.js 语义收，替换点只有一处：把 `createShopScene(canvas, scene, opts)` 换成 Three.js 实现，`shop-scene.js` 的纯数据描述可原样复用。
+- 体积：`shop-scene.js` 约 6.4 KB，`scene-runtime.js` 约 8.9 KB，无第三方依赖、无许可证负担、无纹理与模型文件。
+- 首屏风险：场景只在序章第 2 屏挂载，离开即 `dispose()`；低性能设备按 `window.innerWidth < 720` 降采样并关闭抗锯齿。
