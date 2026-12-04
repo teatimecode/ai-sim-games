@@ -1340,5 +1340,30 @@
     ],
     "tests": "894 passed / 0 failed",
     "docs": "qa/DEVICE_ACCEPTANCE.md（设备矩阵、听感记录表、502 替代路径、A/B/C 口径）"
+  },
+  "mergePr18_2026_12_04": {
+    "merge": {
+      "base": "5db69ac",
+      "main": "27ec3fb",
+      "head": "c15fa0f",
+      "conflictedFiles": 8,
+      "strategy": "双方保留，无整文件覆盖"
+    },
+    "A_confirmed": [
+      "合并后旧存档（无 listen / reviewHistory）重载：档案页无异常，时间线走空态，听辨入口「还没做过」，cleared 保留 1",
+      "两块功能共存：archive 页含 .timeline-sec，地图含「听辨挑战 · 3 题」入口",
+      "听辨面板打开：眉标「听辨挑战 1 / 3 · 稳定 / 紧张」，动作 播放/第一段/第二段/跳过本题/关闭",
+      "390：地图与档案溢出均 0，面板右边界 366，五个按钮均 44",
+      "冲突标记扫描 0；index.html ?v=38；907 条测试全过"
+    ],
+    "B_statePipeline": [
+      "听辨按钮与档案交互仍为脚本触发（页面内点击 502）"
+    ],
+    "C_unverified": [
+      "真机听感",
+      "360/412 真机与键盘",
+      "生产页面（PR #18 未合并）"
+    ],
+    "tests": "907 passed / 0 failed"
   }
 }
