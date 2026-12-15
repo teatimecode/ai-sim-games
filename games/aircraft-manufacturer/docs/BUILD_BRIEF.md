@@ -93,3 +93,9 @@ verification:
 - `scene-runtime.js`：着色器按面法线做漫反射 + Blinn-Phong 高光 + 半球环境光 + 轮廓光 + 雾；半透明通道先画阴影再以加色混合画光斑/光柱；点精灵粒子（尘埃、焊接火花加色、蒸汽）；动态件（行车桥架、小车、缆绳、工具车、AGV、警示灯呼吸）；悬停/点击高亮与屏幕空间拾取；`auditPixels()` 直接读 canvas 像素供 QA；`prefers-reduced-motion` 下全部静止并关闭粒子；`dispose()` 释放上下文。
 - 像素审计：`qa/scene-audit.mjs` 用无头 Chromium 打开 `?qa=shop`，在页面内用 `gl.readPixels` 统计平均亮度、近黑占比、机体上/侧面与地面取样点亮度差，写入 `qa/scene-audit.json` 并由 `verify.mjs` 校验、汇总进 `verification.json`。
 - 首屏风险：场景只在序章第 2 屏挂载，离开即 `dispose()`；低性能设备按 `window.innerWidth < 720` 降低分辨率与粒子采样并关闭抗锯齿。
+
+## 验收截图与缓存版本
+
+- 验收截图不入库：`qa/evidence/` 只保留文本 `run.json`，`.png`/`.jpg` 由根 `.gitignore` 忽略；`qa/verify.mjs` 对截图采用「存在则校验、不存在不判失败」，仍校验 `run.json` 的构建哈希与 `qa/scene-audit.json` 的像素阈值。
+- 缓存版本号：`index.html` 四处 `?v=` 取构建哈希前 8 位（当前见文件）。修改前端后用 `node qa/stamp-version.mjs` 自动刷新；`qa/verify.mjs` 会断言四处版本号等于当前构建哈希前 8 位。
+- 场景像素审计：`node qa/scene-audit.mjs` 重新生成 `qa/scene-audit.json`。

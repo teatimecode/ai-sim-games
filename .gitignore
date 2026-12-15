@@ -10,3 +10,7 @@ __pycache__/
 
 # 自动生成的 GitHub Pages 站点
 /dist/
+
+# 场景验收截图不入库（本地生成，见 qa/scene-audit.mjs）
+games/aircraft-manufacturer/qa/evidence/*.png
+games/aircraft-manufacturer/qa/evidence/*.jpg

@@ -21,11 +21,11 @@
     "restart": "PASS"
   },
   "sceneAudit": {
-    "buildHash": "e741438c7c2e4232",
+    "buildHash": "6960079355349c47",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4153663376935715,
-      "nearBlackRatio": 0.0073542055209449364,
+      "meanBrightness": 0.4138657391956939,
+      "nearBlackRatio": 0.007770855653876169,
       "probes": {
         "fuselageTop": {
           "lum": 0.7755456102440975,
@@ -38,7 +38,7 @@
           "y": 132.18032627110912
         },
         "ground": {
-          "lum": 0.44065094837935154,
+          "lum": 0.4384676110444175,
           "x": 297.4756435352338,
           "y": 223.01083407757878
         },
@@ -49,7 +49,7 @@
         }
       },
       "topSideDiff": 0.14553861544617797,
-      "groundDiff": 0.262125354141657
+      "groundDiff": 0.26430869147659103
     },
     "thresholds": {
       "meanRange": [
