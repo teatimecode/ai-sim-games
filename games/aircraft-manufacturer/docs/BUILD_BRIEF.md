@@ -82,3 +82,14 @@ verification:
 4. **音效未实现**：`ART_DIRECTION.md` 第 6 节的声音方向未落地，构建版为纯静音。
 5. **自动化与实机混合**：18 回合的连续通关在沙箱 Chromium 中由真实 DOM 点击完成并逐季记录状态；`qa/verify.mjs` 在 Node 上重跑同一引擎做回归，并用构建哈希校验实机记录与当前代码同源。沙箱内无 puppeteer/playwright，因此"点按钮→出画面"这条链无法由命令行复现，只由平台浏览器工具完成。
 6. **事件数量**：事件池 12 张，每局按种子抽 4–5 张；情节节拍 9 个（6 叙事 + 3 抉择）。
+
+## Phase 3 场景依赖说明（重要）
+
+`scene/geometry.js`、`scene/shop-scene.js` 与 `scene/scene-runtime.js` 构成序章总装车间场景。**它不是 Three.js**，是零依赖的程序化 WebGL 原型。
+
+- 本机离线、镜像内不存在 `three.module.js`，无法 vendored 一个可审计的 Three.js 运行时；因此保留自研最小渲染器，不引入任何第三方依赖、纹理或模型文件。
+- `geometry.js`：纯函数几何生成器（box/beam/cyl/loft/slab），输出 12 float 顶点；无 DOM / WebGL / 引擎依赖，`sceneStats()` 供 QA 静态统计。
+- `shop-scene.js`：场景数据。分件放样的机身（雷达罩/前机身/等直段/尾锥，灰度逐级拉开）、翼身整流罩、加大展长与弦长的后掠上反机翼、垂尾平尾、发动机短舱与深色进气口、加粗带轮毂的起落架、细杆桁架型架、行车、工具车、工作台图纸、低饱和 AGV 与人员；35 组材质（颜色 + 高光强度/范围 + 自发光）；三点光（主光/补光/轮廓光）+ 半球环境光 + 纵深雾；浅色分格墙板、卷帘门、檩条与屋顶桁架；天窗光柱（加色混合）、地面光斑/反光条、柔和接触阴影；`parts` 共 441 件、约 8.1k 三角面。
+- `scene-runtime.js`：着色器按面法线做漫反射 + Blinn-Phong 高光 + 半球环境光 + 轮廓光 + 雾；半透明通道先画阴影再以加色混合画光斑/光柱；点精灵粒子（尘埃、焊接火花加色、蒸汽）；动态件（行车桥架、小车、缆绳、工具车、AGV、警示灯呼吸）；悬停/点击高亮与屏幕空间拾取；`auditPixels()` 直接读 canvas 像素供 QA；`prefers-reduced-motion` 下全部静止并关闭粒子；`dispose()` 释放上下文。
+- 像素审计：`qa/scene-audit.mjs` 用无头 Chromium 打开 `?qa=shop`，在页面内用 `gl.readPixels` 统计平均亮度、近黑占比、机体上/侧面与地面取样点亮度差，写入 `qa/scene-audit.json` 并由 `verify.mjs` 校验、汇总进 `verification.json`。
+- 首屏风险：场景只在序章第 2 屏挂载，离开即 `dispose()`；低性能设备按 `window.innerWidth < 720` 降低分辨率与粒子采样并关闭抗锯齿。

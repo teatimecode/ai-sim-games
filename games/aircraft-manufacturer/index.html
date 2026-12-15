@@ -57,5 +57,11 @@
 <script src="engine.js?v=16"></script>
 <script src="codex.js?v=16"></script>
 <script src="ui.js?v=16"></script>
+<script type="module">
+  import * as RT from './scene/scene-runtime.js';
+  import { SHOP_SCENE } from './scene/shop-scene.js';
+  window.ShopScene = Object.assign({}, RT, { SHOP_SCENE: SHOP_SCENE });
+  window.dispatchEvent(new Event('shopscene:ready'));
+</script>
 </body>
 </html>

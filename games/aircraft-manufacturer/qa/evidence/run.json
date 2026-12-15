@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "runId": "main-path",
-  "buildHash": "e33fe46b3609045d",
-  "environment": "Pacture sandbox Chromium 1440x900 (testedRuntime), static http.server on 127.0.0.1:47655",
+  "buildHash": "e741438c7c2e4232",
+  "environment": "Pacture sandbox Chromium 1440x900 & 390x844 (SwiftShader WebGL), local static server",
   "startedAt": "2026-11-27T09:00:00Z",
   "inputTrace": [
     {
@@ -96,7 +96,7 @@
         "prologueScreens": 8,
         "prologueArt": 4,
         "turn": 1,
-        "cash": 2.0,
+        "cash": 2,
         "photoFallback": true
       }
     },
@@ -107,10 +107,10 @@
         "screenshot 1440x900"
       ],
       "state": {
-        "visual": "qa/evidence/25-mat-1440.png",
+        "visual": "qa/evidence/33-contrast-1440.png",
         "extraVisuals": [
-          "qa/evidence/26-mat-900.png",
-          "qa/evidence/27-mat-430.png"
+          "qa/evidence/34-contrast-430.png",
+          "qa/evidence/31-polish-1440.png"
         ],
         "fiveGatesVisible": true,
         "fiveDeptsVisible": true,
@@ -133,9 +133,9 @@
         "assistantCollapsedByDefault": true,
         "assetProbe": "HEAD，缺失不请求图片",
         "screenshotSha256": {
-          "16": "9c604d69ee41",
           "11": "73a0e9d84790",
           "12": "5c33df3a0937",
+          "16": "9c604d69ee41",
           "17": "572da7ae9f56"
         },
         "phase1": [
@@ -144,7 +144,8 @@
           "账本",
           "证据标签"
         ],
-        "reviewRows": 6
+        "reviewRows": 6,
+        "phase3": "真实 WebGL 3D 已渲染（SwiftShader）；三层 photo→scene→line"
       }
     },
     "input": {
@@ -239,7 +240,7 @@
       ],
       "state": {
         "turn": 1,
-        "cash": 2.0,
+        "cash": 2,
         "delivered": 0,
         "tc": null,
         "pc": null,
@@ -248,6 +249,40 @@
         "worksStarted": 0,
         "onboardingShown": true,
         "visual": "qa/evidence/05-restart.png"
+      }
+    },
+    "scene": {
+      "id": "prologue-shop-webgl",
+      "inputs": [
+        "open /games/aircraft-manufacturer/index.html?qa=shop",
+        "screenshot 1440x900",
+        "screenshot 390x844"
+      ],
+      "state": {
+        "stage": "prologue-2-shop",
+        "screenshots": [
+          "qa/evidence/35-shop-1440.jpg",
+          "qa/evidence/36-shop-390.jpg"
+        ],
+        "renderer": "程序化 WebGL 原型（自研最小渲染器，非 Three.js）",
+        "lights": [
+          "key",
+          "fill",
+          "rim",
+          "hemi"
+        ],
+        "materialGroups": 35,
+        "triangles": 8072,
+        "parts": 441,
+        "annotationTags": [
+          "barrel",
+          "jig",
+          "drawing"
+        ],
+        "reducedMotionBranch": true,
+        "additiveShafts": true,
+        "pixelAudit": "qa/scene-audit.json",
+        "notes": "WebGL 在 SwiftShader 下实机渲染；无外链资源，无远程图片；场景不读写 engine state"
       }
     }
   }

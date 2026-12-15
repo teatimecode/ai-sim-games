@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-15T07:23:28.940Z",
+  "buildHash": "e741438c7c2e4232",
+  "method": "页面内 gl.readPixels 读取 canvas 像素，7×7 取样点均值为亮度；sRGB 相对亮度 0.2126R+0.7152G+0.0722B",
+  "canvas": {
+    "width": 638,
+    "height": 237,
+    "reduced": false,
+    "quality": "high"
+  },
+  "stats": {
+    "meanBrightness": 0.4153663376935715,
+    "nearBlackRatio": 0.0073542055209449364,
+    "probes": {
+      "fuselageTop": {
+        "lum": 0.7755456102440975,
+        "x": 324.1503183946231,
+        "y": 83.9335052719057
+      },
+      "fuselageSide": {
+        "lum": 0.6300069947979196,
+        "x": 296.5853229490365,
+        "y": 132.18032627110912
+      },
+      "ground": {
+        "lum": 0.44065094837935154,
+        "x": 297.4756435352338,
+        "y": 223.01083407757878
+      },
+      "wingTop": {
+        "lum": 0.5161821208483395,
+        "x": 243.3210073858949,
+        "y": 127.2815073984363
+      }
+    },
+    "topSideDiff": 0.14553861544617797,
+    "groundDiff": 0.262125354141657
+  },
+  "thresholds": {
+    "meanRange": [
+      0.3,
+      0.45
+    ],
+    "meanInRange": true,
+    "nearBlackMax": 0.25,
+    "nearBlackOk": true,
+    "topSideDiffMin": 0.1,
+    "topSideOk": true,
+    "groundDiffMin": 0.06,
+    "groundOk": true
+  },
+  "pass": true,
+  "consoleErrors": []
+}

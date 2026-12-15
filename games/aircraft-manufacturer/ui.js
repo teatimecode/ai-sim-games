@@ -167,10 +167,15 @@
     const mask = $('#mask');
     mask.innerHTML = '<div class="modal' + (wide ? ' wide' : '') + '">' + html + '</div>';
     mask.classList.remove('hidden');
-    mask.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
+    mask.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', function (ev) { ev.stopPropagation(); closeModal(); }));
   }
   function closeModal() {
+    unmountShop();
     $('#mask').classList.add('hidden'); $('#mask').innerHTML = '';
+    if (sceneNoteOpen) {
+      sceneNoteOpen = false;
+      showPrologue(prologueIndex);
+    }
   }
   function modalOpen() { return !$('#mask').classList.contains('hidden'); }
 
@@ -215,7 +220,151 @@
     board: 'assets/prologue-board.jpg',
     runway: 'assets/prologue-runway.jpg'
   };
+  let shopApi = null;
+  let prologueIndex = 0;
+  let sceneNoteOpen = false;
+  let shopSpotRaf = 0;
+  let shopFallbackTimer = 0;
+  function unmountShop() {
+    if (shopSpotRaf) { cancelAnimationFrame(shopSpotRaf); shopSpotRaf = 0; }
+    document.querySelectorAll('.shopspot').forEach(function (b) { b.remove(); });
+    if (shopApi) {
+      if (window.__shopApi === shopApi) window.__shopApi = null;
+      try { shopApi.dispose(); } catch (e) { /* ignore */ }
+      shopApi = null;
+    }
+  }
+  function fallbackShop() {
+    const wrap = document.querySelector('.shopwrap');
+    if (!wrap) return;
+    wrap.classList.add('is-fallback');
+    const canvas = wrap.querySelector('[data-shop]');
+    const fb = wrap.querySelector('.shop-fb');
+    if (canvas) canvas.style.display = 'none';
+    if (fb) fb.style.display = 'block';
+    if (shopSpotRaf) { cancelAnimationFrame(shopSpotRaf); shopSpotRaf = 0; }
+    wrap.querySelectorAll('.shopspot').forEach(function (b) { b.remove(); });
+  }
+  function showSceneAnnotation(a) {
+    if (!a) return;
+    sceneNoteOpen = true;
+    openModal('<header><span class="t">' + esc(a.title) + '</span><span class="m">现场标注</span></header>' +
+      '<div class="body"><p>' + esc(a.text) + '</p>' +
+      '<p style="font-size:10px;color:var(--ink-40)">点击场景里的筒段、型架或图纸都能看这条；热区 1/2/3 可用 Tab 选中后按 Enter 打开。</p></div>' +
+      '<footer><button class="btn" data-close>关闭</button></footer>');
+  }
+  function mountShop() {
+    const wrap = document.querySelector('.shopwrap');
+    const canvas = wrap && wrap.querySelector('[data-shop]');
+    if (!wrap || !canvas) return;
+    const S3 = window.ShopScene;
+    // 模块尚未就绪时先等 shopscene:ready；超时才回退，避免加载竞态导致误回退
+    if (!S3 || typeof S3.createShopScene !== 'function') {
+      if (!shopFallbackTimer) {
+        shopFallbackTimer = setTimeout(function () {
+          shopFallbackTimer = 0;
+          if (!window.ShopScene) fallbackShop();
+        }, 2500);
+      }
+      return;
+    }
+    if (shopFallbackTimer) { clearTimeout(shopFallbackTimer); shopFallbackTimer = 0; }
+    unmountShop();
+    if (!S3.hasWebGL()) { fallbackShop(); return; }
+    wrap.classList.remove('is-fallback');
+    canvas.style.display = 'block';
+    const fb = wrap.querySelector('.shop-fb');
+    if (fb) fb.style.display = 'none';
+
+    let hoverTag = null;
+    shopApi = S3.createShopScene(canvas, S3.SHOP_SCENE, {
+      quality: window.innerWidth < 720 ? 'low' : 'high',
+      onFallback: fallbackShop
+    });
+    if (!shopApi) { fallbackShop(); return; }
+    window.__shopApi = shopApi;
+
+    const setHover = function (tag) {
+      hoverTag = tag;
+      if (shopApi && shopApi.setHover) shopApi.setHover(tag);
+    };
+    // 可 Tab 到的热区按钮，与画布点击共用同一批标注
+    const spots = (S3.SHOP_SCENE.annotations || []).map(function (a, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shopspot';
+      b.dataset.tag = a.tag;
+      b.textContent = String(i + 1);
+      b.title = a.title;
+      b.setAttribute('aria-label', a.title + '：' + a.text);
+      b.addEventListener('mouseenter', function () { setHover(a.tag); });
+      b.addEventListener('focus', function () { setHover(a.tag); });
+      b.addEventListener('mouseleave', function () { setHover(null); });
+      b.addEventListener('blur', function () { setHover(null); });
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (shopApi && shopApi.setSelected) shopApi.setSelected(a.tag);
+        showSceneAnnotation(a);
+      });
+      b.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          if (shopApi && shopApi.setSelected) shopApi.setSelected(a.tag);
+          showSceneAnnotation(a);
+        }
+      });
+      wrap.appendChild(b);
+      return b;
+    });
+    const placeSpots = function () {
+      if (!document.body.contains(canvas) || !shopApi) { shopSpotRaf = 0; return; }
+      spots.forEach(function (b, i) {
+        const p = shopApi.project(S3.SHOP_SCENE.annotations[i].anchor);
+        if (!p) { b.style.display = 'none'; return; }
+        b.style.display = '';
+        b.style.left = p[0].toFixed(1) + 'px';
+        b.style.top = p[1].toFixed(1) + 'px';
+      });
+      shopSpotRaf = requestAnimationFrame(placeSpots);
+    };
+    placeSpots();
+
+    canvas.addEventListener('click', function (ev) {
+      const r = canvas.getBoundingClientRect();
+      const hit = shopApi && shopApi.pick(ev.clientX - r.left, ev.clientY - r.top);
+      if (!hit) return;
+      if (shopApi.setSelected) shopApi.setSelected(hit.tag);
+      showSceneAnnotation(hit);
+    });
+    canvas.addEventListener('pointermove', function (ev) {
+      const r = canvas.getBoundingClientRect();
+      if (!shopApi) return;
+      const x = ev.clientX - r.left, y = ev.clientY - r.top;
+      shopApi.setParallax(x / r.width - 0.5, y / r.height - 0.5);
+      const hit = shopApi.pick(x, y);
+      if (hit) setHover(hit.tag);
+      else if (hoverTag) setHover(null);
+    });
+    canvas.addEventListener('pointerleave', function () {
+      if (!shopApi) return;
+      shopApi.setParallax(0, 0);
+      setHover(null);
+    });
+  }
+  window.addEventListener('shopscene:ready', function () {
+    if (shopFallbackTimer) { clearTimeout(shopFallbackTimer); shopFallbackTimer = 0; }
+    if (document.querySelector('[data-shop]')) mountShop();
+  });
+
   function artBlock(key) {
+    if (key === 'shop') {
+      if (ASSET_OK.shop) {
+        return '<div class="proart"><img class="artimg" src="' + PHOTO_SRC.shop + '" alt=""></div>';
+      }
+      return '<div class="proart shopwrap"><canvas class="shopcanvas" data-shop></canvas>' +
+        '<div class="shophint">点击筒段 / 型架 / 图纸看标注</div>' +
+        '<div class="artfallback shop-fb" style="display:none">' + (PROLOGUE_ART.shop || '') + '</div></div>';
+    }
     const svg = PROLOGUE_ART[key] || '';
     const src = PHOTO_SRC[key];
     if (!src || !ASSET_OK[key]) return '<div class="proart">' + svg + '</div>';
@@ -400,6 +549,7 @@
   ];
 
   function showPrologue(i) {
+    prologueIndex = i;
     const p = PROLOGUE[i];
     const body = p.choice
       ? `<p>${p.b || ''}</p>` + p.opts.map((o) => `<div class="choice" data-pick="${p.choice}" data-val="${o.k}"><h4>${o.h}</h4><p>${o.d}</p></div>`).join('')
@@ -412,6 +562,7 @@
       <div class="body">${body}</div>
       <footer>${p.choice ? '<span style="font-size:9.5px;color:var(--ink-40);align-self:center;margin-right:auto">选完继续</span>' : ''}
         <button class="btn" id="proNext">${i < PROLOGUE.length - 1 ? '继续' : '开始立项'}</button></footer>`);
+    if (p.art === 'shop') setTimeout(mountShop, 0);
     const next = $('#proNext');
     if (next) next.style.display = p.choice ? 'none' : '';
     if (next) next.onclick = () => {
@@ -1519,6 +1670,10 @@
   if (QA === 'preview') {
     const b = document.querySelector('[data-preview]');
     if (b) b.click();
+  }
+  if (QA === 'shop') {
+    showPrologue(1);
+    return;
   }
   if (QA === 'pc' || QA === 'review') {
     // QA：用真实规则快进到第 15 季（PC 之后），再压低成熟度，保证状态自洽
