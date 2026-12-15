@@ -1059,6 +1059,130 @@ ok('R2: no audio dependency in review summaries', (function () {
   return seg.indexOf('ensureAudio') === -1 && seg.indexOf('document.') === -1;
 })());
 
+/* ---------- 35. 听辨挑战 ---------- */
+ok('L2: exactly three challenges', m.LISTEN_CHALLENGES.length === 3 && m.LISTEN_TOTAL === 3);
+ok('L2: three different listening judgments',
+  new Set(m.LISTEN_CHALLENGES.map((q) => q.kind)).size === 3);
+ok('L2: every challenge has a unique answer key', m.LISTEN_CHALLENGES.every((q) =>
+  q.options.some((o) => o.id === q.answer)));
+ok('L2: every challenge has two segments and a why', m.LISTEN_CHALLENGES.every((q) =>
+  q.segs.a.notes.length > 0 && q.segs.b.notes.length > 0 && q.why.length > 8));
+ok('L2: playback plan is deterministic data', (function () {
+  const p1 = m.listenPlan('stable');
+  const p2 = m.listenPlan('stable');
+  return p1.length > 0 && JSON.stringify(p1) === JSON.stringify(p2);
+})());
+ok('L2: plan covers both segments', (function () {
+  const plan = m.listenPlan('repeat');
+  return new Set(plan.map((n) => n.seg)).size === 2;
+})());
+ok('L2: unknown id gives an empty plan', m.listenPlan('nope').length === 0);
+
+ok('L2: correct answer is marked right', (function () {
+  const r = m.listenAnswer('stable', 'a');
+  return r.ok === true && /稳定/.test(r.why) === false;
+})());
+ok('L2: wrong answer is marked wrong', m.listenAnswer('return', 'b').ok === false);
+ok('L2: skipping is recorded apart from right/wrong', (function () {
+  m.listenSkip('repeat');
+  const s = m.listenStats();
+  return s.skipped >= 1;
+})());
+ok('L2: stats count right and wrong', (function () {
+  const s = m.listenStats();
+  return s.total === 3 && s.right >= 1 && s.wrong >= 1;
+})());
+ok('L2: listening does not touch mastery', src.indexOf('listenAnswer') !== -1 && (function () {
+  const seg = src.slice(src.indexOf('function listenAnswer'), src.indexOf('function listenSkip'));
+  return seg.indexOf('mastery') === -1 && seg.indexOf('cleared') === -1;
+})());
+ok('L2: no autoplay on open', (function () {
+  const seg = src.slice(src.indexOf('function openListen'), src.indexOf('function listenNext'));
+  return seg.indexOf('ensureAudio') === -1 && seg.indexOf('tone(') === -1;
+})());
+ok('L2: audible gate is reused for playback', src.indexOf('function listenPlay') !== -1 &&
+  src.slice(src.indexOf('function listenPlay'), src.indexOf('function listenPlay') + 400).indexOf('ensureAudio') !== -1);
+ok('L2: visual fallback exists', src.indexOf('这台设备没能出声，下面是文字版') !== -1);
+ok('L2: challenge state is saved', src.indexOf('listen: state.listen') !== -1);
+ok('L2: legacy save without listen state is safe', src.indexOf("if (d.listen && typeof d.listen === 'object')") !== -1);
+ok('L2: entry is labelled as a challenge', src.indexOf("'听辨挑战 · 3 题'") !== -1);
+ok('L2: results stay separate from the main line', src.indexOf('听辨结果单独统计') !== -1);
+
+/* ---------- 36. 听辨：刷新恢复与可访问 ---------- */
+ok('L3: skipped question can be answered again', (function () {
+  m.listenSkip('repeat');
+  const r = m.listenAnswer('repeat', 'same');
+  return r.ok === true && m.listenState().answers.repeat.skipped !== true;
+})());
+ok('L3: listen state is serialised', src.indexOf('listen: state.listen') !== -1);
+ok('L3: listen state is restored on load', src.indexOf("state.listen = { answers: d.listen.answers || {}") !== -1);
+ok('L3: resume picks the first unanswered question', src.indexOf("if (!st.answers[LISTEN_CHALLENGES[i].id]) { idx = i; break; }") !== -1);
+ok('L3: options are real buttons', src.indexOf("actions.push({ label: o.label, cls: 'btn btn-ink'") !== -1);
+ok('L3: panel has no autoplay on resume', (function () {
+  const seg = src.slice(src.indexOf('function renderListen'), src.indexOf('function renderListen') + 1500);
+  return seg.indexOf('tone(') === -1;
+})());
+
+/* ---------- 34. 复习时间线 ---------- */
+ok('T3: empty timeline', m.reviewTimeline({ reviewHistory: [] }).length === 0);
+ok('T3: timeline marks missing time', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [{ id: 'r-c-major', mode: 'original', outcome: 'done', hints: 0 }] });
+  return rows.length === 1 && rows[0].date === '时间未记录';
+})());
+ok('T3: timeline sorts newest first', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [
+    { id: 'r-c-major', at: 1000, mode: 'original', outcome: 'done', hints: 1 },
+    { id: 'r-meter', at: 3000, mode: 'variant', outcome: 'done', hints: 0 },
+    { id: 'r-cp1', at: 2000, mode: 'original', outcome: 'skipped', hints: 2 }
+  ] });
+  return rows[0].at === 3000 && rows[1].at === 2000 && rows[2].at === 1000;
+})());
+ok('T3: missing time falls to the end', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [
+    { id: 'r-c-major', mode: 'original', outcome: 'skipped' },
+    { id: 'r-meter', at: 5000, mode: 'original', outcome: 'done', hints: 0 }
+  ] });
+  return rows[0].at === 5000 && rows[1].at === null;
+})());
+ok('T3: four outcomes are distinguished', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [
+    { id: 'r-c-major', at: 1, mode: 'original', outcome: 'done', hints: 0 },
+    { id: 'r-meter', at: 2, mode: 'variant', outcome: 'done', hints: 1 },
+    { id: 'r-cp1', at: 3, mode: 'original', outcome: 'skipped' },
+    { id: 'r-func', at: 4, mode: 'original', outcome: 'left', hints: 2 }
+  ] });
+  const labels = rows.map((r) => r.label);
+  return labels.indexOf('原题通过') !== -1 && labels.indexOf('迁移题通过') !== -1 &&
+    labels.indexOf('原题跳过') !== -1 && labels.indexOf('原题中途退出') !== -1;
+})());
+ok('T3: timeline carries room and district', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [{ id: 'r-c-major', at: 1, mode: 'original', outcome: 'done', hints: 0 }] });
+  const room = rooms.find((r) => r.id === 'r-c-major');
+  return rows[0].title === room.title && !!rows[0].district;
+})());
+ok('T3: line names hints and mastery change', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [
+    { id: 'r-c-major', at: 1, mode: 'variant', outcome: 'done', hints: 0, masteryBefore: 'proficient', masteryAfter: 'transfer' }
+  ] });
+  const line = m.reviewTimelineLine(rows[0]);
+  return /零提示/.test(line) && /熟练→迁移/.test(line);
+})());
+ok('T3: line handles missing hints and mastery', (function () {
+  const rows = m.reviewTimeline({ reviewHistory: [{ id: 'r-c-major', at: 1, mode: 'original', outcome: 'skipped' }] });
+  const line = m.reviewTimelineLine(rows[0]);
+  return /跳过/.test(line) && /掌握未记录/.test(line);
+})());
+ok('T3: timeline is capped', m.reviewTimeline({ reviewHistory: new Array(20).fill(0).map((_, i) => ({ id: 'r-c-major', at: i, mode: 'original', outcome: 'done', hints: 0 })) }, 8).length === 8);
+ok('T3: timeline is rendered in the archive', src.indexOf("tlh.textContent = '复习时间线'") !== -1);
+ok('T3: timeline empty state exists', src.indexOf('还没有复习记录。走一次复习或巡演后') !== -1);
+ok('T3: timeline does not touch the main line', (function () {
+  const seg = src.slice(src.indexOf('function reviewTimeline('), src.indexOf('function reviewTimelineLine('));
+  return seg.indexOf('cleared') === -1 && seg.indexOf('seals') === -1 && seg.indexOf('ensureAudio') === -1;
+})());
+ok('T3: outcome is not colour-only', src.indexOf('REVIEW_OUTCOME_TEXT[r.outcome]') !== -1 &&
+  src.indexOf("li.className = 'timeline-item'") !== -1 &&
+  src.indexOf("head.textContent = e.date + ' · ' + e.label") !== -1);
+
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));
