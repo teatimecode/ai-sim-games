@@ -19,7 +19,7 @@ const failures = [];
 const assert = (cond, msg) => { if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-art.js'];
+  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -436,72 +436,32 @@ const bright = shadeAt([0.25, 0.92, 0.3]);
 const dark = shadeAt([-0.5, -0.6, -0.6]);
 assert(bright - dark > 0.35, '同材质不同朝向应有明显明暗差，实际差 ' + (bright - dark).toFixed(3));
 
-/* --- 第二段第 1 步：序章四屏程序化矢量插画（A · 石印海报风） --- */
-const prologueArtPath = resolve(sceneDir, 'prologue-art.js');
-assert(existsSync(prologueArtPath), '缺少 scene/prologue-art.js');
-const prologueArtSrc = readFileSync(prologueArtPath, 'utf8');
-const prologueArtSize = Buffer.byteLength(prologueArtSrc, 'utf8');
-assert(prologueArtSize <= 25 * 1024, 'prologue-art.js 应 ≤25KB，实际 ' + prologueArtSize);
-const yardMod = await import('../scene/prologue-art.js');
-['renderYard', 'renderNotebook', 'renderBoard', 'renderRunway'].forEach((fn) =>
-  assert(typeof yardMod[fn] === 'function', 'prologue-art.js 缺少导出 ' + fn));
-assert(prologueArtSrc.indexOf('renderIso') < 0 && prologueArtSrc.indexOf('isometric') < 0, 'B 变体（iso）代码应已删除');
-const artTexts = {
-  yard: yardMod.renderYard(),
-  notebook: yardMod.renderNotebook(),
-  board: yardMod.renderBoard(),
-  runway: yardMod.renderRunway()
-};
-const artFns = { yard: 'renderYard', notebook: 'renderNotebook', board: 'renderBoard', runway: 'renderRunway' };
-Object.keys(artTexts).forEach((k) => {
-  const svg = artTexts[k];
-  assert(typeof svg === 'string' && svg.indexOf('<svg') === 0, k + ' 应返回 SVG');
-  assert(yardMod[artFns[k]]() === svg, k + ' 输出应确定（固定种子）');
-  assert(svg.indexOf('viewBox="0 0 1000 372"') >= 0 && svg.indexOf('preserveAspectRatio="xMidYMid meet"') >= 0, k + ' 应有自适应 viewBox');
-  assert(svg.indexOf('width:100%;height:100%') >= 0, k + ' 应随容器自适应尺寸');
-  assert(!/<text|<tspan/i.test(svg), k + ' 不应包含文字元素');
-  assert(!/<image|data:image|<foreignObject|<script/i.test(svg), k + ' 不应包含位图/脚本');
-  assert(!/https?:\/\//i.test(svg), k + ' 不应包含外链');
-  assert(!/#[0-9a-f]{3,8}\b/i.test(svg) && !/\brgba?\(/i.test(svg) && !/\bhsla?\(/i.test(svg), k + ' 颜色只能引用 CSS 变量');
-  assert(!/url\((?!#)/i.test(svg), k + ' 不应引用外部资源');
-  assert(!/[\u{1F300}-\u{1FAFF}]/u.test(svg), k + ' 不应包含 emoji');
+/* --- 界面主题：变量归并 + paper / industrial --- */
+const reqTokens = ['bg', 'panel', 'panel2', 'line', 'ink', 'ink-2', 'accent', 'warn', 'ok'];
+const rootBlock = (cssSrc3.match(/:root\{[^}]*\}/) || [''])[0];
+const indBlock = (cssSrc3.match(/html\[data-theme="industrial"\]\{[^}]*\}/) || [''])[0];
+assert(rootBlock.length > 0, 'game.css 缺少 :root paper 主题变量块');
+assert(indBlock.length > 0, 'game.css 缺少 html[data-theme="industrial"] 主题块');
+reqTokens.forEach((t) => {
+  assert(new RegExp('--' + t + '\\s*:').test(rootBlock), 'paper 主题缺少变量 --' + t);
+  assert(new RegExp('--' + t + '\\s*:').test(indBlock), 'industrial 主题缺少变量 --' + t);
 });
-assert(artTexts.yard !== artTexts.notebook && artTexts.notebook !== artTexts.board && artTexts.board !== artTexts.runway, '四屏画面应各不相同');
-assert(!/#[0-9a-f]{3,8}\b/i.test(prologueArtSrc) && !/\brgba?\(/i.test(prologueArtSrc) && !/\bhsla?\(/i.test(prologueArtSrc),
-  'prologue-art.js 不得写字面色值，颜色只能引用 CSS 变量');
-assert(!/https?:\/\//i.test(prologueArtSrc) && !/cdn/i.test(prologueArtSrc), 'prologue-art.js 不得含外链或 CDN');
-assert(!/Math\.random/.test(prologueArtSrc), '插画应使用固定种子而不是 Math.random');
-assert(!/linearGradient|radialGradient|filter\s*=/i.test(prologueArtSrc), '插画不得使用渐变或滤镜');
-assert(!/requestAnimationFrame|setInterval|setTimeout|@keyframes|animation\s*:/i.test(prologueArtSrc), '插画模块不应包含动效（reduced-motion 下静止）');
-assert(prologueArtSrc.indexOf('vector-effect:non-scaling-stroke') >= 0, '线稿描边应为非缩放 1px');
-const cssVarNames = new Set(Array.from(cssSrc3.matchAll(/--([a-z0-9-]+)\s*:/gi)).map((m) => m[1]));
-const artVars = new Set();
-Object.keys(artTexts).forEach((k) => {
-  const vars = Array.from(new Set(Array.from(artTexts[k].matchAll(/var\(--([a-z0-9-]+)\)/gi)).map((m) => m[1])));
-  ['panel2', 'ink', 'amber'].forEach((v) => assert(vars.indexOf(v) >= 0, k + ' 缺少颜色变量 --' + v));
-  vars.forEach((v) => {
-    assert(cssVarNames.has(v), k + ' 使用了 game.css 中不存在的变量 --' + v);
-    artVars.add(v);
-  });
+[['bg', '#D8D2C4'], ['panel', '#F8F5EC'], ['panel2', '#FBF8F0'], ['ink', '#16222B'], ['accent', '#B0701C'], ['warn', '#A5392A'], ['ok', '#1E6F78']].forEach(([k, v]) => {
+  assert(new RegExp('--' + k + '\\s*:\\s*' + v.replace('#', '#')).test(rootBlock), 'paper 主题 --' + k + ' 应保持 ' + v);
 });
-assert(artVars.size === 3 && artVars.has('panel2') && artVars.has('ink') && artVars.has('amber'),
-  '四屏插画应只用 --panel2/--ink/--amber 三个变量，实际 ' + Array.from(artVars).join(','));
-const artEls = {
-  yard: ['sky-halftone', 'sun', 'far-skyline', 'taxiway', 'ground-divider', 'apron', 'factory', 'hangar-door', 'tower', 'turboprop', 'ground-equipment', 'flagpole'],
-  notebook: ['desk', 'drawer', 'notebook', 'pencil', 'lamp', 'loose-sheet'],
-  board: ['ceiling-lights', 'screen', 'table', 'people'],
-  runway: ['sky-halftone', 'runway', 'runway-lights', 'aircraft', 'shadow', 'tower']
-};
-Object.keys(artEls).forEach((k) => artEls[k].forEach((el) =>
-  assert(artTexts[k].indexOf('data-el="' + el + '"') >= 0, k + ' 缺少元素 ' + el)));
-assert(artTexts.yard.indexOf('data-el="turboprop"') >= 0 && artTexts.yard.indexOf('data-el="hangar-door"') >= 0, '厂区应含机库门与门前老涡桨');
-assert(uiSrc3.indexOf('PRO_VECTOR') >= 0 && uiSrc3.indexOf('renderYard') >= 0 && uiSrc3.indexOf('renderNotebook') >= 0 &&
-  uiSrc3.indexOf('renderBoard') >= 0 && uiSrc3.indexOf('renderRunway') >= 0 && uiSrc3.indexOf('data-pro-art') >= 0,
-  'ui.js 应接入四个序章矢量渲染函数');
-assert(uiSrc3.indexOf('ASSET_OK[key]') >= 0 && uiSrc3.indexOf('vector || line') >= 0,
-  'ui.js 应保留照片优先与线稿兜底');
-assert(uiSrc3.indexOf('pl=(litho|iso)') < 0, 'iso 切换参数应已移除');
-assert(idxHtml3.indexOf('scene/prologue-art.js') >= 0 && idxHtml3.indexOf('prologueart:ready') >= 0, 'index 应加载 prologue-art.js 模块');
+assert(/--line\s*:\s*rgba\(22,34,43,\.18\)/.test(rootBlock), 'paper 主题 --line 应保持 rgba(22,34,43,.18)');
+assert(/--bg\s*:\s*#0B0F13/i.test(indBlock) && /--ink\s*:\s*#E6F1F5/i.test(indBlock) && /--accent\s*:\s*#53D7F0/i.test(indBlock),
+  'industrial 主题应为深石墨底/冷白字/青蓝高光');
+const cssNoThemes = cssSrc3.replace(/(^|\n)\s*(:root|html\[data-theme="industrial"\])\{[^}]*\}/g, '');
+const rawColorLeft = cssNoThemes.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g) || [];
+assert(rawColorLeft.length === 0, 'game.css 主题块外仍有字面色值：' + [...new Set(rawColorLeft)].join(','));
+assert(idxHtml3.indexOf('theme=industrial') >= 0 && idxHtml3.indexOf("setAttribute('data-theme'") >= 0, 'index 应支持 ?theme=industrial 切换');
+assert(!/<html[^>]*data-theme=/.test(idxHtml3), 'index 默认应保持 paper，不预置 data-theme');
+assert(!existsSync(resolve(sceneDir, 'prologue-art.js')), '平面插画 prologue-art.js 应已删除');
+assert(idxHtml3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('renderYard') < 0, '不应残留平面插画引用');
+assert(!/stroke="#16222B"/i.test(idxHtml3), '产线飞机图标应使用 currentColor 跟随主题');
+assert(uiSrc3.indexOf('var(--avatar-bg)') >= 0 && uiSrc3.indexOf('sil dim') >= 0, '首屏头像与产线剪影应走 CSS 变量');
+assert(cssSrc3.indexOf('.sil{fill:var(--silhouette)}') >= 0, '缺少产线剪影主题变量样式');
 
 /* --- Phase 3：canvas 像素审计（qa/scene-audit.mjs 生成） --- */
 const auditPath = resolve(ROOT, 'qa/scene-audit.json');

@@ -26,11 +26,11 @@
   const AVATAR_SRC = 'assets/assistant.jpg';
   function avatarSvg() {
     return '<svg viewBox="0 0 96 96" width="100%" height="100%">' +
-      '<rect width="96" height="96" fill="#EFE9DB"/>' +
-      '<circle cx="48" cy="38" r="17" fill="#DCD3BF" stroke="#16222B" stroke-width="1.3"/>' +
-      '<path d="M31 35 q6 -14 17 -14 q11 0 17 14" fill="none" stroke="#16222B" stroke-width="1.3"/>' +
-      '<path d="M20 96 q4 -26 28 -26 q24 0 28 26 Z" fill="#D8CEB8" stroke="#16222B" stroke-width="1.3"/>' +
-      '<rect x="40" y="58" width="16" height="5" fill="#B0701C" opacity=".75"/>' +
+      '<rect width="96" height="96" style="fill:var(--avatar-bg)"/>' +
+      '<circle cx="48" cy="38" r="17" style="fill:var(--avatar-head);stroke:var(--ink)" stroke-width="1.3"/>' +
+      '<path d="M31 35 q6 -14 17 -14 q11 0 17 14" fill="none" style="stroke:var(--ink)" stroke-width="1.3"/>' +
+      '<path d="M20 96 q4 -26 28 -26 q24 0 28 26 Z" style="fill:var(--avatar-body);stroke:var(--ink)" stroke-width="1.3"/>' +
+      '<rect x="40" y="58" width="16" height="5" style="fill:var(--accent)" opacity=".75"/>' +
       '</svg>';
   }
   function assistCard() {
@@ -355,11 +355,7 @@
     if (shopFallbackTimer) { clearTimeout(shopFallbackTimer); shopFallbackTimer = 0; }
     if (document.querySelector('[data-shop]')) mountShop();
   });
-  window.addEventListener('prologueart:ready', function () {
-    if (document.querySelector('[data-pro-art]')) showPrologue(prologueIndex);
-  });
 
-  const PRO_VECTOR = { yard: 'renderYard', desk: 'renderNotebook', board: 'renderBoard', runway: 'renderRunway' };
   function artBlock(key) {
     if (key === 'shop') {
       if (ASSET_OK.shop) {
@@ -368,18 +364,6 @@
       return '<div class="proart shopwrap"><canvas class="shopcanvas" data-shop></canvas>' +
         '<div class="shophint">点击筒段 / 型架 / 图纸看标注</div>' +
         '<div class="artfallback shop-fb" style="display:none">' + (PROLOGUE_ART.shop || '') + '</div></div>';
-    }
-    const vecFn = PRO_VECTOR[key];
-    if (vecFn) {
-      const P = window.PrologueArt;
-      const vector = P && typeof P[vecFn] === 'function' ? P[vecFn]() : '';
-      const line = PROLOGUE_ART[key] || '';
-      const src = PHOTO_SRC[key];
-      if (src && ASSET_OK[key]) {
-        return '<div class="proart"><img class="artimg" src="' + src + '" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">' +
-          '<div class="artfallback">' + (vector || line) + '</div></div>';
-      }
-      return '<div class="proart" data-pro-art="' + key + '">' + (vector || line) + '</div>';
     }
     const svg = PROLOGUE_ART[key] || '';
     const src = PHOTO_SRC[key];
@@ -703,7 +687,7 @@
         <svg viewBox="-92 -96 184 192">
           <g clip-path="url(#fusclip)">
             <rect x="-13" y="-85" width="26" height="${fillH.toFixed(1)}"
-              fill="${isSt ? 'rgba(165,57,42,.55)' : ratio > .9 ? '#26333D' : 'rgba(38,51,61,.55)'}"/>
+              class="${isSt ? 'sil stop' : ratio > .9 ? 'sil' : 'sil dim'}"/>
           </g>
           <use href="#planeout"/>
         </svg>
