@@ -220,7 +220,6 @@
     board: 'assets/prologue-board.jpg',
     runway: 'assets/prologue-runway.jpg'
   };
-  const YARD_KIND = (/[?&]pl=(litho|iso)(?:&|$)/.exec(location.search) || [])[1] || 'litho';
   let shopApi = null;
   let prologueIndex = 0;
   let sceneNoteOpen = false;
@@ -357,15 +356,11 @@
     if (document.querySelector('[data-shop]')) mountShop();
   });
   window.addEventListener('prologueart:ready', function () {
-    if (document.querySelector('[data-yard-art]')) showPrologue(prologueIndex);
+    if (document.querySelector('[data-pro-art]')) showPrologue(prologueIndex);
   });
 
+  const PRO_VECTOR = { yard: 'renderYard', desk: 'renderNotebook', board: 'renderBoard', runway: 'renderRunway' };
   function artBlock(key) {
-    if (key === 'yard') {
-      const Y = window.PrologueArt;
-      const svgYard = Y && typeof Y.renderYard === 'function' ? Y.renderYard(YARD_KIND) : '';
-      return '<div class="proart" data-yard-art="' + YARD_KIND + '">' + svgYard + '</div>';
-    }
     if (key === 'shop') {
       if (ASSET_OK.shop) {
         return '<div class="proart"><img class="artimg" src="' + PHOTO_SRC.shop + '" alt=""></div>';
@@ -373,6 +368,18 @@
       return '<div class="proart shopwrap"><canvas class="shopcanvas" data-shop></canvas>' +
         '<div class="shophint">点击筒段 / 型架 / 图纸看标注</div>' +
         '<div class="artfallback shop-fb" style="display:none">' + (PROLOGUE_ART.shop || '') + '</div></div>';
+    }
+    const vecFn = PRO_VECTOR[key];
+    if (vecFn) {
+      const P = window.PrologueArt;
+      const vector = P && typeof P[vecFn] === 'function' ? P[vecFn]() : '';
+      const line = PROLOGUE_ART[key] || '';
+      const src = PHOTO_SRC[key];
+      if (src && ASSET_OK[key]) {
+        return '<div class="proart"><img class="artimg" src="' + src + '" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">' +
+          '<div class="artfallback">' + (vector || line) + '</div></div>';
+      }
+      return '<div class="proart" data-pro-art="' + key + '">' + (vector || line) + '</div>';
     }
     const svg = PROLOGUE_ART[key] || '';
     const src = PHOTO_SRC[key];
