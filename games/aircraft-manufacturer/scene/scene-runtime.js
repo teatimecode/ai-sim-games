@@ -375,7 +375,15 @@ export function createShopScene(canvas, scene, opts) {
     const c = scene.camera;
     const ox = reduced ? 0 : px * c.parallax * 8;
     const oy = reduced ? 0 : py * c.parallax * 6;
-    return [c.pos[0] + ox, c.pos[1] + oy, c.pos[2] - oy * 0.8];
+    let x = c.pos[0], y = c.pos[1], z = c.pos[2];
+    // 竖屏（如 390×844）后撤 1.35 倍并略抬高，保证整机入画；横屏不变
+    if (window.innerHeight > window.innerWidth) {
+      const k = 1.35;
+      x = c.target[0] + (x - c.target[0]) * k;
+      y = c.target[1] + (y - c.target[1]) * k + 0.9;
+      z = c.target[2] + (z - c.target[2]) * k;
+    }
+    return [x + ox, y + oy, z - oy * 0.8];
   }
   function computeView(time) {
     const aspect = canvas.width / canvas.height;

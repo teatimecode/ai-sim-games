@@ -27,7 +27,14 @@ const TYPES = {
 function buildHash() {
   const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js'];
   const h = createHash('sha256');
-  for (const f of files) h.update(readFileSync(resolve(ROOT, f)));
+  for (const f of files) {
+    if (f === 'index.html') {
+      const html = readFileSync(resolve(ROOT, f), 'utf8').replace(/\?v=[0-9A-Za-z_-]+/g, '?v=__V__');
+      h.update(Buffer.from(html, 'utf8'));
+    } else {
+      h.update(readFileSync(resolve(ROOT, f)));
+    }
+  }
   return h.digest('hex').slice(0, 16);
 }
 
