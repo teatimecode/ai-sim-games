@@ -164,13 +164,17 @@
   function hideTip() { document.querySelector('.tip').classList.remove('on'); }
 
   function openModal(html, wide) {
+    unmountShot();
+    unmountShop();
     const mask = $('#mask');
     mask.innerHTML = '<div class="modal' + (wide ? ' wide' : '') + '">' + html + '</div>';
     mask.classList.remove('hidden');
     mask.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', function (ev) { ev.stopPropagation(); closeModal(); }));
+    if (mask.querySelector('[data-shot]')) setTimeout(mountShot, 0);
   }
   function closeModal() {
     unmountShop();
+    unmountShot();
     $('#mask').classList.add('hidden'); $('#mask').innerHTML = '';
     if (sceneNoteOpen) {
       sceneNoteOpen = false;
@@ -220,6 +224,9 @@
     board: 'assets/prologue-board.jpg',
     runway: 'assets/prologue-runway.jpg'
   };
+  const SHOT_KIND = { yard: 'yard', desk: 'notebook', board: 'board', runway: 'runway' };
+  let shotApi = null;
+  let shotFallbackTimer = 0;
   let shopApi = null;
   let prologueIndex = 0;
   let sceneNoteOpen = false;
@@ -233,6 +240,46 @@
       try { shopApi.dispose(); } catch (e) { /* ignore */ }
       shopApi = null;
     }
+  }
+  function unmountShot() {
+    if (shotFallbackTimer) { clearTimeout(shotFallbackTimer); shotFallbackTimer = 0; }
+    if (shotApi) { try { shotApi.dispose(); } catch (e) { /* ignore */ } shotApi = null; }
+  }
+  function fallbackShot(wrap, canvas, fb) {
+    if (wrap) wrap.classList.add('is-fallback');
+    if (canvas) canvas.style.display = 'none';
+    if (fb) fb.style.display = 'block';
+  }
+  function shotHtml(kind, key) {
+    return '<div class="proart shotwrap" data-shot="' + kind + '">' +
+      '<canvas class="shotcanvas" data-shot-canvas></canvas>' +
+      '<div class="artfallback shot-fb" style="display:none">' + (PROLOGUE_ART[key] || '') + '</div></div>';
+  }
+  function mountShot() {
+    const wrap = document.querySelector('[data-shot]');
+    if (!wrap) return;
+    const canvas = wrap.querySelector('canvas');
+    const fb = wrap.querySelector('.shot-fb');
+    const kind = wrap.getAttribute('data-shot');
+    const PS = window.PrologueShots;
+    if (!PS || typeof PS.renderShot !== 'function') {
+      if (!shotFallbackTimer) {
+        shotFallbackTimer = setTimeout(function () {
+          shotFallbackTimer = 0;
+          if (!window.PrologueShots) fallbackShot(wrap, canvas, fb);
+        }, 2500);
+      }
+      return;
+    }
+    if (shotFallbackTimer) { clearTimeout(shotFallbackTimer); shotFallbackTimer = 0; }
+    if (PS.hasWebGL && !PS.hasWebGL()) { fallbackShot(wrap, canvas, fb); return; }
+    unmountShot();
+    const api = PS.renderShot(canvas, kind);
+    if (!api) { fallbackShot(wrap, canvas, fb); return; }
+    shotApi = api;
+    wrap.classList.remove('is-fallback');
+    canvas.style.display = 'block';
+    if (fb) fb.style.display = 'none';
   }
   function fallbackShop() {
     const wrap = document.querySelector('.shopwrap');
@@ -355,8 +402,37 @@
     if (shopFallbackTimer) { clearTimeout(shopFallbackTimer); shopFallbackTimer = 0; }
     if (document.querySelector('[data-shop]')) mountShop();
   });
+  window.addEventListener('prologueshots:ready', function () {
+    if (document.querySelector('[data-shot]')) mountShot();
+  });
+  document.addEventListener('error', function (ev) {
+    const img = ev.target;
+    if (!img || !img.classList || !img.classList.contains('artimg')) return;
+    const host = img.closest ? img.closest('[data-photo-shot]') : null;
+    if (!host) return;
+    const kind = host.getAttribute('data-photo-shot');
+    const key = host.getAttribute('data-shot-key') || kind;
+    host.removeAttribute('data-photo-shot');
+    host.removeAttribute('data-shot-key');
+    host.className = 'proart shotwrap';
+    host.setAttribute('data-shot', kind);
+    host.innerHTML = '<canvas class="shotcanvas" data-shot-canvas></canvas>' +
+      '<div class="artfallback shot-fb" style="display:none">' + (PROLOGUE_ART[key] || '') + '</div>';
+    setTimeout(mountShot, 0);
+  }, true);
 
   function artBlock(key) {
+    const shotKey = SHOT_KIND[key];
+    if (shotKey) {
+      const src = PHOTO_SRC[key];
+      const line = PROLOGUE_ART[key] || '';
+      if (src && ASSET_OK[key]) {
+        return '<div class="proart" data-photo-shot="' + shotKey + '" data-shot-key="' + key + '">' +
+          '<img class="artimg" src="' + src + '" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">' +
+          '<div class="artfallback">' + line + '</div></div>';
+      }
+      return shotHtml(shotKey, key);
+    }
     if (key === 'shop') {
       if (ASSET_OK.shop) {
         return '<div class="proart"><img class="artimg" src="' + PHOTO_SRC.shop + '" alt=""></div>';

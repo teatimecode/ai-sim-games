@@ -609,3 +609,11 @@ html[data-theme="industrial"] .tbl tr:nth-child(even){background:var(--ink-025)}
 html[data-theme="industrial"] .tbl tr:hover{background:var(--accent-06)}
 html[data-theme="industrial"] .grow.now{background:var(--accent-07)}
 html[data-theme="industrial"] .revrow{border-bottom-color:var(--line)}
+
+/* 序章 3D 静帧 */
+.shotwrap{position:relative;background:var(--scene-bg);overflow:hidden}
+.shotwrap::after{display:none}
+.shotcanvas{display:block;width:100%;height:100%;pointer-events:none}
+.shotwrap.is-fallback .shotcanvas{display:none}
+.shotwrap.is-fallback .shot-fb{display:block}
+.shot-fb{position:absolute;inset:0;padding:0 2px;display:none}

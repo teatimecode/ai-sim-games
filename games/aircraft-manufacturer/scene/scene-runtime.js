@@ -701,11 +701,17 @@ export function createShopScene(canvas, scene, opts) {
 
   try {
     resize();
-    window.addEventListener('resize', resize);
     t0 = performance.now();
     lastNow = t0;
     computeView(0);
-    raf = requestAnimationFrame(draw);
+    if (o.still) {
+      // 单帧静帧：只渲染一次，不启动 rAF，不监听指针
+      renderFrame(t0);
+      running = false;
+    } else {
+      window.addEventListener('resize', resize);
+      raf = requestAnimationFrame(draw);
+    }
   } catch (e) {
     onFallback('render');
     return null;

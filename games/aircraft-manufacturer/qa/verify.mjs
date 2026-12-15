@@ -19,7 +19,7 @@ const failures = [];
 const assert = (cond, msg) => { if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js'];
+  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -259,7 +259,7 @@ assert(reinit.maturity === E.CONFIG.maturityStart && reinit.feedback.length === 
 
 /* --- Phase 3：程序化 WebGL 车间场景 --- */
 const sceneDir = resolve(ROOT, 'scene');
-['geometry.js', 'shop-scene.js', 'scene-runtime.js'].forEach((f) => assert(existsSync(resolve(sceneDir, f)), '缺少 scene/' + f));
+['geometry.js', 'shop-scene.js', 'scene-runtime.js', 'prologue-shots.js'].forEach((f) => assert(existsSync(resolve(sceneDir, f)), '缺少 scene/' + f));
 const shopMod = await import('../scene/shop-scene.js');
 const rtMod = await import('../scene/scene-runtime.js');
 const geoMod = await import('../scene/geometry.js');
@@ -462,6 +462,43 @@ assert(idxHtml3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('prologue-art') < 
 assert(!/stroke="#16222B"/i.test(idxHtml3), '产线飞机图标应使用 currentColor 跟随主题');
 assert(uiSrc3.indexOf('var(--avatar-bg)') >= 0 && uiSrc3.indexOf('sil dim') >= 0, '首屏头像与产线剪影应走 CSS 变量');
 assert(cssSrc3.indexOf('.sil{fill:var(--silhouette)}') >= 0, '缺少产线剪影主题变量样式');
+
+/* --- 序章四屏 3D 静帧（scene/prologue-shots.js） --- */
+const shotsPath = resolve(sceneDir, 'prologue-shots.js');
+assert(existsSync(shotsPath), '缺少 scene/prologue-shots.js');
+const shotsSrc = readFileSync(shotsPath, 'utf8');
+const shotsMod = await import('../scene/prologue-shots.js');
+assert(typeof shotsMod.renderShot === 'function', 'prologue-shots.js 应导出 renderShot');
+['yard', 'notebook', 'board', 'runway'].forEach((k) => {
+  assert(Array.isArray(shotsMod.SHOT_KINDS) && shotsMod.SHOT_KINDS.indexOf(k) >= 0, 'renderShot 缺少分支 ' + k);
+  assert(shotsSrc.indexOf("'" + k + "'") >= 0, '静帧源码缺少 kind ' + k);
+});
+['buildYard', 'buildNotebook', 'buildBoard', 'buildRunway', 'addTurboprop', 'addAircraft'].forEach((fn) =>
+  assert(shotsSrc.indexOf('function ' + fn) >= 0, '静帧源码缺少 ' + fn));
+assert(shotsMod.THEME_VARS && ['bg', 'panel2', 'ink', 'accent', 'warn'].every((k) => Array.isArray(shotsMod.THEME_VARS[k])),
+  'THEME_VARS 变量名映射表应包含 bg/panel2/ink/accent/warn');
+['--bg', '--panel2', '--ink', '--accent', '--warn', '--amber'].forEach((v) =>
+  assert(shotsSrc.indexOf(v) >= 0, '变量映射表应包含 ' + v));
+assert(shotsSrc.indexOf('getComputedStyle') >= 0, '静帧颜色应从 getComputedStyle 读取 CSS 变量');
+assert(!/https?:\/\//i.test(shotsSrc) && !/cdn/i.test(shotsSrc), '静帧模块不得含外链或 CDN');
+assert(!/<img|new Image|\.png|\.jpg|\.jpeg|\.webp|\.obj|\.gltf|TextureLoader|fetch\(/i.test(shotsSrc),
+  '静帧模块不得引用位图/外部模型/贴图');
+assert(!/requestAnimationFrame|setInterval|setTimeout/i.test(shotsSrc), '静帧模块不得启动 rAF/定时器');
+assert(shotsSrc.indexOf('still: true') >= 0, 'renderShot 应使用 still 单帧模式');
+assert(sceneSrc.indexOf('if (o.still)') >= 0 && sceneSrc.indexOf('renderFrame(t0)') >= 0 && sceneSrc.indexOf('running = false') >= 0,
+  'scene-runtime 应支持只渲染一帧并停止');
+const walkScene = (dir) => readdirSync(dir).reduce((n, f) => {
+  const fp = resolve(dir, f);
+  const st = statSync(fp);
+  return n + (st.isDirectory() ? walkScene(fp) : st.size);
+}, 0);
+const sceneBytes = walkScene(sceneDir);
+assert(sceneBytes <= 120 * 1024, 'scene/ 目录总量应 ≤120KB，实际 ' + sceneBytes);
+assert(idxHtml3.indexOf('scene/prologue-shots.js') >= 0 && idxHtml3.indexOf('prologueshots:ready') >= 0, 'index 应加载 prologue-shots.js 模块');
+assert(uiSrc3.indexOf('PrologueShots') >= 0 && uiSrc3.indexOf('renderShot') >= 0 && uiSrc3.indexOf('data-shot') >= 0 &&
+  uiSrc3.indexOf('shotwrap') >= 0 && uiSrc3.indexOf('SHOT_KIND') >= 0, 'ui.js 应接入序章 3D 静帧');
+assert(uiSrc3.indexOf('data-photo-shot') >= 0 && uiSrc3.indexOf('shot-fb') >= 0, '静帧应保留 照片→3D静帧→线稿 三层回退');
+assert(!/pl=\(litho\|iso\)/.test(uiSrc3), '?pl= 切换参数应已移除');
 
 /* --- Phase 3：canvas 像素审计（qa/scene-audit.mjs 生成） --- */
 const auditPath = resolve(ROOT, 'qa/scene-audit.json');
