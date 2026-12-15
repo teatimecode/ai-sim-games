@@ -473,7 +473,7 @@ assert(typeof shotsMod.renderShot === 'function', 'prologue-shots.js 应导出 r
   assert(Array.isArray(shotsMod.SHOT_KINDS) && shotsMod.SHOT_KINDS.indexOf(k) >= 0, 'renderShot 缺少分支 ' + k);
   assert(shotsSrc.indexOf("'" + k + "'") >= 0, '静帧源码缺少 kind ' + k);
 });
-['buildYard', 'buildNotebook', 'buildBoard', 'buildRunway', 'addTurboprop', 'addAircraft'].forEach((fn) =>
+['buildYard', 'buildNotebook', 'buildBoard', 'buildRunway', 'buildAirframe', 'addPerson'].forEach((fn) =>
   assert(shotsSrc.indexOf('function ' + fn) >= 0, '静帧源码缺少 ' + fn));
 assert(shotsMod.THEME_VARS && ['bg', 'panel2', 'ink', 'accent', 'warn'].every((k) => Array.isArray(shotsMod.THEME_VARS[k])),
   'THEME_VARS 变量名映射表应包含 bg/panel2/ink/accent/warn');
@@ -485,6 +485,9 @@ assert(!/<img|new Image|\.png|\.jpg|\.jpeg|\.webp|\.obj|\.gltf|TextureLoader|fet
   '静帧模块不得引用位图/外部模型/贴图');
 assert(!/requestAnimationFrame|setInterval|setTimeout/i.test(shotsSrc), '静帧模块不得启动 rAF/定时器');
 assert(shotsSrc.indexOf('still: true') >= 0, 'renderShot 应使用 still 单帧模式');
+assert(shotsSrc.indexOf('function addAircraft') < 0 && shotsSrc.indexOf('function addTurboprop') < 0, '自建低模飞机应已删除');
+assert(shotsSrc.indexOf("from './shop-scene.js'") >= 0 && shotsSrc.indexOf('AIRFRAME_TAG') >= 0 && shotsSrc.indexOf('MATERIALS') >= 0, '机体应从 SHOP_SCENE 按 tag 抽取并沿用 MATERIALS');
+assert(shotsSrc.indexOf('shopPerson') >= 0, '会议室应复用 shop-scene 的 person()');
 assert(sceneSrc.indexOf('if (o.still)') >= 0 && sceneSrc.indexOf('renderFrame(t0)') >= 0 && sceneSrc.indexOf('running = false') >= 0,
   'scene-runtime 应支持只渲染一帧并停止');
 const walkScene = (dir) => readdirSync(dir).reduce((n, f) => {

@@ -233,11 +233,28 @@ export function partTriangles(part) {
 
 export function emitPart(out, off, part, materials) {
   const mat = materialOf(part, materials);
-  if (part.kind === 'beam') return beamGeom(out, off, part, mat);
-  if (part.kind === 'cyl') return cylGeom(out, off, part, mat);
-  if (part.kind === 'loft') return loftGeom(out, off, part, mat);
-  if (part.kind === 'slab') return slabGeom(out, off, part, mat);
-  return boxGeom(out, off, part, mat);
+  const start = off;
+  if (part.kind === 'beam') off = beamGeom(out, off, part, mat);
+  else if (part.kind === 'cyl') off = cylGeom(out, off, part, mat);
+  else if (part.kind === 'loft') off = loftGeom(out, off, part, mat);
+  else if (part.kind === 'slab') off = slabGeom(out, off, part, mat);
+  else off = boxGeom(out, off, part, mat);
+  if (part.xf) {
+    const xf = part.xf, s = xf.scale != null ? xf.scale : 1;
+    const t = xf.pos || [0, 0, 0];
+    for (let i = start; i < off; i += FLOATS) {
+      const p = rotatePoint([out[i], out[i + 1], out[i + 2]], [0, 0, 0], xf.rot);
+      out[i] = p[0] * s + t[0];
+      out[i + 1] = p[1] * s + t[1];
+      out[i + 2] = p[2] * s + t[2];
+      if (xf.rot) {
+        const n = rotatePoint([out[i + 3], out[i + 4], out[i + 5]], [0, 0, 0], xf.rot);
+        const l = Math.hypot(n[0], n[1], n[2]) || 1;
+        out[i + 3] = n[0] / l; out[i + 4] = n[1] / l; out[i + 5] = n[2] / l;
+      }
+    }
+  }
+  return off;
 }
 
 export function partFloats(part) { return partTriangles(part) * 3 * FLOATS; }

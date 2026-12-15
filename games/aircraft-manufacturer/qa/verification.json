@@ -21,11 +21,11 @@
     "restart": "PASS"
   },
   "sceneAudit": {
-    "buildHash": "4ae493858a4c6489",
+    "buildHash": "5211c18983e11511",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4137388729830542,
-      "nearBlackRatio": 0.0077906961363967036,
+      "meanBrightness": 0.4137634610829657,
+      "nearBlackRatio": 0.00806184939751068,
       "probes": {
         "fuselageTop": {
           "lum": 0.7755456102440975,
