@@ -85,10 +85,13 @@ verification:
 
 ## Phase 3 场景依赖说明（重要）
 
-`scene/shop-scene.js` 与 `scene/scene-runtime.js` 构成序章车间场景。**它不是 Three.js**。
+`scene/geometry.js`、`scene/shop-scene.js` 与 `scene/scene-runtime.js` 构成序章总装车间场景。**它不是 Three.js**，是零依赖的程序化 WebGL 原型。
 
-- 本机离线、镜像内不存在 `three.module.js`（全盘检索无结果，也无网络），无法 vendored 一个可审计的 Three.js 运行时。
-- 因此实现了一个约 260 行的最小 WebGL 运行器：盒子/棱柱几何、平行光+环境光+雾、接触阴影、屏幕空间拾取、指针视差、`prefers-reduced-motion` 降级、`dispose()`。
-- 接口按 Three.js 语义收，替换点只有一处：把 `createShopScene(canvas, scene, opts)` 换成 Three.js 实现，`shop-scene.js` 的纯数据描述可原样复用。
-- 体积：`shop-scene.js` 约 6.4 KB，`scene-runtime.js` 约 8.9 KB，无第三方依赖、无许可证负担、无纹理与模型文件。
-- 首屏风险：场景只在序章第 2 屏挂载，离开即 `dispose()`；低性能设备按 `window.innerWidth < 720` 降采样并关闭抗锯齿。
+- 本机离线、镜像内不存在 `three.module.js`，无法 vendored 一个可审计的 Three.js 运行时；因此保留自研最小渲染器，不引入任何第三方依赖、纹理或模型文件。
+- `geometry.js`：纯函数几何生成器（box/beam/cyl/loft/slab），输出 12 float 顶点；无 DOM / WebGL / 引擎依赖，`sceneStats()` 供 QA 静态统计。
+- `shop-scene.js`：场景数据。多段放样机身（雷达罩→前段→等直段→尾锥）、翼身整流罩、后掠上反机翼与翼梢小翼、垂尾平尾、发动机短舱与深色进气口、起落架、细杆桁架型架、行车、工具车、工作台图纸、AGV、人员；20 组材质（颜色 + 高光强度/范围 + 自发光）；三点光（主光/补光/轮廓光）+ 半球环境光 + 纵深雾；天窗光柱、地面光斑/反光条、接触阴影；`parts` 共 300+ 件、约 5.7k 三角面。
+- `scene-runtime.js`：着色器按面法线做漫反射 + Blinn-Phong 高光 + 半球环境光 + 轮廓光 + 雾；半透明通道绘制光柱/光斑/阴影；点精灵粒子（尘埃、焊接火花加色、蒸汽）；动态件（行车桥架、小车、缆绳、工具车、AGV、警示灯呼吸）；悬停/点击高亮与屏幕空间拾取；`prefers-reduced-motion` 下全部静止并关闭粒子；`dispose()` 释放上下文。
+- 序章三层：本地真实照片（`assets/prologue-shop.jpg`，当前缺失）→ WebGL 场景 → 线稿 fallback；WebGL 不可用、模块超时或渲染异常时回退线稿，不白屏。
+- 交互：3 个标注热区（筒段/型架/图纸）支持点击、鼠标悬停高亮，并提供可 Tab 聚焦的按钮与 Enter 触发；场景模块不读写 engine state。
+- 体积：`geometry.js` 约 9.5 KB、`shop-scene.js` 约 22.7 KB、`scene-runtime.js` 约 27.5 KB，合计约 60 KB；无第三方依赖、无许可证负担、无纹理与模型文件。
+- 首屏风险：场景只在序章第 2 屏挂载，离开即 `dispose()`；低性能设备按 `window.innerWidth < 720` 降低分辨率与粒子采样并关闭抗锯齿。

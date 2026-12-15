@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "runId": "main-path",
-  "buildHash": "9dfe5146e7a84d41",
-  "environment": "Pacture sandbox Chromium 1440x900 (testedRuntime), static http.server on 127.0.0.1:47655",
+  "buildHash": "ad84b97f1b405f83",
+  "environment": "Pacture sandbox Chromium 1440x900 & 390x844 (SwiftShader WebGL), local static server 127.0.0.1:47801",
   "startedAt": "2026-11-27T09:00:00Z",
   "inputTrace": [
     {
@@ -249,6 +249,38 @@
         "worksStarted": 0,
         "onboardingShown": true,
         "visual": "qa/evidence/05-restart.png"
+      }
+    },
+    "scene": {
+      "id": "prologue-shop-webgl",
+      "inputs": [
+        "open /games/aircraft-manufacturer/index.html?qa=shop",
+        "screenshot 1440x900",
+        "screenshot 390x844"
+      ],
+      "state": {
+        "stage": "prologue-2-shop",
+        "screenshots": [
+          "qa/evidence/35-shop-1440.png",
+          "qa/evidence/36-shop-390.png"
+        ],
+        "renderer": "程序化 WebGL 原型（自研最小渲染器，非 Three.js）",
+        "lights": [
+          "key",
+          "fill",
+          "rim",
+          "hemi"
+        ],
+        "materialGroups": 20,
+        "triangles": 5688,
+        "annotationTags": [
+          "barrel",
+          "jig",
+          "drawing"
+        ],
+        "reducedMotionBranch": true,
+        "fallbackLayer": "lineart",
+        "notes": "WebGL 在 SwiftShader 下实机渲染；无外链资源，无远程图片；场景不读写 engine state"
       }
     }
   }

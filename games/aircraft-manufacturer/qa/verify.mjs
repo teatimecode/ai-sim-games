@@ -5,7 +5,7 @@
 */
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +19,7 @@ const failures = [];
 const assert = (cond, msg) => { if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/shop-scene.js', 'scene/scene-runtime.js'];
+  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js'];
   const h = createHash('sha256');
   for (const f of files) h.update(readFileSync(resolve(ROOT, f)));
   return h.digest('hex').slice(0, 16);
@@ -249,40 +249,129 @@ assert(typeof beforeDel === 'number', '历史交付计数不受反馈影响');
 const reinit = E.newGame({ seed: 20260419 });
 assert(reinit.maturity === E.CONFIG.maturityStart && reinit.feedback.length === 0 && reinit.configLoad === 0, '重开应清空 Phase 2 状态');
 
-/* --- Phase 3：Three.js 场景垂直切片 --- */
+/* --- Phase 3：程序化 WebGL 车间场景 --- */
 const sceneDir = resolve(ROOT, 'scene');
-['shop-scene.js', 'scene-runtime.js'].forEach((f) => assert(existsSync(resolve(sceneDir, f)), '缺少 scene/' + f));
+['geometry.js', 'shop-scene.js', 'scene-runtime.js'].forEach((f) => assert(existsSync(resolve(sceneDir, f)), '缺少 scene/' + f));
 const shopMod = await import('../scene/shop-scene.js');
 const rtMod = await import('../scene/scene-runtime.js');
+const geoMod = await import('../scene/geometry.js');
 const sc = shopMod.SHOP_SCENE;
 assert(sc && sc.id === 'prologue-shop', '场景 id 应为 prologue-shop');
 assert(sc.annotations.length >= 3, '场景应至少 3 个标注，实际 ' + sc.annotations.length);
 ['barrel', 'jig', 'drawing'].forEach((tag) => assert(sc.annotations.some((a) => a.tag === tag), '缺少标注 ' + tag));
 assert(sc.annotations.every((a) => a.title && a.text), '每条标注都要有标题与正文');
-assert(sc.parts.length >= 20, '程序化部件应 ≥20，实际 ' + sc.parts.length);
-['floor', 'rail-a', 'safe-1', 'barrel', 'jig-a', 'crane-trolley', 'cart', 'drawing', 'warn-lamp'].forEach((id) =>
+assert(sc.parts.length >= 60, '程序化部件应 ≥60，实际 ' + sc.parts.length);
+
+// 材质分层 ≥6 组，每组有颜色 / 高光强度 / 高光范围
+const matNames = Object.keys(sc.materials || {});
+assert(matNames.length >= 6, '材质分组应 ≥6，实际 ' + matNames.length);
+assert(matNames.every((n) => {
+  const m = sc.materials[n];
+  return Array.isArray(m.color) && m.color.length === 3 && typeof m.spec === 'number' && typeof m.shine === 'number';
+}), '每组材质都要有 color/spec/shine');
+['skin', 'wing', 'jig', 'floor', 'marking', 'agv'].forEach((m) => assert(matNames.indexOf(m) >= 0, '缺少材质组 ' + m));
+
+// 三点光 + 半球环境光
+['key', 'fill', 'rim', 'hemi'].forEach((k) => assert(sc.lights && sc.lights[k], '缺少光源 ' + k));
+assert(sc.lights.key.dir && sc.lights.fill.dir && sc.lights.rim.dir, '三点光应各有方向');
+const stats = geoMod.sceneStats(sc);
+assert(stats.triangles >= 2500, '场景三角面数应 ≥2500，实际 ' + stats.triangles);
+assert(stats.lights >= 4, '光源数应 ≥4，实际 ' + stats.lights);
+assert(stats.materials >= 6, '被使用的材质组应 ≥6，实际 ' + stats.materials);
+
+// 关键部件：多段机身、机翼、尾翼、发动机、起落架、桁架型架、AGV、人员
+['floor', 'rail-a', 'safe-front', 'barrel', 'fairing', 'wing-r', 'winglet-r', 'vfin', 'hstab-r',
+  'nacelle-l', 'intake-ring-l', 'main-strut-l', 'jig-post-a-tail', 'jig-top-nose', 'crane-bridge',
+  'crane-trolley', 'cart-body', 'drawing', 'warn-lamp', 'agv-body', 'crew-torso-a'].forEach((id) =>
   assert(sc.parts.some((p) => p.id === id), '缺少部件 ' + id));
+assert(sc.parts.some((p) => p.id === 'barrel' && p.kind === 'loft' && p.sections.length >= 8), '机身应为多段放样');
+assert(sc.parts.filter((p) => p.kind === 'beam' && p.mat === 'jig').length >= 16, '型架应由细杆桁架构成');
+
+// 动效件与氛围件
+function hasAnim(p, name) { return p.anim === name || (Array.isArray(p.anims) && p.anims.indexOf(name) >= 0); }
+['crane', 'trolley', 'cable', 'cart', 'lamp', 'agv'].forEach((a) =>
+  assert(sc.parts.some((p) => hasAnim(p, a)), '缺少动画件 ' + a));
+assert(sc.particles && sc.particles.dust && sc.particles.dust.count > 0, '场景应配置尘埃粒子');
+assert(sc.particles.sparks && sc.particles.sparks.count > 0, '场景应配置焊接火花');
+assert(sc.particles.steam && sc.particles.steam.count > 0, '场景应配置蒸汽');
+assert(Array.isArray(sc.shafts) && sc.shafts.length >= 2, '场景应配置天窗光柱');
+assert(Array.isArray(sc.pools) && sc.pools.length >= 4, '场景应配置地面光斑/反光');
+assert(Array.isArray(sc.shadows) && sc.shadows.length >= 4, '场景应配置接触阴影');
+
 assert(typeof rtMod.createShopScene === 'function', '运行器应导出 createShopScene');
-assert(sc.particles && sc.particles.count > 0, '场景应配置尘埃粒子');
-['trolley', 'cable', 'cart', 'lamp'].forEach((a) =>
-  assert(sc.parts.some((p) => p.anim === a), '缺少动画件 ' + a));
 assert(typeof rtMod.hasWebGL === 'function' && typeof rtMod.prefersReducedMotion === 'function', '运行器应导出能力探测');
 const sceneSrc = readFileSync(resolve(sceneDir, 'scene-runtime.js'), 'utf8');
+const shopSrc = readFileSync(resolve(sceneDir, 'shop-scene.js'), 'utf8');
+const geoSrc = readFileSync(resolve(sceneDir, 'geometry.js'), 'utf8');
 assert(sceneSrc.indexOf('prefers-reduced-motion') >= 0, '运行器应处理 prefers-reduced-motion');
-['trolley', 'cable', 'cart', 'lamp'].forEach((a) => assert(sceneSrc.indexOf("'" + a + "'") >= 0, '运行器未接入动画件 ' + a));
-assert(sceneSrc.indexOf('particleCount') >= 0 && sceneSrc.indexOf('gl.POINTS') >= 0, '运行器应绘制尘埃粒子');
+['crane', 'trolley', 'cable', 'cart', 'lamp', 'agv'].forEach((a) => assert(sceneSrc.indexOf("'" + a + "'") >= 0, '运行器未接入动画件 ' + a));
+assert(sceneSrc.indexOf('gl.POINTS') >= 0, '运行器应绘制点精灵粒子');
 assert(sceneSrc.indexOf('reduced ? 0') >= 0, 'reduced-motion 时应关闭粒子');
-assert(sc.light.ambient <= 0.3, '环境光应压低以避免发白，实际 ' + sc.light.ambient);
-assert(sceneSrc.indexOf('ground') >= 0 && sceneSrc.indexOf('0.78+0.22*ground') >= 0, '着色器应有地面/边缘渐变');
+assert(sceneSrc.indexOf('uKeyDir') >= 0 && sceneSrc.indexOf('uFillDir') >= 0 && sceneSrc.indexOf('uRimDir') >= 0 && sceneSrc.indexOf('uHemi') >= 0,
+  '着色器应实现三点光 + 半球光');
+assert(sceneSrc.indexOf('aSpec') >= 0 && sceneSrc.indexOf('aShine') >= 0, '着色器应按材质高光着色');
+assert(sceneSrc.indexOf('uFogNear') >= 0 && sceneSrc.indexOf('uFogFar') >= 0, '着色器应实现纵深雾');
+assert(sceneSrc.indexOf('uHi') >= 0 && sceneSrc.indexOf('setHover') >= 0 && sceneSrc.indexOf('pick') >= 0, '运行器应支持悬停高亮与拾取');
+assert(sceneSrc.indexOf('aKind') >= 0 && sceneSrc.indexOf('smoothstep') >= 0, '半透明光柱/光斑应带渐变');
+assert(sceneSrc.indexOf('Airworthy') < 0 && sceneSrc.indexOf('engine') < 0, '场景运行器不得触碰引擎状态');
+assert(geoSrc.indexOf('Airworthy') < 0 && geoSrc.indexOf('engine') < 0, '几何模块不得触碰引擎状态');
+assert(shopSrc.indexOf('Airworthy') < 0 && shopSrc.indexOf('engine') < 0, '场景数据不得触碰引擎状态');
+
+// 无外链 / 无 CDN / 无远程图片
+const combinedScene = [sceneSrc, shopSrc, geoSrc].join('\n');
+assert(!/https?:\/\//i.test(combinedScene) && !/cdn/i.test(combinedScene), '场景模块不得包含外链或 CDN 引用');
+const idxHtml3 = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
+assert(!/https?:\/\//i.test(idxHtml3), 'index.html 不得引入远程资源');
+assert(idxHtml3.indexOf('scene/scene-runtime.js') >= 0 && idxHtml3.indexOf('scene/shop-scene.js') >= 0, 'index 应加载场景模块');
+assert(!/three(\.module)?\.js/i.test(idxHtml3), '不得引入 three.js');
+
+// 单文件 ≤150KB（截图证据目录除外）
+const walkFiles = (dir, out) => {
+  for (const name of readdirSync(dir)) {
+    const p = resolve(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) {
+      if (p === resolve(ROOT, 'qa/evidence') || p === resolve(ROOT, 'assets') || p === resolve(ROOT, 'docs/images')) continue;
+      walkFiles(p, out);
+    } else out.push({ p, size: st.size });
+  }
+  return out;
+};
+const bigFiles = walkFiles(ROOT, []).filter((f) => f.size > 150 * 1024);
+assert(bigFiles.length === 0, '存在超过 150KB 的源文件：' + bigFiles.map((f) => f.p).join(', '));
+
 const cssSrc3 = readFileSync(resolve(ROOT, 'game.css'), 'utf8');
 const maskZ = (cssSrc3.match(/\.mask\{[^}]*z-index:(\d+)/) || [])[1];
 assert(Number(maskZ) >= 100, '弹窗遮罩应高于助理浮层，实际 z-index ' + maskZ);
-assert(sceneSrc.indexOf('Airworthy') < 0 && sceneSrc.indexOf('engine') < 0, '场景模块不得触碰引擎状态');
+assert(cssSrc3.indexOf('radial-gradient') >= 0 && cssSrc3.indexOf('.shopspot') >= 0 && cssSrc3.indexOf('focus-visible') >= 0,
+  '场景应有暗角与可聚焦热区样式');
 const uiSrc3 = readFileSync(resolve(ROOT, 'ui.js'), 'utf8');
 assert(uiSrc3.indexOf("key === 'shop'") >= 0 && uiSrc3.indexOf('ASSET_OK.shop') >= 0, '序章应优先真实照片');
-assert(uiSrc3.indexOf('createShopScene') >= 0, '序章应接入 Three.js 场景层');
-assert(uiSrc3.indexOf('shop-fb') >= 0, '场景失败时应回退线稿');
+assert(uiSrc3.indexOf('createShopScene') >= 0, '序章应接入场景层');
+assert(uiSrc3.indexOf('shop-fb') >= 0 && uiSrc3.indexOf('is-fallback') >= 0, '场景失败时应回退线稿');
+assert(uiSrc3.indexOf('shopspot') >= 0 && uiSrc3.indexOf("ev.key === 'Enter'") >= 0 && uiSrc3.indexOf('aria-label') >= 0,
+  '场景应提供 Tab 可达热区与 Enter 触发');
 assert(uiSrc3.indexOf("QA === 'shop'") >= 0, '应保留场景截图入口');
+// 三层顺序：有照片走照片，否则场景，失败回退线稿
+const artBlockAt = uiSrc3.indexOf('function artBlock');
+const artBlockSrc = uiSrc3.slice(artBlockAt, uiSrc3.indexOf('function artWrap'));
+const shopPhotoAt = artBlockSrc.indexOf('if (ASSET_OK.shop)');
+const shopCanvasAt = artBlockSrc.indexOf('data-shop');
+const shopFallbackAt = artBlockSrc.indexOf('shop-fb');
+assert(shopPhotoAt >= 0 && shopPhotoAt < shopCanvasAt && shopCanvasAt < shopFallbackAt, '序章层级应为 photo → scene → line fallback');
+
+// 材质与光照自检：同一材质在不同朝向下应有明显明暗差
+const keyDir = sc.lights.key.dir;
+const lenK = Math.hypot(keyDir[0], keyDir[1], keyDir[2]);
+const lk = keyDir.map((v) => v / lenK);
+const shadeAt = (n) => {
+  const diff = Math.max(0, n[0] * lk[0] + n[1] * lk[1] + n[2] * lk[2]);
+  const hemi = sc.lights.hemi.intensity * ((n[1] * 0.5 + 0.5) * 0.5 + 0.5 * 0.2);
+  return sc.lights.key.intensity * diff + hemi;
+};
+const bright = shadeAt([0.25, 0.92, 0.3]);
+const dark = shadeAt([-0.5, -0.6, -0.6]);
+assert(bright - dark > 0.35, '同材质不同朝向应有明显明暗差，实际差 ' + (bright - dark).toFixed(3));
 
 /* --- Phase 2.6：成熟度历史 --- */
 const histS = E.newGame({ seed: 20260419 });
@@ -500,6 +589,17 @@ if (!existsSync(evidencePath)) {
     const p = resolve(ROOT, 'qa/evidence/' + n + '.png');
     assert(existsSync(p) && statSync(p).size > 10000, '缺少实机截图 ' + n + '.png');
   });
+  if (!obs.scene || obs.scene.id !== 'prologue-shop-webgl') {
+    failures.push('实机记录缺少场景 observation: scene');
+  } else {
+    (obs.scene.state.screenshots || []).forEach((s) => {
+      const p = resolve(ROOT, s);
+      assert(existsSync(p) && statSync(p).size > 10000, '缺少场景实机截图 ' + s);
+    });
+    assert((obs.scene.state.screenshots || []).length >= 2, '场景应至少记录 1440 与 390 两张实机截图');
+    assert(obs.scene.state.lights.length >= 4, '场景实机记录应含三点光+半球光');
+    assert(obs.scene.state.triangles >= 2500, '场景实机记录三角面数应达标');
+  }
 }
 
 const checks = {
