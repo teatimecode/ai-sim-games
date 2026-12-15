@@ -19,7 +19,7 @@ const failures = [];
 const assert = (cond, msg) => { if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js'];
+  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-art.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -435,6 +435,52 @@ const shadeAt = (n) => {
 const bright = shadeAt([0.25, 0.92, 0.3]);
 const dark = shadeAt([-0.5, -0.6, -0.6]);
 assert(bright - dark > 0.35, '同材质不同朝向应有明显明暗差，实际差 ' + (bright - dark).toFixed(3));
+
+/* --- 第二段第 0 步：序章「厂区」程序化矢量插画样张 --- */
+const prologueArtPath = resolve(sceneDir, 'prologue-art.js');
+assert(existsSync(prologueArtPath), '缺少 scene/prologue-art.js');
+const prologueArtSrc = readFileSync(prologueArtPath, 'utf8');
+const prologueArtSize = Buffer.byteLength(prologueArtSrc, 'utf8');
+assert(prologueArtSize <= 15 * 1024, 'prologue-art.js 单屏源码应 ≤15KB，实际 ' + prologueArtSize);
+const yardMod = await import('../scene/prologue-art.js');
+assert(typeof yardMod.renderYard === 'function', 'prologue-art.js 应导出 renderYard');
+const yLitho = yardMod.renderYard('litho');
+const yIso = yardMod.renderYard('iso');
+assert(yLitho.indexOf('<svg') === 0 && yIso.indexOf('<svg') === 0, 'renderYard 应返回 SVG');
+assert(yardMod.renderYard('litho') === yLitho && yardMod.renderYard('iso') === yIso, '同一变体每次应画出相同结果（固定种子）');
+assert(yLitho !== yIso, 'litho 与 iso 应为两种不同风格');
+const cssVarNames = new Set(Array.from(cssSrc3.matchAll(/--([a-z0-9-]+)\s*:/gi)).map((m) => m[1]));
+const varsUsed = (svg) => Array.from(new Set(Array.from(svg.matchAll(/var\(--([a-z0-9-]+)\)/gi)).map((m) => m[1])));
+const lithoVars = varsUsed(yLitho), isoVars = varsUsed(yIso);
+assert(lithoVars.length === 3 && ['panel2', 'ink', 'amber'].every((v) => lithoVars.indexOf(v) >= 0),
+  'litho 应只用 3 个既有色变量，实际 ' + lithoVars.join(','));
+assert(isoVars.length <= 4 && isoVars.length >= 2 && isoVars.indexOf('ink') >= 0 && isoVars.indexOf('panel2') >= 0,
+  'iso 应只用 ≤4 个既有色变量，实际 ' + isoVars.join(','));
+[...lithoVars, ...isoVars].forEach((v) => assert(cssVarNames.has(v), '插画引用了 game.css 中不存在的变量 --' + v));
+assert(!/#[0-9a-f]{3,8}\b/i.test(prologueArtSrc) && !/\brgba?\(/i.test(prologueArtSrc) && !/\bhsla?\(/i.test(prologueArtSrc),
+  'prologue-art.js 不得写字面色值，颜色只能引用 CSS 变量');
+assert(!/https?:\/\//i.test(prologueArtSrc) && !/cdn/i.test(prologueArtSrc), 'prologue-art.js 不得含外链或 CDN');
+assert(!/Math\.random/.test(prologueArtSrc), '插画应使用固定种子而不是 Math.random');
+assert(!/<linearGradient|<radialGradient/i.test(yLitho + yIso), '两个样张都不应使用渐变');
+assert(!/requestAnimationFrame|setInterval|setTimeout|@keyframes/i.test(prologueArtSrc), '插画模块不应包含动效（reduced-motion 下静止）');
+assert(prologueArtSrc.indexOf('vector-effect:non-scaling-stroke') >= 0, '等距线稿应为 1px 非缩放描边');
+[yLitho, yIso].forEach((svg, i) => {
+  const nm = i ? 'iso' : 'litho';
+  assert(svg.indexOf('viewBox="0 0 1000 372"') >= 0 && svg.indexOf('preserveAspectRatio="xMidYMid meet"') >= 0, nm + ' 应有自适应 viewBox');
+  assert(svg.indexOf('width:100%;height:100%') >= 0, nm + ' 应随容器自适应尺寸');
+  assert(!/<text|<tspan/i.test(svg), nm + ' 不应包含文字元素');
+  assert(!/<image|data:image|<foreignObject|<script/i.test(svg), nm + ' 不应包含位图/脚本');
+  assert(!/https?:\/\//i.test(svg), nm + ' 不应包含外链');
+  assert(!/#[0-9a-f]{3,8}\b/i.test(svg) && !/\brgba?\(/i.test(svg) && !/\bhsla?\(/i.test(svg), nm + ' 颜色只能引用 CSS 变量');
+  assert(!/[\u{1F300}-\u{1FAFF}]/u.test(svg), nm + ' 不应包含 emoji');
+});
+['sky-halftone', 'factory', 'hangar-door', 'taxiway', 'tower', 'flagpole', 'ground-equipment'].forEach((el) =>
+  assert(yLitho.indexOf('data-el="' + el + '"') >= 0, 'litho 缺少元素 ' + el));
+['factory', 'hangar', 'apron', 'tug', 'windsock'].forEach((el) =>
+  assert(yIso.indexOf('data-el="' + el + '"') >= 0, 'iso 缺少元素 ' + el));
+assert(uiSrc3.indexOf('renderYard') >= 0 && uiSrc3.indexOf('data-yard-art') >= 0, 'ui.js 应接入 renderYard');
+assert(uiSrc3.indexOf('pl=(litho|iso)') >= 0, 'ui.js 应支持 ?pl=litho|iso 切换');
+assert(idxHtml3.indexOf('scene/prologue-art.js') >= 0 && idxHtml3.indexOf('prologueart:ready') >= 0, 'index 应加载 prologue-art.js 模块');
 
 /* --- Phase 3：canvas 像素审计（qa/scene-audit.mjs 生成） --- */
 const auditPath = resolve(ROOT, 'qa/scene-audit.json');

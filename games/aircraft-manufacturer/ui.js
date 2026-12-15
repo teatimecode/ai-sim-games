@@ -220,6 +220,7 @@
     board: 'assets/prologue-board.jpg',
     runway: 'assets/prologue-runway.jpg'
   };
+  const YARD_KIND = (/[?&]pl=(litho|iso)(?:&|$)/.exec(location.search) || [])[1] || 'litho';
   let shopApi = null;
   let prologueIndex = 0;
   let sceneNoteOpen = false;
@@ -355,8 +356,16 @@
     if (shopFallbackTimer) { clearTimeout(shopFallbackTimer); shopFallbackTimer = 0; }
     if (document.querySelector('[data-shop]')) mountShop();
   });
+  window.addEventListener('prologueart:ready', function () {
+    if (document.querySelector('[data-yard-art]')) showPrologue(prologueIndex);
+  });
 
   function artBlock(key) {
+    if (key === 'yard') {
+      const Y = window.PrologueArt;
+      const svgYard = Y && typeof Y.renderYard === 'function' ? Y.renderYard(YARD_KIND) : '';
+      return '<div class="proart" data-yard-art="' + YARD_KIND + '">' + svgYard + '</div>';
+    }
     if (key === 'shop') {
       if (ASSET_OK.shop) {
         return '<div class="proart"><img class="artimg" src="' + PHOTO_SRC.shop + '" alt=""></div>';
