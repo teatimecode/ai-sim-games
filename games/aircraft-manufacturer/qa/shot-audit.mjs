@@ -116,7 +116,8 @@ async function main() {
         const s = results[vpKey][kind];
         const margins = s.margins || {};
         const minMargin = Math.min(margins.left, margins.right, margins.top, margins.bottom);
-        const ok = !s.error && s.nonBgRatio >= THRESH.nonBgMin && s.meanLum >= THRESH.meanMin && s.meanLum <= THRESH.meanMax && s.warmRatio >= THRESH.warmMin && minMargin >= THRESH.marginMin;
+        const afOk = !s.airframe || s.airframe.pass;
+        const ok = !s.error && s.nonBgRatio >= THRESH.nonBgMin && s.meanLum >= THRESH.meanMin && s.meanLum <= THRESH.meanMax && s.warmRatio >= THRESH.warmMin && minMargin >= THRESH.marginMin && afOk;
         if (!ok) pass = false;
         table[vpKey][kind] = { ...s, minMargin, pass: ok };
       }

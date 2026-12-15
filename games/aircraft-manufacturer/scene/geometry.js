@@ -240,14 +240,18 @@ export function emitPart(out, off, part, materials) {
   else if (part.kind === 'slab') off = slabGeom(out, off, part, mat);
   else off = boxGeom(out, off, part, mat);
   if (part.xf) {
+    // 统一变换顺序：先缩放 -> 再绕 pivot（默认原点）旋转 -> 最后平移
     const xf = part.xf, s = xf.scale != null ? xf.scale : 1;
     const t = xf.pos || [0, 0, 0];
+    const pv = xf.pivot || [0, 0, 0];
+    const ps = [pv[0] * s, pv[1] * s, pv[2] * s];
     for (let i = start; i < off; i += FLOATS) {
-      const p = rotatePoint([out[i], out[i + 1], out[i + 2]], [0, 0, 0], xf.rot);
-      out[i] = p[0] * s + t[0];
-      out[i + 1] = p[1] * s + t[1];
-      out[i + 2] = p[2] * s + t[2];
-      if (xf.rot) {
+      const q = [out[i] * s - ps[0], out[i + 1] * s - ps[1], out[i + 2] * s - ps[2]];
+      const p = rotatePoint(q, [0, 0, 0], xf.rot);
+      out[i] = p[0] + ps[0] + t[0];
+      out[i + 1] = p[1] + ps[1] + t[1];
+      out[i + 2] = p[2] + ps[2] + t[2];
+      if (xf.pivot || xf.rot) {
         const n = rotatePoint([out[i + 3], out[i + 4], out[i + 5]], [0, 0, 0], xf.rot);
         const l = Math.hypot(n[0], n[1], n[2]) || 1;
         out[i + 3] = n[0] / l; out[i + 4] = n[1] / l; out[i + 5] = n[2] / l;

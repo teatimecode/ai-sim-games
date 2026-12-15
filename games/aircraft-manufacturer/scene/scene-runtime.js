@@ -794,7 +794,7 @@ export function createShopScene(canvas, scene, opts) {
           };
         }
       }
-      return { width: w, height: h, meanLum: sum / total, nearBlackRatio: near / total, nonBgRatio: nonBg / total, warmRatio: warm / total, margins, subjects };
+      return { width: w, height: h, meanLum: sum / total, nearBlackRatio: near / total, nonBgRatio: nonBg / total, warmRatio: warm / total, margins, subjects, airframe: scene.airframe || null };
     },
     setParallax: function (nx, ny) { px = nx; py = ny; },
     setHover: function (tag) { hiTarget.hover = tag || null; },

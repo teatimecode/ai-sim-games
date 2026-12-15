@@ -314,8 +314,8 @@ assert(sc.parts.some((p) => p.id === 'barrel' && p.sections.length >= 8), '等�
 assert(sc.parts.filter((p) => p.kind === 'beam' && p.mat === 'jig').length >= 16, '型架应由细杆桁架构成');
 // 机翼展长 / 弦长（相对机身加大）
 const wingR = sc.parts.find((p) => p.id === 'wing-r');
-const wingSpan = Math.max(...wingR.corners.map((c) => c[2])) - Math.min(...wingR.corners.map((c) => c[2]));
-assert(wingSpan * 2 >= 11.5, '机翼全展长应加大，实际 ' + (wingSpan * 2).toFixed(2));
+const fullWingSpan = 2 * Math.max(...wingR.corners.map((c) => Math.abs(c[2])));
+assert(fullWingSpan >= 11.5, '机翼全展长应加大，实际 ' + fullWingSpan.toFixed(2));
 const wingRootChord = Math.abs(Math.max(wingR.corners[0][0], wingR.corners[3][0]) - Math.min(wingR.corners[0][0], wingR.corners[3][0]));
 assert(wingRootChord >= 3.6, '机翼根弦应加大，实际 ' + wingRootChord.toFixed(2));
 // 座舱：深色玻璃前风挡/侧窗与机身有明确分界，雷达罩有分缝线
