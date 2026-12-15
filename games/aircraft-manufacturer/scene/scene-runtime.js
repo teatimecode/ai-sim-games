@@ -165,7 +165,17 @@ function buildTransparent(scene) {
         sh.color, [aT, aT, aB, aB], 0);
     });
   });
-  return new Float32Array(out);
+  const floatsPerVert = 10;
+  const shadowVert = (scene.shadows || []).length * 6;
+  const poolVert = (scene.pools || []).length * 6;
+  const shaftVert = (scene.shafts || []).length * 24;
+  return {
+    data: new Float32Array(out),
+    shadowCount: shadowVert,
+    poolCount: poolVert,
+    shaftCount: shaftVert,
+    allCount: out.length / floatsPerVert
+  };
 }
 
 export function createShopScene(canvas, scene, opts) {
@@ -260,7 +270,8 @@ export function createShopScene(canvas, scene, opts) {
   gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
   gl.bufferData(gl.ARRAY_BUFFER, dynData.byteLength, gl.DYNAMIC_DRAW);
 
-  const transData = buildTransparent(scene);
+  const transBuilt = buildTransparent(scene);
+  const transData = transBuilt.data;
   const transBuf = makeBuffer(transData);
   const transCount = transData.length / 10;
 
@@ -508,8 +519,7 @@ export function createShopScene(canvas, scene, opts) {
     gl.disable(gl.BLEND);
   }
 
-  function draw(now) {
-    if (!running) return;
+  function renderFrame(now) {
     resize();
     const time = reduced ? 0 : (now - t0) / 1000;
     const dt = Math.min(0.1, Math.max(0.001, (now - lastNow) / 1000 || 0.016));
@@ -552,9 +562,16 @@ export function createShopScene(canvas, scene, opts) {
       gl.enableVertexAttribArray(loc.trans.aUv); gl.vertexAttribPointer(loc.trans.aUv, 2, gl.FLOAT, false, stride, 28);
       gl.enableVertexAttribArray(loc.trans.aKind); gl.vertexAttribPointer(loc.trans.aKind, 1, gl.FLOAT, false, stride, 36);
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
-      gl.drawArrays(gl.TRIANGLES, 0, transCount);
+      if (transBuilt.shadowCount) {
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.drawArrays(gl.TRIANGLES, 0, transBuilt.shadowCount);
+      }
+      const additiveCount = transBuilt.poolCount + transBuilt.shaftCount;
+      if (additiveCount) {
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.drawArrays(gl.TRIANGLES, transBuilt.shadowCount, additiveCount);
+      }
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }
@@ -564,7 +581,11 @@ export function createShopScene(canvas, scene, opts) {
     drawPoints(dustBuf, dustData, dustCount, false);
     drawPoints(sparkBuf, sparkData, sparkCount, true);
     drawPoints(steamBuf, steamData, steamCount, false);
+  }
 
+  function draw(now) {
+    if (!running) return;
+    renderFrame(now);
     raf = requestAnimationFrame(draw);
   }
 
@@ -598,6 +619,48 @@ export function createShopScene(canvas, scene, opts) {
         if (d < bestD) { bestD = d; best = a; }
       });
       return best;
+    },
+    auditPixels: function (probes) {
+      resize();
+      renderFrame(performance.now());
+      const w = canvas.width, h = canvas.height;
+      const pixels = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      let sum = 0, near = 0;
+      const total = w * h;
+      const lumOf = function (o) {
+        return (pixels[o] * 0.2126 + pixels[o + 1] * 0.7152 + pixels[o + 2] * 0.0722) / 255;
+      };
+      for (let i = 0; i < total; i += 1) {
+        const lum = lumOf(i * 4);
+        sum += lum;
+        if (lum < 0.06) near += 1;
+      }
+      const cw = canvas.clientWidth || 1, ch = canvas.clientHeight || 1;
+      const sx = w / cw, sy = h / ch;
+      const outProbes = {};
+      (probes || []).forEach(function (pr) {
+        const sp = project(pr.point);
+        if (!sp) { outProbes[pr.name] = { lum: null, x: null, y: null }; return; }
+        const cx = Math.round(sp[0] * sx);
+        const cy = Math.round(h - 1 - sp[1] * sy);
+        let ps = 0, n = 0;
+        for (let dy = -3; dy <= 3; dy += 1) {
+          for (let dx = -3; dx <= 3; dx += 1) {
+            const x = cx + dx, y = cy + dy;
+            if (x < 0 || y < 0 || x >= w || y >= h) continue;
+            ps += lumOf((y * w + x) * 4);
+            n += 1;
+          }
+        }
+        outProbes[pr.name] = { lum: n ? ps / n : null, x: sp[0], y: sp[1] };
+      });
+      return {
+        width: w, height: h,
+        mean: sum / total,
+        nearBlack: near / total,
+        probes: outProbes
+      };
     },
     setParallax: function (nx, ny) { px = nx; py = ny; },
     setHover: function (tag) { hiTarget.hover = tag || null; },

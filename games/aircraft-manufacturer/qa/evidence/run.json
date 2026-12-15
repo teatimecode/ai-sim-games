@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "runId": "main-path",
-  "buildHash": "ad84b97f1b405f83",
-  "environment": "Pacture sandbox Chromium 1440x900 & 390x844 (SwiftShader WebGL), local static server 127.0.0.1:47801",
+  "buildHash": "e741438c7c2e4232",
+  "environment": "Pacture sandbox Chromium 1440x900 & 390x844 (SwiftShader WebGL), local static server",
   "startedAt": "2026-11-27T09:00:00Z",
   "inputTrace": [
     {
@@ -261,8 +261,8 @@
       "state": {
         "stage": "prologue-2-shop",
         "screenshots": [
-          "qa/evidence/35-shop-1440.png",
-          "qa/evidence/36-shop-390.png"
+          "qa/evidence/35-shop-1440.jpg",
+          "qa/evidence/36-shop-390.jpg"
         ],
         "renderer": "程序化 WebGL 原型（自研最小渲染器，非 Three.js）",
         "lights": [
@@ -271,15 +271,17 @@
           "rim",
           "hemi"
         ],
-        "materialGroups": 20,
-        "triangles": 5688,
+        "materialGroups": 35,
+        "triangles": 8072,
+        "parts": 441,
         "annotationTags": [
           "barrel",
           "jig",
           "drawing"
         ],
         "reducedMotionBranch": true,
-        "fallbackLayer": "lineart",
+        "additiveShafts": true,
+        "pixelAudit": "qa/scene-audit.json",
         "notes": "WebGL 在 SwiftShader 下实机渲染；无外链资源，无远程图片；场景不读写 engine state"
       }
     }

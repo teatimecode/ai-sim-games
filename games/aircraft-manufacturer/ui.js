@@ -228,7 +228,11 @@
   function unmountShop() {
     if (shopSpotRaf) { cancelAnimationFrame(shopSpotRaf); shopSpotRaf = 0; }
     document.querySelectorAll('.shopspot').forEach(function (b) { b.remove(); });
-    if (shopApi) { try { shopApi.dispose(); } catch (e) { /* ignore */ } shopApi = null; }
+    if (shopApi) {
+      if (window.__shopApi === shopApi) window.__shopApi = null;
+      try { shopApi.dispose(); } catch (e) { /* ignore */ }
+      shopApi = null;
+    }
   }
   function fallbackShop() {
     const wrap = document.querySelector('.shopwrap');
@@ -278,6 +282,7 @@
       onFallback: fallbackShop
     });
     if (!shopApi) { fallbackShop(); return; }
+    window.__shopApi = shopApi;
 
     const setHover = function (tag) {
       hoverTag = tag;
