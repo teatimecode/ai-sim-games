@@ -28,16 +28,16 @@
 html[data-theme="industrial"]{
   --bg:#0B0F13; --panel:rgba(18,26,33,.80); --panel2:rgba(24,34,43,.72);
   --line:rgba(143,214,232,.18); --ink:#E6F1F5; --ink-2:rgba(230,241,245,.62);
-  --accent:#53D7F0; --warn:#F2A35C; --ok:#56D8A8;
+  --accent:#5FD3E8; --warn:#F2A35C; --ok:#56D8A8;
   --bg-hi:#121B24; --bg-lo:#070A0E; --paper:#0D141A; --desk:var(--bg);
   --ink-70:rgba(230,241,245,.72); --ink-55:var(--ink-2); --ink-40:rgba(230,241,245,.42);
   --ink-20:var(--line); --ink-10:rgba(230,241,245,.10); --ink-25:rgba(230,241,245,.25);
   --ink-16:rgba(230,241,245,.16); --ink-06:rgba(230,241,245,.06); --ink-05:rgba(230,241,245,.05); --ink-025:rgba(230,241,245,.025);
-  --amber:var(--accent); --teal:var(--ok); --red:var(--warn); --grey:#7E8E99;
-  --on-accent:#051015; --panel-hover:rgba(83,215,240,.10); --ink-strong:#172A36; --mask:rgba(3,7,11,.66);
+  --amber:var(--accent); --teal:var(--ok); --red:#B5483A; --grey:#7E8E99;
+  --on-accent:#051015; --panel-hover:rgba(95,211,232,.10); --ink-strong:#172A36; --mask:rgba(3,7,11,.66);
   --avatar-bg:#121C24; --avatar-head:#3C5364; --avatar-body:#2A3D4A;
   --silhouette:#B9DDE7; --silhouette-dim:rgba(185,221,231,.28); --silhouette-stop:rgba(242,163,92,.55);
-  --accent-05:rgba(83,215,240,.05); --accent-06:rgba(83,215,240,.08); --accent-07:rgba(83,215,240,.11);
+  --accent-05:rgba(95,211,232,.05); --accent-06:rgba(95,211,232,.08); --accent-07:rgba(95,211,232,.11);
   --ok-045:rgba(86,216,168,.05); --ok-05:rgba(86,216,168,.08);
   --warn-05:rgba(242,163,92,.06); --warn-08:rgba(242,163,92,.11);
   --paper-65:rgba(13,20,26,.65);
@@ -46,7 +46,7 @@ html[data-theme="industrial"]{
   --white:#fff;
   --scene-bg:#05090D; --scene-text:#e9f4f8; --scene-hint-bg:rgba(5,9,13,.55);
   --scene-shade:rgba(2,5,8,.62); --scene-spot-border:rgba(230,241,245,.85);
-  --scene-spot-bg:rgba(8,16,22,.55); --scene-spot-hover:rgba(83,215,240,.85);
+  --scene-spot-bg:rgba(8,16,22,.55); --scene-spot-hover:rgba(95,211,232,.85);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -585,28 +585,32 @@ html[data-theme="industrial"] body{
   background:radial-gradient(circle at 18% 0%, var(--bg-hi) 0%, var(--bg) 52%, var(--bg-lo) 100%);
 }
 html[data-theme="industrial"] .app{
-  background:linear-gradient(var(--ink-06) 1px, transparent 1px),linear-gradient(90deg, var(--ink-06) 1px, transparent 1px),var(--paper);
-  background-size:26px 26px,26px 26px,auto;
+  background:var(--paper);
   border:1px solid var(--line);
   box-shadow:0 2px 3px var(--shadow-40),0 24px 70px var(--shadow-40),0 0 0 1px var(--line),inset 0 1px 0 var(--ink-10);
   backdrop-filter:blur(14px);
 }
 html[data-theme="industrial"] .app::after{display:none}
 html[data-theme="industrial"] .hud{border-bottom-color:var(--line)}
-html[data-theme="industrial"] .brand .name{letter-spacing:.18em;text-shadow:0 0 18px var(--accent-07)}
+html[data-theme="industrial"] .brand .name{letter-spacing:.18em}
 html[data-theme="industrial"] .kpi .v{color:var(--ink)}
+html[data-theme="industrial"] .kpi:first-child .v{color:var(--accent)}
 html[data-theme="industrial"] .card{
-  background:var(--panel);border-color:var(--line);backdrop-filter:blur(14px);
-  box-shadow:0 10px 30px var(--shadow-22),inset 0 1px 0 var(--ink-06);
+  background-color:var(--panel);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:24px 24px;
+  border-color:var(--line);backdrop-filter:blur(14px);
+  box-shadow:0 10px 30px var(--shadow-22),inset 0 1px 0 var(--ink-06),inset 0 0 24px var(--ink-025);
 }
 html[data-theme="industrial"] .card>header{border-bottom-color:var(--line)}
 html[data-theme="industrial"] .btn{background:var(--panel2);border-color:var(--line);color:var(--ink)}
-html[data-theme="industrial"] .btn:hover{background:var(--ink);color:var(--paper);border-color:var(--accent)}
+html[data-theme="industrial"] .btn:hover{background:var(--ink);color:var(--paper);border-color:var(--line)}
 html[data-theme="industrial"] .commit{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 0 20px var(--accent-07)}
 html[data-theme="industrial"] .commit:hover{background:var(--ink);color:var(--on-accent);border-color:var(--accent)}
 html[data-theme="industrial"] .tbl th{border-bottom-color:var(--line);color:var(--ink-2)}
 html[data-theme="industrial"] .tbl tr:nth-child(even){background:var(--ink-025)}
-html[data-theme="industrial"] .tbl tr:hover{background:var(--accent-06)}
+html[data-theme="industrial"] .tbl tr:hover{background:var(--ink-05)}
+html[data-theme="industrial"] .tbl .bar i,html[data-theme="industrial"] .wbar i{background:var(--accent)}
 html[data-theme="industrial"] .grow.now{background:var(--accent-07)}
 html[data-theme="industrial"] .revrow{border-bottom-color:var(--line)}
 

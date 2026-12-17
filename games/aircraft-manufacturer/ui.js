@@ -1736,6 +1736,17 @@
     settleNext: () => { const b = document.getElementById('settleNext'); if (b) b.click(); }
   };
 
+  // 主题切换：dispose 后重新渲染当前静帧/车间，让 canvas 重新读取 CSS 变量
+  function remountForTheme() {
+    if (document.querySelector('[data-shot]')) mountShot();
+    if (document.querySelector('[data-shop]')) mountShop();
+  }
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(remountForTheme).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme']
+    });
+  }
+
   // QA/截图入口：?skipIntro=1 直接进入第 1 季（跳过序章与融资弹窗），不影响正常流程
   const SKIP_INTRO = /(?:^|[?&])skipIntro=1(?:&|$)/.test(location.search);
   probeAssets();

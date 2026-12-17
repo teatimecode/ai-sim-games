@@ -549,6 +549,7 @@ export function renderShot(canvas, kind) {
   if (af && !af.pass) return null;
   const p = buildPalette(canvas);
   const scene = BUILDERS[kind](p);
+  scene.cssThemed = true;
   const stats = sceneStats(scene);
   const api = createShopScene(canvas, scene, {
     still: true,

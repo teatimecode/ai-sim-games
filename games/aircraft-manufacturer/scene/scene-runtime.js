@@ -183,7 +183,90 @@ function buildTransparent(scene) {
   };
 }
 
+/* 主题取色：paper 保持原参数；industrial 时把雾/背景/地面/高光映射到冷色 */
+function parseCssRgb(raw) {
+  const str = String(raw || '').trim();
+  if (!str) return null;
+  if (str[0] === '#') {
+    let h = str.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length === 6) return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+    return null;
+  }
+  const m = /^rgba?\(([^)]+)\)$/i.exec(str);
+  if (!m) return null;
+  const a = m[1].split(/[,\s/]+/).map(Number);
+  return a.length >= 3 && a.slice(0, 3).every((v) => !Number.isNaN(v))
+    ? [Math.max(0, Math.min(1, a[0] / 255)), Math.max(0, Math.min(1, a[1] / 255)), Math.max(0, Math.min(1, a[2] / 255))]
+    : null;
+}
+function cssColorVar(cs, name, fallback) {
+  return parseCssRgb(cs.getPropertyValue(name)) || fallback;
+}
+function mixCss(a, b, t) {
+  const k = Math.max(0, Math.min(1, t));
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+}
+function lumCss(c) { return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+function applySceneTheme(canvas, scene) {
+  if (!scene || scene.cssThemed) return scene;
+  const el = (canvas && canvas.ownerDocument) ? canvas : (typeof document !== 'undefined' ? document.documentElement : null);
+  if (!el || typeof getComputedStyle !== 'function') return scene;
+  const cs = getComputedStyle(el);
+  const bg = cssColorVar(cs, '--bg', null);
+  const ink = cssColorVar(cs, '--ink', null);
+  if (!bg || !ink || lumCss(bg) > 0.35) return scene;
+  const accent = cssColorVar(cs, '--accent', [0.373, 0.827, 0.910]);
+  const warn = cssColorVar(cs, '--warn', [0.949, 0.639, 0.361]);
+  const white = [1, 1, 1];
+  const coolBeam = mixCss(accent, ink, 0.45);
+  const materials = {};
+  Object.keys(scene.materials || {}).forEach((name) => {
+    const src = scene.materials[name];
+    const c = src && Array.isArray(src.color) ? src.color : [0.5, 0.5, 0.5];
+    const l = Math.max(0, Math.min(1, lumCss(c)));
+    let nc;
+    if (name === 'lamp') nc = mixCss(ink, accent, 0.35);
+    else if (name === 'coolLamp') nc = mixCss(accent, white, 0.35);
+    else if (/marking|crane|agv|vest|helmet|wood|red/.test(name)) nc = mixCss(warn, mixCss(bg, ink, l * 0.45), 0.55);
+    else {
+      nc = mixCss(bg, ink, Math.pow(Math.max(0, l - 0.02) / 0.98, 0.86));
+      nc = mixCss(nc, mixCss(ink, accent, 0.35), 0.08);
+    }
+    materials[name] = Object.assign({}, src, { color: nc.map((v) => Math.max(0, Math.min(1, v))) });
+  });
+  const L = scene.lights || {};
+  const lights = Object.assign({}, L, {
+    key: Object.assign({}, L.key, { color: mixCss(ink, white, 0.12), intensity: Math.max(1.0, (L.key && L.key.intensity) || 1.0) }),
+    fill: Object.assign({}, L.fill, { color: mixCss(accent, ink, 0.5) }),
+    rim: Object.assign({}, L.rim, { color: mixCss(accent, white, 0.18), intensity: Math.max(0.5, (L.rim && L.rim.intensity) || 0.5) }),
+    hemi: Object.assign({}, L.hemi, { sky: mixCss(bg, ink, 0.28), ground: mixCss(bg, ink, 0.05) }),
+    fog: Object.assign({}, L.fog, { color: mixCss(bg, ink, 0.09) })
+  });
+  function themeBeam(item) {
+    if (!item || !Array.isArray(item.color)) return item;
+    const c = item.color;
+    const nc = mixCss(coolBeam, c, 0.20);
+    return Object.assign({}, item, { color: nc.map((v) => Math.max(0, Math.min(1, v))) });
+  }
+  const pools = (scene.pools || []).map(themeBeam);
+  const shafts = (scene.shafts || []).map(themeBeam);
+  const shadows = (scene.shadows || []).map((sh) => Object.assign({}, sh, {
+    color: mixCss(bg, [0, 0, 0], 0.35)
+  }));
+  let particles = scene.particles;
+  if (particles) {
+    const pp = Object.assign({}, particles);
+    if (pp.dust) pp.dust = Object.assign({}, pp.dust, { color: mixCss(ink, bg, 0.45) });
+    if (pp.sparks) pp.sparks = Object.assign({}, pp.sparks, { color: mixCss(warn, bg, 0.40) });
+    if (pp.steam) pp.steam = Object.assign({}, pp.steam, { color: mixCss(accent, ink, 0.45) });
+    particles = pp;
+  }
+  return Object.assign({}, scene, { materials, lights, pools, shafts, shadows, particles });
+}
+
 export function createShopScene(canvas, scene, opts) {
+  scene = applySceneTheme(canvas, scene);
   const o = opts || {};
   const onPick = o.onPick || function () {};
   const onFallback = o.onFallback || function () {};

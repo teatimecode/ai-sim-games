@@ -450,7 +450,7 @@ reqTokens.forEach((t) => {
   assert(new RegExp('--' + k + '\\s*:\\s*' + v.replace('#', '#')).test(rootBlock), 'paper 主题 --' + k + ' 应保持 ' + v);
 });
 assert(/--line\s*:\s*rgba\(22,34,43,\.18\)/.test(rootBlock), 'paper 主题 --line 应保持 rgba(22,34,43,.18)');
-assert(/--bg\s*:\s*#0B0F13/i.test(indBlock) && /--ink\s*:\s*#E6F1F5/i.test(indBlock) && /--accent\s*:\s*#53D7F0/i.test(indBlock),
+assert(/--bg\s*:\s*#0B0F13/i.test(indBlock) && /--ink\s*:\s*#E6F1F5/i.test(indBlock) && /--accent\s*:\s*#5FD3E8/i.test(indBlock),
   'industrial 主题应为深石墨底/冷白字/青蓝高光');
 const cssNoThemes = cssSrc3.replace(/(^|\n)\s*(:root|html\[data-theme="industrial"\])\{[^}]*\}/g, '');
 const rawColorLeft = cssNoThemes.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g) || [];
