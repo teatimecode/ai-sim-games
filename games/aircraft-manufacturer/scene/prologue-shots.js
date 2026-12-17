@@ -1,0 +1,561 @@
+/* 序章四屏 3D 静帧：复用 geometry.js / scene-runtime.js 单帧管线
+   renderShot(canvas, kind)：yard | notebook | board | runway
+   只渲染一帧、不启动 rAF、不响应指针；进入对应屏幕时才调用。 */
+import { createShopScene, hasWebGL } from './scene-runtime.js';
+import { sceneStats, emitPart, partFloats } from './geometry.js';
+import { SHOP_SCENE, MATERIALS, AIRFRAME_TAG, person as shopPerson } from './shop-scene.js';
+
+export { hasWebGL };
+export const SHOT_KINDS = ['yard', 'notebook', 'board', 'runway'];
+
+// 主题变量名映射表：将来换主题只改这张表（优先新语义变量，回退旧变量 --panel2 / --ink / --amber）
+export const THEME_VARS = {
+  bg: ['--bg', '--panel2'],
+  panel2: ['--panel2', '--ink'],
+  ink: ['--ink', '--panel2'],
+  accent: ['--accent', '--amber'],
+  warn: ['--warn', '--amber']
+};
+
+function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function scale(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+function lum(a) { return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }
+
+function parseColor(str) {
+  const s = String(str || '').trim();
+  if (s.charAt(0) === '#') {
+    let h = s.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length === 6) return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255, 1];
+    return null;
+  }
+  const m = /^rgba?\(([^)]+)\)$/i.exec(s);
+  if (m) {
+    const parts = m[1].split(/[,\s/]+/).map(Number);
+    if (parts.length >= 3 && parts.slice(0, 3).every((x) => !Number.isNaN(x))) {
+      return [clamp01(parts[0] / 255), clamp01(parts[1] / 255), clamp01(parts[2] / 255),
+        parts.length > 3 && !Number.isNaN(parts[3]) ? clamp01(parts[3]) : 1];
+    }
+  }
+  return null;
+}
+function readVar(el, names) {
+  if (el && typeof getComputedStyle === 'function') {
+    const cs = getComputedStyle(el);
+    for (let i = 0; i < names.length; i += 1) {
+      const raw = cs.getPropertyValue(names[i]).trim();
+      if (raw) { const c = parseColor(raw); if (c) return c; }
+    }
+  }
+  return [0.5, 0.5, 0.5, 1];
+}
+function buildPalette(canvas) {
+  const el = (canvas && canvas.ownerDocument) ? canvas : document.documentElement;
+  const bg4 = readVar(el, THEME_VARS.bg);
+  const p24 = readVar(el, THEME_VARS.panel2);
+  const ink4 = readVar(el, THEME_VARS.ink);
+  const acc4 = readVar(el, THEME_VARS.accent);
+  const wrn4 = readVar(el, THEME_VARS.warn);
+  const bg = bg4.slice(0, 3);
+  const panel2 = p24[3] < 1 ? mix(bg, p24, p24[3]) : p24.slice(0, 3);
+  const ink = ink4.slice(0, 3);
+  const accent = acc4.slice(0, 3);
+  const warn = wrn4.slice(0, 3);
+  const bright = lum(panel2) > lum(ink) ? panel2 : ink;
+  const dark = lum(panel2) > lum(ink) ? ink : panel2;
+  const warm = (accent[0] - accent[2] > warn[0] - warn[2]) ? accent : warn;
+  let light = [bright[0] * 0.93, bright[1] * 0.97, bright[2]];
+  const mx = Math.max(light[0], light[1], light[2], 0.001);
+  light = light.map((v) => Math.min(1, v / mx));
+  return {
+    bg, panel2, ink, accent, warn, bright, dark, warm, light,
+    ground: mix(dark, bright, 0.12),
+    groundDark: mix(dark, bright, 0.045),
+    metal: mix(dark, bright, 0.50),
+    metalDark: mix(dark, bright, 0.28),
+    wall: mix(dark, bright, 0.16),
+    concrete: mix(dark, bright, 0.21),
+    skyTop: mix(dark, bright, 0.10),
+    skyBottom: mix(dark, bright, 0.36),
+    haze: mix(dark, bright, 0.27),
+    fog: mix(dark, bright, 0.19),
+    interior: mix(dark, bright, 0.055),
+    paper: mix(light, panel2, 0.35),
+    hazard: warm,
+    glowWarm: [Math.min(1, warm[0] * 0.96 + 0.08), Math.min(1, warm[1] * 0.82 + 0.04), Math.min(1, warm[2] * 0.80 + 0.02)],
+    glowWarn: [Math.min(1, warn[0] * 1.10 + 0.06), warn[1] * 0.45 + 0.04, warn[2] * 0.40 + 0.02]
+  };
+}
+
+function mat(color, spec, shine, emissive, roughness) {
+  return { color: color.slice(0, 3), spec, shine, emissive: emissive || 0, roughness: roughness == null ? 0.6 : roughness };
+}
+function buildMaterials(p) {
+  const m = {};
+  const add = (name, c, spec, shine, em, rough) => { m[name] = mat(c, spec, shine, em, rough); };
+  add('ground', p.ground, 0.10, 12, 0, 0.75);
+  add('groundDark', p.groundDark, 0.08, 10, 0, 0.82);
+  add('concrete', p.concrete, 0.12, 14, 0, 0.68);
+  add('metal', p.metal, 0.78, 58, 0, 0.35);
+  add('metalDark', p.metalDark, 0.55, 42, 0, 0.42);
+  add('wall', p.wall, 0.18, 16, 0, 0.68);
+  add('roof', p.metalDark, 0.42, 28, 0, 0.45);
+  add('accent', p.accent, 0.35, 30, 0, 0.5);
+  add('hazard', p.hazard, 0.18, 16, 0, 0.62);
+  add('dark', p.groundDark, 0.22, 20, 0, 0.55);
+  add('light', p.light, 0.18, 20, 0.95, 0.4);
+  add('warmLight', p.warm, 0.18, 20, 0.9, 0.4);
+  add('paint', p.light, 0.10, 12, 0.04, 0.65);
+  add('paper', mix(p.light, p.panel2, 0.35), 0.08, 8, 0, 0.82);
+  add('line', scale(p.dark, 0.75), 0.10, 10, 0, 0.8);
+  add('glass', mix(p.dark, p.accent, 0.12), 0.88, 84, 0.05, 0.16);
+  add('glassGlow', mix(p.light, p.accent, 0.22), 0.32, 32, 0.42, 0.25);
+  add('cockpit', mix(p.dark, p.accent, 0.08), 0.92, 90, 0.08, 0.12);
+  add('skin', mix(p.metal, p.light, 0.30), 0.75, 62, 0, 0.32);
+  add('wing', mix(p.metal, p.light, 0.16), 0.45, 38, 0, 0.4);
+  add('rubber', scale(p.dark, 0.62), 0.15, 14, 0, 0.78);
+  add('runway', mix(p.ground, p.dark, 0.35), 0.16, 16, 0, 0.5);
+  add('runwayLight', mix(p.warm, p.light, 0.45), 0.20, 22, 1.05, 0.35);
+  add('screen', mix(p.dark, p.accent, 0.20), 0.35, 30, 0.28, 0.3);
+  add('screenGrid', mix(p.light, p.accent, 0.35), 0.20, 22, 0.55, 0.35);
+  add('screenCell', mix(p.light, p.accent, 0.55), 0.15, 18, 0.48, 0.4);
+  add('screenCell2', mix(p.warm, p.accent, 0.35), 0.15, 18, 0.45, 0.4);
+  add('screenBright', mix(p.light, p.accent, 0.08), 0.15, 16, 0.62, 0.4);
+  add('screenInk', mix(p.dark, p.accent, 0.25), 0.12, 12, 0.10, 0.6);
+  add('laptop', mix(p.metalDark, p.light, 0.10), 0.62, 48, 0, 0.35);
+  add('keycap', scale(p.dark, 0.9), 0.20, 18, 0, 0.5);
+  add('desk', mix(p.ground, p.light, 0.14), 0.22, 24, 0, 0.5);
+  add('table', mix(p.dark, p.light, 0.15), 0.55, 54, 0, 0.3);
+  add('mug', mix(p.metal, p.light, 0.10), 0.60, 44, 0, 0.35);
+  add('chair', mix(p.dark, p.light, 0.10), 0.22, 20, 0, 0.55);
+  add('obstLight', p.warn, 0.20, 20, 1.05, 0.35);
+  return m;
+}
+function ensureShopMat(mats, name) {
+  const key = 'air_' + name;
+  if (!mats[key]) {
+    const src = MATERIALS[name] || {};
+    mats[key] = {
+      color: (src.color || [0.7, 0.7, 0.7]).slice(0, 3),
+      spec: src.spec != null ? src.spec : 0.2,
+      shine: src.shine != null ? src.shine : 16,
+      emissive: src.emissive || 0,
+      roughness: 0.35
+    };
+  }
+  return key;
+}
+function tools(p) {
+  const parts = [], pools = [], shadows = [], shafts = [], glows = [];
+  return {
+    parts, pools, shadows, shafts, glows,
+    box: function (pos, size, matName, rot) { parts.push({ kind: 'box', pos, size, mat: matName, rot }); },
+    beam: function (a, b, w, matName, h) { parts.push({ kind: 'beam', a, b, w, mat: matName, h }); },
+    cyl: function (pos, radius, length, axis, matName, extra) {
+      parts.push(Object.assign({ kind: 'cyl', pos, radius, length, axis, mat: matName, sides: 14 }, extra || {}));
+    },
+    slab: function (corners, dir, thick, matName) { parts.push({ kind: 'slab', corners, dir, thick, mat: matName }); },
+    pool: function (pos, size, color, alpha) { pools.push({ pos, size, color, alpha }); },
+    shadow: function (pos, size, alpha) { shadows.push({ pos, size, color: scale(p.groundDark, 0.55), alpha }); },
+    shaft: function (top, topSize, bottom, bottomSize, color, alpha) {
+      shafts.push({ top, topSize, bottom, bottomSize, color, alpha });
+    },
+    glow: function (pos, color, size, alpha) { glows.push({ pos, color, size, alpha }); }
+  };
+}
+function makeLights(p, keyDir, fillDir, rimDir, ki, fi, ri, hi, fogCol, near, far) {
+  return {
+    key: { dir: keyDir, color: p.light, intensity: ki },
+    fill: { dir: fillDir, color: p.warm, intensity: fi },
+    rim: { dir: rimDir, color: p.light, intensity: ri },
+    hemi: { sky: mix(p.skyBottom, p.light, 0.35), ground: p.groundDark, intensity: hi },
+    fog: { color: fogCol, near, near, far }
+  };
+}
+function makeDust(p, count, spread, size, alpha) {
+  return { dust: { count, spread, size, drift: 0.02, color: p.light, alpha } };
+}
+
+let AIRFRAME_INFO = null;
+function airframeMetrics() {
+  if (AIRFRAME_INFO) return AIRFRAME_INFO;
+  const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  const wmn = [1e9, 1e9, 1e9], wmx = [-1e9, -1e9, -1e9];
+  const tmn = [1e9, 1e9, 1e9], tmx = [-1e9, -1e9, -1e9];
+  SHOP_SCENE.parts.forEach((part) => {
+    if (part.tag !== AIRFRAME_TAG) return;
+    const n = partFloats(part), out = new Float32Array(n);
+    emitPart(out, 0, part, SHOP_SCENE.materials);
+    for (let i = 0; i < n; i += 12) {
+      const x = out[i], y = out[i + 1], z = out[i + 2];
+      mn[0] = Math.min(mn[0], x); mn[1] = Math.min(mn[1], y); mn[2] = Math.min(mn[2], z);
+      mx[0] = Math.max(mx[0], x); mx[1] = Math.max(mx[1], y); mx[2] = Math.max(mx[2], z);
+      if (part.id.indexOf('wing') === 0) { wmn[2] = Math.min(wmn[2], z); wmx[2] = Math.max(wmx[2], z); }
+      if (part.id.indexOf('hstab') === 0) { tmn[0] = Math.min(tmn[0], x); tmx[0] = Math.max(tmx[0], x); }
+    }
+  });
+  const fuselageLength = mx[0] - mn[0];
+  const wingspan = wmx[2] - wmn[2];
+  const wingspanLengthRatio = wingspan / fuselageLength;
+  const wingTipSymmetry = Math.abs((wmx[2] + wmn[2]) / 2) / (wingspan / 2);
+  const tailZoneMinX = mn[0], tailZoneMaxX = mn[0] + 0.15 * fuselageLength;
+  const hstabInTail15 = tmx[0] <= tailZoneMaxX + 0.001 && tmn[0] >= tailZoneMinX - 0.001;
+  const pass = wingspanLengthRatio >= 0.95 && wingspanLengthRatio <= 1.05 && wingTipSymmetry < 0.02 && hstabInTail15;
+  AIRFRAME_INFO = { fuselageLength: +fuselageLength.toFixed(3), wingspan: +wingspan.toFixed(3), wingspanLengthRatio: +wingspanLengthRatio.toFixed(4), wingTipSymmetry: +wingTipSymmetry.toFixed(4), tailZoneMinX: +tailZoneMinX.toFixed(3), tailZoneMaxX: +tailZoneMaxX.toFixed(3), hstabMinX: +tmn[0].toFixed(3), hstabMaxX: +tmx[0].toFixed(3), hstabInTail15, pass };
+  return AIRFRAME_INFO;
+}
+
+// 复用 SHOP_SCENE.parts 中的机体部件（tag = AIRFRAME_TAG），材质沿用 MATERIALS
+function buildAirframe(T, mats, xf) {
+  SHOP_SCENE.parts.forEach((part) => {
+    if (part.tag !== AIRFRAME_TAG) return;
+    const matName = ensureShopMat(mats, part.mat);
+    const np = Object.assign({}, part, { id: 'air-' + part.id, mat: matName, xf: xf });
+    // 全部 54 个机体部件共享同一套 xf：先缩放→再绕 pivot 旋转→再平移
+    delete np.anim; delete np.anims; delete np.tag;
+    T.parts.push(np);
+  });
+}
+function addChair(T, mats, x, z) {
+  const cm = ensureShopMat(mats, 'chair');
+  const dm = ensureShopMat(mats, 'dark');
+  T.box([x, 0.48, z + 0.02], [0.62, 0.10, 0.56], cm);
+  T.box([x, 0.80, z + 0.34], [0.62, 0.60, 0.10], cm);
+  T.box([x - 0.37, 0.72, z + 0.02], [0.08, 0.08, 0.48], cm);
+  T.box([x + 0.37, 0.72, z + 0.02], [0.08, 0.08, 0.48], cm);
+  T.box([x - 0.37, 0.58, z + 0.18], [0.06, 0.28, 0.06], dm);
+  T.box([x + 0.37, 0.58, z + 0.18], [0.06, 0.28, 0.06], dm);
+  [[-0.26, -0.2], [0.26, -0.2], [-0.26, 0.24], [0.26, 0.24]].forEach((q) => {
+    T.box([x + q[0], 0.22, z + q[1]], [0.07, 0.44, 0.07], dm);
+  });
+}
+function addPerson(T, mats, tag, x, z, accent, mode) {
+  const list = shopPerson(tag, x, z, accent || 'crew');
+  const bodyM = ensureShopMat(mats, accent || 'crew');
+  const darkM = ensureShopMat(mats, 'dark');
+  if (mode === 'seated') addChair(T, mats, x, z);
+  list.forEach((part) => {
+    const isHelmet = part.id.indexOf('helmet') >= 0;
+    if (mode === 'seated' && !/torso|arm|head|helmet/.test(part.id)) return;
+    const np = Object.assign({}, part, { id: 'board-' + part.id });
+    np.mat = ensureShopMat(mats, mode === 'seated' && isHelmet ? 'dark' : part.mat);
+    if (mode === 'seated') np.pos = [part.pos[0], part.pos[1] - 0.22, part.pos[2]];
+    T.parts.push(np);
+  });
+  if (mode === 'seated') {
+    const inward = x > 0 ? -1 : 1;
+    T.box([x, 0.56, z + 0.02], [0.40, 0.18, 0.34], bodyM);
+    T.box([x + inward * 0.34, 0.56, z + 0.02], [0.56, 0.16, 0.18], bodyM);
+    T.box([x + inward * 0.58, 0.29, z + 0.02], [0.16, 0.42, 0.16], bodyM);
+    T.box([x + inward * 0.58, 0.06, z - 0.05], [0.18, 0.12, 0.28], darkM);
+  }
+}
+
+function buildYard(p) {
+  const m = buildMaterials(p), T = tools(p);
+  // 地面延伸出画面外，远景地平线/建筑
+  T.box([-20, -0.5, -120], [520, 1.0, 420], 'ground');
+  T.box([-5, 0.02, -6], [200, 0.04, 180], 'concrete');
+  T.box([8.0, 0.02, -8.5], [6.4, 0.04, 33], 'groundDark');
+  T.box([4.86, 0.055, -8.5], [0.12, 0.02, 33], 'paint');
+  T.box([11.14, 0.055, -8.5], [0.12, 0.02, 33], 'paint');
+  for (let i = 0; i < 8; i += 1) T.box([8.0, 0.055, 4.0 - i * 4.0], [0.22, 0.02, 1.6], 'hazard');
+  T.box([21.5, 0.03, -12], [10, 0.05, 44], 'groundDark');
+  T.box([16.8, 0.055, -12], [0.13, 0.02, 44], 'paint');
+  T.box([26.2, 0.055, -12], [0.13, 0.02, 44], 'paint');
+  // 地平线细线与远景建筑剪影（保持在画面安全边距内）
+  T.box([0, 0.18, -38], [58, 0.36, 0.7], 'metalDark');
+  const skyline = [[-24, 4.5, 4.5], [-18, 6.5, 3.8], [-12.5, 3.8, 3.4], [-7, 5.2, 4.2], [-1.5, 3.6, 3.8], [4, 4.8, 3.6], [9.5, 6.0, 4.4], [15, 3.9, 3.6], [20.5, 5.4, 4.2], [25.5, 4.2, 3.8]];
+  skyline.forEach((b, i) => T.box([b[0], b[1] / 2, -42], [b[2], b[1], 6], i % 2 ? 'wall' : 'metalDark'));
+  // 厂房
+  T.box([-6.5, 3.1, -3], [20, 6.2, 10], 'wall');
+  T.box([-6.5, 0.28, 2.06], [20.4, 0.56, 0.42], 'metalDark');
+  T.box([-6.5, 5.42, 2.08], [20.2, 0.28, 0.34], 'metal');
+  for (let i = 0; i < 7; i += 1) T.box([-16 + i * 3.15, 3.1, 2.06], [0.34, 6.1, 0.34], 'metalDark');
+  for (let i = 0; i < 6; i += 1) {
+    const x0 = -16.5 + i * 3.25, x1 = x0 + 3.25;
+    T.slab([[x0, 6.25, -8], [x1, 8.55, -8], [x1, 8.55, 2], [x0, 6.25, 2]], [0, 1, 0], 0.20, 'roof');
+    T.box([x1, 7.38, -3.0], [0.16, 2.28, 9.8], 'glassGlow');
+    T.box([x1, 8.55, -3.0], [0.22, 0.16, 10.0], 'metalDark');
+  }
+  // 机库内部 + 半开大门
+  T.box([-6.5, 2.2, 0.15], [6.0, 4.2, 0.3], 'wall');
+  T.box([-6.5, 0.04, 1.15], [6.0, 0.06, 2.0], 'concrete');
+  T.box([-6.5, 4.28, 1.1], [6.0, 0.12, 2.0], 'metalDark');
+  T.box([-9.55, 2.2, 1.1], [0.2, 4.2, 2.0], 'wall');
+  T.box([-3.45, 2.2, 1.1], [0.2, 4.2, 2.0], 'wall');
+  T.box([-8.2, 4.05, 1.2], [2.2, 0.09, 0.34], 'light');
+  T.box([-5.1, 4.05, 1.2], [2.2, 0.09, 0.34], 'light');
+  T.box([-6.5, 2.9, 0.35], [2.8, 1.4, 0.15], 'glassGlow');
+  T.box([-6.5, 4.54, 2.1], [6.9, 0.36, 0.46], 'metalDark');
+  T.box([-9.95, 2.2, 2.1], [0.4, 4.5, 0.46], 'metalDark');
+  T.box([-3.05, 2.2, 2.1], [0.4, 4.5, 0.46], 'metalDark');
+  T.box([-4.78, 2.14, 2.23], [3.0, 4.28, 0.18], 'metal');
+  for (let i = 0; i < 4; i += 1) T.box([-6.0 + i * 0.82, 2.14, 2.34], [0.07, 4.1, 0.06], 'metalDark');
+  T.pool([-7.0, 0.06, 3.05], [6.8, 3.4], p.light, 0.30);
+  T.pool([-8.2, 0.06, 2.4], [3.4, 2.4], p.warm, 0.35);
+  T.shaft([-6.5, 4.1, 1.6], [4.8, 1.2], [-7.0, 0.06, 3.1], [7.2, 3.8], p.light, 0.08);
+  // 挑檐长条灯 + 地面光斑/光柱
+  T.box([-6.5, 5.46, 2.62], [20.2, 0.16, 1.55], 'metalDark');
+  [-13.2, -9.0, -4.8, -0.6].forEach((x) => {
+    T.box([x, 5.29, 2.72], [2.9, 0.07, 0.30], 'light');
+    T.pool([x, 0.05, 4.0], [3.9, 2.7], p.light, 0.26);
+    T.shaft([x, 5.27, 2.78], [2.8, 0.5], [x - 0.3, 0.05, 4.4], [4.2, 3.0], p.light, 0.085);
+  });
+  for (let i = 0; i < 14; i += 1) T.box([-12.4 + i * 1.0, 0.055, 4.2], [0.52, 0.025, 0.42], i % 2 ? 'hazard' : 'dark');
+  for (let i = 0; i < 10; i += 1) T.box([4.15, 0.055, 7.8 - i * 1.0], [0.34, 0.025, 0.52], i % 2 ? 'hazard' : 'dark');
+  // 塔台：裙楼基座 + 宽扁舱体 + 航空障碍灯圈
+  const twStart = T.parts.length;
+  T.box([8.6, 1.0, -4.5], [5.4, 2.0, 4.4], 'wall');
+  T.box([8.6, 2.08, -4.5], [5.8, 0.22, 4.8], 'metalDark');
+  for (let i = 0; i < 4; i += 1) T.box([7.25 + i * 0.92, 1.15, -2.27], [0.58, 0.68, 0.06], 'glassGlow');
+  T.box([8.6, 4.35, -4.45], [1.5, 4.4, 1.5], 'metalDark');
+  for (let i = 0; i < 3; i += 1) T.box([8.6, 3.0 + i * 1.15, -3.68], [0.9, 0.5, 0.05], 'glassGlow');
+  T.box([8.6, 7.05, -4.45], [4.3, 1.35, 3.5], 'metal');
+  T.box([8.6, 7.12, -2.66], [3.95, 0.66, 0.10], 'glassGlow');
+  T.box([6.72, 7.12, -4.45], [0.10, 0.66, 3.1], 'glassGlow');
+  T.box([10.48, 7.12, -4.45], [0.10, 0.66, 3.1], 'glassGlow');
+  T.box([8.6, 7.82, -4.45], [4.65, 0.20, 3.85], 'roof');
+  T.cyl([8.6, 8.65, -4.45], 0.09, 1.45, 'y', 'metal');
+  T.box([8.6, 9.42, -4.45], [0.22, 0.22, 0.22], 'obstLight');
+  T.glow([8.6, 9.42, -4.45], p.glowWarn, 20, 0.5);
+  [[6.39, -2.61], [10.81, -2.61], [6.39, -6.29], [10.81, -6.29]].forEach((pt) => {
+    T.box([pt[0], 7.96, pt[1]], [0.20, 0.20, 0.20], 'obstLight');
+    T.glow([pt[0], 7.96, pt[1]], p.glowWarn, 17, 0.48);
+  });
+  for (let i = twStart; i < T.parts.length; i += 1) T.parts[i].xf = { scale: 1, rot: [0, 0, 0], pos: [-4.3, 0, 0] };
+  T.glows.forEach((g0) => { g0.pos = [g0.pos[0] - 4.3, g0.pos[1], g0.pos[2]]; });
+  // 远景厂房
+  T.box([-22, 2.2, -22], [12, 4.4, 8], 'wall');
+  T.box([24, 1.8, -20], [10, 3.6, 7], 'wall');
+  // 机体：复用 SHOP_SCENE 机体，停机库门前，机头朝右，长度≈厂房 1/4
+  buildAirframe(T, m, { scale: 0.44, rot: [0, -25, 0], pos: [-5.9, 0.02, 5.2] });
+  T.shadow([-5.8, 0.06, 5.2], [8.6, 5.2], 0.52);
+  // 地面设备（牵引车+拖车）
+  T.box([4.7, 0.4, 3.2], [1.2, 0.6, 0.8], 'metalDark');
+  T.box([6.1, 0.35, 3.2], [1.8, 0.5, 0.9], 'metalDark');
+  T.box([4.9, 0.75, 3.2], [0.6, 0.12, 0.6], 'hazard');
+  T.cyl([4.9, 0.18, 3.65], 0.18, 0.14, 'z', 'rubber');
+  T.cyl([5.9, 0.18, 3.65], 0.18, 0.14, 'z', 'rubber');
+  // 旗杆
+  T.cyl([8.9, 2.4, 1.6], 0.05, 4.8, 'y', 'metal');
+  T.box([9.35, 4.5, 1.6], [0.6, 0.34, 0.03], 'hazard');
+  const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.48 };
+  const fogCol = mix(p.skyBottom, p.haze, 0.55);
+  const lights = makeLights(p, [-0.38, 0.78, 0.50], [0.78, 0.28, 0.50], [-0.15, 0.45, -0.88], 1.15, 0.62, 0.45, 0.16, fogCol, 18, 78);
+  return { id: 'yard', title: '厂区', camera: { pos: [11.4, 2.9, 20.8], target: [-2.0, 3.7, -1.2], fov: 35, parallax: 0 }, lights, sky, airframe: airframeMetrics(), subjectBoxes: [{ name: 'factory', min: [-16.5, 0, -8], max: [3.2, 8.6, 2.1] }, { name: 'tower', min: [1.5, 0, -6.6], max: [7.1, 9.9, -2.1] }], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 24, [34, 12, 26], 1.8, 0.16), annotations: [] };
+}
+
+function buildNotebook(p) {
+  const m = buildMaterials(p), T = tools(p);
+  // 房间：地面延伸出画面、后墙与踢脚线、桌体与桌下遮蔽
+  T.box([0, -0.9, 0], [130, 0.2, 130], 'ground');
+  T.box([0, 2.8, -7.0], [60, 7.2, 0.4], 'wall');
+  T.box([0, -0.64, -6.74], [60, 0.32, 0.16], 'metalDark');
+  T.box([-0.2, -0.16, 2.8], [28, 0.32, 17.2], 'desk');
+  T.box([-0.2, -0.48, 2.8], [26.4, 0.60, 16.0], 'groundDark');
+  T.shadow([-0.2, -0.78, 2.4], [42, 26], 0.42);
+  T.box([-0.5, 0.025, 0.6], [13.2, 0.05, 8.6], 'groundDark');
+  T.shadow([-0.5, 0.06, 0.55], [10.8, 7.1], 0.32);
+  // 图纸 10.8 宽；笔记本 3.6 宽（图纸 1/3）
+  T.box([-0.5, 0.07, 0.55], [10.0, 0.035, 6.4], 'paper');
+  for (let i = 0; i < 7; i += 1) T.box([-4.8 + i * 1.45, 0.092, 0.55], [0.03, 0.01, 5.7], 'line');
+  for (let i = 0; i < 5; i += 1) T.box([-0.5, 0.092, -2.1 + i * 1.35], [9.5, 0.01, 0.03], 'line');
+  // 图纸上的机型草图线条（右侧）
+  T.beam([1.25, 0.098, 0.60], [4.55, 0.098, 0.60], 0.04, 'line');
+  T.beam([1.45, 0.098, 0.42], [4.35, 0.098, 0.42], 0.025, 'line');
+  T.beam([1.45, 0.098, 0.78], [4.35, 0.098, 0.78], 0.025, 'line');
+  T.beam([3.15, 0.098, 0.42], [2.65, 0.098, -0.55], 0.03, 'line');
+  T.beam([2.80, 0.098, 0.42], [2.35, 0.098, -0.55], 0.03, 'line');
+  T.beam([3.15, 0.098, 0.78], [2.65, 0.098, 1.75], 0.03, 'line');
+  T.beam([2.80, 0.098, 0.78], [2.35, 0.098, 1.75], 0.03, 'line');
+  T.beam([1.55, 0.098, 0.60], [1.10, 0.098, 0.05], 0.028, 'line');
+  T.beam([1.55, 0.098, 0.60], [1.10, 0.098, 1.15], 0.028, 'line');
+  // 笔记本（缩小）
+  const lx = -1.45, lz = 0.35;
+  T.shadow([lx, 0.065, lz - 0.1], [4.0, 3.0], 0.46);
+  T.box([lx, 0.20, lz], [3.3, 0.20, 2.2], 'laptop');
+  T.box([lx, 0.315, lz], [3.08, 0.03, 1.96], 'metalDark');
+  for (let r = 0; r < 5; r += 1) {
+    for (let c = 0; c < 8; c += 1) T.box([lx - 1.28 + c * 0.35, 0.345, lz - 0.66 + r * 0.21], [0.26, 0.035, 0.15], 'keycap');
+  }
+  T.box([lx, 0.345, lz + 0.74], [0.95, 0.025, 0.5], 'metal');
+  T.cyl([lx, 0.32, lz - 0.88], 0.09, 2.95, 'x', 'metalDark');
+  T.slab([[lx - 1.38, 0.32, lz - 0.90], [lx + 1.38, 0.32, lz - 0.90], [lx + 1.38, 2.32, lz - 1.50], [lx - 1.38, 0.32 + 2.0, lz - 1.50]], [0, 0, -1], 0.12, 'laptop');
+  const sx0 = lx - 1.25, sx1 = lx + 1.25, sy0 = 0.48, sy1 = 2.16;
+  const zOf = (y) => lz - 0.90 - ((y - 0.32) / 2.0) * 0.60 + 0.05;
+  const sp = (u, v) => [sx0 + (sx1 - sx0) * u, sy0 + (sy1 - sy0) * v, zOf(sy0 + (sy1 - sy0) * v)];
+  T.slab([sp(0, 0), sp(1, 0), sp(1, 1), sp(0, 1)], [0, 0, 1], 0.02, 'screen');
+  for (let i = 0; i <= 6; i += 1) T.beam(sp(0.04, 0.12 + i * 0.12), sp(0.96, 0.12 + i * 0.12), 0.02, 'screenGrid');
+  for (let i = 0; i <= 7; i += 1) T.beam(sp(0.08 + i * 0.12, 0.05), sp(0.08 + i * 0.12, 0.95), 0.018, 'screenGrid');
+  T.beam(sp(0.04, 0.92), sp(0.96, 0.92), 0.04, 'screenGrid');
+  const cells = [[0, 4], [2, 2], [4, 4], [5, 1], [6, 3], [7, 2], [3, 5], [6, 5], [1, 1], [4, 2], [5, 4], [2, 5]];
+  cells.forEach((cell, idx) => {
+    const u0 = 0.085 + cell[0] * 0.12 + 0.01, u1 = u0 + 0.09;
+    const v0 = 0.12 + cell[1] * 0.12 + 0.014, v1 = v0 + 0.09;
+    T.slab([sp(u0, v0), sp(u1, v0), sp(u1, v1), sp(u0, v1)], [0, 0, 1], 0.012, idx % 3 === 0 ? 'screenCell2' : 'screenCell');
+  });
+  T.pool([lx, 0.095, lz + 0.95], [3.8, 2.4], mix(p.light, p.accent, 0.35), 0.13);
+  // 铅笔
+  const pdir = [Math.cos(0.85), 0, -Math.sin(0.85)];
+  const pc = [3.0, 0.14, 2.05];
+  T.cyl(pc, 0.075, 2.35, 'x', 'accent', { rot: [0, 0.85, 0] });
+  T.cyl([pc[0] + pdir[0] * 1.33, 0.14, pc[2] + pdir[2] * 1.33], 0.075, 0.34, 'x', 'dark', { rot: [0, 0.85, 0], radius2: 0.006 });
+  T.cyl([pc[0] - pdir[0] * 1.25, 0.14, pc[2] - pdir[2] * 1.25], 0.082, 0.16, 'x', 'rubber', { rot: [0, 0.85, 0] });
+  // 草图纸、尺子、便签
+  T.box([3.3, 0.09, 3.15], [2.8, 0.03, 1.7], 'paper', [0, 12, 0]);
+  T.box([2.2, 0.095, 3.4], [2.7, 0.025, 0.22], 'metalDark');
+  T.box([-4.45, 0.09, -1.95], [1.8, 0.025, 1.25], 'paper', [0, 10, 0]);
+  T.box([-4.4, 0.106, -1.9], [0.42, 0.012, 0.15], 'accent', [0, 10, 0]);
+  T.cyl([-4.0, 0.38, 2.6], 0.24, 0.48, 'y', 'mug');
+  // 台灯：底座 + 两节臂 + 伞形灯罩（罩口朝下）
+  T.cyl([3.95, 0.09, -1.55], 0.46, 0.16, 'y', 'metalDark');
+  T.cyl([3.95, 0.02, -1.55], 0.56, 0.05, 'y', 'metalDark');
+  T.shadow([3.95, 0.065, -1.55], [1.8, 1.7], 0.4);
+  T.beam([3.88, 0.16, -1.52], [3.78, 1.74, -1.25], 0.10, 'metal');
+  T.cyl([3.78, 1.74, -1.25], 0.13, 0.34, 'z', 'metalDark');
+  T.beam([3.78, 1.74, -1.25], [2.35, 2.16, -0.15], 0.085, 'metal');
+  T.cyl([2.35, 2.16, -0.15], 0.11, 0.28, 'z', 'metalDark');
+  T.cyl([2.05, 1.94, 0.0], 0.66, 0.50, 'y', 'metalDark', { radius2: 0.16, rot: [0.28, 0, 0.38] });
+  T.cyl([1.94, 1.70, 0.08], 0.16, 0.20, 'y', 'warmLight', { rot: [0.28, 0, 0.38] });
+  T.glow([1.94, 1.66, 0.08], p.glowWarm, 24, 0.58);
+  T.pool([1.55, 0.095, 0.65], [5.2, 4.0], p.warm, 0.45);
+  T.pool([1.65, 0.098, 0.68], [2.6, 2.0], p.warm, 0.32);
+  T.shaft([1.94, 1.64, 0.08], [1.1, 0.8], [1.55, 0.095, 0.65], [4.4, 3.2], p.warm, 0.12);
+  const lights = makeLights(p, [-0.38, 0.80, 0.50], [0.82, 0.42, -0.30], [-0.10, 0.50, -0.90], 1.05, 0.68, 0.32, 0.14, p.interior, 10, 42);
+  return { id: 'notebook', title: '老周的笔记本', camera: { pos: [3.78, 12.7, 11.2], target: [-0.25, 0.7, 0.35], fov: 36, parallax: 0 }, lights, subjectBoxes: [{ name: 'laptop', min: [-3.1, 0.05, -1.15], max: [0.2, 2.35, 1.45] }, { name: 'blueprint', min: [-5.5, 0.04, -2.65], max: [4.5, 0.12, 3.75] }, { name: 'lampShade', min: [1.35, 1.65, -0.75], max: [2.75, 2.35, 0.75] }], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 14, [16, 4, 12], 1.2, 0.10), annotations: [] };
+}
+
+function buildBoard(p) {
+  const m = buildMaterials(p), T = tools(p);
+  T.box([0, -0.12, -0.5], [26, 0.24, 26], 'ground');
+  T.box([-12.75, 3.0, -0.5], [0.5, 6.0, 26], 'wall');
+  T.box([12.75, 3.0, -0.5], [0.5, 6.0, 26], 'wall');
+  T.box([-12.5, 0.06, -0.5], [0.16, 0.36, 25], 'metalDark');
+  T.box([12.5, 0.06, -0.5], [0.16, 0.36, 25], 'metalDark');
+  T.box([0, 3.0, -6.35], [25.2, 6.0, 0.4], 'wall');
+  T.box([0, 5.95, -1.5], [26, 0.24, 22], 'groundDark');
+  for (let i = 0; i < 9; i += 1) T.box([-12 + i * 3, 3.0, -6.10], [0.20, 5.85, 0.22], 'metalDark');
+  T.box([0, 5.48, -6.12], [25.5, 0.18, 0.22], 'metalDark');
+  for (let i = 0; i < 5; i += 1) T.box([-10 + i * 5, 0.025, -1.5], [0.05, 0.02, 19], 'dark');
+  // 投影幕
+  T.box([0, 3.35, -6.06], [8.4, 3.95, 0.22], 'metalDark');
+  T.box([0, 3.35, -5.92], [7.9, 3.45, 0.06], 'screenBright');
+  const sz = -5.875;
+  T.box([0, 2.0, sz], [7.2, 0.05, 0.04], 'screenInk');
+  T.box([-3.6, 3.42, sz], [0.05, 2.84, 0.04], 'screenInk');
+  for (let i = 1; i < 4; i += 1) T.box([0, 2.0 + i * 0.72, sz], [7.0, 0.025, 0.03], 'screenInk');
+  const curve = [[-3.35, 2.22], [-2.55, 2.28], [-1.75, 2.5], [-0.85, 2.88], [0.05, 3.35], [0.95, 3.82], [1.85, 4.22], [2.75, 4.43], [3.35, 4.5]];
+  for (let i = 0; i < curve.length - 1; i += 1) T.beam([curve[i][0], curve[i][1], sz + 0.02], [curve[i + 1][0], curve[i + 1][1], sz + 0.02], 0.12, 'screenInk');
+  curve.forEach((pt, i) => { if (i % 2 === 0) T.box([pt[0], pt[1], sz + 0.05], [0.24, 0.24, 0.05], i % 4 === 0 ? 'warmLight' : 'accent'); });
+  T.box([-2.9, 4.82, sz], [1.8, 0.12, 0.04], 'screenInk');
+  T.box([2.2, 4.6, sz], [2.0, 0.12, 0.04], 'screenInk');
+  // 长会议桌（沿 Z 轴）
+  T.box([0, 0.98, 0.15], [3.4, 0.24, 6.4], 'table');
+  T.beam([-1.63, 1.12, -3.0], [-1.63, 1.12, 3.3], 0.07, 'metal');
+  T.beam([1.63, 1.12, -3.0], [1.63, 1.12, 3.3], 0.07, 'metal');
+  T.beam([-1.63, 1.12, 3.3], [1.63, 1.12, 3.3], 0.07, 'metal');
+  T.beam([-1.63, 1.12, -3.0], [1.63, 1.12, -3.0], 0.07, 'metal');
+  [[-1.35, -2.7], [1.35, -2.7], [-1.35, 3.0], [1.35, 3.0]].forEach((lg) => T.box([lg[0], 0.43, lg[1]], [0.16, 0.86, 0.16], 'metalDark'));
+  T.box([-1.5, 0.81, 0.15], [0.12, 0.24, 6.1], 'metalDark');
+  T.box([1.5, 0.81, 0.15], [0.12, 0.24, 6.1], 'metalDark');
+  T.box([0, 0.81, -2.88], [3.0, 0.24, 12], 'metalDark');
+  T.box([0, 0.81, 3.18], [3.0, 0.24, 0.12], 'metalDark');
+  T.shadow([0, 0.04, 0.15], [4.8, 7.8], 0.46);
+  // 桌面物件
+  T.box([-0.45, 1.13, -1.7], [1.35, 0.025, 0.95], 'paper', [0, 0.1, 0]);
+  T.box([0.45, 1.13, -0.2], [1.25, 0.025, 0.9], 'paper', [0, -0.08, 0]);
+  T.box([-0.35, 1.13, 1.3], [1.35, 0.025, 0.95], 'paper', [0, 0.06, 0]);
+  T.box([0.35, 1.14, -2.55], [1.1, 0.05, 0.75], 'metalDark', [0, 0.15, 0]);
+  T.cyl([0.95, 1.28, -1.25], 0.15, 0.32, 'y', 'mug');
+  T.cyl([-0.9, 1.28, 0.55], 0.15, 0.32, 'y', 'mug');
+  // 顶部筒灯（6 个，其中 2 个暖光）
+  const dl = [[-1.05, -1.8], [1.05, -1.8], [-1.05, 0.2], [1.05, 0.2], [-1.05, 2.2], [1.05, 2.2]];
+  dl.forEach((dq, idx) => {
+    const warm = idx === 1 || idx === 2 || idx === 3 || idx === 4;
+    const matName = warm ? 'warmLight' : 'light';
+    const col = warm ? p.warm : p.light;
+    T.cyl([dq[0], 5.74, dq[1]], 0.32, 0.20, 'y', matName);
+    T.cyl([dq[0], 5.82, dq[1]], 0.42, 0.06, 'y', 'metalDark');
+    T.glow([dq[0], 5.68, dq[1]], warm ? p.glowWarm : p.light, 18, 0.42);
+    T.pool([dq[0], 1.135, dq[1]], [2.6, 2.0], col, warm ? 0.48 : 0.16);
+    T.pool([dq[0], 0.05, dq[1]], [2.6, 2.0], col, warm ? 0.28 : 0.09);
+    T.shaft([dq[0], 5.64, dq[1]], [0.55, 0.55], [dq[0], 0.06, dq[1]], [1.7, 1.7], col, warm ? 0.075 : 0.055);
+  });
+  T.pool([0, 1.13, 0.2], [3.0, 5.8], mix(p.light, p.accent, 0.25), 0.13);
+  T.pool([0, 0.055, -1.0], [8.5, 7.0], mix(p.light, p.accent, 0.25), 0.09);
+  // 五个人分坐长桌两侧 + 一个站投影幕旁（复用 shop-scene person()）
+  const seats = [[-2.15, -1.9, 'crew'], [-2.15, -0.1, 'vest'], [-2.15, 1.7, 'crew'], [2.15, -1.0, 'crew'], [2.15, 0.8, 'crew']];
+  seats.forEach((s, i) => addPerson(T, m, 's' + i, s[0], s[1], s[2], 'seated'));
+  addPerson(T, m, 'stand', 4.95, -4.75, 'vest', 'standing');
+  const lights = makeLights(p, [0.22, 0.80, 0.46], [0.82, 0.28, 0.42], [-0.22, 0.50, -0.86], 1.28, 0.78, 0.50, 0.24, p.interior, 12, 46);
+  return { id: 'board', title: '董事会', camera: { pos: [0.0, 5.75, 13.6], target: [0, 2.0, -0.6], fov: 37, parallax: 0 }, lights, subjectBoxes: [{ name: 'table', min: [-1.75, 0.82, -3.1], max: [1.75, 1.16, 3.4] }, { name: 'person1', min: [-2.65, 0.98, -2.25], max: [-1.65, 2.1, -1.55] }, { name: 'person2', min: [-2.65, 0.98, -0.45], max: [-1.65, 2.1, 0.25] }, { name: 'person3', min: [-2.65, 0.98, 1.35], max: [-1.65, 2.1, 2.05] }, { name: 'person4', min: [1.65, 0.98, -1.35], max: [2.65, 2.1, -0.65] }, { name: 'person5', min: [1.65, 0.98, 0.45], max: [2.65, 2.1, 1.15] }, { name: 'standing', min: [4.35, 0, -5.25], max: [5.55, 2.05, -4.25] }], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 16, [18, 6, 14], 1.2, 0.10), annotations: [] };
+}
+
+function buildRunway(p) {
+  const m = buildMaterials(p), T = tools(p);
+  T.box([-20, -0.5, -120], [520, 1.0, 420], 'ground');
+  T.box([-25, 0.02, 0], [140, 0.06, 16], 'runway');
+  T.box([-25, 0.055, 7.0], [140, 0.025, 0.26], 'paint');
+  T.box([-25, 0.055, -7.0], [140, 0.025, 0.26], 'paint');
+  for (let i = 0; i < 18; i += 1) T.box([-60 + i * 4.0, 0.06, 0], [1.8, 0.025, 0.24], 'paint');
+  for (let i = 0; i < 6; i += 1) T.box([-58.0, 0.06, -3.75 + i * 1.5], [2.4, 0.025, 0.5], 'paint');
+  // 跑道灯：细小灯珠 + 柔光光晕 + 加色长光带
+  for (let i = 0; i < 19; i += 1) {
+    const lx = -60 + i * 4.0;
+    const t = i / 18;
+    const sz = 10 + t * 15;
+    [6.2, -6.2].forEach((lz) => {
+      T.cyl([lx, 0.20, lz], 0.10, 0.30, 'y', 'runwayLight');
+      T.glow([lx, 0.26, lz], p.glowWarm, sz, 0.58);
+    });
+  }
+  T.pool([-24, 0.045, 6.2], [78, 1.8], mix(p.warm, p.light, 0.55), 0.28);
+  T.pool([-24, 0.045, -6.2], [78, 1.8], mix(p.warm, p.light, 0.55), 0.28);
+  T.pool([-18, 0.048, 0], [18, 5.2], p.warm, 0.10);
+  // 远处塔台与机库剪影
+  T.box([-22, 1.1, -16], [5.0, 2.2, 4.0], 'wall');
+  T.box([-22, 4.5, -16], [1.4, 4.6, 1.4], 'metalDark');
+  T.box([-22, 7.35, -16], [3.8, 1.35, 3.1], 'metalDark');
+  T.box([-22, 7.40, -14.48], [3.4, 0.6, 0.08], 'glassGlow');
+  T.box([-22, 8.10, -16], [4.1, 0.2, 3.4], 'roof');
+  T.cyl([-22, 8.85, -16], 0.1, 1.4, 'y', 'metal');
+  T.box([-22, 9.60, -16], [0.24, 0.24, 0.24], 'obstLight');
+  T.glow([-22, 9.60, -16], p.glowWarn, 20, 0.5);
+  [[-23.8, -14.55], [-20.2, -14.55], [-23.8, -17.45], [-20.2, -17.45]].forEach((pt) => {
+    T.box([pt[0], 8.20, pt[1]], [0.22, 0.22, 0.22], 'obstLight');
+    T.glow([pt[0], 8.20, pt[1]], p.glowWarn, 16, 0.45);
+  });
+  T.box([-36, 1.9, -24], [13, 3.8, 8], 'wall');
+  T.box([-52, 2.6, -30], [16, 5.2, 9], 'wall');
+  T.box([15, 1.5, -22], [12, 3.0, 7], 'wall');
+  // 首飞飞机：复用 SHOP_SCENE 机体，机头抬 10°
+  // 绕主起落架接地点 [0.35, 0, 0] 抬头 10°，同时偏航让机翼展开可见
+  const xf = { scale: 0.68, rot: [0, -18, 10], pos: [-1.6, 0.45, 0.6], pivot: [0.35, 0, 0] };
+  buildAirframe(T, m, xf);
+  T.shadow([-0.8, 0.04, 0.6], [10.5, 6.0], 0.34);
+  const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.50 };
+  const fogCol = mix(p.skyBottom, p.haze, 0.55);
+  const lights = makeLights(p, [-0.28, 0.72, 0.55], [0.78, 0.22, 0.40], [-0.15, 0.45, -0.86], 1.35, 0.55, 0.55, 0.10, fogCol, 20, 76);
+  return { id: 'runway', title: '首飞', camera: { pos: [8.0, 3.4, 14.8], target: [-3.0, 3.1, -1.5], fov: 36, parallax: 0 }, lights, sky, airframe: airframeMetrics(), subjectBoxes: [{ name: 'aircraft', min: [-5.4, 0.3, -4.5], max: [2.8, 4.3, 5.4] }, { name: 'tower', min: [-24.6, 0, -18.2], max: [-19.4, 9.9, -13.9] }], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 16, [60, 12, 50], 1.5, 0.10), annotations: [] };
+}
+
+const BUILDERS = { yard: buildYard, notebook: buildNotebook, board: buildBoard, runway: buildRunway };
+
+export function renderShot(canvas, kind) {
+  if (!canvas || !BUILDERS[kind]) return null;
+  const af = (kind === 'yard' || kind === 'runway') ? airframeMetrics() : null;
+  if (af && !af.pass) return null;
+  const p = buildPalette(canvas);
+  const scene = BUILDERS[kind](p);
+  const stats = sceneStats(scene);
+  const api = createShopScene(canvas, scene, {
+    still: true,
+    quality: (typeof window !== 'undefined' && window.innerWidth < 720) ? 'low' : 'high',
+    onFallback: function () {}
+  });
+  if (!api) return null;
+  api.shot = { kind, triangles: stats.triangles, parts: stats.parts, materials: stats.materials, airframe: af };
+  return api;
+}

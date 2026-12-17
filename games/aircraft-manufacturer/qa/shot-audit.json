@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-15T11:10:49.876Z",
+  "buildHash": "c6b6d2b2e95f1240",
+  "thresholds": {
+    "nonBgMin": 0.35,
+    "meanMin": 0.28,
+    "meanMax": 0.52,
+    "warmMin": 0.005,
+    "marginMin": 0.04
+  },
+  "canvasNote": "canvas size = 序章弹窗插画槽位实际尺寸 CSS 像素",
+  "results": {
+    "desktop": {
+      "yard": {
+        "width": 638,
+        "height": 238,
+        "meanLum": 0.316926366585669,
+        "nearBlackRatio": 0.010161744948763204,
+        "nonBgRatio": 0.6147888622533653,
+        "warmRatio": 0.018459734991175154,
+        "margins": {
+          "left": 0.2254290449803552,
+          "right": 0.2548772958818704,
+          "bottom": 0.22225918343220724,
+          "top": 0.04446440258301865
+        },
+        "subjects": [
+          {
+            "name": "factory",
+            "margins": {
+              "left": 0.2254290449803552,
+              "right": 0.33588230274597897,
+              "bottom": 0.22225918343220724,
+              "top": 0.10602051651968486
+            },
+            "minMargin": 0.10602051651968486,
+            "pass": true
+          },
+          {
+            "name": "tower",
+            "margins": {
+              "left": 0.5820956933136409,
+              "right": 0.2548772958818704,
+              "bottom": 0.23866351197331276,
+              "top": 0.04446440258301865
+            },
+            "minMargin": 0.04446440258301865,
+            "pass": true
+          }
+        ],
+        "airframe": {
+          "fuselageLength": 12.15,
+          "wingspan": 12.11,
+          "wingspanLengthRatio": 0.9967,
+          "wingTipSymmetry": 0,
+          "tailZoneMinX": -5.75,
+          "tailZoneMaxX": -3.927,
+          "hstabMinX": -5.66,
+          "hstabMaxX": -4.12,
+          "hstabInTail15": true,
+          "pass": true
+        },
+        "minMargin": 0.04446440258301865,
+        "pass": true
+      },
+      "notebook": {
+        "width": 638,
+        "height": 238,
+        "meanLum": 0.3412623021824594,
+        "nearBlackRatio": 0,
+        "nonBgRatio": 0.6255762493085009,
+        "warmRatio": 0.018986591501804484,
+        "margins": {
+          "left": 0.28293398386539015,
+          "right": 0.3236410324085388,
+          "bottom": 0.0599231511143129,
+          "top": 0.24231449195646665
+        },
+        "subjects": [
+          {
+            "name": "laptop",
+            "margins": {
+              "left": 0.38655899710735436,
+              "right": 0.4668558986822085,
+              "bottom": 0.3768004702827936,
+              "top": 0.24231449195646665
+            },
+            "minMargin": 0.24231449195646665,
+            "pass": true
+          },
+          {
+            "name": "blueprint",
+            "margins": {
+              "left": 0.28293398386539015,
+              "right": 0.3236410324085388,
+              "bottom": 0.0599231511143129,
+              "top": 0.27746545854817367
+            },
+            "minMargin": 0.0599231511143129,
+            "pass": true
+          },
+          {
+            "name": "lampShade",
+            "margins": {
+              "left": 0.5509116953162619,
+              "right": 0.3814724742631195,
+              "bottom": 0.46284870543200096,
+              "top": 0.3553301017415946
+            },
+            "minMargin": 0.3553301017415946,
+            "pass": true
+          }
+        ],
+        "airframe": null,
+        "minMargin": 0.0599231511143129,
+        "pass": true
+      },
+      "board": {
+        "width": 638,
+        "height": 238,
+        "meanLum": 0.3092723093720393,
+        "nearBlackRatio": 0,
+        "nonBgRatio": 0.6783145860224967,
+        "warmRatio": 0.014389768446563578,
+        "margins": {
+          "left": 0.37790480682183414,
+          "right": 0.33003678796559555,
+          "bottom": 0.209452871776327,
+          "top": 0.40367941889071646
+        },
+        "subjects": [
+          {
+            "name": "table",
+            "margins": {
+              "left": 0.4115869601128801,
+              "right": 0.4115869601128801,
+              "bottom": 0.209452871776327,
+              "top": 0.5149990932518135
+            },
+            "minMargin": 0.209452871776327,
+            "pass": true
+          },
+          {
+            "name": "person1",
+            "margins": {
+              "left": 0.40518203073761,
+              "right": 0.555601645794956,
+              "bottom": 0.42996036385036773,
+              "top": 0.4523859567488184
+            },
+            "minMargin": 0.40518203073761,
+            "pass": true
+          },
+          {
+            "name": "person2",
+            "margins": {
+              "left": 0.39325849899011567,
+              "right": 0.5621388784923177,
+              "bottom": 0.37270996919547894,
+              "top": 0.4939896141512075
+            },
+            "minMargin": 0.37270996919547894,
+            "pass": true
+          },
+          {
+            "name": "person3",
+            "margins": {
+              "left": 0.37790480682183414,
+              "right": 0.5704181237255046,
+              "bottom": 0.2993700729114084,
+              "top": 0.546927780530825
+            },
+            "minMargin": 0.2993700729114084,
+            "pass": true
+          },
+          {
+            "name": "person4",
+            "margins": {
+              "left": 0.5586887808244473,
+              "right": 0.3995729414439845,
+              "bottom": 0.4029962370329835,
+              "top": 0.47201135254480386
+            },
+            "minMargin": 0.3995729414439845,
+            "pass": true
+          },
+          {
+            "name": "person5",
+            "margins": {
+              "left": 0.5660199485598779,
+              "right": 0.386096727343741,
+              "bottom": 0.3384472942588762,
+              "top": 0.5187708463425856
+            },
+            "minMargin": 0.3384472942588762,
+            "pass": true
+          },
+          {
+            "name": "standing",
+            "margins": {
+              "left": 0.6231334872547153,
+              "right": 0.33003678796559555,
+              "bottom": 0.4200621221250736,
+              "top": 0.40367941889071646
+            },
+            "minMargin": 0.33003678796559555,
+            "pass": true
+          }
+        ],
+        "airframe": null,
+        "minMargin": 0.209452871776327,
+        "pass": true
+      },
+      "runway": {
+        "width": 638,
+        "height": 238,
+        "meanLum": 0.31247136877312165,
+        "nearBlackRatio": 0.004669265825452438,
+        "nonBgRatio": 0.5292141935143964,
+        "warmRatio": 0.006236663944574695,
+        "margins": {
+          "left": 0.2801398692975363,
+          "right": 0.30290982404864325,
+          "bottom": 0.07952462612491973,
+          "top": 0.22010619959372407
+        },
+        "subjects": [
+          {
+            "name": "aircraft",
+            "margins": {
+              "left": 0.2801398692975363,
+              "right": 0.30290982404864325,
+              "bottom": 0.07952462612491973,
+              "top": 0.34689822170424933
+            },
+            "minMargin": 0.07952462612491973,
+            "pass": true
+          },
+          {
+            "name": "tower",
+            "margins": {
+              "left": 0.3498100029362944,
+              "right": 0.5571302517576429,
+              "bottom": 0.38986775171824645,
+              "top": 0.22010619959372407
+            },
+            "minMargin": 0.22010619959372407,
+            "pass": true
+          }
+        ],
+        "airframe": {
+          "fuselageLength": 12.15,
+          "wingspan": 12.11,
+          "wingspanLengthRatio": 0.9967,
+          "wingTipSymmetry": 0,
+          "tailZoneMinX": -5.75,
+          "tailZoneMaxX": -3.927,
+          "hstabMinX": -5.66,
+          "hstabMaxX": -4.12,
+          "hstabInTail15": true,
+          "pass": true
+        },
+        "minMargin": 0.07952462612491973,
+        "pass": true
+      }
+    },
+    "mobile": {
+      "yard": {
+        "width": 348,
+        "height": 132,
+        "meanLum": 0.317179793352676,
+        "nearBlackRatio": 0.011385405781957507,
+        "nonBgRatio": 0.6219087425983978,
+        "warmRatio": 0.01841692789968652,
+        "margins": {
+          "left": 0.22081443446243554,
+          "right": 0.25075760000334757,
+          "bottom": 0.22225918343220724,
+          "top": 0.04446440258301865
+        },
+        "subjects": [
+          {
+            "name": "factory",
+            "margins": {
+              "left": 0.22081443446243554,
+              "right": 0.33312402667960267,
+              "bottom": 0.22225918343220724,
+              "top": 0.10602051651968486
+            },
+            "minMargin": 0.10602051651968486,
+            "pass": true
+          },
+          {
+            "name": "tower",
+            "margins": {
+              "left": 0.5834754496734407,
+              "right": 0.25075760000334757,
+              "bottom": 0.23866351197331276,
+              "top": 0.04446440258301865
+            },
+            "minMargin": 0.04446440258301865,
+            "pass": true
+          }
+        ],
+        "airframe": {
+          "fuselageLength": 12.15,
+          "wingspan": 12.11,
+          "wingspanLengthRatio": 0.9967,
+          "wingTipSymmetry": 0,
+          "tailZoneMinX": -5.75,
+          "tailZoneMaxX": -3.927,
+          "hstabMinX": -5.66,
+          "hstabMaxX": -4.12,
+          "hstabInTail15": true,
+          "pass": true
+        },
+        "minMargin": 0.04446440258301865,
+        "pass": true
+      },
+      "notebook": {
+        "width": 348,
+        "height": 132,
+        "meanLum": 0.34308055400180965,
+        "nearBlackRatio": 0.00008707767328456984,
+        "nonBgRatio": 0.6270898641588297,
+        "warmRatio": 0.020332636711947058,
+        "margins": {
+          "left": 0.27928578009237703,
+          "right": 0.3206769893822686,
+          "bottom": 0.0599231511143129,
+          "top": 0.24231449195646665
+        },
+        "subjects": [
+          {
+            "name": "laptop",
+            "margins": {
+              "left": 0.3846524057037642,
+              "right": 0.46629885212461797,
+              "bottom": 0.3768004702827936,
+              "top": 0.24231449195646665
+            },
+            "minMargin": 0.24231449195646665,
+            "pass": true
+          },
+          {
+            "name": "blueprint",
+            "margins": {
+              "left": 0.27928578009237703,
+              "right": 0.3206769893822686,
+              "bottom": 0.0599231511143129,
+              "top": 0.27746545854817367
+            },
+            "minMargin": 0.0599231511143129,
+            "pass": true
+          },
+          {
+            "name": "lampShade",
+            "margins": {
+              "left": 0.5517673622967508,
+              "right": 0.37948039672816775,
+              "bottom": 0.46284870543200096,
+              "top": 0.3553301017415946
+            },
+            "minMargin": 0.3553301017415946,
+            "pass": true
+          }
+        ],
+        "airframe": null,
+        "minMargin": 0.0599231511143129,
+        "pass": true
+      },
+      "board": {
+        "width": 348,
+        "height": 132,
+        "meanLum": 0.3124327633843472,
+        "nearBlackRatio": 0.0005660048763497039,
+        "nonBgRatio": 0.6767676767676768,
+        "warmRatio": 0.009839777081156392,
+        "margins": {
+          "left": 0.3758527915954269,
+          "right": 0.32718027011304796,
+          "bottom": 0.209452871776327,
+          "top": 0.40367941889071646
+        },
+        "subjects": [
+          {
+            "name": "table",
+            "margins": {
+              "left": 0.4101010301647897,
+              "right": 0.4101010301647897,
+              "bottom": 0.209452871776327,
+              "top": 0.5149990932518135
+            },
+            "minMargin": 0.209452871776327,
+            "pass": true
+          },
+          {
+            "name": "person1",
+            "margins": {
+              "left": 0.4035884551708839,
+              "right": 0.5565361250386889,
+              "bottom": 0.42996036385036773,
+              "top": 0.4523859567488184
+            },
+            "minMargin": 0.4035884551708839,
+            "pass": true
+          },
+          {
+            "name": "person2",
+            "margins": {
+              "left": 0.39146452840322926,
+              "right": 0.563183226934701,
+              "bottom": 0.37270996919547894,
+              "top": 0.4939896141512075
+            },
+            "minMargin": 0.37270996919547894,
+            "pass": true
+          },
+          {
+            "name": "person3",
+            "margins": {
+              "left": 0.3758527915954269,
+              "right": 0.5716016188192787,
+              "bottom": 0.2993700729114084,
+              "top": 0.546927780530825
+            },
+            "minMargin": 0.2993700729114084,
+            "pass": true
+          },
+          {
+            "name": "person4",
+            "margins": {
+              "left": 0.5596751445684753,
+              "right": 0.39788509569071623,
+              "bottom": 0.4029962370329835,
+              "top": 0.47201135254480386
+            },
+            "minMargin": 0.39788509569071623,
+            "pass": true
+          },
+          {
+            "name": "person5",
+            "margins": {
+              "left": 0.5671295249171863,
+              "right": 0.38418239112997066,
+              "bottom": 0.3384472942588762,
+              "top": 0.5187708463425856
+            },
+            "minMargin": 0.3384472942588762,
+            "pass": true
+          },
+          {
+            "name": "standing",
+            "margins": {
+              "left": 0.6252029527606882,
+              "right": 0.32718027011304796,
+              "bottom": 0.4200621221250736,
+              "top": 0.40367941889071646
+            },
+            "minMargin": 0.32718027011304796,
+            "pass": true
+          }
+        ],
+        "airframe": null,
+        "minMargin": 0.209452871776327,
+        "pass": true
+      },
+      "runway": {
+        "width": 348,
+        "height": 132,
+        "meanLum": 0.3161321973452334,
+        "nearBlackRatio": 0.005594740508533612,
+        "nonBgRatio": 0.5368773946360154,
+        "warmRatio": 0.008424764890282132,
+        "margins": {
+          "left": 0.27644472050295565,
+          "right": 0.29959736371247747,
+          "bottom": 0.07952462612491973,
+          "top": 0.22010619959372407
+        },
+        "subjects": [
+          {
+            "name": "aircraft",
+            "margins": {
+              "left": 0.27644472050295565,
+              "right": 0.29959736371247747,
+              "bottom": 0.07952462612491973,
+              "top": 0.34689822170424933
+            },
+            "minMargin": 0.07952462612491973,
+            "pass": true
+          },
+          {
+            "name": "tower",
+            "margins": {
+              "left": 0.3472857859786628,
+              "right": 0.5580904301412433,
+              "bottom": 0.38986775171824645,
+              "top": 0.22010619959372407
+            },
+            "minMargin": 0.22010619959372407,
+            "pass": true
+          }
+        ],
+        "airframe": {
+          "fuselageLength": 12.15,
+          "wingspan": 12.11,
+          "wingspanLengthRatio": 0.9967,
+          "wingTipSymmetry": 0,
+          "tailZoneMinX": -5.75,
+          "tailZoneMaxX": -3.927,
+          "hstabMinX": -5.66,
+          "hstabMaxX": -4.12,
+          "hstabInTail15": true,
+          "pass": true
+        },
+        "minMargin": 0.07952462612491973,
+        "pass": true
+      }
+    }
+  },
+  "pass": true,
+  "consoleErrors": []
+}

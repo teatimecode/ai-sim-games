@@ -127,6 +127,11 @@ const POINT_FS =
   'void main(){float d=length(gl_PointCoord-vec2(0.5));if(d>0.5) discard;' +
   'float a=smoothstep(0.5,0.05,d)*vA;gl_FragColor=vec4(vC,a);}';
 
+const SKY_VS = 'attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}';
+const SKY_FS = 'precision mediump float;varying vec2 vUv;uniform vec3 uTop;uniform vec3 uBottom;uniform vec3 uHaze;uniform float uHorizon;' +
+  'void main(){float t=clamp(vUv.y,0.0,1.0);vec3 c=mix(uBottom,uTop,smoothstep(uHorizon*0.25,1.0,t));' +
+  'float h=exp(-pow((t-uHorizon)*8.0,2.0));c=mix(c,uHaze,h*0.55);gl_FragColor=vec4(c,1.0);}';
+
 function buildTransparent(scene) {
   const out = [];
   function quadT(corners, uvs, color, alphas, kind) {
@@ -217,6 +222,20 @@ export function createShopScene(canvas, scene, opts) {
   const transProg = program(TRANS_VS, TRANS_FS);
   const pointProg = program(POINT_VS, POINT_FS);
   if (!opaqueProg || !transProg || !pointProg) { onFallback('shader'); return null; }
+  const skyProg = scene.sky ? program(SKY_VS, SKY_FS) : null;
+  let skyBuf = null, skyLoc = null;
+  if (skyProg) {
+    skyLoc = {
+      aPos: gl.getAttribLocation(skyProg, 'aPos'),
+      uTop: gl.getUniformLocation(skyProg, 'uTop'),
+      uBottom: gl.getUniformLocation(skyProg, 'uBottom'),
+      uHaze: gl.getUniformLocation(skyProg, 'uHaze'),
+      uHorizon: gl.getUniformLocation(skyProg, 'uHorizon')
+    };
+    skyBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,-1,1,1,-1,1]), gl.STATIC_DRAW);
+  }
 
   // 顶点批量上传工具
   function makeBuffer(data) {
@@ -310,6 +329,16 @@ export function createShopScene(canvas, scene, opts) {
   function pointArray(n) { return new Float32Array(Math.max(1, n) * 8); }
   const dustData = pointArray(dustCount), sparkData = pointArray(sparkCount), steamData = pointArray(steamCount);
   const dustBuf = makeBuffer(dustData), sparkBuf = makeBuffer(sparkData), steamBuf = makeBuffer(steamData);
+  const glowCfg = Array.isArray(scene.glows) ? scene.glows : [];
+  const glowCount = glowCfg.length;
+  const glowData = new Float32Array(Math.max(1, glowCount) * 8);
+  for (let i = 0; i < glowCount; i += 1) {
+    const g0 = glowCfg[i], o0 = i * 8;
+    glowData[o0] = g0.pos[0]; glowData[o0 + 1] = g0.pos[1]; glowData[o0 + 2] = g0.pos[2];
+    glowData[o0 + 3] = g0.color[0]; glowData[o0 + 4] = g0.color[1]; glowData[o0 + 5] = g0.color[2];
+    glowData[o0 + 6] = g0.size || 18; glowData[o0 + 7] = g0.alpha != null ? g0.alpha : 0.6;
+  }
+  const glowBuf = makeBuffer(glowData);
 
   const loc = {
     opaque: {
@@ -377,7 +406,7 @@ export function createShopScene(canvas, scene, opts) {
     const oy = reduced ? 0 : py * c.parallax * 6;
     let x = c.pos[0], y = c.pos[1], z = c.pos[2];
     // 竖屏（如 390×844）后撤 1.35 倍并略抬高，保证整机入画；横屏不变
-    if (window.innerHeight > window.innerWidth) {
+    if (!o.still && window.innerHeight > window.innerWidth) {
       const k = 1.35;
       x = c.target[0] + (x - c.target[0]) * k;
       y = c.target[1] + (y - c.target[1]) * k + 0.9;
@@ -537,6 +566,19 @@ export function createShopScene(canvas, scene, opts) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.BLEND);
     gl.depthMask(true);
+    if (skyProg) {
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(skyProg);
+      gl.uniform3fv(skyLoc.uTop, new Float32Array(scene.sky.top));
+      gl.uniform3fv(skyLoc.uBottom, new Float32Array(scene.sky.bottom));
+      gl.uniform3fv(skyLoc.uHaze, new Float32Array(scene.sky.haze || scene.sky.bottom));
+      gl.uniform1f(skyLoc.uHorizon, scene.sky.horizon != null ? scene.sky.horizon : 0.5);
+      gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+      gl.enableVertexAttribArray(skyLoc.aPos);
+      gl.vertexAttribPointer(skyLoc.aPos, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.enable(gl.DEPTH_TEST);
+    }
     setupOpaqueUniforms(time);
 
     // 静态分组，逐组传高亮系数
@@ -589,6 +631,7 @@ export function createShopScene(canvas, scene, opts) {
     drawPoints(dustBuf, dustData, dustCount, false);
     drawPoints(sparkBuf, sparkData, sparkCount, true);
     drawPoints(steamBuf, steamData, steamCount, false);
+    drawPoints(glowBuf, glowData, glowCount, true);
   }
 
   function draw(now) {
@@ -670,6 +713,89 @@ export function createShopScene(canvas, scene, opts) {
         probes: outProbes
       };
     },
+    auditShot: function (opts) {
+      const oo = opts || {};
+      resize();
+      renderFrame(performance.now());
+      const w = canvas.width, h = canvas.height;
+      const pxBuf = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pxBuf);
+      const cw = Math.max(8, Math.round(w * 0.05)), ch = Math.max(6, Math.round(h * 0.08));
+      const step = Math.max(2, Math.round(Math.min(w, h) / 55));
+      const pal = [], seen = new Set();
+      function addSample(x, y) {
+        const o = (y * w + x) * 4;
+        const cr = pxBuf[o] / 255, cg = pxBuf[o + 1] / 255, cb = pxBuf[o + 2] / 255;
+        const key = Math.round(cr * 24) + ',' + Math.round(cg * 24) + ',' + Math.round(cb * 24);
+        if (seen.has(key)) return;
+        seen.add(key); pal.push([cr, cg, cb]);
+      }
+      const corners = [[0, 0], [w - cw, 0]];
+      corners.forEach((c0) => {
+        for (let yy = c0[1]; yy < c0[1] + ch; yy += step) {
+          for (let xx = c0[0]; xx < c0[0] + cw; xx += step) addSample(xx, yy);
+        }
+      });
+      const tol = oo.tol != null ? oo.tol : 0.075;
+      const tol2 = tol * tol;
+      const subTol = oo.subjectTol != null ? oo.subjectTol : 0.20;
+      const subTol2 = subTol * subTol;
+      let nonBg = 0, sum = 0, warm = 0, near = 0;
+      let minX = w, maxX = -1, minY = h, maxY = -1;
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          const o = (y * w + x) * 4;
+          const r = pxBuf[o] / 255, g = pxBuf[o + 1] / 255, b = pxBuf[o + 2] / 255;
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          sum += lum;
+          if (lum < 0.06) near += 1;
+          if (r > g && g > b && r > 0.7) warm += 1;
+          let best = 999;
+          for (let k = 0; k < pal.length; k += 1) {
+            const dr = r - pal[k][0], dg = g - pal[k][1], db = b - pal[k][2];
+            const d = dr * dr + dg * dg + db * db;
+            if (d < best) best = d;
+          }
+          if (best > tol2) nonBg += 1;
+          if (best > subTol2) {
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+          }
+        }
+      }
+      const total = w * h;
+      let margins = { left: 1, right: 1, bottom: 1, top: 1 };
+      if (maxX >= 0) {
+        margins = { left: minX / w, right: (w - 1 - maxX) / w, bottom: minY / h, top: (h - 1 - maxY) / h };
+      }
+      const subjects = [];
+      if (Array.isArray(scene.subjectBoxes) && scene.subjectBoxes.length) {
+        scene.subjectBoxes.forEach((sb) => {
+          const mn = sb.min, mx = sb.max;
+          let l = 1, rr = 1, bm = 1, tm = 1, ok = true;
+          for (let cx = 0; cx < 8; cx += 1) {
+            const p = [cx & 1 ? mx[0] : mn[0], cx & 2 ? mx[1] : mn[1], cx & 4 ? mx[2] : mn[2], 1];
+            const o = [0, 0, 0, 0];
+            for (let i = 0; i < 4; i += 1) o[i] = vp[i] * p[0] + vp[4 + i] * p[1] + vp[8 + i] * p[2] + vp[12 + i];
+            if (o[3] <= 0.0001) { ok = false; continue; }
+            const nx = o[0] / o[3], ny = o[1] / o[3];
+            l = Math.min(l, (nx + 1) / 2); rr = Math.min(rr, (1 - nx) / 2);
+            bm = Math.min(bm, (ny + 1) / 2); tm = Math.min(tm, (1 - ny) / 2);
+          }
+          const mm = Math.min(l, rr, bm, tm);
+          subjects.push({ name: sb.name, margins: { left: l, right: rr, bottom: bm, top: tm }, minMargin: mm, pass: ok && mm >= 0.04 });
+        });
+        if (subjects.length) {
+          margins = {
+            left: Math.min.apply(null, subjects.map((s0) => s0.margins.left)),
+            right: Math.min.apply(null, subjects.map((s0) => s0.margins.right)),
+            bottom: Math.min.apply(null, subjects.map((s0) => s0.margins.bottom)),
+            top: Math.min.apply(null, subjects.map((s0) => s0.margins.top))
+          };
+        }
+      }
+      return { width: w, height: h, meanLum: sum / total, nearBlackRatio: near / total, nonBgRatio: nonBg / total, warmRatio: warm / total, margins, subjects, airframe: scene.airframe || null };
+    },
     setParallax: function (nx, ny) { px = nx; py = ny; },
     setHover: function (tag) { hiTarget.hover = tag || null; },
     setSelected: function (tag) {
@@ -683,7 +809,9 @@ export function createShopScene(canvas, scene, opts) {
         groups.forEach((g) => gl.deleteBuffer(g.buffer));
         gl.deleteBuffer(dynBuf); gl.deleteBuffer(transBuf);
         gl.deleteBuffer(dustBuf); gl.deleteBuffer(sparkBuf); gl.deleteBuffer(steamBuf);
+        gl.deleteBuffer(glowBuf); if (skyBuf) gl.deleteBuffer(skyBuf);
         gl.deleteProgram(opaqueProg); gl.deleteProgram(transProg); gl.deleteProgram(pointProg);
+        if (skyProg) gl.deleteProgram(skyProg);
       } catch (e) { /* ignore */ }
       const ext = gl.getExtension('WEBGL_lose_context');
       if (ext) ext.loseContext();
@@ -701,11 +829,17 @@ export function createShopScene(canvas, scene, opts) {
 
   try {
     resize();
-    window.addEventListener('resize', resize);
     t0 = performance.now();
     lastNow = t0;
     computeView(0);
-    raf = requestAnimationFrame(draw);
+    if (o.still) {
+      // 单帧静帧：只渲染一次，不启动 rAF，不监听指针
+      renderFrame(t0);
+      running = false;
+    } else {
+      window.addEventListener('resize', resize);
+      raf = requestAnimationFrame(draw);
+    }
   } catch (e) {
     onFallback('render');
     return null;

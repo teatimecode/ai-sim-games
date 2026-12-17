@@ -265,16 +265,16 @@ beam('pitot', [5.92, 2.66, 0], [6.40, 2.66, 0], 0.035, 'steel');
 
 // 机翼：展长与弦长各加大，后掠 + 上反，带翼梢小翼
 slab('wing-r', [
-  [2.15, 2.05, 1.15], [-1.35, 3.05, 7.15], [-3.05, 3.05, 7.15], [-1.75, 2.05, 1.15]
+  [2.15, 2.05, 1.15], [-1.35, 3.05, 6.0], [-3.05, 3.05, 6.0], [-1.75, 2.05, 1.15]
 ], [0, 1, 0], 0.24, 'wing', { tag: 'barrel' });
 slab('wing-l', [
-  [2.15, 2.05, -1.15], [-1.75, 2.05, -1.15], [-3.05, 3.05, -7.15], [-1.35, 3.05, -7.15]
+  [2.15, 2.05, -1.15], [-1.75, 2.05, -1.15], [-3.05, 3.05, -6.0], [-1.35, 3.05, -6.0]
 ], [0, 1, 0], 0.24, 'wing', { tag: 'barrel' });
 slab('winglet-r', [
-  [-1.35, 3.22, 7.15], [-1.95, 3.96, 7.12], [-2.78, 3.96, 7.08], [-3.05, 3.22, 7.08]
+  [-1.35, 3.22, 6.0], [-1.95, 3.96, 5.97], [-2.78, 3.96, 5.93], [-3.05, 3.22, 5.93]
 ], [0, 0, 1], 0.055, 'fin', { tag: 'barrel' });
 slab('winglet-l', [
-  [-1.35, 3.22, -7.15], [-3.05, 3.22, -7.08], [-2.78, 3.96, -7.08], [-1.95, 3.96, -7.12]
+  [-1.35, 3.22, -6.0], [-3.05, 3.22, -5.93], [-2.78, 3.96, -5.93], [-1.95, 3.96, -5.97]
 ], [0, 0, -1], 0.055, 'fin', { tag: 'barrel' });
 
 // 平尾与垂尾（独立色调）
@@ -434,21 +434,31 @@ box('agv-beacon', [-0.62, 0.56, 4.55], [0.12, 0.1, 0.12], 'lamp', { anims: ['agv
 });
 
 /* ---------------- 12. 人员（尺度参照，压低饱和度） ---------------- */
-function person(tag, x, z, accent) {
-  box('crew-torso-' + tag, [x, 1.12, z], [0.42, 0.62, 0.24], accent || 'crew');
-  box('crew-hip-' + tag, [x, 0.78, z], [0.36, 0.16, 0.22], 'dark');
-  box('crew-leg-a-' + tag, [x - 0.11, 0.38, z], [0.15, 0.76, 0.17], 'crew');
-  box('crew-leg-b-' + tag, [x + 0.11, 0.38, z], [0.15, 0.76, 0.17], 'crew');
-  box('crew-arm-a-' + tag, [x - 0.28, 1.10, z], [0.10, 0.52, 0.12], accent || 'crew');
-  box('crew-arm-b-' + tag, [x + 0.28, 1.10, z], [0.10, 0.52, 0.12], accent || 'crew');
-  box('crew-head-' + tag, [x, 1.60, z], [0.21, 0.24, 0.21], 'skinTone');
-  box('crew-helmet-' + tag, [x, 1.76, z], [0.26, 0.11, 0.26], 'helmet');
-  box('crew-boot-a-' + tag, [x - 0.11, 0.06, z + 0.03], [0.16, 0.12, 0.24], 'dark');
-  box('crew-boot-b-' + tag, [x + 0.11, 0.06, z + 0.03], [0.16, 0.12, 0.24], 'dark');
+export function person(tag, x, z, accent) {
+  const b = (id, pos, size, mat) => ({ id: id, kind: 'box', pos: pos, size: size, mat: mat });
+  return [
+    b('crew-torso-' + tag, [x, 1.12, z], [0.42, 0.62, 0.24], accent || 'crew'),
+    b('crew-hip-' + tag, [x, 0.78, z], [0.36, 0.16, 0.22], 'dark'),
+    b('crew-leg-a-' + tag, [x - 0.11, 0.38, z], [0.15, 0.76, 0.17], 'crew'),
+    b('crew-leg-b-' + tag, [x + 0.11, 0.38, z], [0.15, 0.76, 0.17], 'crew'),
+    b('crew-arm-a-' + tag, [x - 0.28, 1.10, z], [0.10, 0.52, 0.12], accent || 'crew'),
+    b('crew-arm-b-' + tag, [x + 0.28, 1.10, z], [0.10, 0.52, 0.12], accent || 'crew'),
+    b('crew-head-' + tag, [x, 1.60, z], [0.21, 0.24, 0.21], 'skinTone'),
+    b('crew-helmet-' + tag, [x, 1.76, z], [0.26, 0.11, 0.26], 'helmet'),
+    b('crew-boot-a-' + tag, [x - 0.11, 0.06, z + 0.03], [0.16, 0.12, 0.24], 'dark'),
+    b('crew-boot-b-' + tag, [x + 0.11, 0.06, z + 0.03], [0.16, 0.12, 0.24], 'dark')
+  ];
 }
-person('a', 1.95, 1.75, 'crew');
-person('b', -5.75, 2.55, 'crew');
-person('c', 4.15, 2.45, 'vest');
+person('a', 1.95, 1.75, 'crew').forEach(push);
+person('b', -5.75, 2.55, 'crew').forEach(push);
+person('c', 4.15, 2.45, 'vest').forEach(push);
+
+// 机体部件统一 tag：供序章 3D 静帧按 tag 抽取复用
+export const AIRFRAME_TAG = 'barrel';
+const AIR_ID_PREFIX = ['barrel', 'fairing', 'wing', 'winglet', 'hstab', 'vfin', 'cockpit', 'windshield', 'sidewin', 'radome-seam', 'pitot', 'nacelle-', 'intake-', 'spinner-', 'pylon-', 'nose-', 'main-'];
+parts.forEach((p) => {
+  if (AIR_ID_PREFIX.some((k) => p.id === k || p.id.indexOf(k) === 0)) p.tag = AIRFRAME_TAG;
+});
 
 /* ---------------- 氛围：光柱、地面光斑/反光、接触阴影 ---------------- */
 
