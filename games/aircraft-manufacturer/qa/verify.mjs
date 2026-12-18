@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { runThemeAudit } from './theme-audit.mjs';
 import { runUiAudit } from './audit-ui.mjs';
 import { runYardAudit } from './yard-audit.mjs';
+import { runScheduleAudit } from './schedule-audit.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -1018,6 +1019,38 @@ assert(advR.pulseAdvanced === true && advR.bayExited.length === 1 && advR.bayDel
 assert(adv.eventLog.some((e) => e.type === '出厂' && /P-19-004/.test(e.line)), '出厂应写入事件日志');
 noHoles(adv, '齐套前进后');
 
+/* --- 排期视图：18季甘特 + 季度日历 + 移动端 --- */
+const schedState = E.newGame({ seed: 15 });
+E.setFinance(schedState, 'gov');
+for (let i = 0; i < 4; i += 1) { E.autoAssign(schedState); E.commit(schedState, { auto: true }); }
+const schedM = E.scheduleModel(schedState);
+assert(schedM.quarterCount === 18 && schedM.quarters.length === 18 && schedM.quarterDays === 60 && schedM.totalDays === 1080, '排期时间轴应为 18 季 × 60 天');
+assert(schedM.bayBars.length === schedState.bays.length && new Set(schedM.bayBars.map((b) => b.id)).size === schedM.bayBars.length && schedState.bays.every((b) => schedM.bayBars.filter((x) => x.id === b.id).length === 1), '每个在制机在机位泳道应有且只有一条');
+const expectedHatch = [];
+schedState.bays.forEach((b) => Object.keys(b.kits || {}).forEach((id) => { const k = b.kits[id]; if (k.delayedDays > 0 || k.status === '缺件') expectedHatch.push(b.id + ':' + id); }));
+assert(schedM.hatchBlocks.length === expectedHatch.length && schedM.hatchBlocks.length > 0, '缺件斜纹区块数量应与数据一致，实际 ' + schedM.hatchBlocks.length + '/' + expectedHatch.length);
+assert(schedM.currentDay === (schedState.turn - 1) * 60 && Math.abs(schedM.currentRatio - schedM.currentDay / 1080) < 1e-9, '当前日期线位置应按当前季推算');
+for (let q = 1; q <= 18; q += 1) {
+  const cal = schedM.calendarByQuarter[q];
+  const logs = (schedState.eventLog || []).filter((e) => e.turn === q && ['到货', '缺件', '停线', '返工', '出厂'].indexOf(e.type) >= 0).length;
+  const ms = schedM.milestones.filter((x) => x.actualTurn === q).length + schedM.milestones.filter((x) => x.planTurn === q && x.actualTurn !== q).length;
+  assert(cal.count === logs + ms, '第 ' + q + ' 季日历事件数应与日志一致，实际 ' + cal.count + ' vs ' + (logs + ms));
+}
+assert(uiSrc3.indexOf('openSchedule') >= 0 && uiSrc3.indexOf('季度日历') >= 0 && uiSrc3.indexOf('data-schedule-scope') >= 0 && uiSrc3.indexOf('data-sched-tip') >= 0, 'UI 应包含排期视图入口、甘特/日历切换与悬停提示');
+const scheduleAudit = await runScheduleAudit();
+assert(scheduleAudit.buildHash === buildHash(), 'schedule-audit 构建哈希与当前代码不一致');
+assert(scheduleAudit.pass === true, 'schedule-audit 未通过');
+assert(scheduleAudit.gantt.tickCount === 18 && /^Q1/.test(scheduleAudit.gantt.firstTick) && /^Q18/.test(scheduleAudit.gantt.lastTick), '时间轴粗刻度应为 18 季');
+assert(scheduleAudit.gantt.bayBarCount === scheduleAudit.gantt.wipCount && scheduleAudit.gantt.eachWipOneBar, '每个在制机在机位泳道应有且只有一条');
+assert(scheduleAudit.gantt.hatchDom > 0 && scheduleAudit.gantt.hatchDom === scheduleAudit.gantt.hatchModel && scheduleAudit.gantt.hatchModel === scheduleAudit.gantt.hatchData, '缺件斜纹区块数量应与数据一致');
+assert(scheduleAudit.gantt.nowRatio != null && Math.abs(scheduleAudit.gantt.nowRatio - scheduleAudit.gantt.expectedNowRatio) < 0.004 && scheduleAudit.gantt.nowTri, '当前季竖线位置应正确');
+assert(scheduleAudit.gantt.milestoneLabels === 5 && scheduleAudit.gantt.planCount === 5 && scheduleAudit.gantt.actualCount >= 1, '里程碑应显示 5 个计划与已完成实际标记');
+assert(scheduleAudit.calendar.quarterButtons === 18 && scheduleAudit.calendar.weeks === 9 && scheduleAudit.calendar.allMatch && scheduleAudit.calendar.domQ1 === scheduleAudit.calendar.modelQ1 && scheduleAudit.calendar.domQ4 === scheduleAudit.calendar.modelQ4, '季度日历格子事件数应与日志一致');
+assert(scheduleAudit.calendar.overflow > 0, '每周超过 3 条事件时应显示 +N');
+assert(scheduleAudit.quarter.dayTicks === 60 && scheduleAudit.quarter.quarterClass, '本季视图横轴应展开为 60 天');
+assert(scheduleAudit.interaction.hasTip && scheduleAudit.interaction.clickOpensBay && scheduleAudit.interaction.barsHaveBay, '排期条块应支持悬停信息与点击跳转机位');
+assert(scheduleAudit.mobile.scrollable && scheduleAudit.mobile.labelSticky && scheduleAudit.mobile.labelLeftStable && scheduleAudit.mobile.headerSticky && scheduleAudit.mobile.barMinHeight >= 28, '移动端应固定左侧标签、横向滚动并保证条块 ≥28px');
+
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',
   render: evidence ? 'PASS' : 'NOT_RUN',
@@ -1036,6 +1069,7 @@ const out = {
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
   yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, wallSkyDeltaE: yardAudit.wallSkyDeltaE, doorWallLumDiff: yardAudit.doorWallLumDiff, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
+  scheduleAudit: scheduleAudit ? { buildHash: scheduleAudit.buildHash, pass: scheduleAudit.pass, gantt: scheduleAudit.gantt, quarter: scheduleAudit.quarter, calendar: scheduleAudit.calendar, interaction: scheduleAudit.interaction, mobile: scheduleAudit.mobile } : null,
   uiAudit: uiAudit ? {
     buildHash: uiAudit.buildHash,
     pass: uiAudit.pass,

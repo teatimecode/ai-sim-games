@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-18T14:37:54.540Z",
+  "buildHash": "c7e0ed5b58cda445",
+  "pass": true,
+  "gantt": {
+    "tickCount": 18,
+    "firstTick": "Q1Y1",
+    "lastTick": "Q18Y5",
+    "bayBarCount": 4,
+    "wipCount": 4,
+    "eachWipOneBar": true,
+    "hatchDom": 3,
+    "hatchModel": 3,
+    "hatchData": 3,
+    "currentQuarter": 5,
+    "currentDay": 240,
+    "totalDays": 1080,
+    "nowRatio": 0.2222,
+    "expectedNowRatio": 0.2222,
+    "nowTri": true,
+    "milestoneLabels": 5,
+    "planCount": 5,
+    "actualCount": 1,
+    "pulseStop": 1,
+    "quarterMinWidth": 67,
+    "scrollH": 711,
+    "clientH": 711
+  },
+  "quarter": {
+    "dayTicks": 60,
+    "qLabel": "Q5",
+    "quarterClass": true,
+    "nowRatio": 0
+  },
+  "calendar": {
+    "quarterButtons": 18,
+    "classes": {
+      "past": 4,
+      "now": 1,
+      "future": 13
+    },
+    "weeks": 9,
+    "overflow": 1,
+    "allMatch": true,
+    "perQuarter": [
+      25,
+      7,
+      2,
+      8,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "domQ1": 25,
+    "modelQ1": 25,
+    "domQ4": 8,
+    "modelQ4": 8,
+    "week1Count": 0
+  },
+  "interaction": {
+    "hasTip": true,
+    "tipLen": 67,
+    "clickOpensBay": true,
+    "barsHaveBay": true
+  },
+  "mobile": {
+    "scrollable": true,
+    "labelSticky": true,
+    "labelLeftStable": true,
+    "headerSticky": true,
+    "barMinHeight": 28,
+    "barCount": 28,
+    "pageOverflow": false
+  }
+}

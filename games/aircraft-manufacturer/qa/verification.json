@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 547,
+  "assertions": 582,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -35,8 +35,93 @@
     "doorCount": 5,
     "spanRatio": 1
   },
+  "scheduleAudit": {
+    "buildHash": "c7e0ed5b58cda445",
+    "pass": true,
+    "gantt": {
+      "tickCount": 18,
+      "firstTick": "Q1Y1",
+      "lastTick": "Q18Y5",
+      "bayBarCount": 4,
+      "wipCount": 4,
+      "eachWipOneBar": true,
+      "hatchDom": 3,
+      "hatchModel": 3,
+      "hatchData": 3,
+      "currentQuarter": 5,
+      "currentDay": 240,
+      "totalDays": 1080,
+      "nowRatio": 0.2222,
+      "expectedNowRatio": 0.2222,
+      "nowTri": true,
+      "milestoneLabels": 5,
+      "planCount": 5,
+      "actualCount": 1,
+      "pulseStop": 1,
+      "quarterMinWidth": 67,
+      "scrollH": 711,
+      "clientH": 711
+    },
+    "quarter": {
+      "dayTicks": 60,
+      "qLabel": "Q5",
+      "quarterClass": true,
+      "nowRatio": 0
+    },
+    "calendar": {
+      "quarterButtons": 18,
+      "classes": {
+        "past": 4,
+        "now": 1,
+        "future": 13
+      },
+      "weeks": 9,
+      "overflow": 1,
+      "allMatch": true,
+      "perQuarter": [
+        25,
+        7,
+        2,
+        8,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "domQ1": 25,
+      "modelQ1": 25,
+      "domQ4": 8,
+      "modelQ4": 8,
+      "week1Count": 0
+    },
+    "interaction": {
+      "hasTip": true,
+      "tipLen": 67,
+      "clickOpensBay": true,
+      "barsHaveBay": true
+    },
+    "mobile": {
+      "scrollable": true,
+      "labelSticky": true,
+      "labelLeftStable": true,
+      "headerSticky": true,
+      "barMinHeight": 28,
+      "barCount": 28,
+      "pageOverflow": false
+    }
+  },
   "uiAudit": {
-    "buildHash": "463aa00b88adedb2",
+    "buildHash": "c7e0ed5b58cda445",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -66,32 +151,32 @@
       },
       "sky-1440": {
         "pass": true,
-        "checkedText": 188,
+        "checkedText": 186,
         "fontCount": 0,
         "contrastCount": 0,
         "touchCount": 0,
-        "touchChecked": 29,
+        "touchChecked": 31,
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "3c5a33be40aacbab2e235858387fc0572cb13908c9f0bc720a75897e569e7aa1"
+        "sha256": "d2512917438ffd4c4a43c3315248aaeb6b87aecef337ed4f64a614322373ecba"
       },
       "sky-390": {
         "pass": true,
-        "checkedText": 69,
+        "checkedText": 66,
         "fontCount": 0,
         "contrastCount": 0,
         "touchCount": 0,
-        "touchChecked": 28,
+        "touchChecked": 30,
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "f4439557cd876d5b6706c3775bb72c53db6ba6a8ac199fe05cd040fc14ef9cde"
+        "sha256": "e65a4d8047699de105a6235080b157141f740e91aa161b92e9a8fe9e52088f6e"
       }
     }
   },
   "themeAudit": {
-    "buildHash": "463aa00b88adedb2",
+    "buildHash": "c7e0ed5b58cda445",
     "pass": true,
     "results": {
       "paper": {
@@ -103,7 +188,7 @@
       },
       "sky": {
         "pass": true,
-        "checked": 176,
+        "checked": 174,
         "failureCount": 0,
         "decorativeSkipped": 11,
         "viewport": "1440x900"
@@ -111,10 +196,10 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "463aa00b88adedb2",
+    "buildHash": "c7e0ed5b58cda445",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.40741447633213895,
+      "meanBrightness": 0.4074244483142652,
       "nearBlackRatio": 0.00042987712127825616,
       "probes": {
         "fuselageTop": {

@@ -1375,10 +1375,127 @@
     const b2 = $('.commit'); b2.textContent = '提交本季'; delete b2.dataset.again;
   }
 
+  /* ---------------- 排期视图（sky）：甘特图 + 季度日历 ---------------- */
+  let view = 'work', schedMode = 'gantt', schedScope = 'all', schedQuarter = null, calQuarter = null;
+  const schedCollapsed = {}, schedTips = {};
+  function schedTip(html) { const k = 't' + Object.keys(schedTips).length; schedTips[k] = html; return k; }
+  function schedFmtDay(d) { const day = Math.max(0, Math.round(d)); return 'Q' + Math.min(18, Math.floor(day / 60) + 1) + ' D' + ((day % 60) + 1); }
+  function removeScheduleView() {
+    const vb = document.querySelector('.viewbar'); if (vb) vb.remove();
+    const sh = document.getElementById('scheduleShell'); if (sh) sh.remove();
+    const app = document.querySelector('.app'); if (app) app.classList.remove('schedule-view');
+  }
+  function renderScheduleView() {
+    if (!isSkyTheme()) { removeScheduleView(); return; }
+    const app = document.querySelector('.app'), hud = document.querySelector('.hud'); if (!app || !hud) return;
+    let vb = document.querySelector('.viewbar');
+    if (!vb) { vb = document.createElement('div'); vb.className = 'viewbar'; hud.insertAdjacentElement('afterend', vb); }
+    vb.innerHTML = '<div class="vb-tabs"><button data-view="work" class="' + (view === 'work' ? 'on' : '') + '">工作台</button><button data-view="schedule" class="' + (view === 'schedule' ? 'on' : '') + '">排期</button></div><span class="vb-note mono">' + (view === 'schedule' ? '18 季 · 每季 60 天 · 当前 Q' + (S.turn || 1) : '项目总览 · 第 ' + (S.turn || 1) + ' 季') + '</span>';
+    app.classList.toggle('schedule-view', view === 'schedule');
+    if (view !== 'schedule') { const old = document.getElementById('scheduleShell'); if (old) old.remove(); return; }
+    renderSchedulePage();
+  }
+  function scheduleControls(m) {
+    const gantt = schedMode === 'gantt', qv = schedScope === 'quarter';
+    return '<div class="sched-head"><div class="sched-title"><b>排期</b><span class="m mono">18 季 × 60 天 · 当前 ' + schedFmtDay(m.currentDay) + ' · Q' + m.currentQuarter + '</span></div>' +
+      '<div class="sched-tools"><div class="seg"><button data-schedule-mode="gantt" class="' + (gantt ? 'on' : '') + '">甘特图</button><button data-schedule-mode="calendar" class="' + (!gantt ? 'on' : '') + '">季度日历</button></div>' +
+      (gantt ? '<div class="seg"><button data-schedule-scope="all" class="' + (!qv ? 'on' : '') + '">18 季全览</button><button data-schedule-scope="quarter" class="' + (qv ? 'on' : '') + '">本季</button></div>' : '') +
+      (gantt && qv ? '<div class="seg qnav"><button data-sched-shift="-1">‹</button><button class="qnow" data-sched-shift="0">Q' + Math.max(1, Math.min(18, schedQuarter || m.currentQuarter)) + '</button><button data-sched-shift="1">›</button></div>' : '') +
+      (gantt ? '<div class="sched-legend"><span><i class="lg transit"></i>在途</span><span><i class="lg done"></i>到货</span><span><i class="lg warn"></i>缺件/延期</span><span><i class="lg plan"></i>计划 ◇</span><span><i class="lg actual"></i>实际 ◆</span></div>' : '') +
+      '</div></div>';
+  }
+  function ganttHtml(m) {
+    const quarterView = schedScope === 'quarter';
+    const qSel = Math.max(1, Math.min(m.quarterCount, schedQuarter || m.currentQuarter));
+    const startDay = quarterView ? (qSel - 1) * m.quarterDays : 0;
+    const span = quarterView ? m.quarterDays : m.totalDays;
+    const ratio = (d) => Math.max(0, Math.min(1, (d - startDay) / span));
+    const barPos = (a, b) => {
+      const aa = Math.min(a, b), bb = Math.max(b, a + 0.5);
+      if (bb <= startDay || aa >= startDay + span) return null;
+      const x1 = ratio(Math.max(aa, startDay)) * 100, x2 = ratio(Math.min(bb, startDay + span)) * 100;
+      return 'left:' + x1.toFixed(3) + '%;width:' + Math.max(0.3, x2 - x1).toFixed(3) + '%';
+    };
+    const headTicks = quarterView
+      ? Array.from({ length: 60 }, (_, i) => { const d = i + 1; return '<div class="g-day' + ((d - 1) % 7 === 0 ? ' wk' : '') + '" style="left:' + (i / 60 * 100).toFixed(3) + '%;width:' + (100 / 60).toFixed(3) + '%"><span>' + (d === 1 || d % 5 === 0 ? d : '') + '</span></div>'; }).join('')
+      : m.quarters.map((q) => '<div class="g-q" data-quarter="' + q.q + '" style="left:' + ((q.q - 1) / m.quarterCount * 100).toFixed(3) + '%;width:' + (100 / m.quarterCount).toFixed(3) + '%"><b>' + q.label + '</b><em>' + q.year + '</em></div>').join('');
+    const nowIn = !quarterView || m.currentQuarter === qSel;
+    const nowRatio = quarterView ? Math.max(0, Math.min(1, (m.currentDay - startDay) / span)) : m.currentDay / m.totalDays;
+    const nowHtml = nowIn ? '<div class="g-now-wrap" style="left:calc(var(--label-w) + var(--tl-w) * ' + nowRatio.toFixed(5) + ')"><i class="g-now-tri"></i><span class="g-now-line"></span></div>' : '';
+    /* 里程碑：计划空心 / 实际实心 / 滞后淡红线 */
+    let msElems = '';
+    m.milestones.forEach((ms) => {
+      const pday = (ms.planTurn - 1) * m.quarterDays + 30, aday = ms.actualTurn ? (ms.actualTurn - 1) * m.quarterDays + 30 : null;
+      const pOk = pday >= startDay && pday <= startDay + span, aOk = aday != null && aday >= startDay && aday <= startDay + span;
+      if (!pOk && !aOk) return;
+      const px = ratio(pday) * 100, ax = aday != null ? ratio(aday) * 100 : null;
+      const tip = schedTip('<b>' + esc(ms.name) + '</b><br>计划 Q' + ms.planTurn + ' · 实际 ' + (ms.actualTurn ? 'Q' + ms.actualTurn + (ms.delayed ? '（滞后 ' + (ms.actualTurn - ms.planTurn) + ' 季）' : '') : '未完成') + '<br>计划 ' + schedFmtDay(pday) + (aday != null ? ' · 实际 ' + schedFmtDay(aday) : ''));
+      if (ms.delayed && pOk && aOk) msElems += '<span class="ms-delay-line" style="left:' + Math.min(px, ax).toFixed(3) + '%;width:' + Math.abs(ax - px).toFixed(3) + '%"></span>';
+      if (pOk) msElems += '<i class="ms-plan" data-sched-tip="' + tip + '" style="left:' + px.toFixed(3) + '%"></i><span class="ms-lab" style="left:' + px.toFixed(3) + '%">' + esc(ms.name) + '</span>';
+      if (aOk) msElems += '<i class="ms-actual' + (ms.delayed ? ' late' : '') + '" data-sched-tip="' + tip + '" style="left:' + ax.toFixed(3) + '%"></i>';
+    });
+    const msRow = '<div class="g-row g-ms-row"><div class="g-label"><b>里程碑</b><em>◇ 计划 · ◆ 实际</em></div><div class="g-timeline g-lane-ms">' + msElems + '</div></div>';
+    /* 机位泳道：每个在制机恰好一条 */
+    const stopRow = m.pulseBlocked ? '<div class="g-row g-bay-stop"><div class="g-label"><b class="stop-badge">停</b><em>' + m.pulseBlocked.blocked.map((x) => 'BAY0' + x.bay).join(' · ') + '</em></div><div class="g-timeline"><div class="bay-stop-band"><b>停</b> 第 ' + m.pulseBlocked.turn + ' 季脉冲受阻：' + m.pulseBlocked.blocked.map((x) => 'BAY0' + x.bay + '（' + esc(x.id) + ' ' + esc(x.reason) + '）').join('、') + ' 未完工</div></div></div>' : '';
+    const bayRows = BAYS.map((b, i) => {
+      const num = i + 1;
+      const bars = m.bayBars.filter((bar) => bar.bay === num).map((bar) => {
+        const bp = barPos(bar.startDay, bar.endDay); if (!bp) return '';
+        const tip = schedTip('<b>' + esc(bar.id) + '</b><br>BAY0' + num + ' · Q' + bar.startTurn + '–Q' + bar.endTurn + '<br>' + schedFmtDay(bar.startDay) + ' → ' + schedFmtDay(bar.endDay) + ' · ' + ((bar.endTurn - bar.startTurn + 1) * m.quarterDays) + ' 天<br>遗留 ' + bar.backlogHours + 'h' + (bar.missing.length ? ' · 缺件 ' + bar.missing.join('、') : '') + ' · ' + (bar.stalled ? '受阻/有遗留' : '正常'));
+        return '<div class="g-bar bay-bar' + (bar.stalled ? ' stalled' : '') + '" data-bay="' + i + '" data-sched-tip="' + tip + '" style="' + bp + '"><span class="bar-id mono">' + esc(bar.id) + '</span><span class="bar-bl mono">' + bar.backlogHours + 'h</span>' + (bar.stalled ? '<i class="bar-hatch"></i>' : '') + '</div>';
+      }).join('');
+      return '<div class="g-row g-bay-row"><div class="g-label"><b>BAY0' + num + '</b><em>' + esc(b.n) + '</em></div><div class="g-timeline">' + bars + '</div></div>';
+    }).join('');
+    /* 部件泳道：按机号可折叠，每机 K1–K6 */
+    const kitRows = m.kitGroups.map((g) => {
+      const collapsed = !!schedCollapsed[g.aircraftId];
+      const hCount = g.kits.filter((k) => k.hatch).length;
+      let out = '<div class="g-row g-group-row"><div class="g-label"><button type="button" class="g-collapse" data-toggle-aircraft="' + esc(g.aircraftId) + '"><span>' + (collapsed ? '▸' : '▾') + '</span> <b class="mono">' + esc(g.aircraftId) + '</b></button><em>BAY0' + g.bay + '</em></div><div class="g-timeline group-timeline">' + (hCount ? '<span class="group-warn">缺件/延期 ' + hCount + ' 包</span>' : '<span class="group-ok">K1–K6</span>') + '</div></div>';
+      if (collapsed) return out;
+      g.kits.forEach((k) => {
+        const tip = schedTip('<b>' + esc(k.aircraftId) + ' · ' + k.id + ' ' + esc(k.name) + '</b><br>起止：' + schedFmtDay(k.orderDay) + ' → ' + schedFmtDay(k.etaDay) + '（' + Math.max(0, k.etaDay - k.orderDay) + ' 天）<br>状态：' + k.status + ' · 剩余 ' + k.remainingDays + ' 天' + (k.delayedDays ? ' · 缺件/延期 ' + k.delayedDays + ' 天' : '') + ' · BAY0' + g.bay);
+        const bp = barPos(k.orderDay, Math.max(k.etaDay, k.orderDay + 0.5));
+        let content = '';
+        if (bp) content += '<div class="g-bar kit-bar ' + (k.status === '到货' ? 'done' : k.status === '缺件' ? 'short' : 'transit') + '" data-bay="' + (g.bay - 1) + '" data-sched-tip="' + tip + '" style="' + bp + '"></div>';
+        if (k.hatch) { const hp = barPos(k.hatch.from, k.hatch.to); if (hp) content += '<div class="g-hatch" data-bay="' + (g.bay - 1) + '" data-sched-tip="' + tip + '" style="' + hp + '"></div>'; }
+        content += '<span class="g-rem mono ' + (k.status === '缺件' ? 'warn' : k.status === '到货' ? 'ok' : '') + '">' + (k.status === '缺件' ? '缺件 ' : k.status === '在途' ? '剩 ' : '到货 ') + k.remainingDays + ' 天</span>';
+        out += '<div class="g-row g-kit-row"><div class="g-label"><span class="kit-k mono">' + k.id + '</span><span class="kit-n">' + esc(k.name) + '</span></div><div class="g-timeline">' + content + '</div></div>';
+      });
+      return out;
+    }).join('');
+    return '<div class="sched-scroll" id="schedScroll"><div class="sched-inner' + (quarterView ? ' quarter-view' : '') + '">' +
+      '<div class="g-row g-head-row"><div class="g-label g-corner"><b>泳道 / 机号</b><em>' + (quarterView ? '第 ' + qSel + ' 季 · 60 天' : '18 季 · 每季 60 天') + '</em></div><div class="g-timeline g-head">' + headTicks + '</div></div>' +
+      msRow + '<div class="g-spacer"></div>' + stopRow + bayRows + '<div class="g-spacer"></div>' + kitRows + nowHtml + '</div></div>';
+  }
+  function calendarHtml(m) {
+    const qt = Math.max(1, Math.min(m.quarterCount, calQuarter || m.currentQuarter));
+    const cal = m.calendarByQuarter[qt] || m.calendarEvents(qt);
+    const qbar = m.quarters.map((q) => '<button class="cal-q ' + (q.q < m.currentQuarter ? 'past' : q.q === m.currentQuarter ? 'now' : 'future') + (q.q === qt ? ' sel' : '') + '" data-sched-quarter="' + q.q + '"' + (q.q === m.currentQuarter ? ' aria-current="true"' : '') + '>' + q.label + '</button>').join('');
+    const weeks = cal.weeks.map((w) => {
+      const show = w.events.slice(0, 3).map((e) => '<div class="cal-ev ev-' + esc(e.type) + '" data-ev-type="' + esc(e.type) + '" title="' + esc(e.label) + '"><b>' + esc(e.type) + '</b><span>' + esc(e.label) + '</span></div>').join('');
+      return '<div class="cal-week' + (w.events.length ? ' has' : '') + '" data-week="' + w.week + '" data-count="' + w.events.length + '"><header><b>第 ' + w.week + ' 周</b><span class="mono">D' + w.from + '–' + w.to + '</span></header><div class="cal-events">' + (show || '<div class="cal-empty">无关键事件</div>') + (w.overflow > 0 ? '<div class="cal-more">+' + w.overflow + '</div>' : '') + '</div></div>';
+    }).join('');
+    return '<div class="cal-head"><div><b>第 ' + qt + ' 季 · 季度日历</b><span class="m">一季 60 天按周分格 · 当前 Q' + m.currentQuarter + ' 高亮</span></div><div class="cal-qbar">' + qbar + '</div></div><div class="cal-weeks">' + weeks + '</div>';
+  }
+  function renderSchedulePage() {
+    const app = document.querySelector('.app'); if (!app) return;
+    let shell = document.getElementById('scheduleShell');
+    if (!shell) { shell = document.createElement('section'); shell.id = 'scheduleShell'; shell.className = 'schedule-shell'; app.appendChild(shell); }
+    const m = E.scheduleModel ? E.scheduleModel(S) : null;
+    if (!m) { shell.innerHTML = '<div class="sched-head"><b>排期</b></div>'; return; }
+    if (schedQuarter == null) schedQuarter = m.currentQuarter;
+    if (calQuarter == null) calQuarter = m.currentQuarter;
+    schedQuarter = Math.max(1, Math.min(m.quarterCount, schedQuarter));
+    calQuarter = Math.max(1, Math.min(m.quarterCount, calQuarter));
+    Object.keys(schedTips).forEach((k) => delete schedTips[k]);
+    shell.innerHTML = scheduleControls(m) + (schedMode === 'calendar' ? calendarHtml(m) : ganttHtml(m));
+  }
+
   function render() {
     renderHud(); renderTutorial(); renderLine(); renderActions(); renderOrders(); renderGates(); renderEvent(); renderLast(); renderFoot();
     const host = document.querySelector('.assisthost');
     if (host) host.innerHTML = assistCard();
+    renderScheduleView();
     $('.commit').disabled = !!S.ending || modalOpen();
     applySkyTypeFloor();
   }
@@ -1855,7 +1972,7 @@
   }
 
   document.addEventListener('click', (ev) => {
-    const t = ev.target.closest('[data-act],[data-buy],[data-work],[data-unwork],[data-dept],[data-hire],[data-offer],[data-tab],[data-open],[data-bay],[data-close],[data-assist],[data-codex],[data-story],[data-pick],[data-guide],[data-run],[data-visit],[data-audio],[data-route],[data-assist-op],[data-preview]');
+    const t = ev.target.closest('[data-act],[data-buy],[data-work],[data-unwork],[data-dept],[data-hire],[data-offer],[data-tab],[data-open],[data-bay],[data-close],[data-assist],[data-codex],[data-story],[data-pick],[data-guide],[data-run],[data-visit],[data-audio],[data-route],[data-assist-op],[data-preview],[data-view],[data-schedule-mode],[data-schedule-scope],[data-sched-quarter],[data-sched-shift],[data-toggle-aircraft]');
     if (!t) return;
     if (t.dataset.pick) {
       prologuePick[t.dataset.pick] = t.dataset.val;
@@ -1919,6 +2036,12 @@
     if (t.dataset.open === 'restart') return showRestartConfirm();
     if (t.dataset.bay !== undefined) return showBay(+t.dataset.bay);
     if (t.dataset.tab) { tab = t.dataset.tab; sfx('tab'); return render(); }
+    if (t.dataset.view) { view = t.dataset.view; if (view === 'schedule') { schedQuarter = S.turn || 1; calQuarter = S.turn || 1; } sfx('tab'); return render(); }
+    if (t.dataset.scheduleMode) { schedMode = t.dataset.scheduleMode; sfx('tab'); return render(); }
+    if (t.dataset.scheduleScope) { schedScope = t.dataset.scheduleScope; if (schedScope === 'quarter') schedQuarter = S.turn || 1; sfx('tab'); return render(); }
+    if (t.dataset.schedShift !== undefined) { const sh = Number(t.dataset.schedShift); if (sh) schedQuarter = Math.max(1, Math.min(18, (schedQuarter || S.turn || 1) + sh)); render(); return; }
+    if (t.dataset.schedQuarter) { calQuarter = Math.max(1, Math.min(18, Number(t.dataset.schedQuarter) || 1)); if (schedScope === 'quarter') schedQuarter = calQuarter; render(); return; }
+    if (t.dataset.toggleAircraft) { const aid = t.dataset.toggleAircraft; schedCollapsed[aid] = !schedCollapsed[aid]; render(); return; }
     if (t.dataset.dept) { dept = t.dataset.dept; return render(); }
     if (t.dataset.buy) {
       const res = E.buyEngines(S, +t.dataset.buy);
@@ -1986,6 +2109,8 @@
   });
 
   document.addEventListener('mouseover', (ev) => {
+    const sk = ev.target.closest('[data-sched-tip]');
+    if (sk) { tip(sk, schedTips[sk.dataset.schedTip] || ''); return; }
     const k = ev.target.closest('[data-tip]');
     if (!k) return;
     const key = k.dataset.tip;
@@ -2002,7 +2127,7 @@
     const el = ev.target.closest('[data-audio="vol"]');
     if (el) { AUD.vol = Number(el.value) / 100; if (!AUD.muted) tone(660, 0.06, 'sine', 0.05); }
   });
-  document.addEventListener('mouseout', (ev) => { if (ev.target.closest('[data-tip]')) hideTip(); });
+  document.addEventListener('mouseout', (ev) => { if (ev.target.closest('[data-tip],[data-sched-tip]')) hideTip(); });
 
   window.__game = {
     get state() { return S; },
@@ -2020,6 +2145,10 @@
     settleNext: () => { const b = document.getElementById('settleNext'); if (b) b.click(); },
     showDelivery: (id, n) => showDelivery({ id: id || 'P-19-004' }, n || S.delivered || 1),
     bayLine: () => bayList().map((x) => Object.assign({}, x)),
+    render: () => render(),
+    openSchedule: (mode, scope, q) => { view = 'schedule'; schedMode = mode || 'gantt'; schedScope = scope || 'all'; if (q != null) { schedQuarter = q; calQuarter = q; } else { schedQuarter = S.turn || 1; calQuarter = S.turn || 1; } render(); },
+    newGame: (seed) => { S = E.newGame({ seed: seed || 15 }); E.setFinance(S, 'gov'); view = 'work'; schedQuarter = null; calQuarter = null; render(); return S.turn; },
+    scheduleModel: () => E.scheduleModel(S),
     prepareBays: () => { const p = E.prepareQuarterBays(S); if (p.issues.length) showLineStopDialog(p.issues); return { issues: p.issues.length }; },
     setAuto: (v) => { S.autoMode = !!v; render(); return S.autoMode; },
     eventLog: () => (S.eventLog || []).slice(),

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T12:40:32.137Z",
-  "buildHash": "463aa00b88adedb2",
+  "generatedAt": "2026-12-18T14:37:28.843Z",
+  "buildHash": "c7e0ed5b58cda445",
   "thresholds": {
     "nonBgMin": 0.35,
     "meanMin": 0.265,
