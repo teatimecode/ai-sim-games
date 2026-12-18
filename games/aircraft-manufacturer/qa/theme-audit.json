@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T07:44:34.111Z",
-  "buildHash": "2d65af0ebba6f65b",
+  "generatedAt": "2026-12-18T08:31:25.817Z",
+  "buildHash": "8844a9e4b1fe1332",
   "method": "Chromium 可见文本节点遍历：文字 alpha 与祖先透明度合成后，按 WCAG sRGB 相对亮度对最近不透明祖先背景（含半透明背景叠层）计算对比度；正文 ≥4.5:1，≥18px 或 bold ≥14px ≥3:1。paper 为逐字节锁定的线上基线不设门槛，sky 为强制审计主题。",
   "pass": true,
   "themes": {
@@ -11,7 +11,7 @@
       "frozen": true,
       "enforced": false,
       "pass": true,
-      "checked": 175,
+      "checked": 169,
       "focus": {
         ".dept .dn": {
           "text": "设计部",
@@ -62,10 +62,10 @@
           "background": "rgb(22,34,43)"
         }
       },
-      "decorativeSkipped": 5,
+      "decorativeSkipped": 11,
       "disabledSkipped": 0,
       "transparentSkipped": 1,
-      "failureCount": 101,
+      "failureCount": 95,
       "failures": [
         {
           "selector": "body > div.app > div.tutorial > span.tp.mono",
@@ -96,16 +96,6 @@
           "contrast": 2.24,
           "color": "rgba(22,34,43,0.38)",
           "background": "rgb(234,232,224)"
-        },
-        {
-          "selector": "div.app > div.hud > div.brand > div > div.code.mono",
-          "text": "POLARIS · P-19",
-          "fontSize": 9,
-          "fontWeight": 400,
-          "required": 4.5,
-          "contrast": 2.26,
-          "color": "rgba(22,34,43,0.38)",
-          "background": "rgb(242,238,228)"
         },
         {
           "selector": "body > div.app > div.hud > div.turnbar > span.lb.mono",
@@ -216,16 +206,6 @@
           "contrast": 2.26,
           "color": "rgba(22,34,43,0.38)",
           "background": "rgb(239,239,231)"
-        },
-        {
-          "selector": "div.col-right > section.card.gates > div.glist > div.grow.now > span.gi.mono",
-          "text": "G1",
-          "fontSize": 8.5,
-          "fontWeight": 400,
-          "required": 4.5,
-          "contrast": 2.26,
-          "color": "rgba(22,34,43,0.38)",
-          "background": "rgb(243,236,221)"
         },
         {
           "selector": "body > div.app > div.foot > div.check > span.chk",
@@ -508,48 +488,8 @@
           "background": "rgb(248,245,236)"
         },
         {
-          "selector": "div.col-right > section.card.gates > div.glist > div.grow > span.gi.mono",
-          "text": "G2",
-          "fontSize": 8.5,
-          "fontWeight": 400,
-          "required": 4.5,
-          "contrast": 2.28,
-          "color": "rgba(22,34,43,0.38)",
-          "background": "rgb(248,245,236)"
-        },
-        {
           "selector": "div.col-right > section.card.gates > div.glist > div.grow > span.gv",
           "text": "未到",
-          "fontSize": 8.5,
-          "fontWeight": 400,
-          "required": 4.5,
-          "contrast": 2.28,
-          "color": "rgba(22,34,43,0.38)",
-          "background": "rgb(248,245,236)"
-        },
-        {
-          "selector": "div.col-right > section.card.gates > div.glist > div.grow > span.gi.mono",
-          "text": "G3",
-          "fontSize": 8.5,
-          "fontWeight": 400,
-          "required": 4.5,
-          "contrast": 2.28,
-          "color": "rgba(22,34,43,0.38)",
-          "background": "rgb(248,245,236)"
-        },
-        {
-          "selector": "div.col-right > section.card.gates > div.glist > div.grow > span.gi.mono",
-          "text": "G4",
-          "fontSize": 8.5,
-          "fontWeight": 400,
-          "required": 4.5,
-          "contrast": 2.28,
-          "color": "rgba(22,34,43,0.38)",
-          "background": "rgb(248,245,236)"
-        },
-        {
-          "selector": "div.col-right > section.card.gates > div.glist > div.grow > span.gi.mono",
-          "text": "G5",
           "fontSize": 8.5,
           "fontWeight": 400,
           "required": 4.5,
@@ -1079,7 +1019,7 @@
         }
       ],
       "minContrast": 2.24,
-      "legacyLowContrast": 101
+      "legacyLowContrast": 95
     },
     "sky": {
       "theme": "sky",
@@ -1087,7 +1027,7 @@
       "frozen": false,
       "enforced": true,
       "pass": true,
-      "checked": 175,
+      "checked": 169,
       "focus": {
         ".dept .dn": {
           "text": "设计部",
@@ -1138,7 +1078,7 @@
           "background": "rgb(255,255,255)"
         }
       },
-      "decorativeSkipped": 5,
+      "decorativeSkipped": 11,
       "disabledSkipped": 0,
       "transparentSkipped": 1,
       "failureCount": 0,

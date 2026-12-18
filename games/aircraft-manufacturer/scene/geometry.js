@@ -1,6 +1,4 @@
-/* 程序化几何生成器（纯函数，不依赖 DOM / WebGL / 引擎）
-   每个顶点 12 个 float：pos3 normal3 color3 spec1 shine1 emissive1。
-   所有面按法线朝外写，运行器关闭背面剔除，只靠法线做明暗。 */
+
 
 const FLOATS = 12;
 
@@ -240,7 +238,7 @@ export function emitPart(out, off, part, materials) {
   else if (part.kind === 'slab') off = slabGeom(out, off, part, mat);
   else off = boxGeom(out, off, part, mat);
   if (part.xf) {
-    // 统一变换顺序：先缩放 -> 再绕 pivot（默认原点）旋转 -> 最后平移
+
     const xf = part.xf, s = xf.scale != null ? xf.scale : 1;
     const t = xf.pos || [0, 0, 0];
     const pv = xf.pivot || [0, 0, 0];

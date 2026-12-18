@@ -1,6 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
+  "assertions": 454,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -20,56 +21,111 @@
     "outcome": "PASS",
     "restart": "PASS"
   },
+  "uiAudit": {
+    "buildHash": "8844a9e4b1fe1332",
+    "pass": true,
+    "warnings": [],
+    "combos": {
+      "paper-1440": {
+        "pass": true,
+        "checkedText": 181,
+        "fontCount": 0,
+        "contrastCount": 0,
+        "touchCount": 0,
+        "touchChecked": 29,
+        "clipCount": 0,
+        "overflow": true,
+        "frozen": true,
+        "sha256": "2b598345623ea8a5a8ed1bbff370748fc7d204ab62d40a0d4ecd01a9f35b1f07"
+      },
+      "paper-390": {
+        "pass": true,
+        "checkedText": 58,
+        "fontCount": 0,
+        "contrastCount": 0,
+        "touchCount": 0,
+        "touchChecked": 29,
+        "clipCount": 0,
+        "overflow": true,
+        "frozen": true,
+        "sha256": "9786b048dfa2d11e6116dd36e78011b11237525a1378c2d59ad2624132401102"
+      },
+      "sky-1440": {
+        "pass": true,
+        "checkedText": 181,
+        "fontCount": 0,
+        "contrastCount": 0,
+        "touchCount": 0,
+        "touchChecked": 29,
+        "clipCount": 0,
+        "overflow": true,
+        "frozen": false,
+        "sha256": "3bfdc2cea56d2562a8f2aadd8261078b3ca71588f0f41550e3605cf342bdf9f9"
+      },
+      "sky-390": {
+        "pass": true,
+        "checkedText": 57,
+        "fontCount": 0,
+        "contrastCount": 0,
+        "touchCount": 0,
+        "touchChecked": 28,
+        "clipCount": 0,
+        "overflow": true,
+        "frozen": false,
+        "sha256": "0aa1dd49fc3dd870aaee3c48c902a6cdef45d4ef6a67a4cf027cf3a79e5c88af"
+      }
+    }
+  },
   "themeAudit": {
-    "buildHash": "2d65af0ebba6f65b",
+    "buildHash": "8844a9e4b1fe1332",
     "pass": true,
     "results": {
       "paper": {
         "pass": true,
-        "checked": 175,
-        "failureCount": 101,
-        "decorativeSkipped": 5,
+        "checked": 169,
+        "failureCount": 95,
+        "decorativeSkipped": 11,
         "viewport": "1440x900"
       },
       "sky": {
         "pass": true,
-        "checked": 175,
+        "checked": 169,
         "failureCount": 0,
-        "decorativeSkipped": 5,
+        "decorativeSkipped": 11,
         "viewport": "1440x900"
       }
     }
   },
   "sceneAudit": {
-    "buildHash": "2d65af0ebba6f65b",
+    "buildHash": "8844a9e4b1fe1332",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4105435617273652,
-      "nearBlackRatio": 0.001461582212346071,
+      "meanBrightness": 0.39009789591837407,
+      "nearBlackRatio": 0.000595214475616047,
       "probes": {
         "fuselageTop": {
-          "lum": 0.7755456102440975,
-          "x": 324.1503183946231,
-          "y": 83.9335052719057
+          "lum": 0.9281397839135653,
+          "x": 409.1755668493181,
+          "y": 125.20476966358058
         },
         "fuselageSide": {
-          "lum": 0.6300069947979196,
-          "x": 296.5853229490365,
-          "y": 132.18032627110912
+          "lum": 0.3534909483793518,
+          "x": 399.8038408571304,
+          "y": 151.40751113077303
         },
         "ground": {
-          "lum": 0.44065094837935154,
+          "lum": 0.4382332933173267,
           "x": 297.4756435352338,
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.5161821208483395,
-          "x": 243.3210073858949,
-          "y": 127.2815073984363
+          "lum": 0.6499964945978393,
+          "x": 257.5647684704722,
+          "y": 113.53758742271636
         }
       },
-      "topSideDiff": 0.14553861544617797,
-      "groundDiff": 0.262125354141657
+      "topSideDiff": 0.5746488355342135,
+      "groundDiff": 0.20258207282913193
     },
     "thresholds": {
       "meanRange": [

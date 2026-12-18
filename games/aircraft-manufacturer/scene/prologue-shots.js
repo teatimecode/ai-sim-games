@@ -1,14 +1,11 @@
-/* 序章四屏 3D 静帧：复用 geometry.js / scene-runtime.js 单帧管线
-   renderShot(canvas, kind)：yard | notebook | board | runway
-   只渲染一帧、不启动 rAF、不响应指针；进入对应屏幕时才调用。 */
+
 import { createShopScene, hasWebGL } from './scene-runtime.js';
 import { sceneStats, emitPart, partFloats } from './geometry.js';
-import { SHOP_SCENE, MATERIALS, AIRFRAME_TAG, person as shopPerson } from './shop-scene.js';
+import { SHOP_SCENE, MATERIALS, AIRFRAME_PROFILE, buildAirframeParts, person as shopPerson } from './shop-scene.js';
 
 export { hasWebGL };
 export const SHOT_KINDS = ['yard', 'notebook', 'board', 'runway'];
 
-// 主题变量名映射表：将来换主题只改这张表（优先新语义变量，回退旧变量 --panel2 / --ink / --amber）
 export const THEME_VARS = {
   bg: ['--bg', '--panel2'],
   panel2: ['--panel2', '--ink'],
@@ -230,14 +227,15 @@ function makeDust(p, count, spread, size, alpha) {
   return { dust: { count, spread, size, drift: 0.02, color: p.light, alpha } };
 }
 
-let AIRFRAME_INFO = null;
-function airframeMetrics() {
-  if (AIRFRAME_INFO) return AIRFRAME_INFO;
+const AIRFRAME_INFO = {};
+export function airframeMetrics(kind) {
+  const k = kind === 'p19' ? 'p19' : 'p7';
+  if (AIRFRAME_INFO[k]) return AIRFRAME_INFO[k];
   const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   const wmn = [1e9, 1e9, 1e9], wmx = [-1e9, -1e9, -1e9];
   const tmn = [1e9, 1e9, 1e9], tmx = [-1e9, -1e9, -1e9];
-  SHOP_SCENE.parts.forEach((part) => {
-    if (part.tag !== AIRFRAME_TAG) return;
+  const prof = AIRFRAME_PROFILE;
+  buildAirframeParts(k).forEach((part) => {
     const n = partFloats(part), out = new Float32Array(n);
     emitPart(out, 0, part, SHOP_SCENE.materials);
     for (let i = 0; i < n; i += 12) {
@@ -254,31 +252,32 @@ function airframeMetrics() {
   const wingTipSymmetry = Math.abs((wmx[2] + wmn[2]) / 2) / (wingspan / 2);
   const tailZoneMinX = mn[0], tailZoneMaxX = mn[0] + 0.15 * fuselageLength;
   const hstabInTail15 = tmx[0] <= tailZoneMaxX + 0.001 && tmn[0] >= tailZoneMinX - 0.001;
-  const pass = wingspanLengthRatio >= 0.95 && wingspanLengthRatio <= 1.05 && wingTipSymmetry < 0.02 && hstabInTail15;
-  AIRFRAME_INFO = { fuselageLength: +fuselageLength.toFixed(3), wingspan: +wingspan.toFixed(3), wingspanLengthRatio: +wingspanLengthRatio.toFixed(4), wingTipSymmetry: +wingTipSymmetry.toFixed(4), tailZoneMinX: +tailZoneMinX.toFixed(3), tailZoneMaxX: +tailZoneMaxX.toFixed(3), hstabMinX: +tmn[0].toFixed(3), hstabMaxX: +tmx[0].toFixed(3), hstabInTail15, pass };
-  return AIRFRAME_INFO;
+  const lengthDiameterRatio = prof.length / prof.maxDiameter;
+  const pass = wingspanLengthRatio >= 1.02 && wingspanLengthRatio <= 1.12 && wingTipSymmetry < 0.02 && hstabInTail15 && lengthDiameterRatio >= 7.6 && lengthDiameterRatio <= 8.2;
+  AIRFRAME_INFO[k] = { kind: k, fuselageLength: +fuselageLength.toFixed(3), maxDiameter: prof.maxDiameter, lengthDiameterRatio: +lengthDiameterRatio.toFixed(2), wingspan: +wingspan.toFixed(3), wingspanLengthRatio: +wingspanLengthRatio.toFixed(4), wingTipSymmetry: +wingTipSymmetry.toFixed(4), tailZoneMinX: +tailZoneMinX.toFixed(3), tailZoneMaxX: +tailZoneMaxX.toFixed(3), hstabMinX: +tmn[0].toFixed(3), hstabMaxX: +tmx[0].toFixed(3), hstabInTail15, pass };
+  return AIRFRAME_INFO[k];
 }
 
-// 复用 SHOP_SCENE.parts 中的机体部件（tag = AIRFRAME_TAG），材质沿用 MATERIALS
-function buildAirframe(T, mats, xf, p) {
-  SHOP_SCENE.parts.forEach((part) => {
-    if (part.tag !== AIRFRAME_TAG) return;
+function buildAirframe(T, mats, xf, p, kind) {
+  const k = kind === 'p19' ? 'p19' : 'p7';
+  buildAirframeParts(k).forEach((part) => {
     const matName = ensureShopMat(mats, part.mat, p);
     const np = Object.assign({}, part, { id: 'air-' + part.id, mat: matName, xf: xf });
-    // 全部 54 个机体部件共享同一套 xf：先缩放→再绕 pivot 旋转→再平移
+
     delete np.anim; delete np.anims; delete np.tag;
     T.parts.push(np);
   });
   if (p && p.day) {
-    const rs=(x)=>{
-      if(x>=2.56){const a=[[5.34,.45],[5.14,.62],[4.68,.94],[4.05,1.23],[3.30,1.43],[2.56,1.50]];if(x<=2.56)return 1.50;if(x>=5.34)return .45;for(let i=0;i<a.length-1;i++){if(x<=a[i][0]&&x>=a[i+1][0]){const t=(a[i][0]-x)/(a[i][0]-a[i+1][0]);return a[i][1]+(a[i+1][1]-a[i][1])*t;}}return .45;}
-      if(x>=-2.45)return 1.505;
-      const a=[[-2.45,1.50],[-2.85,1.43],[-3.45,1.30],[-4.30,1.04],[-5.10,.72],[-5.75,.38]];for(let i=0;i<a.length-1;i++){if(x>=a[i+1][0]&&x<=a[i][0]){const t=(a[i][0]-x)/(a[i][0]-a[i+1][0]);return a[i][1]+(a[i+1][1]-a[i][1])*t;}}return .38;};
-    const x0=5.9-11.65*.85,x1=5.9-11.65*.30;
-    for(let i=0;i<10;i++){const xa=x0+(x1-x0)*i/10,xb=x0+(x1-x0)*(i+1)/10,xm=(xa+xb)/2,rr=rs(xm)+.012;
-      T.parts.push({id:'air-belt-r-'+i,kind:'box',pos:[xm,2.7,rr],size:[Math.abs(xb-xa)+.02,.18,.032],mat:'blueBelt',xf:xf});
-      T.parts.push({id:'air-belt-l-'+i,kind:'box',pos:[xm,2.7,-rr],size:[Math.abs(xb-xa)+.02,.18,.032],mat:'blueBelt',xf:xf});
-    }
+    const P = AIRFRAME_PROFILE, R = P.radius, CY = P.centerY;
+    const rs = (x) => {
+      if (x >= 2.56) { const a = [[2.56, R], [3.30, 0.738], [4.05, 0.635], [4.68, 0.485], [5.14, 0.32], [5.34, 0.23]]; if (x <= 2.56) return R; if (x >= 5.34) return 0.23; for (let i = 0; i < a.length - 1; i++) { if (x <= a[i + 1][0] && x >= a[i][0]) { const t = (x - a[i][0]) / (a[i + 1][0] - a[i][0]); return a[i][1] + (a[i + 1][1] - a[i][1]) * t; } } return 0.23; }
+      if (x >= -2.45) return R;
+      const a = [[-2.45, R], [-2.85, 0.737], [-3.45, 0.67], [-4.30, 0.536], [-5.10, 0.371], [-5.75, 0.196]];
+      for (let i = 0; i < a.length - 1; i++) { if (x >= a[i + 1][0] && x <= a[i][0]) { const t = (a[i][0] - x) / (a[i][0] - a[i + 1][0]); return a[i][1] + (a[i + 1][1] - a[i][1]) * t; } }
+      return 0.196;
+    };
+    const x0 = P.noseX - (P.noseX - P.tailX) * 0.85, x1 = P.noseX - (P.noseX - P.tailX) * 0.30;
+    for (let i = 0; i < 10; i++) { const xa = x0 + (x1 - x0) * i / 10, xb = x0 + (x1 - x0) * (i + 1) / 10, xm = (xa + xb) / 2, rr = rs(xm) + 0.01; T.parts.push({ id: 'air-belt-r-' + i, kind: 'box', pos: [xm, CY, rr], size: [Math.abs(xb - xa) + 0.02, P.beltWidth, 0.024], mat: 'blueBelt', xf: xf }); T.parts.push({ id: 'air-belt-l-' + i, kind: 'box', pos: [xm, CY, -rr], size: [Math.abs(xb - xa) + 0.02, P.beltWidth, 0.024], mat: 'blueBelt', xf: xf }); }
   }
 }
 function addChair(T, mats, x, z, p) {
@@ -318,7 +317,7 @@ function addPerson(T, mats, tag, x, z, accent, mode, p) {
 
 function buildYard(p) {
   const m = buildMaterials(p), T = tools(p);
-  // 地面延伸出画面外，远景地平线/建筑
+
   T.box([-20, -0.5, -120], [520, 1.0, 420], 'ground');
   T.box([-5, 0.02, -6], [200, 0.04, 180], 'concrete');
   T.box([8.0, 0.02, -8.5], [6.4, 0.04, 33], 'groundDark');
@@ -328,11 +327,11 @@ function buildYard(p) {
   T.box([21.5, 0.03, -12], [10, 0.05, 44], 'groundDark');
   T.box([16.8, 0.055, -12], [0.13, 0.02, 44], 'paint');
   T.box([26.2, 0.055, -12], [0.13, 0.02, 44], 'paint');
-  // 地平线细线与远景建筑剪影（保持在画面安全边距内）
+
   T.box([0, 0.18, -38], [58, 0.36, 0.7], 'metalDark');
   const skyline = [[-24, 4.5, 4.5], [-18, 6.5, 3.8], [-12.5, 3.8, 3.4], [-7, 5.2, 4.2], [-1.5, 3.6, 3.8], [4, 4.8, 3.6], [9.5, 6.0, 4.4], [15, 3.9, 3.6], [20.5, 5.4, 4.2], [25.5, 4.2, 3.8]];
   skyline.forEach((b, i) => T.box([b[0], b[1] / 2, -42], [b[2], b[1], 6], i % 2 ? 'wall' : 'metalDark'));
-  // 厂房
+
   T.box([-6.5, 3.1, -3], [20, 6.2, 10], 'wall');
   T.box([-6.5, 0.28, 2.06], [20.4, 0.56, 0.42], 'metalDark');
   T.box([-6.5, 5.42, 2.08], [20.2, 0.28, 0.34], 'metal');
@@ -343,7 +342,7 @@ function buildYard(p) {
     T.box([x1, 7.38, -3.0], [0.16, 2.28, 9.8], 'glassGlow');
     T.box([x1, 8.55, -3.0], [0.22, 0.16, 10.0], 'metalDark');
   }
-  // 机库内部 + 半开大门
+
   T.box([-6.5, 2.2, 0.15], [6.0, 4.2, 0.3], 'wall');
   T.box([-6.5, 0.04, 1.15], [6.0, 0.06, 2.0], 'concrete');
   T.box([-6.5, 4.28, 1.1], [6.0, 0.12, 2.0], 'metalDark');
@@ -360,7 +359,7 @@ function buildYard(p) {
   T.pool([-7.0, 0.06, 3.05], [6.8, 3.4], p.light, 0.30);
   T.pool([-8.2, 0.06, 2.4], [3.4, 2.4], p.warm, 0.35);
   T.shaft([-6.5, 4.1, 1.6], [4.8, 1.2], [-7.0, 0.06, 3.1], [7.2, 3.8], p.light, 0.08);
-  // 挑檐长条灯 + 地面光斑/光柱
+
   T.box([-6.5, 5.46, 2.62], [20.2, 0.16, 1.55], 'metalDark');
   [-13.2, -9.0, -4.8, -0.6].forEach((x) => {
     T.box([x, 5.29, 2.72], [2.9, 0.07, 0.30], 'light');
@@ -369,7 +368,7 @@ function buildYard(p) {
   });
   for (let i = 0; i < 14; i += 1) T.box([-12.4 + i * 1.0, 0.055, 4.2], [0.52, 0.025, 0.42], i % 2 ? 'hazard' : 'dark');
   for (let i = 0; i < 10; i += 1) T.box([4.15, 0.055, 7.8 - i * 1.0], [0.34, 0.025, 0.52], i % 2 ? 'hazard' : 'dark');
-  // 塔台：裙楼基座 + 宽扁舱体 + 航空障碍灯圈
+
   const twStart = T.parts.length;
   T.box([8.6, 1.0, -4.5], [5.4, 2.0, 4.4], 'wall');
   T.box([8.6, 2.08, -4.5], [5.8, 0.22, 4.8], p.day ? 'wall' : 'metalDark');
@@ -390,33 +389,33 @@ function buildYard(p) {
   });
   for (let i = twStart; i < T.parts.length; i += 1) T.parts[i].xf = { scale: 1, rot: [0, 0, 0], pos: [-4.3, 0, 0] };
   T.glows.forEach((g0) => { g0.pos = [g0.pos[0] - 4.3, g0.pos[1], g0.pos[2]]; });
-  // 远景厂房
+
   T.box([-22, 2.2, -22], [12, 4.4, 8], 'wall');
   T.box([24, 1.8, -20], [10, 3.6, 7], 'wall');
-  // 滑行道虚线
+
   if (p.day) {
     for (let i = 0; i < 8; i += 1) {
       T.box([-2.8 + i * 0.28, 0.046, 6.0 + i * 1.35], [0.22, 0.025, 0.82], 'hazard', [0, -0.22, 0]);
     }
   }
-  // 机体：白天 3/4 斜前机位
+
   const afXf = p.day
     ? { scale: 0.74, rot: [0, -16, 0], pos: [-4.6, 0.03, 5.6] }
     : { scale: 0.44, rot: [0, -25, 0], pos: [-5.9, 0.02, 5.2] };
-  buildAirframe(T, m, afXf, p);
+  buildAirframe(T, m, afXf, p, 'p7');
   if (p.day) {
     T.shadow([-4.6, 0.065, 5.6], [7.6, 5.2], 0.25);
     T.shadow([-5.8, 0.06, 4.9], [5.2, 2.9], 0.22);
   } else {
     T.shadow([-5.8, 0.06, 5.2], [8.6, 5.2], 0.52);
   }
-  // 地面设备（牵引车+拖车）
+
   T.box([4.7, 0.4, 3.2], [1.2, 0.6, 0.8], 'metalDark');
   T.box([6.1, 0.35, 3.2], [1.8, 0.5, 0.9], 'metalDark');
   T.box([4.9, 0.75, 3.2], [0.6, 0.12, 0.6], 'hazard');
   T.cyl([4.9, 0.18, 3.65], 0.18, 0.14, 'z', 'rubber');
   T.cyl([5.9, 0.18, 3.65], 0.18, 0.14, 'z', 'rubber');
-  // 旗杆
+
   T.cyl([8.9, 2.4, 1.6], 0.05, 4.8, 'y', 'metal');
   T.box([9.35, 4.5, 1.6], [0.6, 0.34, 0.03], 'hazard');
   const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.48 };
@@ -427,7 +426,7 @@ function buildYard(p) {
 
 function buildNotebook(p) {
   const m = buildMaterials(p), T = tools(p);
-  // 房间：地面延伸出画面、后墙与踢脚线、桌体与桌下遮蔽
+
   T.box([0, -0.9, 0], [130, 0.2, 130], 'ground');
   T.box([0, 2.8, -7.0], [60, 7.2, 0.4], 'wall');
   T.box([0, -0.64, -6.74], [60, 0.32, 0.16], 'metalDark');
@@ -436,11 +435,11 @@ function buildNotebook(p) {
   T.shadow([-0.2, -0.78, 2.4], [42, 26], 0.42);
   T.box([-0.5, 0.025, 0.6], [13.2, 0.05, 8.6], 'groundDark');
   T.shadow([-0.5, 0.06, 0.55], [10.8, 7.1], 0.32);
-  // 图纸 10.8 宽；笔记本 3.6 宽（图纸 1/3）
+
   T.box([-0.5, 0.07, 0.55], [10.0, 0.035, 6.4], 'paper');
   for (let i = 0; i < 7; i += 1) T.box([-4.8 + i * 1.45, 0.092, 0.55], [0.03, 0.01, 5.7], 'line');
   for (let i = 0; i < 5; i += 1) T.box([-0.5, 0.092, -2.1 + i * 1.35], [9.5, 0.01, 0.03], 'line');
-  // 图纸上的机型草图线条（右侧）
+
   T.beam([1.25, 0.098, 0.60], [4.55, 0.098, 0.60], 0.04, 'line');
   T.beam([1.45, 0.098, 0.42], [4.35, 0.098, 0.42], 0.025, 'line');
   T.beam([1.45, 0.098, 0.78], [4.35, 0.098, 0.78], 0.025, 'line');
@@ -450,7 +449,7 @@ function buildNotebook(p) {
   T.beam([2.80, 0.098, 0.78], [2.35, 0.098, 1.75], 0.03, 'line');
   T.beam([1.55, 0.098, 0.60], [1.10, 0.098, 0.05], 0.028, 'line');
   T.beam([1.55, 0.098, 0.60], [1.10, 0.098, 1.15], 0.028, 'line');
-  // 笔记本（缩小）
+
   const lx = -1.45, lz = 0.35;
   T.shadow([lx, 0.065, lz - 0.1], [4.0, 3.0], 0.46);
   T.box([lx, 0.20, lz], [3.3, 0.20, 2.2], 'laptop');
@@ -475,19 +474,19 @@ function buildNotebook(p) {
     T.slab([sp(u0, v0), sp(u1, v0), sp(u1, v1), sp(u0, v1)], [0, 0, 1], 0.012, idx % 3 === 0 ? 'screenCell2' : 'screenCell');
   });
   T.pool([lx, 0.095, lz + 0.95], [3.8, 2.4], mix(p.light, p.accent, 0.35), 0.13);
-  // 铅笔
+
   const pdir = [Math.cos(0.85), 0, -Math.sin(0.85)];
   const pc = [3.0, 0.14, 2.05];
   T.cyl(pc, 0.075, 2.35, 'x', 'accent', { rot: [0, 0.85, 0] });
   T.cyl([pc[0] + pdir[0] * 1.33, 0.14, pc[2] + pdir[2] * 1.33], 0.075, 0.34, 'x', 'dark', { rot: [0, 0.85, 0], radius2: 0.006 });
   T.cyl([pc[0] - pdir[0] * 1.25, 0.14, pc[2] - pdir[2] * 1.25], 0.082, 0.16, 'x', 'rubber', { rot: [0, 0.85, 0] });
-  // 草图纸、尺子、便签
+
   T.box([3.3, 0.09, 3.15], [2.8, 0.03, 1.7], 'paper', [0, 12, 0]);
   T.box([2.2, 0.095, 3.4], [2.7, 0.025, 0.22], 'metalDark');
   T.box([-4.45, 0.09, -1.95], [1.8, 0.025, 1.25], 'paper', [0, 10, 0]);
   T.box([-4.4, 0.106, -1.9], [0.42, 0.012, 0.15], 'accent', [0, 10, 0]);
   T.cyl([-4.0, 0.38, 2.6], 0.24, 0.48, 'y', 'mug');
-  // 台灯：底座 + 两节臂 + 伞形灯罩（罩口朝下）
+
   T.cyl([3.95, 0.09, -1.55], 0.46, 0.16, 'y', 'metalDark');
   T.cyl([3.95, 0.02, -1.55], 0.56, 0.05, 'y', 'metalDark');
   T.shadow([3.95, 0.065, -1.55], [1.8, 1.7], 0.4);
@@ -517,7 +516,7 @@ function buildBoard(p) {
   for (let i = 0; i < 9; i += 1) T.box([-12 + i * 3, 3.0, -6.10], [0.20, 5.85, 0.22], 'metalDark');
   T.box([0, 5.48, -6.12], [25.5, 0.18, 0.22], 'metalDark');
   for (let i = 0; i < 5; i += 1) T.box([-10 + i * 5, 0.025, -1.5], [0.05, 0.02, 19], 'dark');
-  // 投影幕
+
   T.box([0, 3.35, -6.06], [8.4, 3.95, 0.22], 'metalDark');
   T.box([0, 3.35, -5.92], [7.9, 3.45, 0.06], 'screenBright');
   const sz = -5.875;
@@ -529,7 +528,7 @@ function buildBoard(p) {
   curve.forEach((pt, i) => { if (i % 2 === 0) T.box([pt[0], pt[1], sz + 0.05], [0.24, 0.24, 0.05], i % 4 === 0 ? 'warmLight' : 'accent'); });
   T.box([-2.9, 4.82, sz], [1.8, 0.12, 0.04], 'screenInk');
   T.box([2.2, 4.6, sz], [2.0, 0.12, 0.04], 'screenInk');
-  // 长会议桌（沿 Z 轴）
+
   T.box([0, 0.98, 0.15], [3.4, 0.24, 6.4], 'table');
   T.beam([-1.63, 1.12, -3.0], [-1.63, 1.12, 3.3], 0.07, 'metal');
   T.beam([1.63, 1.12, -3.0], [1.63, 1.12, 3.3], 0.07, 'metal');
@@ -541,14 +540,14 @@ function buildBoard(p) {
   T.box([0, 0.81, -2.88], [3.0, 0.24, 12], 'metalDark');
   T.box([0, 0.81, 3.18], [3.0, 0.24, 0.12], 'metalDark');
   T.shadow([0, 0.04, 0.15], [4.8, 7.8], 0.46);
-  // 桌面物件
+
   T.box([-0.45, 1.13, -1.7], [1.35, 0.025, 0.95], 'paper', [0, 0.1, 0]);
   T.box([0.45, 1.13, -0.2], [1.25, 0.025, 0.9], 'paper', [0, -0.08, 0]);
   T.box([-0.35, 1.13, 1.3], [1.35, 0.025, 0.95], 'paper', [0, 0.06, 0]);
   T.box([0.35, 1.14, -2.55], [1.1, 0.05, 0.75], 'metalDark', [0, 0.15, 0]);
   T.cyl([0.95, 1.28, -1.25], 0.15, 0.32, 'y', 'mug');
   T.cyl([-0.9, 1.28, 0.55], 0.15, 0.32, 'y', 'mug');
-  // 顶部筒灯（6 个，其中 2 个暖光）
+
   const dl = [[-1.05, -1.8], [1.05, -1.8], [-1.05, 0.2], [1.05, 0.2], [-1.05, 2.2], [1.05, 2.2]];
   dl.forEach((dq, idx) => {
     const warm = idx === 1 || idx === 2 || idx === 3 || idx === 4;
@@ -563,7 +562,7 @@ function buildBoard(p) {
   });
   T.pool([0, 1.13, 0.2], [3.0, 5.8], mix(p.light, p.accent, 0.25), 0.13);
   T.pool([0, 0.055, -1.0], [8.5, 7.0], mix(p.light, p.accent, 0.25), 0.09);
-  // 五个人分坐长桌两侧 + 一个站投影幕旁（复用 shop-scene person()）
+
   const seats = [[-2.15, -1.9, 'crew'], [-2.15, -0.1, 'vest'], [-2.15, 1.7, 'crew'], [2.15, -1.0, 'crew'], [2.15, 0.8, 'crew']];
   seats.forEach((s, i) => addPerson(T, m, 's' + i, s[0], s[1], s[2], 'seated', p));
   addPerson(T, m, 'stand', 4.95, -4.75, 'vest', 'standing', p);
@@ -579,7 +578,7 @@ function buildRunway(p) {
   T.box([-25, 0.055, -7.0], [140, 0.025, 0.26], 'paint');
   for (let i = 0; i < 18; i += 1) T.box([-60 + i * 4.0, 0.06, 0], [1.8, 0.025, 0.24], 'paint');
   for (let i = 0; i < 6; i += 1) T.box([-58.0, 0.06, -3.75 + i * 1.5], [2.4, 0.025, 0.5], 'paint');
-  // 跑道灯：细小灯珠 + 柔光光晕 + 加色长光带
+
   for (let i = 0; i < 19; i += 1) {
     const lx = -60 + i * 4.0;
     const t = i / 18;
@@ -592,7 +591,7 @@ function buildRunway(p) {
   T.pool([-24, 0.045, 6.2], [78, 1.8], mix(p.warm, p.light, 0.55), 0.28);
   T.pool([-24, 0.045, -6.2], [78, 1.8], mix(p.warm, p.light, 0.55), 0.28);
   T.pool([-18, 0.048, 0], [18, 5.2], p.warm, 0.10);
-  // 远处塔台与机库剪影
+
   T.box([-22, 1.1, -16], [5.0, 2.2, 4.0], 'wall');
   T.box([-22, 4.5, -16], [1.4, 4.6, 1.4], p.day ? 'wall' : 'metalDark');
   T.box([-22, 7.35, -16], [3.8, 1.35, 3.1], p.day ? 'wall' : 'metalDark');
@@ -612,10 +611,9 @@ function buildRunway(p) {
   T.box([-36, 1.9, -24], [13, 3.8, 8], 'wall');
   T.box([-52, 2.6, -30], [16, 5.2, 9], 'wall');
   T.box([15, 1.5, -22], [12, 3.0, 7], 'wall');
-  // 首飞飞机：复用 SHOP_SCENE 机体，机头抬 10°
-  // 绕主起落架接地点 [0.35, 0, 0] 抬头 10°，同时偏航让机翼展开可见
+
   const xf = { scale: 0.68, rot: [0, -18, 10], pos: [-1.6, 0.45, 0.6], pivot: [0.35, 0, 0] };
-  buildAirframe(T, m, xf, p);
+  buildAirframe(T, m, xf, p, 'p19');
   T.shadow([-0.8, 0.04, 0.6], [10.5, 6.0], 0.34);
   const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.50 };
   const fogCol = p.day ? p.fog : mix(p.skyBottom, p.haze, 0.55);
@@ -627,7 +625,7 @@ const BUILDERS = { yard: buildYard, notebook: buildNotebook, board: buildBoard, 
 
 export function renderShot(canvas, kind) {
   if (!canvas || !BUILDERS[kind]) return null;
-  const af = (kind === 'yard' || kind === 'runway') ? airframeMetrics() : null;
+  const af = kind === 'yard' ? airframeMetrics('p7') : kind === 'runway' ? airframeMetrics('p19') : null;
   if (af && !af.pass) return null;
   const p = buildPalette(canvas);
   const scene = BUILDERS[kind](p);

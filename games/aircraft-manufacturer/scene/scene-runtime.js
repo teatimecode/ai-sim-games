@@ -1,7 +1,4 @@
-/* 程序化 WebGL 车间场景运行器（零第三方依赖、无外部资源）
-   不是 Three.js：自研最小渲染器，按 scene 数据生成几何与材质，
-   实现三点光 + 半球环境光、Blinn-Phong 高光、纵深雾、半透明光柱、
-   地面光斑/接触阴影、点精灵粒子与屏幕空间拾取。 */
+
 
 import { emitPart, partFloats, sceneStats, VERTEX_FLOATS } from './geometry.js';
 
@@ -183,7 +180,6 @@ function buildTransparent(scene) {
   };
 }
 
-/* 主题取色 */
 function parseCssRgb(raw) {
   const str = String(raw || '').trim();
   if (!str) return null;
@@ -251,9 +247,16 @@ function applyDaySceneTheme(canvas, scene) {
     fog: Object.assign({}, L.fog, { color: mixCss([0.561, 0.706, 0.808], bgLo, 0.18), near: 20, far: 76 })
   });
   const parts = (scene.parts || []).map((part) => Object.assign({}, part));
-  const rs=(x)=>{if(x>=2.56){const arr=[[5.34,.45],[5.14,.62],[4.68,.94],[4.05,1.23],[3.30,1.43],[2.56,1.50]];if(x<=2.56)return 1.5;if(x>=5.34)return .45;for(let i=0;i<arr.length-1;i++){if(x<=arr[i][0]&&x>=arr[i+1][0]){const t=(arr[i][0]-x)/(arr[i][0]-arr[i+1][0]);return arr[i][1]+(arr[i+1][1]-arr[i][1])*t;}}return .45;}if(x>=-2.45)return 1.505;const arr=[[-2.45,1.5],[-2.85,1.43],[-3.45,1.3],[-4.30,1.04],[-5.10,.72],[-5.75,.38]];for(let i=0;i<arr.length-1;i++){if(x>=arr[i+1][0]&&x<=arr[i][0]){const t=(arr[i][0]-x)/(arr[i][0]-arr[i+1][0]);return arr[i][1]+(arr[i+1][1]-arr[i][1])*t;}}return .38;};
-  const bx0=5.9-11.65*.85,bx1=5.9-11.65*.3;
-  for(let i=0;i<10;i++){const xa=bx0+(bx1-bx0)*i/10,xb=bx0+(bx1-bx0)*(i+1)/10,xm=(xa+xb)/2,rr=rs(xm)+.012;parts.push({id:'sky-belt-r-'+i,kind:'box',pos:[xm,2.7,rr],size:[Math.abs(xb-xa)+.02,.18,.032],mat:'blueBelt'});parts.push({id:'sky-belt-l-'+i,kind:'box',pos:[xm,2.7,-rr],size:[Math.abs(xb-xa)+.02,.18,.032],mat:'blueBelt'});}
+  const AP = scene.airframeProfile || { radius: 0.775, centerY: 2.55, noseX: 5.9, tailX: -5.75, beltWidth: 0.093 };
+  const rs = (x) => {
+    if (x >= 2.56) { const a = [[2.56, AP.radius], [3.30, 0.738], [4.05, 0.635], [4.68, 0.485], [5.14, 0.32], [5.34, 0.23]]; if (x <= 2.56) return AP.radius; if (x >= 5.34) return 0.23; for (let i = 0; i < a.length - 1; i++) { if (x <= a[i + 1][0] && x >= a[i][0]) { const t = (x - a[i][0]) / (a[i + 1][0] - a[i][0]); return a[i][1] + (a[i + 1][1] - a[i][1]) * t; } } return 0.23; }
+    if (x >= -2.45) return AP.radius;
+    const a = [[-2.45, AP.radius], [-2.85, 0.737], [-3.45, 0.67], [-4.30, 0.536], [-5.10, 0.371], [-5.75, 0.196]];
+    for (let i = 0; i < a.length - 1; i++) { if (x >= a[i + 1][0] && x <= a[i][0]) { const t = (a[i][0] - x) / (a[i][0] - a[i + 1][0]); return a[i][1] + (a[i + 1][1] - a[i][1]) * t; } }
+    return 0.196;
+  };
+  const bx0 = AP.noseX - (AP.noseX - AP.tailX) * 0.85, bx1 = AP.noseX - (AP.noseX - AP.tailX) * 0.30;
+  for (let i = 0; i < 10; i++) { const xa = bx0 + (bx1 - bx0) * i / 10, xb = bx0 + (bx1 - bx0) * (i + 1) / 10, xm = (xa + xb) / 2, rr = rs(xm) + 0.01; parts.push({ id: 'sky-belt-r-' + i, kind: 'box', pos: [xm, AP.centerY, rr], size: [Math.abs(xb - xa) + 0.02, AP.beltWidth, 0.024], mat: 'blueBelt' }); parts.push({ id: 'sky-belt-l-' + i, kind: 'box', pos: [xm, AP.centerY, -rr], size: [Math.abs(xb - xa) + 0.02, AP.beltWidth, 0.024], mat: 'blueBelt' }); }
   const shafts = (scene.shafts || []).map((sh) => Object.assign({}, sh, {
     color: mixCss(mixCss(white, accentSky, 0.16), sh.color || white, 0.25),
     alpha: (sh.alpha || 0.2) * 0.85
@@ -340,7 +343,6 @@ export function createShopScene(canvas, scene, opts) {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,-1,1,1,-1,1]), gl.STATIC_DRAW);
   }
 
-  // 顶点批量上传工具
   function makeBuffer(data) {
     const b = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -364,7 +366,6 @@ export function createShopScene(canvas, scene, opts) {
     gl.enableVertexAttribArray(aE); gl.vertexAttribPointer(aE, 1, gl.FLOAT, false, stride, 44);
   }
 
-  // 静态几何按标注分组（用于悬停/选中提亮）
   const groupMap = new Map();
   const dynParts = [];
   for (const p of scene.parts) {
@@ -397,7 +398,6 @@ export function createShopScene(canvas, scene, opts) {
   const transBuf = makeBuffer(transData);
   const transCount = transData.length / 10;
 
-  // 粒子：尘埃 / 焊接火花 / 蒸汽
   const pCfg = scene.particles || {};
   const low = quality === 'low';
   const dustCfg = pCfg.dust || { count: 0 };
@@ -508,7 +508,7 @@ export function createShopScene(canvas, scene, opts) {
     const ox = reduced ? 0 : px * c.parallax * 8;
     const oy = reduced ? 0 : py * c.parallax * 6;
     let x = c.pos[0], y = c.pos[1], z = c.pos[2];
-    // 竖屏（如 390×844）后撤 1.35 倍并略抬高，保证整机入画；横屏不变
+
     if (!o.still && window.innerHeight > window.innerWidth) {
       const k = 1.35;
       x = c.target[0] + (x - c.target[0]) * k;
@@ -684,7 +684,6 @@ export function createShopScene(canvas, scene, opts) {
     }
     setupOpaqueUniforms(time);
 
-    // 静态分组，逐组传高亮系数
     for (const g of groups) {
       const tgt = hiTarget[g.tag] ? 1 : 0;
       const cur = hiCur[g.tag] || 0;
@@ -695,7 +694,6 @@ export function createShopScene(canvas, scene, opts) {
       gl.drawArrays(gl.TRIANGLES, 0, g.count);
     }
 
-    // 动态部件
     updateDynamic(time);
     if (dynParts.length) {
       gl.uniform1f(opq.uHi, 0);
@@ -703,7 +701,6 @@ export function createShopScene(canvas, scene, opts) {
       gl.drawArrays(gl.TRIANGLES, 0, dynData.length / VERTEX_FLOATS);
     }
 
-    // 半透明：接触阴影 → 地面光斑/反光 → 天窗光柱
     if (transCount) {
       gl.useProgram(transProg);
       gl.uniformMatrix4fv(loc.trans.uVP, false, vp);
@@ -729,7 +726,6 @@ export function createShopScene(canvas, scene, opts) {
       gl.disable(gl.BLEND);
     }
 
-    // 粒子：尘埃、火花（加色）、蒸汽
     updatePoints(time);
     drawPoints(dustBuf, dustData, dustCount, false);
     drawPoints(sparkBuf, sparkData, sparkCount, true);
@@ -915,7 +911,7 @@ export function createShopScene(canvas, scene, opts) {
         gl.deleteBuffer(glowBuf); if (skyBuf) gl.deleteBuffer(skyBuf);
         gl.deleteProgram(opaqueProg); gl.deleteProgram(transProg); gl.deleteProgram(pointProg);
         if (skyProg) gl.deleteProgram(skyProg);
-      } catch (e) { /* ignore */ }
+      } catch (e) {  }
       const ext = gl.getExtension('WEBGL_lose_context');
       if (ext) ext.loseContext();
     }
@@ -936,7 +932,7 @@ export function createShopScene(canvas, scene, opts) {
     lastNow = t0;
     computeView(0);
     if (o.still) {
-      // 单帧静帧：只渲染一次，不启动 rAF，不监听指针
+
       renderFrame(t0);
       running = false;
     } else {

@@ -60,7 +60,7 @@ python3 -m http.server 8000
 
 ### 序章与立项
 
-开局有 8 屏背景：公司、上一款机型、行业格局、前任总师、董事会目标、团队，最后是两个立项选择——站哪个座级（96 / 130 座）、怎么造（全新设计 / 改型衍生）。两个选择都会改变开局数值。其中五屏配场景图（厂区、车间、老周的笔记本、董事会、首飞）。把图片放进 `assets/` 即自动替换为照片，具体文件名见 `assets/README.md`；没有对应文件时回退到内置线稿。
+开局有 8 屏背景：公司、上一款机型、行业格局、前任总师、董事会目标、团队，最后是两个立项选择——站哪个座级（96 / 130 座）、怎么造（全新设计 / 改型衍生）。两个选择都会改变开局数值。其中五屏配场景图（厂区、车间、老周的笔记本、董事会、首飞）。每屏画面按「照片 → 3D 静帧 → 线稿」三层回退：把照片放进 `assets/` 即优先替换，其次渲染程序化 3D 静帧，最后才使用内置线稿；文件名与规格见 `assets/README.md`。
 
 进入第 1 季后，界面顶部会出现**新手目标清单**，用祈使句告诉你每季该点哪里（选融资 → 派工 → 提交 → 锁发动机 → 接单 → 扩线）。第 5 季自动消失，也可以点「知道了」提前关掉。
 
@@ -74,7 +74,7 @@ codex.js        工程图鉴数据（15 件部件线稿）
 game.css        样式
 qa/verify.mjs   权威验证脚本
 qa/verification.json  最近一次验证结果
-qa/evidence/    实机运行记录与截图
+qa/evidence/    实机运行记录（仅 run.json，截图不入库）
 docs/           设计文档与背景资料
 ```
 
@@ -89,21 +89,21 @@ node qa/verify.mjs
 
 1. 在真实引擎上跑主线与三条失败分支；
 2. 校验立项变体、情节节拍、决策辅助接口；
-3. 校验 `qa/evidence/run.json` 与当前构建哈希一致、实机截图存在且非空；
+3. 校验 `qa/evidence/run.json` 与当前构建哈希一致，并运行主题/UI 审计与视觉基线校验；
 4. 整份重写 `qa/verification.json`（失败时也重写，不残留旧 PASS）。
 
 预期输出：
 
 ```
 build <hash>
-main  : win 31 2.24 TC 12 PC 13
-noHire: fail 14 TC 15
+main  : win 31 1.61 TC 12 PC 13
+noHire: fail 13 TC 15
 noFly : fail 12 TC 13
 greedy: fail 6
 verification.json written, status PASS
 ```
 
-`qa/evidence/` 里的截图和 `run.json` 是上一次在 Chromium 1440×900 下真实点击跑完 18 季的记录。**改动 `index.html` / `engine.js` / `ui.js` / `game.css` / `codex.js` 后哈希会变，`verify` 会报「实机记录与当前构建不一致」**，这时需要重新跑一次实机并更新 `qa/evidence/`。
+`qa/evidence/` 只保留 `run.json`；实机截图不入库。**改动 `index.html` / `engine.js` / `ui.js` / `game.css` / `codex.js` 后哈希会变，`verify` 会报「实机记录与当前构建不一致」**，这时需要重新跑一次实机并更新 `qa/evidence/`。
 
 ## 文档
 

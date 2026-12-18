@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync, readdirSy
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runThemeAudit } from './theme-audit.mjs';
+import { runUiAudit } from './audit-ui.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,8 +17,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const E = require(resolve(ROOT, 'engine.js'));
 const C = E.CONFIG;
 const failures = [];
+let assertionCount = 0;
 
-const assert = (cond, msg) => { if (!cond) failures.push(msg); };
+const assert = (cond, msg) => { assertionCount += 1; if (!cond) failures.push(msg); };
 
 function buildHash() {
   const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
@@ -302,7 +304,7 @@ assert(stats.materials >= 6, '被使用的材质组应 ≥6，实际 ' + stats.m
 
 // 关键部件：多段机身、机翼、尾翼、发动机、起落架、桁架型架、AGV、人员
 ['floor', 'rail-a', 'safe-front', 'barrel-radome', 'barrel-forward', 'barrel', 'barrel-tail', 'fairing',
-  'wing-r-root', 'wing-r-tip', 'winglet-r', 'vfin', 'hstab-r', 'nacelle-l', 'intake-ring-l', 'spinner-l', 'main-strut-l', 'main-oleo-l',
+  'wing-r-root', 'wing-r-tip', 'winglet-r', 'vfin', 'hstab-r', 'nacelle-l', 'prop-l', 'spinner-l', 'main-strut-l', 'main-oleo-l',
   'main-hub-l', 'nose-hub-r', 'jig-post-a-tail', 'jig-top-nose', 'crane-bridge', 'crane-trolley',
   'cart-body', 'drawing', 'warn-lamp', 'agv-body', 'crew-torso-a', 'door-slat-0', 'truss-bottom-0',
   'wall-panel-0-0', 'skylight-0', 'cockpit-front-r', 'cockpit-front-l', 'cockpit-win-r', 'cockpit-win-l',
@@ -320,15 +322,32 @@ const wingletR = sc.parts.find((p) => p.id === 'winglet-r');
 const fullWingSpan = 2 * Math.max(...wingRRoot.corners.concat(wingRTip.corners).map((c) => Math.abs(c[2])));
 assert(fullWingSpan >= 11.5, '机翼全展长应加大，实际 ' + fullWingSpan.toFixed(2));
 const wingRootChord = Math.abs(Math.max(wingRRoot.corners[0][0], wingRRoot.corners[3][0]) - Math.min(wingRRoot.corners[0][0], wingRRoot.corners[3][0]));
-assert(wingRootChord >= 3.6, '机翼根弦应加大，实际 ' + wingRootChord.toFixed(2));
-assert(Math.abs(wingRRoot.thick - 0.28) < 0.03 && Math.abs(wingRTip.thick - 0.12) < 0.03, '机翼厚度应翼根 0.28 / 翼尖 0.12');
+assert(wingRootChord >= 2.4, '机翼根弦应 ≥2.4m，实际 ' + wingRootChord.toFixed(2));
+assert(Math.abs(wingRRoot.thick - 0.28) < 0.03 && Math.abs(wingRTip.thick - 0.10) < 0.03, '机翼厚度应翼根 0.28 / 翼尖 0.10');
 assert(wingletR && wingletR.corners[1][1] - wingletR.corners[0][1] >= 0.3, '翼尖应有短上翘小翼');
 const nacelleL = sc.parts.find((p) => p.id === 'nacelle-l');
-const fanL = sc.parts.find((p) => p.id === 'intake-fan-l');
 const spinnerL = sc.parts.find((p) => p.id === 'spinner-l');
 assert(nacelleL && nacelleL.roughness === 0.35, '短舱外罩 roughness 应为 0.35');
-assert(fanL && fanL.capped === true && fanL.radius < 0.6, '进气口应有内缩风扇盘');
 assert(spinnerL && spinnerL.radius2 != null && spinnerL.radius2 <= 0.03, '桨毂应为整流锥');
+// 1.1 参数化机体与 1.2 双机型断言
+const prof = shopMod.AIRFRAME_PROFILE;
+assert(prof && prof.length === 12.15 && prof.maxDiameter === 1.55 && prof.wingspan === 13.1, 'AIRFRAME_PROFILE 应为长 12.15 / 直径 1.55 / 翼展 13.1');
+const p7Parts = shopMod.buildAirframeParts('p7');
+const p19Parts = shopMod.buildAirframeParts('p19');
+assert(p7Parts.some((p) => p.id === 'prop-r') && p7Parts.some((p) => p.id === 'wing-r-root' && p.corners[0][1] > 3.0), 'P-7 应为高单翼 + 涡桨桨盘');
+assert(p19Parts.some((p) => p.id === 'intake-fan-l') && !p19Parts.some((p) => p.id === 'prop-r'), 'P-19 应为翼吊涡扇且无桨盘');
+assert(p19Parts.some((p) => p.id === 'wing-r-root' && p.corners[0][1] < 2.2), 'P-19 应为下单翼');
+assert(Math.abs(prof.htailSpan / prof.wingspan - 0.42) < 0.02, '平尾展应约为 0.42×翼展');
+assert(Math.abs(prof.finHeight / prof.length - 0.24) < 0.02, '垂尾高应约为 0.24×机长');
+const shotMod2 = await import('../scene/prologue-shots.js');
+const m7 = shotMod2.airframeMetrics('p7'), m19 = shotMod2.airframeMetrics('p19');
+[m7, m19].forEach((m) => {
+  assert(m.pass === true, '机体几何断言未通过：' + JSON.stringify(m));
+  assert(m.lengthDiameterRatio >= 7.6 && m.lengthDiameterRatio <= 8.2, '长径比应在 7.6–8.2，实际 ' + m.lengthDiameterRatio);
+  assert(m.wingspanLengthRatio >= 1.02 && m.wingspanLengthRatio <= 1.12, '翼展/机长应在 1.02–1.12，实际 ' + m.wingspanLengthRatio);
+  assert(m.wingTipSymmetry < 0.02, '翼尖对称偏差应 <2%，实际 ' + m.wingTipSymmetry);
+  assert(m.hstabInTail15 === true, '平尾应落在尾部 15% 区间');
+});
 // 座舱：深色玻璃前风挡/侧窗与机身有明确分界，雷达罩有分缝线
 ['cockpit-front-r', 'cockpit-front-l', 'cockpit-win-r', 'cockpit-win-l'].forEach((id) => {
   const wp = sc.parts.find((p) => p.id === id);
@@ -500,6 +519,18 @@ assert(themeAudit.themes.paper && themeAudit.themes.paper.frozen, 'theme-audit �
 });
 assert(themeAudit.themes.sky.failureCount === 0, 'theme-audit sky 应 0 失败，实际 ' + themeAudit.themes.sky.failureCount);
 assert(!themeAudit.themes.industrial && !themeAudit.themes.sky2, 'theme-audit 不应再运行 industrial/sky2');
+const uiAudit = await runUiAudit();
+assert(uiAudit.buildHash === buildHash(), 'ui-audit 构建哈希与当前代码不一致（需重跑 node qa/audit-ui.mjs）');
+assert(uiAudit.pass === true, 'ui-audit 未通过：' + Object.entries(uiAudit.combos).filter(([, c]) => !c.pass).map(([k, c]) => k).join(','));
+const sky1440 = uiAudit.combos['sky-1440'], sky390 = uiAudit.combos['sky-390'];
+const paper1440 = uiAudit.combos['paper-1440'], paper390 = uiAudit.combos['paper-390'];
+assert(sky1440 && sky390 && paper1440 && paper390, 'ui-audit 应覆盖 paper/sky × 桌面/手机四组合');
+assert(sky1440 && sky1440.fontCount === 0 && sky1440.contrastCount === 0, '2.2/对比度：sky 桌面不得有低于下限的正文或对比度失败');
+assert(sky390 && sky390.fontCount === 0 && sky390.contrastCount === 0, '2.2/对比度：sky 手机不得有低于 12px 的正文或对比度失败');
+assert(sky390 && sky390.touchCount === 0, '2.3：sky 手机触控目标应全部 ≥44×44，实际 ' + (sky390 ? sky390.touchCount : 'missing'));
+assert(paper390 && paper390.touchCount === 0, '2.3：paper 手机应通过透明热区达到 ≥44×44');
+assert(paper1440 && paper1440.frozen && paper390 && paper390.frozen, 'ui-audit 应把 paper 标为逐字节冻结基线');
+assert(uiAudit.warnings.length === 0, '视觉回归基线告警：' + JSON.stringify(uiAudit.warnings));
 
 /* --- 序章四屏 3D 静帧（scene/prologue-shots.js） --- */
 const shotsPath = resolve(sceneDir, 'prologue-shots.js');
@@ -524,7 +555,7 @@ assert(!/<img|new Image|\.png|\.jpg|\.jpeg|\.webp|\.obj|\.gltf|TextureLoader|fet
 assert(!/requestAnimationFrame|setInterval|setTimeout/i.test(shotsSrc), '静帧模块不得启动 rAF/定时器');
 assert(shotsSrc.indexOf('still: true') >= 0, 'renderShot 应使用 still 单帧模式');
 assert(shotsSrc.indexOf('function addAircraft') < 0 && shotsSrc.indexOf('function addTurboprop') < 0, '自建低模飞机应已删除');
-assert(shotsSrc.indexOf("from './shop-scene.js'") >= 0 && shotsSrc.indexOf('AIRFRAME_TAG') >= 0 && shotsSrc.indexOf('MATERIALS') >= 0, '机体应从 SHOP_SCENE 按 tag 抽取并沿用 MATERIALS');
+assert(shotsSrc.indexOf("from './shop-scene.js'") >= 0 && shotsSrc.indexOf('AIRFRAME_PROFILE') >= 0 && shotsSrc.indexOf('buildAirframeParts') >= 0 && shotsSrc.indexOf('MATERIALS') >= 0, '机体应由 AIRFRAME_PROFILE 派生并支持 p7/p19 变体');
 assert(shotsSrc.indexOf('shopPerson') >= 0, '会议室应复用 shop-scene 的 person()');
 assert(sceneSrc.indexOf('if (o.still)') >= 0 && sceneSrc.indexOf('renderFrame(t0)') >= 0 && sceneSrc.indexOf('running = false') >= 0,
   'scene-runtime 应支持只渲染一帧并停止');
@@ -806,9 +837,16 @@ const status = failures.length ? 'FAIL' : 'PASS';
 const out = {
   schemaVersion: 3,
   status,
+  assertions: assertionCount,
   verify: { command: 'node qa/verify.mjs', exitCode: failures.length ? 1 : 0 },
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
+  uiAudit: uiAudit ? {
+    buildHash: uiAudit.buildHash,
+    pass: uiAudit.pass,
+    warnings: uiAudit.warnings,
+    combos: Object.fromEntries(Object.entries(uiAudit.combos).map(([k, c]) => [k, { pass: c.pass, checkedText: c.checkedText, fontCount: c.fontCount, contrastCount: c.contrastCount, touchCount: c.touchCount, touchChecked: c.touchChecked, clipCount: c.clipCount, overflow: c.overflow.pass, frozen: c.frozen, sha256: c.sha256 }]))
+  } : null,
   themeAudit: themeAudit ? {
     buildHash: themeAudit.buildHash,
     pass: themeAudit.pass,
@@ -835,7 +873,7 @@ const out = {
 mkdirSync(resolve(ROOT, 'qa'), { recursive: true });
 writeFileSync(resolve(ROOT, 'qa/verification.json'), JSON.stringify(out, null, 2) + '\n');
 
-console.log('build', buildHash());
+console.log('build', buildHash(), 'assertions', assertionCount);
 console.log('main  :', main.ending && main.ending.id, main.delivered, main.cash.toFixed(2), 'TC', main.tc, 'PC', main.pc);
 console.log('noHire:', h1.ending && h1.ending.id, h1.delivered, 'TC', h1.tc);
 console.log('noFly :', h2.ending && h2.ending.id, h2.delivered, 'TC', h2.tc);

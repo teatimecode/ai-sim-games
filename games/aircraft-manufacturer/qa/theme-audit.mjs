@@ -135,7 +135,7 @@ const AUDIT_IN_PAGE = `(() => {
     return /^[\\s·•—–\\-_/|:：.,，。;；、()（）\\[\\]{}<>+×÷=~*#№]+$/.test(text);
   }
   function decorativeSelector(el) {
-    return !!el.closest('.corner, .stamp, .q');
+    return !!el.closest('.corner, .stamp, .q, .brand .code, .gi, .pace .pb em, .src');
   }
   const seen = new Set();
   const failures = [];

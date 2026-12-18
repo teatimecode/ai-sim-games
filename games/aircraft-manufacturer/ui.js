@@ -9,6 +9,15 @@
   let S = E.newGame();
   let tab = 'tech';
   let guided = true;
+  const SAVE_KEY = 'airworthy.save.v1';
+  function saveGame(phase, extra) {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign({ v: 1, ts: Date.now(), phase: phase || 'game', S: S, prologuePick: prologuePick, guided: guided, tab: tab }, extra || {}))); } catch (e) { /* ignore */ }
+  }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
+  function readSave() {
+    try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const j = JSON.parse(raw); if (j && j.v === 1 && (j.phase === 'prologue' || (j.S && typeof j.S.turn === 'number'))) return j; } catch (e) { /* ignore */ }
+    return null;
+  }
 
   /* ---------------- 项目助理（RPG 式引导） ---------------- */
   const ASSIST_UI = { seen: [], hidden: false, collapsed: true, log: [] };
@@ -171,6 +180,7 @@
     mask.classList.remove('hidden');
     mask.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', function (ev) { ev.stopPropagation(); closeModal(); }));
     if (mask.querySelector('[data-shot]')) setTimeout(mountShot, 0);
+    scheduleTypeFloor();
   }
   function closeModal() {
     unmountShop();
@@ -182,6 +192,25 @@
     }
   }
   function modalOpen() { return !$('#mask').classList.contains('hidden'); }
+  document.addEventListener('keydown', function (ev) {
+    if (!modalOpen()) return;
+    const modal = document.querySelector('#mask .modal'); if (!modal) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); closeModal(); return; }
+    if (ev.key === 'Tab') {
+      const f = Array.prototype.slice.call(modal.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')).filter(function (el) { return el.offsetParent !== null; });
+      if (!f.length) { ev.preventDefault(); return; }
+      const first = f[0], last = f[f.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) { ev.preventDefault(); first.focus(); }
+      return;
+    }
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(ae.tagName)) return;
+      const btn = modal.querySelector('#confirmRestart,#settleNext,#proNext,#obNext');
+      if (btn && btn.offsetParent !== null && !btn.disabled) { ev.preventDefault(); btn.click(); }
+    }
+  });
 
   /* ---------------- 引导 ---------------- */
   const ONBOARD = [
@@ -592,6 +621,25 @@
   };
 
   let prologuePick = { seat: 'main', route: 'clean' };
+  function prologueDiagram(kind) {
+    if (kind === 'market') {
+      return '<div class="pdia" aria-label="三档座级对比"><div class="pdia-t">全球窄体与支线座级分布</div><div class="pdia-bars">' +
+        [[42, 46, '支线涡桨'], [96, 78, '缝隙支线'], [130, 100, '干线主流']].map((x) => '<div class="pdia-col"><i style="height:' + x[1] + '%"></i><b>' + x[0] + '</b><em>' + x[2] + '</em></div>').join('') + '</div></div>';
+    }
+    if (kind === 'team') {
+      return '<div class="pdia" aria-label="五个部门"><div class="pdia-t">五个部门 · 产能不能互借</div><div class="pdia-team">' +
+        ['设计部', '制造工程', '试验部', '试飞部', '适航部'].map((n, i) => '<span class="pdia-person"><svg viewBox="0 0 42 58" aria-hidden="true"><circle cx="21" cy="13" r="8"/><path d="M6 56c1-15 7-22 15-22s14 7 15 22z"/></svg><em>' + n + '</em></span>').join('') + '</div></div>';
+    }
+    if (kind === 'seat') {
+      return '<div class="pdia" aria-label="两机型并排"><div class="pdia-t">96 座级 vs 130 座级</div><div class="pdia-planes">' +
+        [['96 座', '缝隙市场', 72], ['130 座', '主流市场', 100]].map((x) => '<div class="pdia-plane"><svg viewBox="0 0 240 64" style="width:' + x[2] + '%" aria-hidden="true"><path d="M12 34c22-9 70-13 126-12l52-12 14 4-34 14 34 2 14 8-44 6-38 12-22-1 14-12c-38 1-82 3-116 3z"/><path d="M128 22l8-12 12 3-6 11z"/></svg><b>' + x[0] + '</b><em>' + x[1] + '</em></div>').join('') + '</div></div>';
+    }
+    if (kind === 'route') {
+      return '<div class="pdia" aria-label="两种研制路线"><div class="pdia-t">全新设计 vs 改型衍生</div><div class="pdia-route"><div><b>全新设计</b><em>研发 0.7 亿/季 · 品牌溢价</em></div><div><b>改型衍生</b><em>研发 0.5 亿/季 · 三项工作变轻</em></div></div></div>';
+    }
+    return '';
+  }
+
   const PROLOGUE = [
     { t: '北辰航空 · 三十七年', art: 'yard',
       b: `<p>北辰航空在长江边的一个工业区里，两千一百人。三十七年前它靠修理涡桨飞机起家，后来自己造了一款 42 座的支线涡桨，厂区墙上还挂着那张发黄的下线照片。</p>
@@ -599,7 +647,7 @@
     { t: '一款还在卖、但已经在退场的飞机', art: 'shop',
       b: `<p>P-7 涡桨是公司的现金牛：便宜、皮实、能上碎石跑道。但过去五年，它的市场在以每年 6% 的速度萎缩——支线航司都在换喷气，因为乘客不愿意在 500 公里的航段上多花四十分钟。</p>
           <p>董事会的判断很直接：<b>再不改，五年后这家厂就只剩维修业务。</b></p>` },
-    { t: '这个行业只有三个位置',
+    { t: '这个行业只有三个位置', diagram: 'market',
       b: `<p>干线窄体市场被两家吃掉八成：巨杉航空靠规模和全球服务网，欧陆联合靠机型族谱和产能。第三极是东方商用，靠国家意志硬撑一条产线在爬坡。</p>
           <p>剩下的缝隙有两个：一是 100 座上下、被两家都不太在意的支线喷气；二是 130 座级，正面撞上去，但量大。</p>
           <p><b>你要选一个位置站进去。</b></p>` },
@@ -609,21 +657,44 @@
     { t: '董事会给了你十八个季度', art: 'board',
       b: `<p>会议室的白板上画着一条时间线：第 18 个季度末，累计交付 25 架。做不到，这个型号降级成技术验证机，团队打散。</p>
           <p>你手里有一条总装线、五个部门、两亿现金，和一张还没冻结的图纸。</p>` },
-    { t: '你的五个部门',
+    { t: '你的五个部门', diagram: 'team',
       b: `<p><b>设计部</b> 把系统装进机身，出数字样机；<b>制造工程</b> 做工装、装首架；<b>试验部</b> 把结构压到极限；<b>试飞部</b> 按架次飞科目；<b>适航部</b> 把证据变成局方认可的文件。</p>
           <p>他们不能互相借人。每季你能派的，只有这么多。</p>` },
-    { t: '立项 · 第一件事：站哪个位置', choice: 'seat',
+    { t: '立项 · 第一件事：站哪个位置', choice: 'seat', diagram: 'seat',
       opts: [
         { k: 'small', h: '96 座级 · 缝隙市场', d: '订单量小、折扣浅（少 2 个点）、竞争少。适合先把型号做出来再谈规模。' },
         { k: 'main', h: '130 座级 · 主流市场', d: '订单量大一成、折扣深 2 个点、正面撞 E-22。摊薄成本快，但价格战躲不掉。' }
       ] },
-    { t: '立项 · 第二件事：怎么造', choice: 'route',
+    { t: '立项 · 第二件事：怎么造', choice: 'route', diagram: 'route',
       opts: [
         { k: 'clean', h: '全新设计', d: '研发 0.7 亿/季，品牌溢价高（信誉 +6）。数字样机、静力试验、包线扩展都按全量做。' },
         { k: 'derivative', h: '改型衍生', d: '研发 0.5 亿/季，三项工作变轻，但客户觉得"还是那家做涡桨的"（信誉 −5）。' }
       ] }
   ];
 
+  function showRestartConfirm(onYes) {
+    openModal('<header><span class="t">确认重开</span><span class="m">不可撤销</span></header>' +
+      '<div class="body"><p>当前进度将被清除，重新从序章开始。</p></div>' +
+      '<footer><button class="btn ghost" data-close>取消</button><button class="btn" id="confirmRestart">确认重开</button></footer>');
+    $('#confirmRestart').onclick = function () { closeModal(); clearSave(); if (onYes) onYes(); else restart(); };
+  }
+  function showResume(sv) {
+    const info = sv.phase === 'prologue' ? '序章 · 已保存立项选择' : '第 ' + sv.S.turn + ' 季 · 交付 ' + sv.S.delivered + ' 架 · 现金 ' + money(sv.S.cash) + ' 亿';
+    openModal('<header><span class="t">发现上次进度</span><span class="m">自动存档</span></header>' +
+      '<div class="body"><p>' + esc(info) + '</p><p>继续上次项目，或重新开始一局。</p></div>' +
+      '<footer><button class="btn ghost" id="resumeRestart">重开</button><button class="btn" id="resumeContinue">继续</button></footer>');
+    $('#resumeContinue').onclick = function () {
+      closeModal();
+      if (sv.phase === 'prologue') {
+        prologuePick = Object.assign({ seat: 'main', route: 'clean' }, sv.prologuePick || {});
+        showPrologue(sv.index || 0);
+      } else {
+        S = sv.S; if (sv.prologuePick) prologuePick = sv.prologuePick; if (sv.guided != null) guided = !!sv.guided; if (sv.tab) tab = sv.tab;
+        render();
+      }
+    };
+    $('#resumeRestart').onclick = function () { showRestartConfirm(function () { clearSave(); showPrologue(0); }); };
+  }
   function showPrologue(i) {
     prologueIndex = i;
     const p = PROLOGUE[i];
@@ -635,6 +706,7 @@
       <header><span class="t">${esc(p.t)}</span><span class="m">序章 ${i + 1} / ${PROLOGUE.length}</span></header>
       <div class="steps">${PROLOGUE.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
       ${art}
+      ${p.diagram ? prologueDiagram(p.diagram) : ''}
       <div class="body">${body}</div>
       <footer>${p.choice ? '<span style="font-size:9.5px;color:var(--ink-meta);align-self:center;margin-right:auto">选完继续</span>' : ''}
         <button class="btn" id="proNext">${i < PROLOGUE.length - 1 ? '继续' : '开始立项'}</button></footer>`);
@@ -650,6 +722,7 @@
     S = E.newGame({ seed: S.seed, seat: prologuePick.seat, route: prologuePick.route });
     S.tutOn = true; beatShown = 0; ASSIST_UI.seen = []; ASSIST_UI.log = []; ASSIST_UI.hidden = false; ASSIST_UI.collapsed = true;
     closeModal();
+    saveGame('game');
     render();
     showOnboard(0);
   }
@@ -1199,6 +1272,13 @@
       <button class="tx" data-tut="off" title="关闭新手引导">知道了</button>`;
   }
 
+  function pendingCount() {
+    const p = S.pending || {}; let n = 0;
+    Object.keys(p.assign || {}).forEach((k) => { n += Number(p.assign[k]) || 0; });
+    Object.keys(p.hires || {}).forEach((k) => { n += Number(p.hires[k]) || 0; });
+    if (p.overtime) n += 1; if (p.expand) n += 1; if (p.release) n += 1; n += (p.visits || []).length;
+    return n;
+  }
   function renderFoot() {
     if (S.ending) {
       $('.check').innerHTML = `<span class="chk on"><i>✓</i>本局结束：${esc(S.ending.title)}</span>
@@ -1218,7 +1298,8 @@
     ];
     $('.check').innerHTML = checks.map((c) => `<span class="chk ${c.on ? 'on' : ''}"><i>✓</i>${c.t}</span>`).join('') +
       `<span class="chk" style="color:var(--ink-meta)">本季产出预估 <b class="mono" style="color:var(--ink)">${estimate()}</b> 架</span>` +
-      `<span class="stamp">PLR-P19-ASSY · 小批生产 · v2.0</span>`;
+      `<span class="stamp">PLR-P19-ASSY · 小批生产 · v2.0</span>` +
+      `<span class="mfoot"><b>第 ${S.turn} 季</b><span>未提交 ${pendingCount()}</span></span>`;
     const b2 = $('.commit'); b2.textContent = '提交本季'; delete b2.dataset.again;
   }
 
@@ -1227,7 +1308,29 @@
     const host = document.querySelector('.assisthost');
     if (host) host.innerHTML = assistCard();
     $('.commit').disabled = !!S.ending || modalOpen();
+    applySkyTypeFloor();
   }
+  let typeFloorTimer = 0;
+  function applySkyTypeFloor() {
+    if (document.documentElement.getAttribute('data-theme') !== 'sky') return;
+    const min = window.innerWidth <= 720 ? 12 : 11;
+    const deco = '.stamp,.q,.pace .pb em,.brand .code,.src,.gi';
+    document.querySelectorAll('.app *, .modal *, .assisthost *').forEach(function (el) {
+      if (!el.textContent || !el.textContent.trim()) return;
+      let direct = false;
+      for (let i = 0; i < el.childNodes.length; i += 1) { const n = el.childNodes[i]; if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim()) { direct = true; break; } }
+      if (!direct) return;
+      const cs = getComputedStyle(el); const fs = parseFloat(cs.fontSize) || min;
+      if (el.matches(deco)) {
+        if (fs < 9) el.style.fontSize = '9px';
+        el.style.color = 'var(--ink-3)';
+        return;
+      }
+      if (fs < min) el.style.fontSize = min + 'px';
+    });
+  }
+  function scheduleTypeFloor() { if (typeFloorTimer) clearTimeout(typeFloorTimer); typeFloorTimer = setTimeout(function () { typeFloorTimer = 0; applySkyTypeFloor(); }, 30); }
+  window.addEventListener('resize', scheduleTypeFloor);
 
   function maybeShowBeat() {
     if (S.story && !S.ending && beatShown !== S.turn && !modalOpen()) {
@@ -1559,6 +1662,7 @@
     const prev = S.delivered;
     const r = E.commit(S);
     r.gained = S.delivered - prev;
+    saveGame('game');
     if (S.stopTurn === r.turn) sfx('alarm');
     else if (r.gained > 0) sfx('deliver');
     else sfx('ok');
@@ -1566,7 +1670,9 @@
     showSettlement(r);
   }
   function restart() {
+    clearSave();
     S = E.newGame(); tab = 'tech'; dept = 'design'; seen = {}; S.tutOn = true; beatShown = 0; ASSIST_UI.seen = []; ASSIST_UI.log = []; ASSIST_UI.hidden = false; ASSIST_UI.collapsed = true;
+    saveGame('game');
     render();
     showOnboard(0);
   }
@@ -1577,6 +1683,7 @@
     if (t.dataset.pick) {
       prologuePick[t.dataset.pick] = t.dataset.val;
       const idx = PROLOGUE.findIndex((x) => x.choice === t.dataset.pick);
+      saveGame('prologue', { index: Math.min(PROLOGUE.length - 1, idx + 1), prologuePick: prologuePick });
       if (idx + 1 >= PROLOGUE.length) { finishPrologue(); return; }
       closeModal();
       showPrologue(idx + 1);
@@ -1632,7 +1739,7 @@
     }
     if (t.dataset.open === 'legend') return showLegend();
     if (t.dataset.open === 'help') return showHelp();
-    if (t.dataset.open === 'restart') return restart();
+    if (t.dataset.open === 'restart') return showRestartConfirm();
     if (t.dataset.bay !== undefined) return showBay(+t.dataset.bay);
     if (t.dataset.tab) { tab = t.dataset.tab; sfx('tab'); return render(); }
     if (t.dataset.dept) { dept = t.dataset.dept; return render(); }
@@ -1747,6 +1854,10 @@
     });
   }
 
+  if (typeof MutationObserver === 'function') {
+    let scheduled = false;
+    new MutationObserver(function () { if (scheduled) return; scheduled = true; setTimeout(function () { scheduled = false; scheduleTypeFloor(); }, 40); }).observe(document.body, { childList: true, subtree: true });
+  }
   // QA/截图入口：?skipIntro=1 直接进入第 1 季（跳过序章与融资弹窗），不影响正常流程
   const SKIP_INTRO = /(?:^|[?&])skipIntro=1(?:&|$)/.test(location.search);
   probeAssets();
@@ -1789,6 +1900,10 @@
       const rep = E.commit(clone);
       showSettlement(rep);
     }
+  }
+  if (!SKIP_INTRO && !QA) {
+    const sv = readSave();
+    if (sv) { showResume(sv); return; }
   }
   if (SKIP_INTRO) {
     E.setFinance(S, 'gov');
