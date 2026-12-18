@@ -1,63 +1,125 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T06:39:16.610Z",
-  "buildHash": "ba35d3cf68bd15cc",
+  "generatedAt": "2026-12-18T06:48:58.506Z",
+  "buildHash": "61a19223c0632dba",
   "method": "Chromium 可见文本节点遍历：文字 alpha 与祖先透明度合成后，按 WCAG sRGB 相对亮度对最近不透明祖先背景（含半透明背景叠层）计算对比度；正文 ≥4.5:1，≥18px 或 bold ≥14px ≥3:1，分隔符/水印/编号装饰豁免。",
   "pass": true,
   "themes": {
-    "paper": {
-      "theme": "paper",
+    "sky": {
+      "theme": "sky",
       "viewport": "1440x900",
       "pass": true,
       "checked": 175,
       "focus": {
         ".dept .dn": {
           "text": "设计部",
-          "contrast": 15.25,
+          "contrast": 16.21,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(22,34,43,1.00)",
-          "background": "rgb(251,248,240)"
+          "color": "rgba(14,34,51,1.00)",
+          "background": "rgb(255,255,255)"
         },
         ".dept .dc": {
           "text": "2/2",
-          "contrast": 15.25,
+          "contrast": 4.65,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(22,34,43,1.00)",
-          "background": "rgb(251,248,240)"
+          "color": "rgba(14,34,51,0.62)",
+          "background": "rgb(255,255,255)"
         },
         ".dept .ds": {
           "text": "1 项可推进",
-          "contrast": 5.13,
+          "contrast": 4.65,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(22,34,43,0.66)",
-          "background": "rgb(251,248,240)"
+          "color": "rgba(14,34,51,0.62)",
+          "background": "rgb(255,255,255)"
         },
         ".dept.on .dn": {
           "text": "设计部",
-          "contrast": 15.25,
+          "contrast": 16.21,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(22,34,43,1.00)",
-          "background": "rgb(251,248,240)"
+          "color": "rgba(14,34,51,1.00)",
+          "background": "rgb(255,255,255)"
         },
         ".dept.on .dc": {
           "text": "2/2",
-          "contrast": 15.25,
+          "contrast": 4.65,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(22,34,43,1.00)",
-          "background": "rgb(251,248,240)"
+          "color": "rgba(14,34,51,0.62)",
+          "background": "rgb(255,255,255)"
         },
         ".dept.on .ds": {
           "text": "1 项可推进",
-          "contrast": 5.13,
+          "contrast": 4.65,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(22,34,43,0.66)",
-          "background": "rgb(251,248,240)"
+          "color": "rgba(14,34,51,0.62)",
+          "background": "rgb(255,255,255)"
+        }
+      },
+      "decorativeSkipped": 5,
+      "disabledSkipped": 0,
+      "transparentSkipped": 1,
+      "failureCount": 0,
+      "failures": [],
+      "minContrast": null
+    },
+    "sky2": {
+      "theme": "sky2",
+      "viewport": "1440x900",
+      "pass": true,
+      "checked": 175,
+      "focus": {
+        ".dept .dn": {
+          "text": "设计部",
+          "contrast": 16.21,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(14,34,51,1.00)",
+          "background": "rgb(255,255,255)"
+        },
+        ".dept .dc": {
+          "text": "2/2",
+          "contrast": 4.65,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(14,34,51,0.62)",
+          "background": "rgb(255,255,255)"
+        },
+        ".dept .ds": {
+          "text": "1 项可推进",
+          "contrast": 4.65,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(14,34,51,0.62)",
+          "background": "rgb(255,255,255)"
+        },
+        ".dept.on .dn": {
+          "text": "设计部",
+          "contrast": 16.21,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(14,34,51,1.00)",
+          "background": "rgb(255,255,255)"
+        },
+        ".dept.on .dc": {
+          "text": "2/2",
+          "contrast": 4.65,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(14,34,51,0.62)",
+          "background": "rgb(255,255,255)"
+        },
+        ".dept.on .ds": {
+          "text": "1 项可推进",
+          "contrast": 4.65,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(14,34,51,0.62)",
+          "background": "rgb(255,255,255)"
         }
       },
       "decorativeSkipped": 5,
@@ -83,10 +145,10 @@
         },
         ".dept .dc": {
           "text": "2/2",
-          "contrast": 13.44,
+          "contrast": 6.05,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(230,241,245,1.00)",
+          "color": "rgba(230,241,245,0.62)",
           "background": "rgb(28,37,46)"
         },
         ".dept .ds": {
@@ -107,10 +169,10 @@
         },
         ".dept.on .dc": {
           "text": "2/2",
-          "contrast": 13.44,
+          "contrast": 6.05,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(230,241,245,1.00)",
+          "color": "rgba(230,241,245,0.62)",
           "background": "rgb(28,37,46)"
         },
         ".dept.on .ds": {

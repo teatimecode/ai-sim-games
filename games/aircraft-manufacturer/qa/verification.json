@@ -21,10 +21,17 @@
     "restart": "PASS"
   },
   "themeAudit": {
-    "buildHash": "ba35d3cf68bd15cc",
+    "buildHash": "61a19223c0632dba",
     "pass": true,
     "results": {
-      "paper": {
+      "sky": {
+        "pass": true,
+        "checked": 175,
+        "failureCount": 0,
+        "decorativeSkipped": 5,
+        "viewport": "1440x900"
+      },
+      "sky2": {
         "pass": true,
         "checked": 175,
         "failureCount": 0,
@@ -41,11 +48,11 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "ba35d3cf68bd15cc",
+    "buildHash": "61a19223c0632dba",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4093335899579118,
-      "nearBlackRatio": 0.0077840826422231925,
+      "meanBrightness": 0.40931455223428187,
+      "nearBlackRatio": 0.00806184939751068,
       "probes": {
         "fuselageTop": {
           "lum": 0.7755456102440975,

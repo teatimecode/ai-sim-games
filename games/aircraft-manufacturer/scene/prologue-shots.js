@@ -50,8 +50,34 @@ function readVar(el, names) {
   }
   return [0.5, 0.5, 0.5, 1];
 }
+function hex(h) { return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]; }
+function themeOf(canvas) {
+  const doc = canvas && canvas.ownerDocument;
+  const de = doc && doc.documentElement;
+  return (de && de.getAttribute('data-theme')) || 'paper';
+}
+function dayPalette() {
+  const skyTop = hex('#E9F1F7'), skyBottom = hex('#9CC6E4'), haze = hex('#D4E4F0');
+  const accent = hex('#0B57A4'), accentSky = hex('#6FB7E8'), ink = hex('#0E2233');
+  const warn = hex('#C4622D'), ok = hex('#157A6E');
+  const light = [1.0, 0.98, 0.93], warm = [1.0, 0.86, 0.62], bright = [1, 1, 1];
+  const ground = hex('#C7CFD6'), groundDark = hex('#B1BBC4'), concrete = hex('#CED5DB');
+  const metal = hex('#B3C1CC'), metalDark = hex('#8B99A6'), wall = hex('#DEE6EC');
+  const lightBlue = mix(skyBottom, haze, 0.55);
+  return {
+    day: true, industrial: false,
+    bg: hex('#E9EFF5'), panel2: bright, ink, accent, accentSky, warn, ok,
+    bright, dark: [0.20, 0.24, 0.28], warm, light,
+    ground, groundDark, metal, metalDark, wall, concrete,
+    skyTop, skyBottom, haze, fog: lightBlue,
+    interior: hex('#DEE7EE'), paper: bright, hazard: hex('#D9B23E'),
+    belt: accent, glowWarm: [1.0, 0.95, 0.80], glowWarn: warn
+  };
+}
 function buildPalette(canvas) {
   const el = (canvas && canvas.ownerDocument) ? canvas : document.documentElement;
+  const theme = themeOf(canvas);
+  if (theme === 'sky' || theme === 'sky2') return dayPalette();
   const bg4 = readVar(el, THEME_VARS.bg);
   const p24 = readVar(el, THEME_VARS.panel2);
   const ink4 = readVar(el, THEME_VARS.ink);
@@ -104,7 +130,7 @@ function buildMaterials(p) {
   add('roof', p.metalDark, 0.42, 28, 0, 0.45);
   add('accent', p.accent, 0.35, 30, 0, 0.5);
   add('hazard', p.hazard, 0.18, 16, 0, 0.62);
-  add('dark', p.groundDark, 0.22, 20, 0, 0.55);
+  add('dark', p.day ? [0.18, 0.22, 0.25] : p.groundDark, 0.22, 20, 0, 0.55);
   add('light', p.light, 0.18, 20, 0.95, 0.4);
   add('warmLight', p.industrial ? mix(p.light, p.accent, 0.35) : p.warm, 0.18, 20, 0.9, 0.4);
   add('paint', p.light, 0.10, 12, 0.04, 0.65);
@@ -131,6 +157,7 @@ function buildMaterials(p) {
   add('mug', mix(p.metal, p.light, 0.10), 0.60, 44, 0, 0.35);
   add('chair', mix(p.dark, p.light, 0.10), 0.22, 20, 0, 0.55);
   add('obstLight', p.warn, 0.20, 20, 1.05, 0.35);
+  add('blueBelt', p.belt || p.accent, 0.55, 48, 0.02, 0.4);
   return m;
 }
 function ensureShopMat(mats, name, p) {
@@ -142,6 +169,18 @@ function ensureShopMat(mats, name, p) {
       const l = Math.max(0, Math.min(1, lum(color)));
       const cool = mix(p.dark, p.light, Math.pow(Math.max(0, l - 0.02) / 0.98, 0.85));
       color = mix(color, cool, 0.62);
+    } else if (p && p.day) {
+      const dayMap = {
+        radome: [0.94, 0.96, 0.98], forward: [0.955, 0.972, 0.985], skin: [0.97, 0.98, 0.99],
+        tailcone: [0.93, 0.95, 0.97], fairing: [0.91, 0.935, 0.955], wing: [0.92, 0.945, 0.965],
+        fin: [0.93, 0.95, 0.97], hstab: [0.92, 0.94, 0.96], nacelle: [0.90, 0.93, 0.95],
+        gear: [0.48, 0.53, 0.58], rubber: [0.13, 0.16, 0.19], jig: [0.55, 0.61, 0.67],
+        steel: [0.70, 0.75, 0.80], glass: [0.13, 0.25, 0.35], seam: [0.42, 0.49, 0.55],
+        dark: [0.17, 0.21, 0.24], crew: [0.31, 0.42, 0.53], vest: [0.84, 0.52, 0.20],
+        helmet: [0.88, 0.78, 0.36], skinTone: [0.80, 0.67, 0.55], red: [0.68, 0.28, 0.22],
+        wood: [0.57, 0.44, 0.30], paper: [0.97, 0.96, 0.92]
+      };
+      color = (dayMap[name] || mix(color, [0.93, 0.95, 0.97], 0.35)).slice();
     }
     mats[key] = {
       color,
@@ -172,14 +211,16 @@ function tools(p) {
   };
 }
 function makeLights(p, keyDir, fillDir, rimDir, ki, fi, ri, hi, fogCol, near, far) {
-  const fillColor = p.industrial ? mix(p.light, p.accent, 0.45) : p.warm;
-  const rimColor = p.industrial ? mix(p.light, p.accent, 0.32) : p.light;
+  const fillColor = p.industrial ? mix(p.light, p.accent, 0.45) : p.day ? mix(p.skyBottom, p.light, 0.40) : p.warm;
+  const rimColor = p.industrial ? mix(p.light, p.accent, 0.32) : p.day ? mix(p.skyBottom, p.light, 0.55) : p.light;
+  const day = !!p.day;
+  const keyCol = day ? mix(p.light, p.accentSky, 0.08) : p.light;
   return {
-    key: { dir: keyDir, color: p.light, intensity: ki },
-    fill: { dir: fillDir, color: fillColor, intensity: fi },
-    rim: { dir: rimDir, color: rimColor, intensity: ri },
-    hemi: { sky: mix(p.skyBottom, p.light, 0.35), ground: p.groundDark, intensity: hi },
-    fog: { color: fogCol, near, near, far }
+    key: { dir: keyDir, color: keyCol, intensity: ki * (day ? 1.04 : 1) },
+    fill: { dir: fillDir, color: fillColor, intensity: fi * (day ? 0.46 : 1) },
+    rim: { dir: rimDir, color: rimColor, intensity: ri * (day ? 0.46 : 1) },
+    hemi: { sky: day ? mix(p.skyBottom, p.light, 0.6) : mix(p.skyBottom, p.light, 0.35), ground: day ? p.ground : p.groundDark, intensity: day ? Math.max(0.46, hi * 1.85) : hi },
+    fog: { color: fogCol, near: day ? near * 1.15 : near, far: day ? far * 1.55 : far }
   };
 }
 function makeDust(p, count, spread, size, alpha) {
@@ -225,10 +266,14 @@ function buildAirframe(T, mats, xf, p) {
     delete np.anim; delete np.anims; delete np.tag;
     T.parts.push(np);
   });
+  if (p && p.day) {
+    // 白天主题：等直段外侧一条蓝色腰带（与机体共用同一 xf）
+    T.parts.push({ id: 'air-blue-belt', kind: 'cyl', pos: [0.35, 2.7, 0], radius: 1.512, length: 0.42, axis: 'x', sides: 20, mat: 'blueBelt', xf: xf });
+  }
 }
-function addChair(T, mats, x, z) {
-  const cm = ensureShopMat(mats, 'chair');
-  const dm = ensureShopMat(mats, 'dark');
+function addChair(T, mats, x, z, p) {
+  const cm = ensureShopMat(mats, 'chair', p);
+  const dm = ensureShopMat(mats, 'dark', p);
   T.box([x, 0.48, z + 0.02], [0.62, 0.10, 0.56], cm);
   T.box([x, 0.80, z + 0.34], [0.62, 0.60, 0.10], cm);
   T.box([x - 0.37, 0.72, z + 0.02], [0.08, 0.08, 0.48], cm);
@@ -239,16 +284,16 @@ function addChair(T, mats, x, z) {
     T.box([x + q[0], 0.22, z + q[1]], [0.07, 0.44, 0.07], dm);
   });
 }
-function addPerson(T, mats, tag, x, z, accent, mode) {
+function addPerson(T, mats, tag, x, z, accent, mode, p) {
   const list = shopPerson(tag, x, z, accent || 'crew');
-  const bodyM = ensureShopMat(mats, accent || 'crew');
-  const darkM = ensureShopMat(mats, 'dark');
-  if (mode === 'seated') addChair(T, mats, x, z);
+  const bodyM = ensureShopMat(mats, accent || 'crew', p);
+  const darkM = ensureShopMat(mats, 'dark', p);
+  if (mode === 'seated') addChair(T, mats, x, z, p);
   list.forEach((part) => {
     const isHelmet = part.id.indexOf('helmet') >= 0;
     if (mode === 'seated' && !/torso|arm|head|helmet/.test(part.id)) return;
     const np = Object.assign({}, part, { id: 'board-' + part.id });
-    np.mat = ensureShopMat(mats, mode === 'seated' && isHelmet ? 'dark' : part.mat);
+    np.mat = ensureShopMat(mats, mode === 'seated' && isHelmet ? 'dark' : part.mat, p);
     if (mode === 'seated') np.pos = [part.pos[0], part.pos[1] - 0.22, part.pos[2]];
     T.parts.push(np);
   });
@@ -496,8 +541,8 @@ function buildBoard(p) {
   T.pool([0, 0.055, -1.0], [8.5, 7.0], mix(p.light, p.accent, 0.25), 0.09);
   // 五个人分坐长桌两侧 + 一个站投影幕旁（复用 shop-scene person()）
   const seats = [[-2.15, -1.9, 'crew'], [-2.15, -0.1, 'vest'], [-2.15, 1.7, 'crew'], [2.15, -1.0, 'crew'], [2.15, 0.8, 'crew']];
-  seats.forEach((s, i) => addPerson(T, m, 's' + i, s[0], s[1], s[2], 'seated'));
-  addPerson(T, m, 'stand', 4.95, -4.75, 'vest', 'standing');
+  seats.forEach((s, i) => addPerson(T, m, 's' + i, s[0], s[1], s[2], 'seated', p));
+  addPerson(T, m, 'stand', 4.95, -4.75, 'vest', 'standing', p);
   const lights = makeLights(p, [0.22, 0.80, 0.46], [0.82, 0.28, 0.42], [-0.22, 0.50, -0.86], 1.28, 0.78, 0.50, 0.24, p.interior, 12, 46);
   return { id: 'board', title: '董事会', camera: { pos: [0.0, 5.75, 13.6], target: [0, 2.0, -0.6], fov: 37, parallax: 0 }, lights, subjectBoxes: [{ name: 'table', min: [-1.75, 0.82, -3.1], max: [1.75, 1.16, 3.4] }, { name: 'person1', min: [-2.65, 0.98, -2.25], max: [-1.65, 2.1, -1.55] }, { name: 'person2', min: [-2.65, 0.98, -0.45], max: [-1.65, 2.1, 0.25] }, { name: 'person3', min: [-2.65, 0.98, 1.35], max: [-1.65, 2.1, 2.05] }, { name: 'person4', min: [1.65, 0.98, -1.35], max: [2.65, 2.1, -0.65] }, { name: 'person5', min: [1.65, 0.98, 0.45], max: [2.65, 2.1, 1.15] }, { name: 'standing', min: [4.35, 0, -5.25], max: [5.55, 2.05, -4.25] }], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 16, [18, 6, 14], 1.2, 0.10), annotations: [] };
 }
