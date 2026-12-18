@@ -700,7 +700,7 @@
     const ticks = Array.from({ length: C.maxTurn }, (_, i) => {
       const t = i + 1;
       const cls = t < S.turn ? 'done' : t === S.turn ? 'now' : '';
-      return `<i class="${cls}"></i>`;
+      return `<i class="${cls}" title="第 ${t} 季${t < S.turn ? ' · 已完成' : t === S.turn ? ' · 当前季' : ''}"></i>`;
     }).join('');
     const pdp = E.pdpLiability(S);
     document.querySelector('.hud').innerHTML = `
@@ -710,7 +710,7 @@
       </div>
       <div class="turnbar">
         <span class="lb mono">${S.ending ? '已结项' : '第 ' + S.turn + ' / ' + C.maxTurn + ' 季'}</span>
-        <div class="ticks">${S.ending ? Array.from({ length: C.maxTurn }, () => '<i class="done"></i>').join('') : ticks}</div>
+        <div class="ticks" role="img" aria-label="18 季刻度尺，当前第 ${S.turn} 季">${S.ending ? Array.from({ length: C.maxTurn }, (_, i) => `<i class="done" title="第 ${i + 1} 季 · 已完成"></i>`).join('') : ticks}</div>
       </div>
       <div class="kpis">
         <div class="kpi ${S.cash < 2 ? 'warn' : ''}" data-tip="cash">

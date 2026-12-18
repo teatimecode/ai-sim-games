@@ -183,7 +183,7 @@ function buildTransparent(scene) {
   };
 }
 
-/* 主题取色：paper 保持原参数；industrial 时把雾/背景/地面/高光映射到冷色 */
+/* 主题取色：paper 保持原参数；sky 时映射为白天场景 */
 function parseCssRgb(raw) {
   const str = String(raw || '').trim();
   if (!str) return null;
@@ -215,12 +215,12 @@ function applyDaySceneTheme(canvas, scene) {
   const accentSky = cs ? cssColorVar(cs, '--accent-sky', [0.435, 0.718, 0.91]) : [0.435, 0.718, 0.91];
   const warn = cs ? cssColorVar(cs, '--warn', [0.769, 0.384, 0.176]) : [0.769, 0.384, 0.176];
   const white = [1, 1, 1];
-  const skyTop = [0.914, 0.945, 0.969], skyBottom = [0.612, 0.776, 0.894];
+  const skyTop = [0.906, 0.941, 0.969], skyBottom = [0.561, 0.745, 0.867];
   const dayMap = {
-    floor: [0.78, 0.812, 0.839], floorSeam: [0.69, 0.73, 0.765],
-    wall: [0.87, 0.90, 0.925], wallPanel: [0.81, 0.85, 0.88], wallPanel2: [0.84, 0.87, 0.90],
-    ceiling: [0.88, 0.91, 0.94], roof: [0.79, 0.83, 0.87],
-    steel: [0.70, 0.75, 0.79], jig: [0.56, 0.62, 0.68], crane: [0.86, 0.68, 0.24],
+    floor: [0.725, 0.765, 0.796], floorSeam: [0.60, 0.65, 0.70],
+    wall: [0.84, 0.88, 0.91], wallPanel: [0.77, 0.82, 0.86], wallPanel2: [0.80, 0.84, 0.88],
+    ceiling: [0.86, 0.89, 0.92], roof: [0.72, 0.77, 0.82],
+    steel: [0.64, 0.70, 0.75], jig: [0.52, 0.58, 0.64], crane: [0.86, 0.68, 0.24],
     wood: [0.62, 0.47, 0.32], paper: [0.97, 0.96, 0.92], marking: [0.86, 0.68, 0.20],
     hazard: [0.16, 0.18, 0.20], dark: [0.16, 0.19, 0.22], seam: [0.46, 0.53, 0.59],
     skin: [0.97, 0.98, 0.99], forward: [0.96, 0.975, 0.985], radome: [0.94, 0.96, 0.975],
@@ -240,12 +240,13 @@ function applyDaySceneTheme(canvas, scene) {
   });
   materials.blueBelt = { color: accent, spec: 0.55, shine: 48, emissive: 0.02, roughness: 0.4 };
   const L = scene.lights || {};
+  const sunDir = [-0.329, 0.819, 0.470];
   const lights = Object.assign({}, L, {
-    key: Object.assign({}, L.key, { color: [1.0, 0.98, 0.93], intensity: 1.12 }),
-    fill: Object.assign({}, L.fill, { color: mixCss(skyBottom, white, 0.42), intensity: 0.44 }),
-    rim: Object.assign({}, L.rim, { color: mixCss(skyBottom, white, 0.28), intensity: 0.42 }),
-    hemi: Object.assign({}, L.hemi, { sky: mixCss(skyTop, skyBottom, 0.35), ground: [0.70, 0.74, 0.77], intensity: 0.68 }),
-    fog: Object.assign({}, L.fog, { color: [0.73, 0.84, 0.92], near: 22, far: 64 })
+    key: Object.assign({}, L.key, { dir: sunDir, color: [1.0, 0.97, 0.90], intensity: 1.0 }),
+    fill: Object.assign({}, L.fill, { color: mixCss(skyBottom, accentSky, 0.35), intensity: 0.30 }),
+    rim: Object.assign({}, L.rim, { color: mixCss(accentSky, white, 0.25), intensity: 0.28 }),
+    hemi: Object.assign({}, L.hemi, { sky: mixCss(skyBottom, accentSky, 0.4), ground: [0.50, 0.54, 0.58], intensity: 0.46 }),
+    fog: Object.assign({}, L.fog, { color: [0.60, 0.75, 0.87], near: 20, far: 72 })
   });
   const parts = (scene.parts || []).map((part) => Object.assign({}, part));
   parts.push({ id: 'sky-blue-belt', kind: 'cyl', pos: [0.35, 2.7, 0], radius: 1.512, length: 0.42, axis: 'x', sides: 20, mat: 'blueBelt' });
@@ -258,8 +259,8 @@ function applyDaySceneTheme(canvas, scene) {
     alpha: (pl.alpha || 0.15) * 0.85
   }));
   const shadows = (scene.shadows || []).map((sh) => Object.assign({}, sh, {
-    color: [0.40, 0.47, 0.54],
-    alpha: Math.min(0.32, (sh.alpha || 0.2) * 0.52)
+    color: [0.30, 0.38, 0.47],
+    alpha: Math.min(0.28, (sh.alpha || 0.2) * 0.65)
   }));
   let particles = scene.particles;
   if (particles) {
@@ -277,58 +278,8 @@ function applySceneTheme(canvas, scene) {
   const el = (canvas && canvas.ownerDocument) ? canvas : (typeof document !== 'undefined' ? document.documentElement : null);
   if (!el || typeof getComputedStyle !== 'function') return scene;
   const themeAttr = (el.ownerDocument && el.ownerDocument.documentElement) ? (el.ownerDocument.documentElement.getAttribute('data-theme') || '') : '';
-  if (themeAttr === 'sky' || themeAttr === 'sky2') return applyDaySceneTheme(canvas, scene);
-  const cs = getComputedStyle(el);
-  const bg = cssColorVar(cs, '--bg', null);
-  const ink = cssColorVar(cs, '--ink', null);
-  if (!bg || !ink || lumCss(bg) > 0.35) return scene;
-  const accent = cssColorVar(cs, '--accent', [0.373, 0.827, 0.910]);
-  const warn = cssColorVar(cs, '--warn', [0.949, 0.639, 0.361]);
-  const white = [1, 1, 1];
-  const coolBeam = mixCss(accent, ink, 0.45);
-  const materials = {};
-  Object.keys(scene.materials || {}).forEach((name) => {
-    const src = scene.materials[name];
-    const c = src && Array.isArray(src.color) ? src.color : [0.5, 0.5, 0.5];
-    const l = Math.max(0, Math.min(1, lumCss(c)));
-    let nc;
-    if (name === 'lamp') nc = mixCss(ink, accent, 0.35);
-    else if (name === 'coolLamp') nc = mixCss(accent, white, 0.35);
-    else if (/marking|crane|agv|vest|helmet|wood|red/.test(name)) nc = mixCss(warn, mixCss(bg, ink, l * 0.45), 0.55);
-    else {
-      nc = mixCss(bg, ink, Math.pow(Math.max(0, l - 0.02) / 0.98, 0.86));
-      nc = mixCss(nc, mixCss(ink, accent, 0.35), 0.08);
-    }
-    materials[name] = Object.assign({}, src, { color: nc.map((v) => Math.max(0, Math.min(1, v))) });
-  });
-  const L = scene.lights || {};
-  const lights = Object.assign({}, L, {
-    key: Object.assign({}, L.key, { color: mixCss(ink, white, 0.12), intensity: Math.max(1.0, (L.key && L.key.intensity) || 1.0) }),
-    fill: Object.assign({}, L.fill, { color: mixCss(accent, ink, 0.5) }),
-    rim: Object.assign({}, L.rim, { color: mixCss(accent, white, 0.18), intensity: Math.max(0.5, (L.rim && L.rim.intensity) || 0.5) }),
-    hemi: Object.assign({}, L.hemi, { sky: mixCss(bg, ink, 0.28), ground: mixCss(bg, ink, 0.05) }),
-    fog: Object.assign({}, L.fog, { color: mixCss(bg, ink, 0.09) })
-  });
-  function themeBeam(item) {
-    if (!item || !Array.isArray(item.color)) return item;
-    const c = item.color;
-    const nc = mixCss(coolBeam, c, 0.20);
-    return Object.assign({}, item, { color: nc.map((v) => Math.max(0, Math.min(1, v))) });
-  }
-  const pools = (scene.pools || []).map(themeBeam);
-  const shafts = (scene.shafts || []).map(themeBeam);
-  const shadows = (scene.shadows || []).map((sh) => Object.assign({}, sh, {
-    color: mixCss(bg, [0, 0, 0], 0.35)
-  }));
-  let particles = scene.particles;
-  if (particles) {
-    const pp = Object.assign({}, particles);
-    if (pp.dust) pp.dust = Object.assign({}, pp.dust, { color: mixCss(ink, bg, 0.45) });
-    if (pp.sparks) pp.sparks = Object.assign({}, pp.sparks, { color: mixCss(warn, bg, 0.40) });
-    if (pp.steam) pp.steam = Object.assign({}, pp.steam, { color: mixCss(accent, ink, 0.45) });
-    particles = pp;
-  }
-  return Object.assign({}, scene, { materials, lights, pools, shafts, shadows, particles });
+  if (themeAttr === 'sky') return applyDaySceneTheme(canvas, scene);
+  return scene;
 }
 export function createShopScene(canvas, scene, opts) {
   scene = applySceneTheme(canvas, scene);

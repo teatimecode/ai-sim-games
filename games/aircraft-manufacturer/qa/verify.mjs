@@ -437,63 +437,59 @@ const bright = shadeAt([0.25, 0.92, 0.3]);
 const dark = shadeAt([-0.5, -0.6, -0.6]);
 assert(bright - dark > 0.35, '同材质不同朝向应有明显明暗差，实际差 ' + (bright - dark).toFixed(3));
 
-/* --- 界面主题：paper 冻结 + industrial/sky/sky2 --- */
+/* --- 界面主题：paper 冻结 + sky --- */
 const reqTokens = ['bg', 'panel', 'panel2', 'line', 'ink', 'ink-2', 'ink-3', 'accent', 'warn', 'ok'];
 const rootBlock = (cssSrc3.match(/:root\{[^}]*\}/) || [''])[0];
-const indBlock = (cssSrc3.match(/html\[data-theme="industrial"\]\{[^}]*\}/) || [''])[0];
-const skyBlock = (cssSrc3.match(/(?:^|\n)html\[data-theme="sky"\],html\[data-theme="sky2"\]\{[^}]*\}/) || [''])[0];
-const sky2Block = (cssSrc3.match(/(?:^|\n)html\[data-theme="sky2"\]\{[^}]*\}/) || [''])[0];
+const skyBlock = (cssSrc3.match(/(?:^|\n)html\[data-theme="sky"\]\{[^}]*\}/) || [''])[0];
 assert(rootBlock.length > 0, 'game.css 缺少 :root paper 主题变量块');
-assert(indBlock.length > 0, 'game.css 缺少 html[data-theme="industrial"] 主题块');
-assert(skyBlock.length > 0 && sky2Block.length > 0, 'game.css 缺少 sky/sky2 主题块');
+assert(skyBlock.length > 0, 'game.css 缺少 html[data-theme="sky"] 主题块');
 reqTokens.forEach((t) => {
   assert(new RegExp('--' + t + '\\s*:').test(rootBlock), 'paper 主题缺少变量 --' + t);
-  assert(new RegExp('--' + t + '\\s*:').test(indBlock), 'industrial 主题缺少变量 --' + t);
   assert(new RegExp('--' + t + '\\s*:').test(skyBlock), 'sky 主题缺少变量 --' + t);
 });
 [['bg', '#D8D2C4'], ['panel', '#F8F5EC'], ['panel2', '#FBF8F0'], ['ink', '#16222B'], ['accent', '#B0701C'], ['warn', '#A5392A'], ['ok', '#1E6F78']].forEach(([k, v]) => {
   assert(new RegExp('--' + k + '\\s*:\\s*' + v.replace('#', '#')).test(rootBlock), 'paper 主题 --' + k + ' 应保持 ' + v);
 });
 assert(/--line\s*:\s*rgba\(22,34,43,\.18\)/.test(rootBlock), 'paper 主题 --line 应保持 rgba(22,34,43,.18)');
-assert(/--bg\s*:\s*#0B0F13/i.test(indBlock) && /--ink\s*:\s*#E6F1F5/i.test(indBlock) && /--accent\s*:\s*#5FD3E8/i.test(indBlock),
-  'industrial 主题应为深石墨底/冷白字/青蓝高光');
+assert(/--ink-2\s*:\s*rgba\(22,34,43,\.55\)/.test(rootBlock) && /--ink-3\s*:\s*rgba\(22,34,43,\.38\)/.test(rootBlock), 'paper 次级/三级 alpha 应保持线上旧值');
+assert(/--dept-bg\s*:\s*var\(--panel\)/.test(rootBlock) && /--dept-on-bg\s*:\s*var\(--ink\)/.test(rootBlock), 'paper 部门瓦片应保持线上原样');
 [['bg', '#E9EFF5'], ['bg-hi', '#F4F8FB'], ['bg-lo', '#DCE6EF'], ['panel2', '#FFFFFF'], ['ink', '#0E2233'], ['accent', '#0B57A4'], ['accent-sky', '#6FB7E8'], ['warn', '#C4622D'], ['ok', '#157A6E']].forEach(([k, v]) => {
   assert(new RegExp('--' + k + '\\s*:\\s*' + v).test(skyBlock), 'sky 主题 --' + k + ' 应为 ' + v);
 });
 assert(/--panel\s*:\s*rgba\(255,255,255,\.86\)/.test(skyBlock), 'sky 主题 --panel 应为白 0.86');
-assert(/--line\s*:\s*rgba\(16,44,72,\.12\)/.test(skyBlock), 'sky 主题 --line 应为 rgba(16,44,72,.12)');
-assert(/--ink-2\s*:\s*rgba\(14,34,51,\.62\)/.test(skyBlock), 'sky 主题 --ink-2 应为 0.62');
-assert(/--ink-3\s*:\s*rgba\(14,34,51,\.40\)/.test(skyBlock), 'sky 主题 --ink-3 应为 0.40');
-assert(/--bg\s*:\s*#D5DFE8/.test(sky2Block), 'sky2 主题 --bg 应为 #D5DFE8');
-assert(/--panel-grid\s*:\s*linear-gradient/.test(skyBlock) && /--grid-line\s*:\s*rgba\(16,44,72,\.06\)/.test(skyBlock), 'sky 网格应取 --line 一半浓度且只在面板底纹');
-assert(/--card-shadow\s*:\s*0 1px 2px rgba\(16,44,72,\.06\)/.test(skyBlock), 'sky 面板应为轻阴影');
-assert(/--ink-2\s*:\s*rgba\(22,34,43,\.55\)/.test(rootBlock) && /--ink-3\s*:\s*rgba\(22,34,43,\.38\)/.test(rootBlock), 'paper 次级/三级 alpha 应保持线上旧值');
-assert(/--dept-bg\s*:\s*var\(--panel\)/.test(rootBlock) && /--dept-on-bg\s*:\s*var\(--ink\)/.test(rootBlock), 'paper 部门瓦片应保持线上原样');
-const cssNoThemes = cssSrc3.replace(/(^|\n)\s*(:root|html\[data-theme="industrial"\]|html\[data-theme="sky"\],html\[data-theme="sky2"\]|html\[data-theme="sky2"\])\{[^}]*\}/g, '');
+assert(/--line\s*:\s*rgba\(16,44,72,\.16\)/.test(skyBlock), 'sky 主题 --line 应为 rgba(16,44,72,.16)');
+assert(/--ink-2\s*:\s*rgba\(14,34,51,\.62\)/.test(skyBlock) && /--ink-3\s*:\s*rgba\(14,34,51,\.40\)/.test(skyBlock), 'sky --ink-2/.62 与 --ink-3/.40 应保持');
+assert(/--card-shadow\s*:\s*0 2px 6px rgba\(16,44,72,\.07\),inset 0 1px 0 rgba\(255,255,255,\.9\)/.test(skyBlock), 'sky 卡片阴影应为 0 2px 6px .07 + 顶部受光 insets');
+assert(/--card-head-bg\s*:\s*var\(--bg-lo\)/.test(skyBlock), 'sky 卡片头部底应为 --bg-lo');
+assert(/--page-bg\s*:\s*linear-gradient\(180deg,#F3F7FB,#E4EBF2\)/.test(skyBlock), 'sky 页面底应为指定线性渐变');
+assert(/--grid-line\s*:\s*rgba\(16,44,72,\.08\)/.test(skyBlock), 'sky 网格应取 --line 一半浓度 .08');
+assert(/--tick-done-bg\s*:\s*rgba\(14,34,51,\.15\)/.test(skyBlock) && /--tick-now-bg\s*:\s*var\(--accent\)/.test(skyBlock), 'sky 18 季刻度尺应为已完成 ink 15% / 当前季 accent');
+assert(/--dept-bg\s*:\s*var\(--panel2\)[^}]*--dept-on-shadow\s*:\s*inset 2px 0 0 var\(--accent\)/.test(skyBlock), 'sky 部门瓦片应明色不反色并带 2px 蓝色选中左条');
+const cssNoThemes = cssSrc3.replace(/(^|\n)\s*(:root|html\[data-theme="sky"\])\{[^}]*\}/g, '');
 const rawColorLeft = cssNoThemes.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g) || [];
 assert(rawColorLeft.length === 0, 'game.css 主题块外仍有字面色值：' + [...new Set(rawColorLeft)].join(','));
-assert(/theme=\(industrial\|sky2\|sky\)/.test(idxHtml3) && idxHtml3.indexOf("setAttribute('data-theme'") >= 0, 'index 应支持 ?theme=sky / sky2 / industrial 切换');
+assert(!/data-theme="(?:industrial|sky2)"/.test(cssSrc3), 'game.css 不应保留工业/ sky2 主题');
+assert(/theme=sky/.test(idxHtml3) && !/industrial|sky2/.test(idxHtml3), 'index 只应支持 ?theme=sky，默认 paper');
 assert(!/<html[^>]*data-theme=/.test(idxHtml3), 'index 默认应保持 paper，不预置 data-theme');
 assert(!existsSync(resolve(sceneDir, 'prologue-art.js')), '平面插画 prologue-art.js 应已删除');
 assert(idxHtml3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('renderYard') < 0, '不应残留平面插画引用');
 assert(!/stroke="#16222B"/i.test(idxHtml3), '产线飞机图标应使用 currentColor 跟随主题');
 assert(uiSrc3.indexOf('var(--avatar-bg)') >= 0 && uiSrc3.indexOf('sil dim') >= 0, '首屏头像与产线剪影应走 CSS 变量');
 assert(cssSrc3.indexOf('.sil{fill:var(--silhouette)}') >= 0, '缺少产线剪影主题变量样式');
-assert(/\.dept\{background:var\(--dept-bg\);color:var\(--dept-ink\);border:var\(--dept-border\)/.test(cssSrc3),
-  '.dept 应使用主题变量控制底/字/描边');
-assert(/--dept-bg\s*:\s*var\(--panel2\)[^}]*--dept-on-shadow\s*:\s*inset 2px 0 0 var\(--accent\)/.test(skyBlock), 'sky/sky2 部门瓦片应明色不反色并带 2px 蓝色选中左条');
-assert(/--ink-2\s*:\s*rgba\(230,241,245,\.62\)/.test(indBlock), 'industrial --ink-2 应为 0.62 alpha');
-assert(/--ink-3\s*:\s*rgba\(230,241,245,\.42\)/.test(indBlock), 'industrial --ink-3 应为 0.42 alpha');
+assert(/\.dept\{background:var\(--dept-bg\);color:var\(--dept-ink\);border:var\(--dept-border\)/.test(cssSrc3), '.dept 应使用主题变量控制底/字/描边');
 assert(!/var\(--ink-(?:40|55)\)/.test(cssSrc3), '不应再残留旧 --ink-40/-55 字号 alpha 别名');
-const indComponentLines = cssSrc3.split('\n').filter((l) => /^\s*html\[data-theme="(?:industrial|sky2?|sky)"\]\s+[.#\[]/.test(l));
-assert(indComponentLines.length <= 40, '主题组件级覆盖应 ≤40 行，实际 ' + indComponentLines.length);
+const skyComponentLines = cssSrc3.split('\n').filter((l) => /^\s*html\[data-theme="sky"\]\s+[.#\[]/.test(l));
+assert(skyComponentLines.length <= 40, 'sky 组件级覆盖应 ≤40 行，实际 ' + skyComponentLines.length);
 
 const themeAudit = await runThemeAudit();
 assert(themeAudit.buildHash === buildHash(), 'theme-audit 构建哈希与当前代码不一致（需重跑 node qa/theme-audit.mjs）');
-['sky', 'sky2', 'industrial'].forEach((k) => {
+assert(themeAudit.themes.paper && themeAudit.themes.paper.frozen, 'theme-audit 应记录 paper 为冻结基线');
+['paper', 'sky'].forEach((k) => {
   const a = themeAudit.themes[k];
   assert(a && a.pass, 'theme-audit ' + k + ' 对比度未通过：' + (a ? a.failures.slice(0, 3).map((f) => f.selector + ' ' + f.contrast + '<' + f.required).join('; ') : 'missing'));
 });
+assert(themeAudit.themes.sky.failureCount === 0, 'theme-audit sky 应 0 失败，实际 ' + themeAudit.themes.sky.failureCount);
+assert(!themeAudit.themes.industrial && !themeAudit.themes.sky2, 'theme-audit 不应再运行 industrial/sky2');
 
 /* --- 序章四屏 3D 静帧（scene/prologue-shots.js） --- */
 const shotsPath = resolve(sceneDir, 'prologue-shots.js');
@@ -806,7 +802,7 @@ const out = {
   themeAudit: themeAudit ? {
     buildHash: themeAudit.buildHash,
     pass: themeAudit.pass,
-    results: Object.fromEntries(['sky', 'sky2', 'industrial'].map((k) => {
+    results: Object.fromEntries(['paper', 'sky'].map((k) => {
       const t = themeAudit.themes[k];
       return [k, { pass: t.pass, checked: t.checked, failureCount: t.failureCount, decorativeSkipped: t.decorativeSkipped, viewport: t.viewport }];
     }))

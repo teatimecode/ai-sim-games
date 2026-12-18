@@ -57,27 +57,26 @@ function themeOf(canvas) {
   return (de && de.getAttribute('data-theme')) || 'paper';
 }
 function dayPalette() {
-  const skyTop = hex('#E9F1F7'), skyBottom = hex('#9CC6E4'), haze = hex('#D4E4F0');
+  const skyTop = hex('#E7F0F7'), skyBottom = hex('#8FBEDD'), haze = hex('#B9D4E6');
   const accent = hex('#0B57A4'), accentSky = hex('#6FB7E8'), ink = hex('#0E2233');
   const warn = hex('#C4622D'), ok = hex('#157A6E');
-  const light = [1.0, 0.98, 0.93], warm = [1.0, 0.86, 0.62], bright = [1, 1, 1];
-  const ground = hex('#C7CFD6'), groundDark = hex('#B1BBC4'), concrete = hex('#CED5DB');
-  const metal = hex('#B3C1CC'), metalDark = hex('#8B99A6'), wall = hex('#DEE6EC');
-  const lightBlue = mix(skyBottom, haze, 0.55);
+  const light = [1.0, 0.97, 0.90], warm = [1.0, 0.86, 0.62], bright = [1, 1, 1];
+  const ground = hex('#B9C3CB'), groundDark = hex('#9DA9B4'), concrete = hex('#C1CAD2');
+  const metal = hex('#A9B8C4'), metalDark = hex('#7F8E9C'), wall = hex('#D8E0E6');
   return {
-    day: true, industrial: false,
+    day: true,
     bg: hex('#E9EFF5'), panel2: bright, ink, accent, accentSky, warn, ok,
     bright, dark: [0.20, 0.24, 0.28], warm, light,
     ground, groundDark, metal, metalDark, wall, concrete,
-    skyTop, skyBottom, haze, fog: lightBlue,
-    interior: hex('#DEE7EE'), paper: bright, hazard: hex('#D9B23E'),
+    skyTop, skyBottom, haze, fog: hex('#9CC4DF'),
+    interior: hex('#D4DEE6'), paper: bright, hazard: hex('#D9B23E'),
     belt: accent, glowWarm: [1.0, 0.95, 0.80], glowWarn: warn
   };
 }
 function buildPalette(canvas) {
   const el = (canvas && canvas.ownerDocument) ? canvas : document.documentElement;
   const theme = themeOf(canvas);
-  if (theme === 'sky' || theme === 'sky2') return dayPalette();
+  if (theme === 'sky') return dayPalette();
   const bg4 = readVar(el, THEME_VARS.bg);
   const p24 = readVar(el, THEME_VARS.panel2);
   const ink4 = readVar(el, THEME_VARS.ink);
@@ -90,13 +89,12 @@ function buildPalette(canvas) {
   const warn = wrn4.slice(0, 3);
   const bright = lum(panel2) > lum(ink) ? panel2 : ink;
   const dark = lum(panel2) > lum(ink) ? ink : panel2;
-  const industrial = lum(bg) < 0.35;
   const warm = (accent[0] - accent[2] > warn[0] - warn[2]) ? accent : warn;
   let light = [bright[0] * 0.93, bright[1] * 0.97, bright[2]];
   const mx = Math.max(light[0], light[1], light[2], 0.001);
   light = light.map((v) => Math.min(1, v / mx));
   return {
-    bg, panel2, ink, accent, warn, bright, dark, warm, light, industrial,
+    bg, panel2, ink, accent, warn, bright, dark, warm, light,
     ground: mix(dark, bright, 0.12),
     groundDark: mix(dark, bright, 0.045),
     metal: mix(dark, bright, 0.50),
@@ -109,8 +107,8 @@ function buildPalette(canvas) {
     fog: mix(dark, bright, 0.19),
     interior: mix(dark, bright, 0.055),
     paper: mix(light, panel2, 0.35),
-    hazard: industrial ? mix(warn, accent, 0.30) : warm,
-    glowWarm: industrial ? mix(mix(light, accent, 0.35), panel2, 0.18) : [Math.min(1, warm[0] * 0.96 + 0.08), Math.min(1, warm[1] * 0.82 + 0.04), Math.min(1, warm[2] * 0.80 + 0.02)],
+    hazard: warm,
+    glowWarm: [Math.min(1, warm[0] * 0.96 + 0.08), Math.min(1, warm[1] * 0.82 + 0.04), Math.min(1, warm[2] * 0.80 + 0.02)],
     glowWarn: [Math.min(1, warn[0] * 1.10 + 0.06), warn[1] * 0.45 + 0.04, warn[2] * 0.40 + 0.02]
   };
 }
@@ -132,7 +130,7 @@ function buildMaterials(p) {
   add('hazard', p.hazard, 0.18, 16, 0, 0.62);
   add('dark', p.day ? [0.18, 0.22, 0.25] : p.groundDark, 0.22, 20, 0, 0.55);
   add('light', p.light, 0.18, 20, 0.95, 0.4);
-  add('warmLight', p.industrial ? mix(p.light, p.accent, 0.35) : p.warm, 0.18, 20, 0.9, 0.4);
+  add('warmLight', p.warm, 0.18, 20, 0.9, 0.4);
   add('paint', p.light, 0.10, 12, 0.04, 0.65);
   add('paper', mix(p.light, p.panel2, 0.35), 0.08, 8, 0, 0.82);
   add('line', scale(p.dark, 0.75), 0.10, 10, 0, 0.8);
@@ -165,11 +163,7 @@ function ensureShopMat(mats, name, p) {
   if (!mats[key]) {
     const src = MATERIALS[name] || {};
     let color = (src.color || [0.7, 0.7, 0.7]).slice(0, 3);
-    if (p && p.industrial) {
-      const l = Math.max(0, Math.min(1, lum(color)));
-      const cool = mix(p.dark, p.light, Math.pow(Math.max(0, l - 0.02) / 0.98, 0.85));
-      color = mix(color, cool, 0.62);
-    } else if (p && p.day) {
+    if (p && p.day) {
       const dayMap = {
         radome: [0.94, 0.96, 0.98], forward: [0.955, 0.972, 0.985], skin: [0.97, 0.98, 0.99],
         tailcone: [0.93, 0.95, 0.97], fairing: [0.91, 0.935, 0.955], wing: [0.92, 0.945, 0.965],
@@ -211,16 +205,17 @@ function tools(p) {
   };
 }
 function makeLights(p, keyDir, fillDir, rimDir, ki, fi, ri, hi, fogCol, near, far) {
-  const fillColor = p.industrial ? mix(p.light, p.accent, 0.45) : p.day ? mix(p.skyBottom, p.light, 0.40) : p.warm;
-  const rimColor = p.industrial ? mix(p.light, p.accent, 0.32) : p.day ? mix(p.skyBottom, p.light, 0.55) : p.light;
   const day = !!p.day;
-  const keyCol = day ? mix(p.light, p.accentSky, 0.08) : p.light;
+  const sunDir = [-0.329, 0.819, 0.470]; // 方位角约 -35°，高度约 55°
+  const fillColor = day ? mix(p.skyBottom, p.accentSky, 0.35) : p.warm;
+  const rimColor = day ? mix(p.accentSky, p.light, 0.35) : p.light;
+  const keyCol = day ? mix(p.light, [1, 1, 1], 0.15) : p.light;
   return {
-    key: { dir: keyDir, color: keyCol, intensity: ki * (day ? 1.04 : 1) },
-    fill: { dir: fillDir, color: fillColor, intensity: fi * (day ? 0.46 : 1) },
-    rim: { dir: rimDir, color: rimColor, intensity: ri * (day ? 0.46 : 1) },
-    hemi: { sky: day ? mix(p.skyBottom, p.light, 0.6) : mix(p.skyBottom, p.light, 0.35), ground: day ? p.ground : p.groundDark, intensity: day ? Math.max(0.46, hi * 1.85) : hi },
-    fog: { color: fogCol, near: day ? near * 1.15 : near, far: day ? far * 1.55 : far }
+    key: { dir: day ? sunDir : keyDir, color: keyCol, intensity: ki * (day ? 1.02 : 1) },
+    fill: { dir: fillDir, color: fillColor, intensity: fi * (day ? 0.30 : 1) },
+    rim: { dir: rimDir, color: rimColor, intensity: ri * (day ? 0.34 : 1) },
+    hemi: { sky: day ? mix(p.skyBottom, p.accentSky, 0.4) : mix(p.skyBottom, p.light, 0.35), ground: day ? p.ground : p.groundDark, intensity: day ? Math.max(0.30, hi * 1.25) : hi },
+    fog: { color: day ? p.fog : fogCol, near: day ? near * 1.25 : near, far: day ? far * 1.85 : far }
   };
 }
 function makeDust(p, count, spread, size, alpha) {
@@ -383,9 +378,23 @@ function buildYard(p) {
   // 远景厂房
   T.box([-22, 2.2, -22], [12, 4.4, 8], 'wall');
   T.box([24, 1.8, -20], [10, 3.6, 7], 'wall');
-  // 机体：复用 SHOP_SCENE 机体，停机库门前，机头朝右，长度≈厂房 1/4
-  buildAirframe(T, m, { scale: 0.44, rot: [0, -25, 0], pos: [-5.9, 0.02, 5.2] }, p);
-  T.shadow([-5.8, 0.06, 5.2], [8.6, 5.2], 0.52);
+  // 白天滑行道虚线：前景打出一列黄色虚线
+  if (p.day) {
+    for (let i = 0; i < 8; i += 1) {
+      T.box([-2.8 + i * 0.28, 0.046, 6.0 + i * 1.35], [0.22, 0.025, 0.82], 'hazard', [0, -0.22, 0]);
+    }
+  }
+  // 机体：白天放大到画面约 22% 宽、机头 3/4 朝向观者；paper 保持原构图
+  const afXf = p.day
+    ? { scale: 0.74, rot: [0, -35, 0], pos: [-5.0, 0.03, 5.4] }
+    : { scale: 0.44, rot: [0, -25, 0], pos: [-5.9, 0.02, 5.2] };
+  buildAirframe(T, m, afXf, p);
+  if (p.day) {
+    T.shadow([-5.0, 0.065, 5.4], [7.6, 5.2], 0.25);
+    T.shadow([-6.2, 0.06, 4.7], [5.2, 2.9], 0.16);
+  } else {
+    T.shadow([-5.8, 0.06, 5.2], [8.6, 5.2], 0.52);
+  }
   // 地面设备（牵引车+拖车）
   T.box([4.7, 0.4, 3.2], [1.2, 0.6, 0.8], 'metalDark');
   T.box([6.1, 0.35, 3.2], [1.8, 0.5, 0.9], 'metalDark');
@@ -396,7 +405,7 @@ function buildYard(p) {
   T.cyl([8.9, 2.4, 1.6], 0.05, 4.8, 'y', 'metal');
   T.box([9.35, 4.5, 1.6], [0.6, 0.34, 0.03], 'hazard');
   const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.48 };
-  const fogCol = mix(p.skyBottom, p.haze, 0.55);
+  const fogCol = p.day ? p.fog : mix(p.skyBottom, p.haze, 0.55);
   const lights = makeLights(p, [-0.38, 0.78, 0.50], [0.78, 0.28, 0.50], [-0.15, 0.45, -0.88], 1.15, 0.62, 0.45, 0.16, fogCol, 18, 78);
   return { id: 'yard', title: '厂区', camera: { pos: [11.4, 2.9, 20.8], target: [-2.0, 3.7, -1.2], fov: 35, parallax: 0 }, lights, sky, airframe: airframeMetrics(), subjectBoxes: [{ name: 'factory', min: [-16.5, 0, -8], max: [3.2, 8.6, 2.1] }, { name: 'tower', min: [1.5, 0, -6.6], max: [7.1, 9.9, -2.1] }], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 24, [34, 12, 26], 1.8, 0.16), annotations: [] };
 }
@@ -590,7 +599,7 @@ function buildRunway(p) {
   buildAirframe(T, m, xf, p);
   T.shadow([-0.8, 0.04, 0.6], [10.5, 6.0], 0.34);
   const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.50 };
-  const fogCol = mix(p.skyBottom, p.haze, 0.55);
+  const fogCol = p.day ? p.fog : mix(p.skyBottom, p.haze, 0.55);
   const lights = makeLights(p, [-0.28, 0.72, 0.55], [0.78, 0.22, 0.40], [-0.15, 0.45, -0.86], 1.35, 0.55, 0.55, 0.10, fogCol, 20, 76);
   return { id: 'runway', title: '首飞', camera: { pos: [8.0, 3.4, 14.8], target: [-3.0, 3.1, -1.5], fov: 36, parallax: 0 }, lights, sky, airframe: airframeMetrics(), subjectBoxes: [{ name: 'aircraft', min: [-5.4, 0.3, -4.5], max: [2.8, 4.3, 5.4] }, { name: 'tower', min: [-24.6, 0, -18.2], max: [-19.4, 9.9, -13.9] }], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 16, [60, 12, 50], 1.5, 0.10), annotations: [] };
 }

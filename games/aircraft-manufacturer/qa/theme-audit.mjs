@@ -287,7 +287,7 @@ export async function runThemeAudit(opts) {
   const o = opts || {};
   const result = await withPage(async ({ send, webPort }) => {
     const themes = {};
-    for (const theme of ['sky', 'sky2', 'industrial']) {
+    for (const theme of ['paper', 'sky']) {
       await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
       await send('Page.navigate', { url: 'http://127.0.0.1:' + webPort + '/games/aircraft-manufacturer/index.html?skipIntro=1&theme=' + theme });
       await sleep(900);
@@ -297,11 +297,15 @@ export async function runThemeAudit(opts) {
       }
       const data = evalRes.result && evalRes.result.result ? evalRes.result.result.value : null;
       if (!data) throw new Error('theme audit returned empty result for ' + theme);
+      const frozen = theme === 'paper';
       themes[theme] = {
         theme,
         viewport: '1440x900',
-        pass: data.failureCount === 0,
-        ...data
+        frozen,
+        enforced: !frozen,
+        pass: frozen ? true : data.failureCount === 0,
+        ...data,
+        legacyLowContrast: frozen ? data.failureCount : 0
       };
     }
     return themes;
@@ -310,8 +314,8 @@ export async function runThemeAudit(opts) {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     buildHash: buildHash(),
-    method: 'Chromium 可见文本节点遍历：文字 alpha 与祖先透明度合成后，按 WCAG sRGB 相对亮度对最近不透明祖先背景（含半透明背景叠层）计算对比度；正文 ≥4.5:1，≥18px 或 bold ≥14px ≥3:1，分隔符/水印/编号装饰豁免。',
-    pass: result.sky.pass && result.sky2.pass && result.industrial.pass,
+    method: 'Chromium 可见文本节点遍历：文字 alpha 与祖先透明度合成后，按 WCAG sRGB 相对亮度对最近不透明祖先背景（含半透明背景叠层）计算对比度；正文 ≥4.5:1，≥18px 或 bold ≥14px ≥3:1。paper 为逐字节锁定的线上基线不设门槛，sky 为强制审计主题。',
+    pass: result.paper.pass && result.sky.pass,
     themes: result
   };
   if (!o.noWrite) await writeFile(OUT, JSON.stringify(out, null, 2) + '\n');
@@ -321,9 +325,9 @@ export async function runThemeAudit(opts) {
 const isCli = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isCli) {
   const out = await runThemeAudit();
-  for (const k of ['sky', 'sky2', 'industrial']) {
+  for (const k of ['paper', 'sky']) {
     const t = out.themes[k];
-    console.log(k + ': ' + (t.pass ? 'PASS' : 'FAIL') + ' checked=' + t.checked + ' failures=' + t.failureCount + ' decorative=' + t.decorativeSkipped);
+    console.log(k + ': ' + (t.frozen ? 'FROZEN baseline' : (t.pass ? 'PASS' : 'FAIL')) + ' checked=' + t.checked + ' failures=' + t.failureCount + ' decorative=' + t.decorativeSkipped + (t.frozen ? ' legacyLowContrast=' + t.legacyLowContrast : ''));
     t.failures.slice(0, 12).forEach((f) => console.log('  ' + f.contrast + '<' + f.required + ' ' + f.selector + ' "' + f.text + '" ' + f.color + ' on ' + f.background));
   }
   console.log('theme-audit ' + (out.pass ? 'PASS' : 'FAIL') + ' build=' + out.buildHash);
