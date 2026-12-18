@@ -323,7 +323,7 @@ const fullWingSpan = 2 * Math.max(...wingRRoot.corners.concat(wingRTip.corners).
 assert(fullWingSpan >= 11.5, '机翼全展长应加大，实际 ' + fullWingSpan.toFixed(2));
 const wingRootChord = Math.abs(Math.max(wingRRoot.corners[0][0], wingRRoot.corners[3][0]) - Math.min(wingRRoot.corners[0][0], wingRRoot.corners[3][0]));
 assert(wingRootChord >= 2.4, '机翼根弦应 ≥2.4m，实际 ' + wingRootChord.toFixed(2));
-assert(Math.abs(wingRRoot.thick - 0.28) < 0.03 && Math.abs(wingRTip.thick - 0.10) < 0.03, '机翼厚度应翼根 0.28 / 翼尖 0.10');
+assert(Math.abs(wingRRoot.thick - 0.34) < 0.03 && Math.abs(wingRTip.thick - 0.14) < 0.03, '机翼厚度应翼根 0.34 / 翼尖 0.14');
 assert(wingletR && wingletR.corners[1][1] - wingletR.corners[0][1] >= 0.3, '翼尖应有短上翘小翼');
 const nacelleL = sc.parts.find((p) => p.id === 'nacelle-l');
 const spinnerL = sc.parts.find((p) => p.id === 'spinner-l');
@@ -824,6 +824,23 @@ if (!existsSync(evidencePath)) {
   }
 }
 
+// --- 现场感改造第一批断言 ---
+const shotCheck = await import('../scene/prologue-shots.js');
+const yardCheck = shotCheck.buildYard(shotCheck.dayPalette(null));
+assert(!yardCheck.parts.some((p) => /tooth|sawtooth|saw/i.test(p.id || '')), 'yard 不应再有锯齿屋顶节点');
+assert(yardCheck.parts.some((p) => p.id === 'flat-roof') && yardCheck.parts.some((p) => p.id === 'gate-opening') && yardCheck.parts.some((p) => p.id === 'gate-lintel'), 'yard 应为平屋顶大平房并带巨型门洞/深色门楣');
+assert(shotCheck.YARD_PLANT && shotCheck.YARD_PLANT.doorHeight === 26.5 && shotCheck.YARD_PLANT.doorWidth === 90, '厂房门洞应约 26.5m 高 / 90m 宽');
+assert(shotCheck.YARD_PLANT && /c6cac8/i.test(shotCheck.YARD_PLANT.wall) && /b8bebd/i.test(shotCheck.YARD_PLANT.roof), '厂房墙面/屋顶采样色应保持 #C6CAC8 / #B8BEBD');
+const bayInit = E.initialBayLine();
+assert(Array.isArray(bayInit) && bayInit.length === 4, '四机位缩略图数量应为 4');
+const bayPulse = E.pulseBayLine(bayInit, 'P-19-999');
+assert(bayPulse.exited && [bayPulse.exited].filter(Boolean).length === 1, '出厂事件应恰好产生 1 次');
+assert(bayPulse.moved.length === 3 && bayPulse.moved.every((n) => { const o = bayInit.find((b) => b.id === n.id); return o && n.stage === o.stage + 1; }), '脉冲后机位阶段序号应递增');
+assert(bayPulse.line.length === 4 && bayPulse.line.some((b) => b.bay === 1 && b.stage === 1), '脉冲后空位应补入新机');
+assert(/if \(lastDeliveryEventId === key\) return;/.test(uiSrc3), '出厂仪式应对同一事件去重只触发一次');
+assert(/class="bay-thumb"/.test(uiSrc3) && /BAY_STAGES/.test(uiSrc3), '主界面应包含四机位程序化缩略图');
+const skyBay = uiAudit && uiAudit.combos && uiAudit.combos['sky-1440'];
+assert(skyBay && skyBay.bayThumbCount === 4, 'sky 主界面应实际渲染 4 个机位缩略图，实际 ' + (skyBay ? skyBay.bayThumbCount : 'missing'));
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',
   render: evidence ? 'PASS' : 'NOT_RUN',

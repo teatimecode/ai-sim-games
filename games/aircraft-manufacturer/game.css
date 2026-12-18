@@ -683,3 +683,15 @@ button.ti:hover{color:var(--ink);text-decoration:underline}
 .modal .signhead .t{color:var(--sign-ink);font-size:16px;font-weight:600;letter-spacing:.06em}
 .modal .signhead .m{color:var(--sign-sub)}
 .modal .signhead .x{color:var(--sign-ink)}
+
+/* 四机位脉冲线与出厂仪式（sky） */
+.bays-new{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 86px;gap:6px;background:transparent;margin:0 0 8px}
+.bay-card{background:var(--panel2);border:1px solid var(--line);padding:6px 7px;display:flex;flex-direction:column;gap:3px}
+.bay-thumb{height:58px;display:flex;align-items:center;justify-content:center;background:var(--accent-05);border:1px solid var(--line);overflow:hidden}
+.bay-svg{width:100%;height:100%;color:var(--ink);display:block}
+.bay-id{font-size:9px;color:var(--ink-2)}
+.bay-gate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-left:2px solid var(--accent);background:var(--accent-05);color:var(--ink-2);font-size:10px;text-align:center;padding:6px 4px}
+.bay-gate b{color:var(--accent);font-size:11px}
+.bay-pulse .bay-thumb{animation:bayPulse .45s ease}
+@keyframes bayPulse{from{transform:translateX(-18px);opacity:.55}to{transform:none;opacity:1}}
+@media (max-width:720px){.bays-new{grid-template-columns:repeat(2,minmax(0,1fr))}.bay-gate{grid-column:1/-1;border-left:0;border-top:2px solid var(--accent)}}

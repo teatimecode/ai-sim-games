@@ -1306,6 +1306,22 @@
     return r;
   }
 
+  function initialBayLine() {
+    return [{ id: 'P-19-001', stage: 1, bay: 1 }, { id: 'P-19-002', stage: 2, bay: 2 }, { id: 'P-19-003', stage: 3, bay: 3 }, { id: 'P-19-004', stage: 4, bay: 4 }];
+  }
+  function pulseBayLine(line, nextId) {
+    const src = Array.isArray(line) ? line : initialBayLine();
+    const exited = src.find((b) => b.bay === 4 && b.stage >= 4) || null;
+    const next = [], moved = [];
+    src.forEach((b) => {
+      if (exited && b === exited) return;
+      if (b.bay < 4) { const nb = Object.assign({}, b, { bay: b.bay + 1, stage: Math.min(4, b.stage + 1) }); next.push(nb); moved.push(nb); }
+    });
+    next.push({ id: nextId || ('P-19-' + String(Math.floor(100 + Math.random() * 899))), stage: 1, bay: 1 });
+    next.sort((a, b) => a.bay - b.bay);
+    return { line: next, exited, moved };
+  }
+
   const api = {
     CONFIG_TPL: CONFIG_TPL,
     CONFIG: CONFIG, DEPTS: DEPTS, WORKS: WORKS, GATES: GATES, OFFERS: OFFERS, EVENT_POOL: EVENT_POOL, BEATS: BEATS, needOf: needOf,
@@ -1320,7 +1336,8 @@
     openOffers: openOffers, activeSlots: activeSlots, totalBacklog: totalBacklog, pdpLiability: pdpLiability,
     toggleOvertime: toggleOvertime, requestExpand: requestExpand, requestHire: requestHire,
     buyEngines: buyEngines, decideOffer: decideOffer, canRelease: canRelease, requestRelease: requestRelease, setStory: function (s, k) { s.pending.story = k; return { ok: true }; },
-    setFinance: setFinance, setExtra: setExtra, visitAirline: visitAirline, commit: commit
+    setFinance: setFinance, setExtra: setExtra, visitAirline: visitAirline, commit: commit,
+    initialBayLine: initialBayLine, pulseBayLine: pulseBayLine
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

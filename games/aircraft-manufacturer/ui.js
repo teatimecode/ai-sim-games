@@ -145,6 +145,17 @@
     { code: 'BAY 03', n: '系统安装', c: 60, d: '飞控、液压、航电总装与通电测试' },
     { code: 'BAY 04', n: '喷漆交付', c: 20, d: '喷漆、称重、交付检查与试飞' }
   ];
+  const BAY_STAGES = ['骨架/筒体', '装上机翼平尾', '装上发动机与起落架', '基本成型待喷漆'];
+  let bayLine = E.initialBayLine ? E.initialBayLine() : [{ id: 'P-19-001', stage: 1, bay: 1 }, { id: 'P-19-002', stage: 2, bay: 2 }, { id: 'P-19-003', stage: 3, bay: 3 }, { id: 'P-19-004', stage: 4, bay: 4 }];
+  let bayPulse = false, baySeq = 5, lastDeliveryEventId = null, pendingDelivery = null;
+  function bayAircraftSvg(stage) {
+    const frame = stage === 1 ? '<path d="M22 32 H106" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" fill="none"/><ellipse cx="64" cy="32" rx="42" ry="10" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>' : '<ellipse cx="64" cy="32" rx="42" ry="11" fill="var(--ink-2)" stroke="currentColor" stroke-width="1.5"/>';
+    const wing = stage >= 2 ? '<path d="M48 30 L12 18 L10 23 L44 37 Z M80 30 L116 18 L118 23 L84 37 Z" fill="var(--accent-sky)"/><path d="M98 27 L112 13 L117 15 L106 31 Z" fill="var(--accent)"/>' : '';
+    const eng = stage >= 3 ? '<rect x="54" y="39" width="13" height="7" rx="2" fill="var(--ink)"/><circle cx="53" cy="42.5" r="3" fill="var(--accent-sky)"/><path d="M58 46 V54 M70 46 V54 M54 54 H62 M66 54 H74" stroke="currentColor" stroke-width="2"/>' : '';
+    const paint = stage >= 4 ? '<path d="M26 29 H102" stroke="var(--accent)" stroke-width="2"/><rect x="46" y="22" width="8" height="4" fill="var(--paper)"/><rect x="82" y="22" width="8" height="4" fill="var(--paper)"/>' : '';
+    return '<svg viewBox="0 0 128 64" class="bay-svg" aria-hidden="true"><g class="bay-occ">' + frame + wing + eng + paint + '</g></svg>';
+  }
+  function isSkyTheme() { return document.documentElement.getAttribute('data-theme') === 'sky'; }
 
   function money(v, unit) {
     const s = (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
@@ -253,7 +264,7 @@
     board: 'assets/prologue-board.jpg',
     runway: 'assets/prologue-runway.jpg'
   };
-  const SHOT_KIND = { yard: 'yard', desk: 'notebook', board: 'board', runway: 'runway' };
+  const SHOT_KIND = { yard: 'yard', desk: 'notebook', board: 'board', runway: 'runway', gate: 'gate' };
   let shotApi = null;
   let shotFallbackTimer = 0;
   let shopApi = null;
@@ -844,6 +855,27 @@
       </div>`;
     }).join('');
     const stop = stopped ? `<div class="stopline">03 工位缺件停线：主起落架作动筒延迟 41 天，本季产能只剩 55%。</div>` : '';
+    if (isSkyTheme()) {
+      const cards = BAYS.map((b, i) => {
+        const rec = bayLine.find((x) => x.bay === i + 1) || { id: '—', stage: 1 };
+        const st = rec.stage || 1;
+        return `<div class="bay bay-card" data-bay="${i}" data-stage="${st}">
+          <div class="bh"><span class="code mono">${b.code}</span><span class="tagname">${BAY_STAGES[st - 1]}</span></div>
+          <div class="nm">${b.n}</div>
+          <div class="bay-thumb">${bayAircraftSvg(st)}</div>
+          <div class="bay-id mono">${rec.id}</div>
+          <div class="ft"><span>阶段 ${st}</span><span class="mono">${[58, 72, 84, 96][st - 1]}%</span></div>
+        </div>`;
+      }).join('');
+      const pulseCls = bayPulse ? ' bay-pulse' : ''; bayPulse = false;
+      $('.line').innerHTML = `
+        <header><span class="t">总装线 · 脉冲图</span><span class="m mono">有效节拍 ${Math.round(maxEff)} 天/架 · 本季理论产能 ${cap.toFixed(2)} 架</span></header>
+        <div class="bays bays-new${pulseCls}">${cards}<div class="bay-gate"><b>出厂门</b><span>BAY04 →</span></div></div>
+        ${stop}
+        <div class="legend-strip"><span class="ls-ok"><i></i>已完工推出</span><span class="sp">点机位看机身详情 · 每季末结算整线脉冲前进一格</span></div>
+        ${calcBlock()}`;
+      return;
+    }
     $('.line').innerHTML = `
       <header><span class="t">总装线 · 脉冲图</span><span class="m mono">有效节拍 ${Math.round(maxEff)} 天/架 · 本季理论产能 ${cap.toFixed(2)} 架</span></header>
       <div class="bays">${bays}</div>
@@ -1546,6 +1578,23 @@
 
   function showBay(i) {
     const b = BAYS[i];
+    if (isSkyTheme()) {
+      const rec = bayLine.find((x) => x.bay === i + 1) || { id: '—', stage: 1 };
+      const st = rec.stage || 1;
+      openModal(`
+        <header><span class="t">${b.code} · ${b.n}</span><button class="x" data-close>×</button></header>
+        <div class="body">
+          <p>${b.d}</p>
+          <table><tr><th>项</th><th>值</th></tr>
+          <tr><td>机身编号</td><td class="mono">${rec.id}</td></tr>
+          <tr><td>当前阶段</td><td>${st} · ${BAY_STAGES[st - 1]}</td></tr>
+          <tr><td>齐套率</td><td class="mono">${[58, 72, 84, 96][st - 1]}%</td></tr>
+          <tr><td>遗留工时</td><td class="mono">${[420, 310, 180, 60][st - 1]} h</td></tr>
+          </table>
+        </div>
+        <footer><button class="btn" data-close>关闭</button></footer>`);
+      return;
+    }
     const n = S.delivered + 1;
     const L = Math.max(0.45, Math.pow(n, -0.2345));
     const eff = Math.round(b.c * L);
@@ -1564,6 +1613,18 @@
         ${isBt ? '<p>系统安装是最慢的工位。你可以在「产线」里投扩线（加一个并行总装位），或者接受它——但别一边接受它，一边签下超出它的订单。</p>' : '<p>它不是瓶颈：即使全速运转，也只能等 03 工位把飞机放过来。</p>'}
       </div>
       <footer><button class="btn" data-close>关闭</button></footer>`);
+  }
+
+  function showDelivery(evt, n) {
+    const key = String(S.turn || 0) + '-' + String((evt && evt.id) || '');
+    if (lastDeliveryEventId === key) return;
+    lastDeliveryEventId = key;
+    const num = n != null ? n : Math.max(1, S.delivered || 1);
+    openModal(`
+      <header class="signhead"><span class="t">出厂仪式</span><span class="m">BAY 04 · 出厂门</span></header>
+      <div class="proart shotwrap" data-shot="gate"><canvas class="shotcanvas" data-shot-canvas></canvas><div class="artfallback shot-fb" style="display:none"></div></div>
+      <div class="body"><p>第 ${num} 架下线，推出总装厂大门。</p></div>
+      <footer><button class="btn" data-close>继续</button></footer>`);
   }
 
   function showSettlement(r) {
@@ -1596,6 +1657,7 @@
       <footer><button class="btn" id="settleNext">${S.ending ? '看结项' : '进入第 ' + (r.turn + 1) + ' 季'}</button></footer>`);
     $('#settleNext').onclick = () => {
       closeModal();
+      if (pendingDelivery) { const d = pendingDelivery; pendingDelivery = null; render(); showDelivery(d, S.delivered || 1); return; }
       if (S.ending) { showEnding(); return; }
       render();
       maybeShowBeat();
@@ -1666,6 +1728,9 @@
     if (S.stopTurn === r.turn) sfx('alarm');
     else if (r.gained > 0) sfx('deliver');
     else sfx('ok');
+    const pulse = E.pulseBayLine ? E.pulseBayLine(bayLine, 'P-19-' + String(baySeq++).padStart(3, '0')) : { line: bayLine, exited: null };
+    bayLine = pulse.line; bayPulse = true;
+    if (pulse.exited) pendingDelivery = pulse.exited;
     render();
     showSettlement(r);
   }
@@ -1840,7 +1905,9 @@
     buy: (n) => { const r = E.buyEngines(S, n); render(); return r; },
     act: (a) => { const r = a === 'expand' ? E.requestExpand(S) : a === 'release' ? E.requestRelease(S) : a === 'ot' ? E.toggleOvertime(S) : null; render(); return r; },
     restart,
-    settleNext: () => { const b = document.getElementById('settleNext'); if (b) b.click(); }
+    settleNext: () => { const b = document.getElementById('settleNext'); if (b) b.click(); },
+    showDelivery: (id, n) => showDelivery({ id: id || 'P-19-004' }, n || S.delivered || 1),
+    bayLine: () => bayLine.map((x) => Object.assign({}, x))
   };
 
   // 主题切换：dispose 后重新渲染当前静帧/车间，让 canvas 重新读取 CSS 变量

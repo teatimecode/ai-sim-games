@@ -73,7 +73,7 @@ const AUDIT = `(() => {
     if (mobile && (ew < 43.5 || eh < 43.5)) touchIssues.push({ selector: el.className || el.tagName, w: +ew.toFixed(1), h: +eh.toFixed(1), text: (el.textContent||'').trim().slice(0,14) });
   });
   const theme = document.documentElement.getAttribute('data-theme') || 'paper';
-  return { theme, viewport: innerWidth + 'x' + innerHeight, checkedText, fontIssues: fontIssues.slice(0, 40), fontCount: fontIssues.length, contrastIssues: contrastIssues.slice(0, 40), contrastCount: contrastIssues.length, clipIssues: clipIssues.slice(0, 30), clipCount: clipIssues.length, overflow, touchIssues: touchIssues.slice(0, 40), touchCount: touchIssues.length, touchChecked };
+  return { theme, viewport: innerWidth + 'x' + innerHeight, bayThumbCount: document.querySelectorAll('.bay-thumb').length, checkedText, fontIssues: fontIssues.slice(0, 40), fontCount: fontIssues.length, contrastIssues: contrastIssues.slice(0, 40), contrastCount: contrastIssues.length, clipIssues: clipIssues.slice(0, 30), clipCount: clipIssues.length, overflow, touchIssues: touchIssues.slice(0, 40), touchCount: touchIssues.length, touchChecked };
 })()`;
 async function server() { return new Promise((res) => { const s = http.createServer(async (req, response) => { try { const p = decodeURIComponent(new URL(req.url, 'http://x').pathname); const f = join(REPO, normalize(p).replace(/^\/+/, '')); const b = await readFile(f); response.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }); response.end(b); } catch (e) { response.writeHead(404); response.end('nf'); } }); s.listen(0, '127.0.0.1', () => res(s)); }); }
 export async function runUiAudit(opts) {
