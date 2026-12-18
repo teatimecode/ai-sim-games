@@ -1139,6 +1139,8 @@
     const r = { turn: s.turn, cashStart: cashStart, lines: [], notes: [], events: [], penalties: [], attribution: null };
     const p = s.pending;
     const t = s.turn;
+    const flowSkipped = opts && Array.isArray(opts.flowSkipped) ? opts.flowSkipped : [];
+    if (flowSkipped.length) flowSkipped.forEach(function (x) { const label = x && x.label ? x.label : (typeof x === 'string' ? x : ''); if (!label) return; const text = '第 ' + t + ' 季 · 跳过 ' + label; r.notes.push(text); logEvent(s, '跳过', (x && x.bayId) || '项目', text); });
 
     if (s.finance === 'gov' && !s.flags.govPaid) {
       s.cash += 11.0; s.flags.govPaid = true;

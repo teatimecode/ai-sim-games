@@ -12,6 +12,7 @@ import { runThemeAudit } from './theme-audit.mjs';
 import { runUiAudit } from './audit-ui.mjs';
 import { runYardAudit } from './yard-audit.mjs';
 import { runScheduleAudit } from './schedule-audit.mjs';
+import { runFlowAudit } from './flow-audit.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -994,7 +995,7 @@ E.addQualityIssue(logS, 'P-19-001', '试飞问题');
 const beforeLog = logS.eventLog.length;
 E.commit(logS, { lineStop: { choice: 'stop', days: 1 } });
 assert(logS.eventLog.length > beforeLog && logS.eventLog.length >= 24, '事件日志条数应随结算增长，实际 ' + logS.eventLog.length);
-assert(logS.eventLog.every((e) => e.line && e.line.indexOf('第 ') === 0 && / · P-19-\d+ · /.test(e.line) && / · (下单|到货|缺件|停线|返工|出厂|脉冲) · /.test(e.line)), '事件日志每条应带季号、机号与事件类型');
+assert(logS.eventLog.every((e) => e.line && e.line.indexOf('第 ') === 0 && / · P-19-\d+ · /.test(e.line) && / · (下单|到货|缺件|停线|返工|出厂|脉冲|跳过) · /.test(e.line)), '事件日志每条应带季号、机号与事件类型');
 const allLogTypes = new Set();
 [slow, carry, logS, chain, rulesS, arrS].forEach((st) => (st.eventLog || []).forEach((e) => allLogTypes.add(e.type)));
 ['下单', '到货', '缺件', '停线', '返工', '出厂', '脉冲'].forEach((t) => assert(allLogTypes.has(t), '事件日志应覆盖类型：' + t));
@@ -1070,6 +1071,20 @@ assert(scheduleAudit.gantt.boardFormulaOk && scheduleAudit.gantt.boardModelOk &&
 assert(scheduleAudit.mobile.taskBarMinHeight >= 28, '移动端任务条最小高度应 ≥28px');
 assert(uiSrc3.indexOf('本季人天看板') >= 0 && uiSrc3.indexOf('g-task-bar') >= 0 && uiSrc3.indexOf('loadbar') >= 0 && uiSrc3.indexOf('task-links') >= 0, 'UI 应包含任务层、负荷条、连接线与人天看板');
 
+const flowAudit = await runFlowAudit();
+assert(flowAudit.buildHash === buildHash(), 'flow-audit 构建哈希与当前代码不一致');
+assert(flowAudit.pass === true, 'flow-audit 未通过');
+assert(flowAudit.steps.length === 6 && flowAudit.steps.every((s) => s.panel && s.canvas && s.sceneH >= 220 && s.sceneH <= 280), '六步应各自独立渲染且场景带高度在 220–280px');
+assert(flowAudit.steps.map((s) => s.scene).join(',') === 'board,notebook,runway,yard,notebook,gate', '六步场景顺序应为 board/notebook/runway/yard/notebook/gate');
+assert(flowAudit.steps.every((s) => s.pageScroll === false), '1440 下流程页不应出现页面滚动');
+assert(flowAudit.stateMachine.init[0].t === '进行中' && flowAudit.stateMachine.init[0].on && flowAudit.stateMachine.init.slice(1).every((x) => x.t === '待办'), '初始步骤状态应为第 1 步进行中、其余待办');
+assert(flowAudit.stateMachine.s3[2].t === '已完成' && flowAudit.stateMachine.s5[3].t === '已跳过', '步骤状态机应支持进行中→已完成/已跳过');
+assert(flowAudit.submitGate.exists && flowAudit.submitGate.disabled && /还差：/.test(flowAudit.submitGate.text) && /询价未处理/.test(flowAudit.submitGate.text), '前置未完成时提交本季应禁用并写明还差项');
+assert(flowAudit.nextCheck.enabled && flowAudit.nextCheck.advanced, '下一步在步骤未完成时仍应可点并跳转');
+assert(flowAudit.overview.exists && flowAudit.overview.workVisible, '左侧总览入口应存在并可切回总览');
+assert(flowAudit.skipLog.enabled && flowAudit.skipLog.modalHasSkip && flowAudit.skipLog.logType === '跳过' && /跳过 ③ 询价与订单/.test(flowAudit.skipLog.logText || ''), '跳过步骤应写入结算日志');
+assert(flowAudit.mobile.sceneH === 160 && flowAudit.mobile.chipsScrollable && flowAudit.mobile.chipCentered && flowAudit.mobile.footerSticky && flowAudit.mobile.pageOverflow === false, '移动端应满足 160px 场景带/chips 居中/吸底下一步');
+assert(uiSrc3.indexOf('FLOW_STEPS') >= 0 && uiSrc3.indexOf('flow-scene') >= 0 && uiSrc3.indexOf('flow-next') >= 0 && uiSrc3.indexOf('data-flow-submit') >= 0, 'ui.js 应包含六步流程、场景带、下一步与提交按钮');
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',
   render: evidence ? 'PASS' : 'NOT_RUN',
@@ -1088,6 +1103,7 @@ const out = {
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
   yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, wallSkyDeltaE: yardAudit.wallSkyDeltaE, doorWallLumDiff: yardAudit.doorWallLumDiff, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
+  flowAudit: flowAudit ? { buildHash: flowAudit.buildHash, pass: flowAudit.pass, steps: flowAudit.steps, stateMachine: flowAudit.stateMachine, submitGate: flowAudit.submitGate, overview: flowAudit.overview, skipLog: flowAudit.skipLog, mobile: flowAudit.mobile } : null,
   scheduleAudit: scheduleAudit ? { buildHash: scheduleAudit.buildHash, pass: scheduleAudit.pass, gantt: scheduleAudit.gantt, quarter: scheduleAudit.quarter, calendar: scheduleAudit.calendar, interaction: scheduleAudit.interaction, mobile: scheduleAudit.mobile } : null,
   uiAudit: uiAudit ? {
     buildHash: uiAudit.buildHash,

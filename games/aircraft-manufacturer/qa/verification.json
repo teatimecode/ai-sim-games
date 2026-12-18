@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 595,
+  "assertions": 608,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -35,8 +35,236 @@
     "doorCount": 5,
     "spanRatio": 1
   },
+  "flowAudit": {
+    "buildHash": "7b9c79c9303f94dc",
+    "pass": true,
+    "steps": [
+      {
+        "i": 0,
+        "panel": true,
+        "scene": "board",
+        "sceneH": 240,
+        "shellH": 797.3,
+        "bodyScroll": false,
+        "pageScroll": false,
+        "canvas": true,
+        "text": "① 融资与预算第 1 / 6 步本季无融资动作 · 已选 政府产业基金 + 银行贷款本季预算上限1.2 亿1.8 亿2."
+      },
+      {
+        "i": 1,
+        "panel": true,
+        "scene": "notebook",
+        "sceneH": 240,
+        "shellH": 797.3,
+        "bodyScroll": false,
+        "pageScroll": false,
+        "canvas": true,
+        "text": "② 产能分配第 2 / 6 步设计部可用 40 人天 · 剩 40系统布置与数字样机0/3+1设计冻结评审 CDR0/1"
+      },
+      {
+        "i": 2,
+        "panel": true,
+        "scene": "runway",
+        "sceneH": 240,
+        "shellH": 797.3,
+        "bodyScroll": false,
+        "pageScroll": false,
+        "canvas": true,
+        "text": "③ 询价与订单第 3 / 6 步本季无询价一键标记完成跳过本步"
+      },
+      {
+        "i": 3,
+        "panel": true,
+        "scene": "yard",
+        "sceneH": 240,
+        "shellH": 797.3,
+        "bodyScroll": false,
+        "pageScroll": false,
+        "canvas": true,
+        "text": "④ 采购与齐套第 4 / 6 步在途 0 包 · 缺件 0 包 · 已到货 24 包P-19-001 K1前机身筒段到货"
+      },
+      {
+        "i": 4,
+        "panel": true,
+        "scene": "notebook",
+        "sceneH": 240,
+        "shellH": 797.3,
+        "bodyScroll": false,
+        "pageScroll": false,
+        "canvas": true,
+        "text": "⑤ 排产与决策第 5 / 6 步本季无停线风险设计冻结 · 计划 Q4 · 实际 未完成首架试飞机下线 · 计划 Q6 "
+      },
+      {
+        "i": 5,
+        "panel": true,
+        "scene": "gate",
+        "sceneH": 240,
+        "shellH": 797.3,
+        "bodyScroll": false,
+        "pageScroll": false,
+        "canvas": true,
+        "text": "⑥ 结算本季第 6 / 6 步第 1 季现金 2.00 亿在手订单0 架已交付0 / 25本季产出预估0 架还差：本季预"
+      }
+    ],
+    "stateMachine": {
+      "init": [
+        {
+          "t": "进行中",
+          "on": true
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        }
+      ],
+      "s2": [
+        {
+          "t": "进行中",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "进行中",
+          "on": true
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        }
+      ],
+      "s3": [
+        {
+          "t": "进行中",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "已完成",
+          "on": true
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        }
+      ],
+      "s4": [
+        {
+          "t": "进行中",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "已完成",
+          "on": false
+        },
+        {
+          "t": "进行中",
+          "on": true
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        }
+      ],
+      "s5": [
+        {
+          "t": "进行中",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "已完成",
+          "on": false
+        },
+        {
+          "t": "已跳过",
+          "on": true
+        },
+        {
+          "t": "待办",
+          "on": false
+        },
+        {
+          "t": "待办",
+          "on": false
+        }
+      ]
+    },
+    "submitGate": {
+      "exists": true,
+      "disabled": true,
+      "text": "上一步步骤 6 / 6还差：本季预算上限未定；产能分配未完成；询价未处理；采购与齐套未完成；排产与决策未完成提交本季"
+    },
+    "overview": {
+      "exists": true,
+      "workVisible": true
+    },
+    "skipLog": {
+      "enabled": true,
+      "modalHasSkip": true,
+      "logType": "跳过",
+      "logText": "第 1 季 · 跳过 ③ 询价与订单"
+    },
+    "mobile": {
+      "sceneH": 160,
+      "chipsScrollable": true,
+      "chipCentered": true,
+      "footerSticky": true,
+      "nextBottom": 825,
+      "viewportH": 868,
+      "pageOverflow": false
+    }
+  },
   "scheduleAudit": {
-    "buildHash": "a9dd97a6a9da9283",
+    "buildHash": "7b9c79c9303f94dc",
     "pass": true,
     "gantt": {
       "tickCount": 18,
@@ -142,7 +370,7 @@
     }
   },
   "uiAudit": {
-    "buildHash": "a9dd97a6a9da9283",
+    "buildHash": "7b9c79c9303f94dc",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -156,7 +384,7 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": true,
-        "sha256": "2b598345623ea8a5a8ed1bbff370748fc7d204ab62d40a0d4ecd01a9f35b1f07"
+        "sha256": "ec627fef4343b0337e0cf9902c9521e9c591156c8eb6a204b2b9ce991970828b"
       },
       "paper-390": {
         "pass": true,
@@ -172,32 +400,32 @@
       },
       "sky-1440": {
         "pass": true,
-        "checkedText": 186,
+        "checkedText": 60,
         "fontCount": 0,
         "contrastCount": 0,
         "touchCount": 0,
-        "touchChecked": 31,
+        "touchChecked": 21,
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "d2512917438ffd4c4a43c3315248aaeb6b87aecef337ed4f64a614322373ecba"
+        "sha256": "850748e7d5196e03965230ff5595ab1b209d5fc998c118d58cb0370bbcbc60ce"
       },
       "sky-390": {
         "pass": true,
-        "checkedText": 66,
+        "checkedText": 56,
         "fontCount": 0,
         "contrastCount": 0,
         "touchCount": 0,
-        "touchChecked": 30,
+        "touchChecked": 21,
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "e65a4d8047699de105a6235080b157141f740e91aa161b92e9a8fe9e52088f6e"
+        "sha256": "e4176f5bcf58b271cbdbcb3bb3ba97fa08671b227d20bb6350204987dd432e3d"
       }
     }
   },
   "themeAudit": {
-    "buildHash": "a9dd97a6a9da9283",
+    "buildHash": "7b9c79c9303f94dc",
     "pass": true,
     "results": {
       "paper": {
@@ -209,19 +437,19 @@
       },
       "sky": {
         "pass": true,
-        "checked": 174,
+        "checked": 55,
         "failureCount": 0,
-        "decorativeSkipped": 11,
+        "decorativeSkipped": 5,
         "viewport": "1440x900"
       }
     }
   },
   "sceneAudit": {
-    "buildHash": "a9dd97a6a9da9283",
+    "buildHash": "7b9c79c9303f94dc",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4074603373351637,
-      "nearBlackRatio": 0.0007076438765657448,
+      "meanBrightness": 0.40745128409964804,
+      "nearBlackRatio": 0.00042326362710474455,
       "probes": {
         "fuselageTop": {
           "lum": 0.9748491716686674,
@@ -239,7 +467,7 @@
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.850123617446979,
+          "lum": 0.8496089795918369,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }

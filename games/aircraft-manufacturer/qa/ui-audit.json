@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T14:43:52.294Z",
-  "buildHash": "a9dd97a6a9da9283",
+  "generatedAt": "2026-12-18T14:59:22.742Z",
+  "buildHash": "7b9c79c9303f94dc",
   "pass": true,
   "combos": {
     "paper-1440": {
@@ -29,7 +29,7 @@
       "contrastCountAll": 109,
       "frozenFontCount": 153,
       "frozenContrastCount": 109,
-      "sha256": "2b598345623ea8a5a8ed1bbff370748fc7d204ab62d40a0d4ecd01a9f35b1f07",
+      "sha256": "ec627fef4343b0337e0cf9902c9521e9c591156c8eb6a204b2b9ce991970828b",
       "pass": true
     },
     "paper-390": {
@@ -64,7 +64,7 @@
       "theme": "sky",
       "viewport": "1440x900",
       "bayThumbCount": 4,
-      "checkedText": 186,
+      "checkedText": 60,
       "fontIssues": [],
       "fontCount": 0,
       "contrastIssues": [],
@@ -79,18 +79,18 @@
       },
       "touchIssues": [],
       "touchCount": 0,
-      "touchChecked": 31,
+      "touchChecked": 21,
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "d2512917438ffd4c4a43c3315248aaeb6b87aecef337ed4f64a614322373ecba",
+      "sha256": "850748e7d5196e03965230ff5595ab1b209d5fc998c118d58cb0370bbcbc60ce",
       "pass": true
     },
     "sky-390": {
       "theme": "sky",
       "viewport": "401x868",
       "bayThumbCount": 4,
-      "checkedText": 66,
+      "checkedText": 56,
       "fontIssues": [],
       "fontCount": 0,
       "contrastIssues": [],
@@ -105,11 +105,11 @@
       },
       "touchIssues": [],
       "touchCount": 0,
-      "touchChecked": 30,
+      "touchChecked": 21,
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "e65a4d8047699de105a6235080b157141f740e91aa161b92e9a8fe9e52088f6e",
+      "sha256": "e4176f5bcf58b271cbdbcb3bb3ba97fa08671b227d20bb6350204987dd432e3d",
       "pass": true
     }
   },

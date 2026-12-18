@@ -57,7 +57,9 @@ const AUDIT = `(() => {
       }
       anc = anc.parentElement;
     }
-    if (rects.some((r) => r.left < -2 || r.right > innerWidth + 2)) clipIssues.push({ selector: el.className || el.tagName, text: text.slice(0,16), viewportClip: true });
+    let inHScroll = false, pp = el.parentElement;
+    while (pp && pp !== document.body) { const ps = getComputedStyle(pp); if ((ps.overflowX === 'auto' || ps.overflowX === 'scroll') && pp.scrollWidth > pp.clientWidth + 2) { inHScroll = true; break; } pp = pp.parentElement; }
+    if (!inHScroll && rects.some((r) => r.left < -2 || r.right > innerWidth + 2)) clipIssues.push({ selector: el.className || el.tagName, text: text.slice(0,16), viewportClip: true });
   }
   const sh = document.documentElement.scrollWidth, bh = document.body.scrollWidth;
   const overflow = { docScrollWidth: sh, bodyScrollWidth: bh, innerWidth, pass: sh <= innerWidth + 2 && bh <= innerWidth + 2 };

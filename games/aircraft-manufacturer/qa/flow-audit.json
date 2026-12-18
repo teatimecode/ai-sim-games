@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-18T14:59:42.652Z",
+  "buildHash": "7b9c79c9303f94dc",
+  "pass": true,
+  "steps": [
+    {
+      "i": 0,
+      "panel": true,
+      "scene": "board",
+      "sceneH": 240,
+      "shellH": 797.3,
+      "bodyScroll": false,
+      "pageScroll": false,
+      "canvas": true,
+      "text": "① 融资与预算第 1 / 6 步本季无融资动作 · 已选 政府产业基金 + 银行贷款本季预算上限1.2 亿1.8 亿2."
+    },
+    {
+      "i": 1,
+      "panel": true,
+      "scene": "notebook",
+      "sceneH": 240,
+      "shellH": 797.3,
+      "bodyScroll": false,
+      "pageScroll": false,
+      "canvas": true,
+      "text": "② 产能分配第 2 / 6 步设计部可用 40 人天 · 剩 40系统布置与数字样机0/3+1设计冻结评审 CDR0/1"
+    },
+    {
+      "i": 2,
+      "panel": true,
+      "scene": "runway",
+      "sceneH": 240,
+      "shellH": 797.3,
+      "bodyScroll": false,
+      "pageScroll": false,
+      "canvas": true,
+      "text": "③ 询价与订单第 3 / 6 步本季无询价一键标记完成跳过本步"
+    },
+    {
+      "i": 3,
+      "panel": true,
+      "scene": "yard",
+      "sceneH": 240,
+      "shellH": 797.3,
+      "bodyScroll": false,
+      "pageScroll": false,
+      "canvas": true,
+      "text": "④ 采购与齐套第 4 / 6 步在途 0 包 · 缺件 0 包 · 已到货 24 包P-19-001 K1前机身筒段到货"
+    },
+    {
+      "i": 4,
+      "panel": true,
+      "scene": "notebook",
+      "sceneH": 240,
+      "shellH": 797.3,
+      "bodyScroll": false,
+      "pageScroll": false,
+      "canvas": true,
+      "text": "⑤ 排产与决策第 5 / 6 步本季无停线风险设计冻结 · 计划 Q4 · 实际 未完成首架试飞机下线 · 计划 Q6 "
+    },
+    {
+      "i": 5,
+      "panel": true,
+      "scene": "gate",
+      "sceneH": 240,
+      "shellH": 797.3,
+      "bodyScroll": false,
+      "pageScroll": false,
+      "canvas": true,
+      "text": "⑥ 结算本季第 6 / 6 步第 1 季现金 2.00 亿在手订单0 架已交付0 / 25本季产出预估0 架还差：本季预"
+    }
+  ],
+  "stateMachine": {
+    "init": [
+      {
+        "t": "进行中",
+        "on": true
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      }
+    ],
+    "s2": [
+      {
+        "t": "进行中",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "进行中",
+        "on": true
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      }
+    ],
+    "s3": [
+      {
+        "t": "进行中",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "已完成",
+        "on": true
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      }
+    ],
+    "s4": [
+      {
+        "t": "进行中",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "已完成",
+        "on": false
+      },
+      {
+        "t": "进行中",
+        "on": true
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      }
+    ],
+    "s5": [
+      {
+        "t": "进行中",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "已完成",
+        "on": false
+      },
+      {
+        "t": "已跳过",
+        "on": true
+      },
+      {
+        "t": "待办",
+        "on": false
+      },
+      {
+        "t": "待办",
+        "on": false
+      }
+    ]
+  },
+  "submitGate": {
+    "exists": true,
+    "disabled": true,
+    "text": "上一步步骤 6 / 6还差：本季预算上限未定；产能分配未完成；询价未处理；采购与齐套未完成；排产与决策未完成提交本季"
+  },
+  "nextCheck": {
+    "enabled": true,
+    "advanced": true
+  },
+  "overview": {
+    "exists": true,
+    "workVisible": true
+  },
+  "skipLog": {
+    "enabled": true,
+    "modalHasSkip": true,
+    "logType": "跳过",
+    "logText": "第 1 季 · 跳过 ③ 询价与订单"
+  },
+  "mobile": {
+    "sceneH": 160,
+    "chipsScrollable": true,
+    "chipCentered": true,
+    "footerSticky": true,
+    "nextBottom": 825,
+    "viewportH": 868,
+    "pageOverflow": false
+  }
+}
