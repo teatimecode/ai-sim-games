@@ -61,10 +61,10 @@ function dayPalette(canvas) {
   const ink = readVar(el, ['--ink']).slice(0, 3);
   const warn = readVar(el, ['--warn']).slice(0, 3);
   const ok = readVar(el, ['--ok']).slice(0, 3);
-  const skyTop = hex('#E4EFF7'), skyBottom = hex('#7FB6DE');
+  const skyTop = hex('#7CA5D5'), skyBottom = hex('#A9CAE0');
   const haze = mix(bgLo, hex('#A6C9E1'), 0.45);
   const light = [1.0, 0.97, 0.90], warm = [1.0, 0.86, 0.62], bright = [1, 1, 1];
-  const ground = hex('#AFBAC4'), groundDark = hex('#96A3AE'), concrete = hex('#C1BEC6');
+  const ground = hex('#9A948A'), groundDark = hex('#7E7971'), concrete = hex('#9A948A');
   const metal = hex('#A3B3C0'), metalDark = hex('#758593'), wall = hex('#D9E1E8');
   return {
     day: true,
@@ -179,7 +179,15 @@ function ensureShopMat(mats, name, p) {
         helmet: [0.88, 0.78, 0.36], skinTone: [0.80, 0.67, 0.55], red: [0.68, 0.28, 0.22],
         wood: [0.57, 0.44, 0.30], paper: [0.97, 0.96, 0.92]
       };
-      color = (dayMap[name] || mix(color, [0.93, 0.95, 0.97], 0.35)).slice();
+      if (p.primer) {
+        const greenMap = {
+          radome: [0.075, 0.34, 0.39], forward: [0.075, 0.34, 0.39], skin: [0.067, 0.314, 0.353],
+          tailcone: [0.055, 0.28, 0.32], fairing: [0.06, 0.29, 0.33], wing: [0.08, 0.33, 0.37],
+          fin: [0.075, 0.34, 0.39], hstab: [0.08, 0.33, 0.37], nacelle: [0.05, 0.26, 0.30],
+          gear: [0.34, 0.38, 0.41], rubber: [0.13, 0.16, 0.19], seam: [0.12, 0.25, 0.28]
+        };
+        color = (greenMap[name] || mix([0.067, 0.314, 0.353], color, 0.15)).slice();
+      } else color = (dayMap[name] || mix(color, [0.93, 0.95, 0.97], 0.35)).slice();
     }
     mats[key] = {
       color,
@@ -211,7 +219,7 @@ function tools(p) {
 }
 function makeLights(p, keyDir, fillDir, rimDir, ki, fi, ri, hi, fogCol, near, far) {
   const day = !!p.day;
-  const sunDir = [-0.329, 0.819, 0.470]; // 方位角约 -35°，高度约 55°
+  const sunDir = [-0.55, 0.78, -0.30]; // 左上偏后硬光
   const fillColor = day ? mix(p.skyBottom, p.accentSky, 0.35) : p.warm;
   const rimColor = day ? mix(p.accentSky, p.light, 0.35) : p.light;
   const keyCol = day ? mix(p.light, [1, 1, 1], 0.15) : p.light;
@@ -267,7 +275,20 @@ function buildAirframe(T, mats, xf, p, kind) {
     delete np.anim; delete np.anims; delete np.tag;
     T.parts.push(np);
   });
-  if (p && p.day) {
+  if (p && p.day && p.primer) {
+    const R = AIRFRAME_PROFILE.radius, CY = AIRFRAME_PROFILE.centerY;
+    const wp = (id, pos, size, mat) => T.parts.push({ id: id, kind: 'box', pos: pos, size: size, mat: mat, xf: xf });
+    [-1, 1].forEach((side) => {
+      wp('air-mark-blk-' + side, [1.05, CY + 0.05, side * (R + 0.012)], [0.52, 0.20, 0.02], 'paper');
+      wp('air-mark-blk2-' + side, [-2.6, CY + 0.05, side * (R + 0.012)], [0.36, 0.16, 0.02], 'paper');
+      wp('air-chock-main-' + side, [0.35, 0.16, side * 1.46], [0.5, 0.26, 0.18], 'hazard');
+      wp('air-chock-nose-' + side, [3.75, 0.16, side * 0.48], [0.42, 0.26, 0.18], 'hazard');
+    });
+    wp('air-ladder-platform', [-0.2, 1.18, 3.15], [0.78, 0.08, 1.0], 'paper');
+    for (let i = 0; i < 3; i++) wp('air-ladder-step-' + i, [-0.2, 0.28 + i * 0.30, 3.25], [0.62, 0.07, 0.26], 'paper');
+    [-0.52, 0.12].forEach((x, i) => wp('air-ladder-rail-' + i, [x, 0.72, 3.15], [0.06, 1.06, 0.90], 'paper'));
+  }
+  if (p && p.day && !p.primer) {
     const P = AIRFRAME_PROFILE, R = P.radius, CY = P.centerY;
     const rs = (x) => {
       if (x >= 2.56) { const a = [[2.56, R], [3.30, 0.738], [4.05, 0.635], [4.68, 0.485], [5.14, 0.32], [5.34, 0.23]]; if (x <= 2.56) return R; if (x >= 5.34) return 0.23; for (let i = 0; i < a.length - 1; i++) { if (x <= a[i + 1][0] && x >= a[i][0]) { const t = (x - a[i][0]) / (a[i + 1][0] - a[i][0]); return a[i][1] + (a[i + 1][1] - a[i][1]) * t; } } return 0.23; }
@@ -400,19 +421,32 @@ function buildYard(p) {
   }
 
   const afXf = p.day
-    ? { scale: 0.74, rot: [0, -16, 0], pos: [-4.6, 0.03, 5.6] }
+    ? { scale: 1.05, rot: [0, -145, 0], pos: [-3.5, 0.06, 7.0] }
     : { scale: 0.44, rot: [0, -25, 0], pos: [-5.9, 0.02, 5.2] };
-  buildAirframe(T, m, afXf, p, 'p7');
+  const py = p.day ? Object.assign({}, p, { primer: true }) : p;
+  buildAirframe(T, m, afXf, py, 'p7');
   if (p.day) {
-    T.shadow([-4.6, 0.065, 5.6], [7.6, 5.2], 0.25);
-    T.shadow([-5.8, 0.06, 4.9], [5.2, 2.9], 0.22);
+    T.shadow([1.6, 0.07, 8.4], [15.0, 4.4], 0.42);
+    T.shadow([-3.5, 0.065, 7.0], [11.5, 4.6], 0.25);
+
+    for (let i = 0; i < 8; i++) { T.box([-16 + i * 4.5, 0.052, 4.0], [0.08, 0.02, 26], 'groundDark'); }
+    for (let i = 0; i < 7; i++) { T.box([-1.0, 0.052, -5 + i * 4.0], [32, 0.02, 0.08], 'groundDark'); }
+    T.pool([-7.8, 0.056, 8.0], [3.2, 2.2], [0.20, 0.18, 0.16], 0.16);
+    T.pool([2.5, 0.056, 6.6], [4.0, 2.0], [0.18, 0.16, 0.14], 0.12);
+    T.pool([-1.0, 0.056, 10.2], [2.4, 1.6], [0.16, 0.15, 0.14], 0.14);
   } else {
     T.shadow([-5.8, 0.06, 5.2], [8.6, 5.2], 0.52);
   }
 
-  T.box([4.7, 0.4, 3.2], [1.2, 0.6, 0.8], 'metalDark');
-  T.box([6.1, 0.35, 3.2], [1.8, 0.5, 0.9], 'metalDark');
+  const truckMat = p.day ? 'hazard' : 'metalDark';
+  T.box([4.7, 0.4, 3.2], [1.2, 0.6, 0.8], truckMat);
+  T.box([6.1, 0.35, 3.2], [1.8, 0.5, 0.9], p.day ? 'paper' : 'metalDark');
+  T.box([7.5, 0.35, 3.2], [1.1, 0.45, 0.9], p.day ? 'hazard' : 'metalDark');
   T.box([4.9, 0.75, 3.2], [0.6, 0.12, 0.6], 'hazard');
+  if (p.day) {
+    T.shadow([6.4, 0.06, 4.0], [5.2, 1.6], 0.30);
+    T.shadow([3.6, 0.06, 4.2], [4.6, 1.2], 0.24);
+  }
   T.cyl([4.9, 0.18, 3.65], 0.18, 0.14, 'z', 'rubber');
   T.cyl([5.9, 0.18, 3.65], 0.18, 0.14, 'z', 'rubber');
 

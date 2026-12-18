@@ -22,7 +22,7 @@
     "restart": "PASS"
   },
   "uiAudit": {
-    "buildHash": "8844a9e4b1fe1332",
+    "buildHash": "45689f0593e63580",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -77,7 +77,7 @@
     }
   },
   "themeAudit": {
-    "buildHash": "8844a9e4b1fe1332",
+    "buildHash": "45689f0593e63580",
     "pass": true,
     "results": {
       "paper": {
@@ -97,11 +97,11 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "8844a9e4b1fe1332",
+    "buildHash": "45689f0593e63580",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.39009789591837407,
-      "nearBlackRatio": 0.000595214475616047,
+      "meanBrightness": 0.3902577084426677,
+      "nearBlackRatio": 0.0005489200164014655,
       "probes": {
         "fuselageTop": {
           "lum": 0.9281397839135653,
@@ -114,7 +114,7 @@
           "y": 151.40751113077303
         },
         "ground": {
-          "lum": 0.4382332933173267,
+          "lum": 0.44065094837935154,
           "x": 297.4756435352338,
           "y": 223.01083407757878
         },
@@ -125,7 +125,7 @@
         }
       },
       "topSideDiff": 0.5746488355342135,
-      "groundDiff": 0.20258207282913193
+      "groundDiff": 0.20016441776710708
     },
     "thresholds": {
       "meanRange": [

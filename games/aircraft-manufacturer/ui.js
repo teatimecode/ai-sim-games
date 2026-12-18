@@ -703,7 +703,7 @@
       : p.b;
     const art = p.art ? artBlock(p.art) : '';
     openModal(`
-      <header><span class="t">${esc(p.t)}</span><span class="m">序章 ${i + 1} / ${PROLOGUE.length}</span></header>
+      <header class="signhead"><span class="t">${esc(p.t)}</span><span class="m">序章 ${i + 1} / ${PROLOGUE.length}</span></header>
       <div class="steps">${PROLOGUE.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
       ${art}
       ${p.diagram ? prologueDiagram(p.diagram) : ''}
@@ -1611,7 +1611,7 @@
     const gates = E.gateState(S);
     const ledger = E.ledgerSummary(S);
     openModal(`
-      <header><span class="t">结项 · ${esc(e.title)}</span><button class="x" data-close>×</button></header>
+      <header class="signhead"><span class="t">结项 · ${esc(e.title)}</span><button class="x" data-close>×</button></header>
       <div class="body">
         <div class="rep">
           <div class="repcard"><div class="k">累计交付</div><div class="v mono">${S.delivered} <small>架</small></div></div>
