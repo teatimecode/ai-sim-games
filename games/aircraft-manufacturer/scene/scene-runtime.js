@@ -802,12 +802,15 @@ const subTol = oo.subjectTol != null ? oo.subjectTol : 0.20;
 const subTol2 = subTol * subTol;
 let nonBg = 0, sum = 0, warm = 0, near = 0;
 let minX = w, maxX = -1, minY = h, maxY = -1;
+const cellSum = new Float64Array(8), cellN = new Uint32Array(8);
 for (let y = 0; y < h; y += 1) {
 for (let x = 0; x < w; x += 1) {
 const o = (y * w + x) * 4;
 const r = pxBuf[o] / 255, g = pxBuf[o + 1] / 255, b = pxBuf[o + 2] / 255;
 const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
 sum += lum;
+const ci = Math.min(1, Math.floor(y * 2 / h)) * 4 + Math.min(3, Math.floor(x * 4 / w));
+cellSum[ci] += lum; cellN[ci] += 1;
 if (lum < 0.06) near += 1;
 if (r > g && g > b && r > 0.7) warm += 1;
 let best = 999;
@@ -854,7 +857,24 @@ top: Math.min.apply(null, subjects.map((s0) => s0.margins.top))
 };
 }
 }
-return { width: w, height: h, meanLum: sum / total, nearBlackRatio: near / total, nonBgRatio: nonBg / total, warmRatio: warm / total, margins, subjects, airframe: scene.airframe || null };
+let darkCellLum = 1;
+for (let ci = 0; ci < 8; ci += 1) if (cellN[ci]) darkCellLum = Math.min(darkCellLum, cellSum[ci] / cellN[ci]);
+const colorProbes = {};
+if (Array.isArray(scene.colorProbes)) {
+  scene.colorProbes.forEach(function (pr) {
+    const pp = [pr.point[0], pr.point[1], pr.point[2], 1], oo2 = [0, 0, 0, 0];
+    for (let i = 0; i < 4; i += 1) oo2[i] = vp[i] * pp[0] + vp[4 + i] * pp[1] + vp[8 + i] * pp[2] + vp[12 + i];
+    if (oo2[3] <= 0.0001) { colorProbes[pr.name] = null; return; }
+    const cx = Math.round(((oo2[0] / oo2[3]) + 1) / 2 * w), cy = Math.round(((oo2[1] / oo2[3]) + 1) / 2 * h);
+    let cr = 0, cg = 0, cb = 0, cn = 0;
+    for (let dy = -4; dy <= 4; dy += 1) for (let dx = -4; dx <= 4; dx += 1) {
+      const xx = cx + dx, yy = cy + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+      const oo3 = (yy * w + xx) * 4; cr += pxBuf[oo3] / 255; cg += pxBuf[oo3 + 1] / 255; cb += pxBuf[oo3 + 2] / 255; cn += 1;
+    }
+    colorProbes[pr.name] = cn ? { rgb: [cr / cn, cg / cn, cb / cn], lum: (cr * 0.2126 + cg * 0.7152 + cb * 0.0722) / cn } : null;
+  });
+}
+return { width: w, height: h, meanLum: sum / total, nearBlackRatio: near / total, nonBgRatio: nonBg / total, warmRatio: warm / total, margins, subjects, darkCellLum, colorProbes, airframe: scene.airframe || null };
 },
 setParallax: function (nx, ny) { px = nx; py = ny; },
 setHover: function (tag) { hiTarget.hover = tag || null; },

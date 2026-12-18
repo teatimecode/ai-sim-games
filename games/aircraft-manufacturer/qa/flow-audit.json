@@ -1,8 +1,271 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T14:59:42.652Z",
-  "buildHash": "7b9c79c9303f94dc",
+  "generatedAt": "2026-12-18T23:59:26.995Z",
+  "buildHash": "0c7ca44abcf01818",
   "pass": true,
+  "intro": {
+    "exists": true,
+    "kind": "yard",
+    "cw": 638,
+    "ch": 237,
+    "mean": 0.5502069088914981,
+    "nonBg": 0.7667685144769387,
+    "info": {
+      "kind": "yard",
+      "band": false,
+      "wrap": "proart shotwrap"
+    }
+  },
+  "skipIntro": {
+    "noModal": true,
+    "canvas": true,
+    "info": {
+      "kind": "board",
+      "band": true,
+      "wrap": "flow-scene shotwrap"
+    },
+    "nonBg": 0.6646909827760892,
+    "blanks": 0
+  },
+  "band": {
+    "scenes": {
+      "yard": {
+        "darkCell255": 105.5,
+        "subjectHeight": 0.768794947024445,
+        "margins": {
+          "left": 0.3675928553255827,
+          "right": 0.4152256864208047,
+          "bottom": 0.03501069667726242,
+          "top": 0.19619435629829257
+        },
+        "probes": {
+          "wall": {
+            "rgb": [
+              0.17821350762527213,
+              0.3276688453159038,
+              0.3908496732026138
+            ],
+            "lum": 0.30045629629629594
+          },
+          "sky": {
+            "rgb": [
+              0.37584120067780136,
+              0.5359961268458008,
+              0.681868796901477
+            ],
+            "lum": 0.5124791963205038
+          }
+        }
+      },
+      "notebook": {
+        "darkCell255": 106.5,
+        "subjectHeight": 0.7635794397939566,
+        "margins": {
+          "left": 0.339318222110919,
+          "right": 0.3524554024822754,
+          "bottom": 0.032544689654909364,
+          "top": 0.20387587055113415
+        },
+        "probes": {}
+      },
+      "board": {
+        "darkCell255": 103.4,
+        "subjectHeight": 0.6555924407143057,
+        "margins": {
+          "left": 0.33211474859090084,
+          "right": 0.3600738815104329,
+          "bottom": 0.09990322163746762,
+          "top": 0.2445043376482267
+        },
+        "probes": {}
+      },
+      "runway": {
+        "darkCell255": 161.5,
+        "subjectHeight": 0.6742402648651218,
+        "margins": {
+          "left": 0.38914894332565686,
+          "right": 0.407232848341689,
+          "bottom": 0.1377440648493315,
+          "top": 0.1880156702855466
+        },
+        "probes": {}
+      },
+      "gate": {
+        "darkCell255": 127.5,
+        "subjectHeight": 0.677361310877918,
+        "margins": {
+          "left": 0.3977722378764161,
+          "right": 0.41661158190743375,
+          "bottom": 0.04164776024072486,
+          "top": 0.28099092888135724
+        },
+        "probes": {}
+      }
+    },
+    "yardDeltaE": 24.8,
+    "pass": true
+  },
+  "content": {
+    "step1": {
+      "choices": 2,
+      "text": "①融资与预算第1 / 6步政府产业基金6亿+银行贷款5亿额度11.0亿·利率1.2%/季对赌条件：结项累计交付不足25架，退还3亿并扣信誉10还款起点：到账次季起按季付息银行贷款3亿额度3.0亿·利率1.2%/季对赌条件：无附加条件还款起点：到账次季起按季付息已选融资方案：政府产业基金6亿+银行贷款5亿·额度11.0亿·利率1.2%/季·对赌：结项累计交付不足25架，退还3亿并扣信誉10·还款：到账次季起按季付息本季预算上限1.2亿1.8亿2.4亿确认预算并完成跳过本步",
+      "summary": true
+    },
+    "flowDepts": [
+      {
+        "dept": "设计部",
+        "available": 40,
+        "allocated": 28,
+        "remaining": 12,
+        "over": false
+      },
+      {
+        "dept": "制造工程",
+        "available": 20,
+        "allocated": 18,
+        "remaining": 2,
+        "over": false
+      },
+      {
+        "dept": "试验部",
+        "available": 20,
+        "allocated": 16,
+        "remaining": 4,
+        "over": false
+      },
+      {
+        "dept": "试飞部",
+        "available": 40,
+        "allocated": 18,
+        "remaining": 22,
+        "over": false
+      },
+      {
+        "dept": "适航部",
+        "available": 20,
+        "allocated": 18,
+        "remaining": 2,
+        "over": false
+      }
+    ],
+    "allocBtns": 44,
+    "autoBtn": true,
+    "overAfter": 1,
+    "overReset": 0,
+    "ganttDepts": [
+      {
+        "dept": "设计部",
+        "available": 40,
+        "allocated": 28,
+        "remaining": 12
+      },
+      {
+        "dept": "制造工程",
+        "available": 20,
+        "allocated": 18,
+        "remaining": 2
+      },
+      {
+        "dept": "试验部",
+        "available": 20,
+        "allocated": 16,
+        "remaining": 4
+      },
+      {
+        "dept": "试飞部",
+        "available": 40,
+        "allocated": 18,
+        "remaining": 22
+      },
+      {
+        "dept": "适航部",
+        "available": 20,
+        "allocated": 18,
+        "remaining": 2
+      }
+    ],
+    "q1Avail": 140,
+    "q1Alloc": 98,
+    "q1Over": 0,
+    "q1Ratio": 0.7,
+    "labels": [
+      {
+        "text": "…-001",
+        "title": "P-19-001",
+        "clip": false
+      },
+      {
+        "text": "…-002",
+        "title": "P-19-002",
+        "clip": false
+      },
+      {
+        "text": "…-003",
+        "title": "P-19-003",
+        "clip": false
+      },
+      {
+        "text": "…-004",
+        "title": "P-19-004",
+        "clip": false
+      }
+    ],
+    "loadBarMinHeight": 7,
+    "activePaths": 22,
+    "activeTaskCount": 22,
+    "futurePaths": 19,
+    "futureDefaultHidden": true,
+    "hoverFutureOk": true,
+    "overBlocks": 2,
+    "overLabel": "超配 8",
+    "offerTxt": "高原航空网络航司 · 高原支线·需求架数12架·期望交期Q11·报价窗口Q11–Q16·折扣12%接受还价放弃",
+    "offerBtns": [
+      "接受",
+      "还价",
+      "放弃"
+    ],
+    "counterTag": "已还价·等待客户回复",
+    "checks": [
+      {
+        "key": "pulse",
+        "text": "脉冲是否前进待本季提交确认"
+      },
+      {
+        "key": "blocked",
+        "text": "受阻机位无受阻机位"
+      },
+      {
+        "key": "backlog",
+        "text": "遗留工时0h"
+      },
+      {
+        "key": "stop",
+        "text": "待决停线无待决停线"
+      }
+    ],
+    "preview": [
+      {
+        "row": "cash",
+        "text": "现金变化预计支出−0.70亿·预计收款+0.00亿·期末约1.30亿"
+      },
+      {
+        "row": "deliver",
+        "text": "交付数预估0架（以提交后结算为准）"
+      },
+      {
+        "row": "milestone",
+        "text": "里程碑进度已完成0 / 5·设计冻结未完成·首架试飞机下线未完成·首飞未完成·TC 型号合格证未完成·PC 生产许可证未完成"
+      },
+      {
+        "row": "log",
+        "text": "日志摘要到货：K4 外翼盒 初始库存到货 / 到货：K5 尾翼组 初始库存到货 / 到货：K6 动力装置包（发动机 ×2） 初始库存到货"
+      }
+    ],
+    "deptSingleSource": true,
+    "bayLabelsOk": true,
+    "ganttLinksOk": true,
+    "overloadOk": true
+  },
   "steps": [
     {
       "i": 0,
@@ -13,7 +276,7 @@
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
-      "text": "① 融资与预算第 1 / 6 步本季无融资动作 · 已选 政府产业基金 + 银行贷款本季预算上限1.2 亿1.8 亿2."
+      "text": "①融资与预算第1 / 6步政府产业基金6亿+银行贷款5亿额度11.0亿·利率1.2%/季对赌条件：结项累计交付不足25架"
     },
     {
       "i": 1,
@@ -24,7 +287,7 @@
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
-      "text": "② 产能分配第 2 / 6 步设计部可用 40 人天 · 剩 40系统布置与数字样机0/3+1设计冻结评审 CDR0/1"
+      "text": "②产能分配第2 / 6步第1季·统一部门口径：可用140人天 / 已分配98人天（70%）·超配部门0个设计部可用40·"
     },
     {
       "i": 2,
@@ -35,7 +298,7 @@
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
-      "text": "③ 询价与订单第 3 / 6 步本季无询价一键标记完成跳过本步"
+      "text": "③询价与订单第3 / 6步本季无询价一键标记完成跳过本步"
     },
     {
       "i": 3,
@@ -46,7 +309,7 @@
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
-      "text": "④ 采购与齐套第 4 / 6 步在途 0 包 · 缺件 0 包 · 已到货 24 包P-19-001 K1前机身筒段到货"
+      "text": "④采购与齐套第4 / 6步在途0包·缺件0包·已到货24包P-19-001K1前机身筒段到货P-19-001K2中机身筒"
     },
     {
       "i": 4,
@@ -57,7 +320,7 @@
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
-      "text": "⑤ 排产与决策第 5 / 6 步本季无停线风险设计冻结 · 计划 Q4 · 实际 未完成首架试飞机下线 · 计划 Q6 "
+      "text": "⑤排产与决策第5 / 6步脉冲是否前进待本季提交确认受阻机位无受阻机位遗留工时0h待决停线无待决停线本季无停线风险设计冻"
     },
     {
       "i": 5,
@@ -68,7 +331,7 @@
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
-      "text": "⑥ 结算本季第 6 / 6 步第 1 季现金 2.00 亿在手订单0 架已交付0 / 25本季产出预估0 架还差：本季预"
+      "text": "⑥结算本季第6 / 6步第1季现金2.00亿在手订单0架已交付0 / 25本季产出预估0架现金变化预计支出−0.70亿·"
     }
   ],
   "stateMachine": {
@@ -206,7 +469,7 @@
   "submitGate": {
     "exists": true,
     "disabled": true,
-    "text": "上一步步骤 6 / 6还差：本季预算上限未定；产能分配未完成；询价未处理；采购与齐套未完成；排产与决策未完成提交本季"
+    "text": "上一步步骤6 / 6还差：本季预算上限未定；产能分配未完成；询价未处理；采购与齐套未完成；排产与决策未完成提交本季"
   },
   "nextCheck": {
     "enabled": true,

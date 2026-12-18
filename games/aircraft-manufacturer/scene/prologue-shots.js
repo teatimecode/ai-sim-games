@@ -603,13 +603,53 @@ const lights = makeLights(p, [-0.55, 0.78, -0.30], [0.78, 0.28, 0.50], [-0.15, 0
 return { id: 'gate', title: '出厂门', camera: { pos: [9, 7, 32], target: [-2, 6, -6], fov: 36, parallax: 0 }, lights, sky, subjectBoxes: [], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 16, [30, 10, 24], 1.5, 0.10), annotations: [], minChannel: 0.165 };
 }
 const BUILDERS = { yard: buildYard, notebook: buildNotebook, board: buildBoard, runway: buildRunway, gate: buildGate };
-export function renderShot(canvas, kind) {
+/* 横条 band 专用取景：wide 画幅下重新构图，不改变默认静帧相机与哈希 */
+const BAND_CFG = {
+  yard: {
+    camera: { pos: [4, 4.6, 41], target: [-3, 3.05, 21], fov: 34 },
+    lights: { key: 1.18, fill: 0.52, rim: 0.36, hemi: 0.62 }, fog: [180, 680],
+    mats: { plantInterior: { color: [0.58, 0.64, 0.68], emissive: 0.10 }, plantTruss: { color: [0.48, 0.54, 0.58] } },
+    probes: [{ name: 'wall', point: [0, 27.6, -109.8] }, { name: 'sky', point: [0, 56, -220] }]
+  },
+  notebook: {
+    camera: { pos: [2.8, 4.0, 10.6], target: [-0.5, 0.62, 0.4], fov: 34 },
+    lights: { key: 1.25, fill: 0.82, rim: 0.46, hemi: 1.02 }, fog: [28, 120], minChannel: 0.26
+  },
+  board: {
+    camera: { pos: [0.4, 2.25, 6.72], target: [0.2, 1.12, 0.2], fov: 34 },
+    lights: { key: 1.05, fill: 0.48, rim: 0.32, hemi: 0.52 }, fog: [32, 130], minChannel: 0.22
+  },
+  runway: {
+    camera: { pos: [5.2, 2.7, 15.0], target: [-1.8, 2.3, 0.5], fov: 34 },
+    lights: { key: 1.22, fill: 0.56, rim: 0.40, hemi: 0.62 }, fog: [60, 280], minChannel: 0.20
+  },
+  gate: {
+    camera: { pos: [9, 5.6, 31], target: [-1.5, 4.1, 8], fov: 34 },
+    lights: { key: 1.30, fill: 0.72, rim: 0.50, hemi: 0.78 }, fog: [100, 360], minChannel: 0.20,
+    mats: { plantInterior: { color: [0.62, 0.68, 0.72], emissive: 0.20 }, plantTruss: { color: [0.48, 0.54, 0.58] } },
+    subjectBoxes: [{ name: 'aircraft', min: [-7, 0, 1], max: [5, 6.8, 15] }]
+  }
+};
+
+export function renderShot(canvas, kind, opts) {
 if (!canvas || !BUILDERS[kind]) return null;
 const af = kind === 'yard' ? airframeMetrics('p7') : (kind === 'runway' || kind === 'gate') ? airframeMetrics('p19') : null;
 if (af && !af.pass) return null;
 const p = buildPalette(canvas);
 const scene = BUILDERS[kind](p);
 scene.cssThemed = true;
+const band = !!(opts && opts.band);
+if (band && BAND_CFG[kind]) {
+  const cfg = BAND_CFG[kind];
+  if (cfg.camera) scene.camera = Object.assign({}, scene.camera, cfg.camera);
+  if (cfg.lights) { scene.lights.key.intensity = cfg.lights.key; scene.lights.fill.intensity = cfg.lights.fill; scene.lights.rim.intensity = cfg.lights.rim; scene.lights.hemi.intensity = cfg.lights.hemi; }
+  if (cfg.fog) { scene.lights.fog.near = cfg.fog[0]; scene.lights.fog.far = cfg.fog[1]; }
+  if (cfg.minChannel != null) scene.minChannel = cfg.minChannel;
+  if (cfg.mats) Object.keys(cfg.mats).forEach(function (k) { if (scene.materials && scene.materials[k]) Object.assign(scene.materials[k], cfg.mats[k]); });
+  if (cfg.subjectBoxes) scene.subjectBoxes = cfg.subjectBoxes;
+  if (cfg.probes) scene.colorProbes = cfg.probes;
+  scene.band = true;
+}
 const stats = sceneStats(scene);
 const api = createShopScene(canvas, scene, {
 still: true,
@@ -617,6 +657,6 @@ quality: (typeof window !== 'undefined' && window.innerWidth < 720) ? 'low' : 'h
 onFallback: function () {}
 });
 if (!api) return null;
-api.shot = { kind, triangles: stats.triangles, parts: stats.parts, materials: stats.materials, airframe: af };
+api.shot = { kind, band: band, triangles: stats.triangles, parts: stats.parts, materials: stats.materials, airframe: af };
 return api;
 }

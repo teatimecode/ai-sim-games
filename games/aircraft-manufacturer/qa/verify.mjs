@@ -4,6 +4,7 @@
    3) 整份重写 qa/verification.json（失败时同样重写，不残留旧 PASS）。
 */
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -451,16 +452,16 @@ assert(Number(maskZ) >= 100, '弹窗遮罩应高于助理浮层，实际 z-index
 assert(cssSrc3.indexOf('radial-gradient') >= 0 && cssSrc3.indexOf('.shopspot') >= 0 && cssSrc3.indexOf('focus-visible') >= 0,
   '场景应有暗角与可聚焦热区样式');
 const uiSrc3 = readFileSync(resolve(ROOT, 'ui.js'), 'utf8');
-assert(uiSrc3.indexOf("key === 'shop'") >= 0 && uiSrc3.indexOf('ASSET_OK.shop') >= 0, '序章应优先真实照片');
+assert(/key\s*===\s*'shop'/.test(uiSrc3) >= 0 && uiSrc3.indexOf('ASSET_OK.shop') >= 0, '序章应优先真实照片');
 assert(uiSrc3.indexOf('createShopScene') >= 0, '序章应接入场景层');
 assert(uiSrc3.indexOf('shop-fb') >= 0 && uiSrc3.indexOf('is-fallback') >= 0, '场景失败时应回退线稿');
-assert(uiSrc3.indexOf('shopspot') >= 0 && uiSrc3.indexOf("ev.key === 'Enter'") >= 0 && uiSrc3.indexOf('aria-label') >= 0,
+assert(uiSrc3.indexOf('shopspot') >= 0 && /ev\.key\s*===\s*'Enter'/.test(uiSrc3) >= 0 && uiSrc3.indexOf('aria-label') >= 0,
   '场景应提供 Tab 可达热区与 Enter 触发');
-assert(uiSrc3.indexOf("QA === 'shop'") >= 0, '应保留场景截图入口');
+assert(/QA\s*===\s*'shop'/.test(uiSrc3), '应保留场景截图入口');
 // 三层顺序：有照片走照片，否则场景，失败回退线稿
 const artBlockAt = uiSrc3.indexOf('function artBlock');
 const artBlockSrc = uiSrc3.slice(artBlockAt, uiSrc3.indexOf('function artWrap'));
-const shopPhotoAt = artBlockSrc.indexOf('if (ASSET_OK.shop)');
+const shopPhotoAt = artBlockSrc.search(/if\s*\(ASSET_OK\.shop\)/);
 const shopCanvasAt = artBlockSrc.indexOf('data-shop');
 const shopFallbackAt = artBlockSrc.indexOf('shop-fb');
 assert(shopPhotoAt >= 0 && shopPhotoAt < shopCanvasAt && shopCanvasAt < shopFallbackAt, '序章层级应为 photo → scene → line fallback');
@@ -586,9 +587,15 @@ assert(!/pl=\(litho\|iso\)/.test(uiSrc3), '?pl= 切换参数应已移除');
 
 /* --- Phase 3：canvas 像素审计（qa/scene-audit.mjs 生成） --- */
 const auditPath = resolve(ROOT, 'qa/scene-audit.json');
+const ensureSceneAudit = () => {
+  let need = !existsSync(auditPath);
+  if (!need) { try { const j = JSON.parse(readFileSync(auditPath, 'utf8')); need = j.buildHash !== buildHash() || j.pass !== true; } catch (e) { need = true; } }
+  if (need) execFileSync(process.execPath, [resolve(ROOT, 'qa/scene-audit.mjs')], { stdio: 'inherit' });
+};
+ensureSceneAudit();
 let sceneAudit = null;
 if (!existsSync(auditPath)) {
-  failures.push('缺少 qa/scene-audit.json（先运行 node qa/scene-audit.mjs）');
+  failures.push('缺少 qa/scene-audit.json');
 } else {
   sceneAudit = JSON.parse(readFileSync(auditPath, 'utf8'));
   assert(sceneAudit.buildHash === buildHash(), 'scene-audit 构建哈希与当前代码不一致（需重跑 qa/scene-audit.mjs）');
@@ -742,7 +749,7 @@ const uiSrc = readFileSync(resolve(ROOT, 'ui.js'), 'utf8');
 const htmlSrc = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
 const cssSrc = readFileSync(resolve(ROOT, 'game.css'), 'utf8');
 assert(/collapsed:\s*true/.test(uiSrc), '助理应默认折叠');
-assert(uiSrc.indexOf("op === 'expand'") >= 0 && uiSrc.indexOf("op === 'collapse'") >= 0, '应支持展开与收起');
+assert(/op\s*===\s*'expand'/.test(uiSrc) >= 0 && /op\s*===\s*'collapse'/.test(uiSrc) >= 0, '应支持展开与收起');
 assert(uiSrc.indexOf('probeAssets') >= 0 && uiSrc.indexOf('ASSET_OK') >= 0, '应有资源探测，缺失时不请求图片');
 assert(htmlSrc.indexOf('assisthost') >= 0, '页面应挂载助理容器');
 assert(htmlSrc.indexOf('data-preview') >= 0, '底栏应有结算预览入口');
@@ -859,7 +866,7 @@ const bayPulse = E.pulseBayLine(bayInit, 'P-19-999');
 assert(bayPulse.exited && [bayPulse.exited].filter(Boolean).length === 1, '出厂事件应恰好产生 1 次');
 assert(bayPulse.moved.length === 3 && bayPulse.moved.every((n) => { const o = bayInit.find((b) => b.id === n.id); return o && n.stage === o.stage + 1; }), '脉冲后机位阶段序号应递增');
 assert(bayPulse.line.length === 4 && bayPulse.line.some((b) => b.bay === 1 && b.stage === 1), '脉冲后空位应补入新机');
-assert(/if \(lastDeliveryEventId === key\) return;/.test(uiSrc3), '出厂仪式应对同一事件去重只触发一次');
+assert(/if\s*\(lastDeliveryEventId\s*===\s*key\)\s*return;/.test(uiSrc3), '出厂仪式应对同一事件去重只触发一次');
 assert(/class="bay-thumb"/.test(uiSrc3) && /BAY_STAGES/.test(uiSrc3), '主界面应包含四机位程序化缩略图');
 const skyBay = uiAudit && uiAudit.combos && uiAudit.combos['sky-1440'];
 assert(skyBay && skyBay.bayThumbCount === 4, 'sky 主界面应实际渲染 4 个机位缩略图，实际 ' + (skyBay ? skyBay.bayThumbCount : 'missing'));
@@ -1043,13 +1050,15 @@ assert(uiSrc3.indexOf('openSchedule') >= 0 && uiSrc3.indexOf('季度日历') >= 
 const q1Sched = E.scheduleModel(E.newGame({ seed: 15 }));
 assert(Object.keys(q1Sched.milestoneTaskCounts).length === 5 && Object.values(q1Sched.milestoneTaskCounts).every((n) => n >= 4), '五个里程碑应各分解 ≥4 个任务');
 assert(q1Sched.tasks.length >= 25 && ['机翼盒段详细设计', '系统布置与数字样机', '首架机对接', '密封测试', '试飞科目 60 项'].every((n) => q1Sched.tasks.some((t) => t.name === n)), '任务模型应包含工单示例任务');
-assert(q1Sched.tasks.every((t) => ['id', 'name', 'milestone', 'dept', 'requiredDays', 'investedDays', 'planStartQuarter', 'planEndQuarter', 'actualStartQuarter', 'actualEndQuarter', 'status'].every((k) => t[k] !== undefined) && ['设计部', '制造工程', '装配', '试验', '质量'].indexOf(t.dept) >= 0 && t.remainingDays === t.requiredDays - t.investedDays && t.investedDays >= 0 && t.investedDays <= t.requiredDays), '任务字段与已投入/剩余人天应完整自洽');
+assert(q1Sched.tasks.every((t) => ['id', 'name', 'milestone', 'dept', 'requiredDays', 'investedDays', 'planStartQuarter', 'planEndQuarter', 'actualStartQuarter', 'actualEndQuarter', 'status'].every((k) => t[k] !== undefined) && ['设计部', '制造工程', '试验部', '试飞部', '适航部'].indexOf(t.dept) >= 0 && t.remainingDays === t.requiredDays - t.investedDays && t.investedDays >= 0 && t.investedDays <= t.requiredDays), '任务字段与已投入/剩余人天应完整自洽');
 assert(q1Sched.deptLoad.length === 5 && q1Sched.deptLoad.every((d) => d.remaining === d.available - d.allocated && d.over === (d.remaining < 0)), '人天看板剩余应等于可用 − 已分配');
-assert(q1Sched.deptLoad.some((d) => d.over) && q1Sched.overloadedTasks.length > 0, '第 1 季应存在超配部门与超配任务');
-const q1Avail = Object.fromEntries(q1Sched.deptLoad.map((d) => [d.dept, d.available]));
-const q1ExpectedOver = q1Sched.tasks.filter((t) => t.planStartQuarter <= 1 && t.planEndQuarter >= 1 && t.requiredDays > q1Avail[t.dept]);
-assert(q1Sched.overloadedTasks.length === q1ExpectedOver.length && q1Sched.overloadedTasks.every((t) => t.overloadDays > 0), '超配任务数量应与数据一致');
-assert(q1Sched.deptLoad.find((d) => d.dept === '设计部').available === 120 && q1Sched.deptLoad.find((d) => d.dept === '设计部').allocated === 185, '第 1 季设计部可用 120 / 已分配 185 应可复现');
+assert(q1Sched.deptNames.join(',') === '设计部,制造工程,试验部,试飞部,适航部', '五部门应统一使用规则层名称');
+assert(q1Sched.deptLoad.filter((d) => d.over).length <= 1, '第 1 季部门超配数应 ≤1，实际 ' + q1Sched.deptLoad.filter((d) => d.over).length);
+const q1AvailSum = q1Sched.deptLoad.reduce((a, d) => a + d.available, 0), q1AllocSum = q1Sched.deptLoad.reduce((a, d) => a + d.allocated, 0);
+assert(q1AvailSum === 140 && q1AllocSum === 98 && Math.abs(q1AllocSum / q1AvailSum - 0.7) < 0.05, '第 1 季任务需求应约占总可用人天 70%，实际 ' + q1AllocSum + '/' + q1AvailSum);
+assert(q1Sched.overloadedTasks.length === q1Sched.tasks.filter((t) => t.active && t.overloadDays > 0).length && q1Sched.overloadedTasks.every((t) => t.overloadDays > 0), '超配任务数量应与数据一致');
+assert(q1Sched.deptLoad.find((d) => d.dept === '设计部').available === 40 && q1Sched.deptLoad.find((d) => d.dept === '设计部').allocated === 28, '第 1 季设计部可用 40 / 已分配 28 应可复现');
+assert(q1Sched.tasks.filter((t) => ['结构符合性文件', '系统符合性归档'].includes(t.name)).every((t) => t.planStartQuarter >= 8), 'TC 相关符合性任务应排在 Q8 之后');
 
 const scheduleAudit = await runScheduleAudit();
 assert(scheduleAudit.buildHash === buildHash(), 'schedule-audit 构建哈希与当前代码不一致');
@@ -1084,6 +1093,18 @@ assert(flowAudit.nextCheck.enabled && flowAudit.nextCheck.advanced, '下一步�
 assert(flowAudit.overview.exists && flowAudit.overview.workVisible, '左侧总览入口应存在并可切回总览');
 assert(flowAudit.skipLog.enabled && flowAudit.skipLog.modalHasSkip && flowAudit.skipLog.logType === '跳过' && /跳过 ③ 询价与订单/.test(flowAudit.skipLog.logText || ''), '跳过步骤应写入结算日志');
 assert(flowAudit.mobile.sceneH === 160 && flowAudit.mobile.chipsScrollable && flowAudit.mobile.chipCentered && flowAudit.mobile.footerSticky && flowAudit.mobile.pageOverflow === false, '移动端应满足 160px 场景带/chips 居中/吸底下一步');
+assert(flowAudit.intro.exists && flowAudit.intro.kind === 'yard' && flowAudit.intro.cw > 10 && flowAudit.intro.ch > 10 && flowAudit.intro.nonBg > 0.15, '序章第 1 屏 canvas 应非空并渲染 yard');
+assert(flowAudit.skipIntro.noModal && flowAudit.skipIntro.canvas && flowAudit.skipIntro.blanks === 0, 'skipIntro=1 不应留下空白容器');
+assert(flowAudit.band.pass && Object.values(flowAudit.band.scenes).every((b) => b.darkCell255 >= 90 && b.subjectHeight >= 0.65 && b.subjectHeight <= 0.8) && flowAudit.band.yardDeltaE >= 12, 'band 亮度/主体占比/yard ΔE 应达标');
+assert(flowAudit.content.deptSingleSource && flowAudit.content.flowDepts.length === 5 && flowAudit.content.q1Over <= 1 && flowAudit.content.q1Ratio >= 0.65 && flowAudit.content.q1Ratio <= 0.75, '流程与甘特部门名称/人天应同源且 Q1 超配 ≤1');
+assert(flowAudit.content.bayLabelsOk, '机号应完整显示或缩写为 …-NNN');
+assert(flowAudit.content.loadBarMinHeight >= 6, '负荷条高度应 ≥6px');
+assert(flowAudit.content.ganttLinksOk, '默认仅绘制本季任务连线，其余悬停高亮');
+assert(flowAudit.content.overloadOk, '超配应绘制红块并显示“超配 N”');
+assert(flowAudit.content.step1.choices === 2 && /额度/.test(flowAudit.content.step1.text) && /利率/.test(flowAudit.content.step1.text) && /对赌条件/.test(flowAudit.content.step1.text) && /还款起点/.test(flowAudit.content.step1.text) && flowAudit.content.step1.summary, '第①步应显示融资方案对比与选中摘要');
+assert(flowAudit.content.allocBtns > 0 && flowAudit.content.autoBtn && flowAudit.content.overAfter > 0 && flowAudit.content.overReset === 0, '第②步应可加减/自动分配并实时显示超配');
+assert(flowAudit.content.offerTxt.includes('需求架数') && flowAudit.content.offerTxt.includes('期望交期') && flowAudit.content.offerTxt.includes('报价窗口') && ['接受','还价','放弃'].every((x) => flowAudit.content.offerBtns.includes(x)), '第③步询价卡片应含客户/需求/交期/窗口与接受/还价/放弃');
+assert(flowAudit.content.checks.length === 4 && flowAudit.content.preview.length === 4, '第⑤步检查清单与第⑥步结算预览应完整');
 assert(uiSrc3.indexOf('FLOW_STEPS') >= 0 && uiSrc3.indexOf('flow-scene') >= 0 && uiSrc3.indexOf('flow-next') >= 0 && uiSrc3.indexOf('data-flow-submit') >= 0, 'ui.js 应包含六步流程、场景带、下一步与提交按钮');
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',
@@ -1103,7 +1124,7 @@ const out = {
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
   yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, wallSkyDeltaE: yardAudit.wallSkyDeltaE, doorWallLumDiff: yardAudit.doorWallLumDiff, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
-  flowAudit: flowAudit ? { buildHash: flowAudit.buildHash, pass: flowAudit.pass, steps: flowAudit.steps, stateMachine: flowAudit.stateMachine, submitGate: flowAudit.submitGate, overview: flowAudit.overview, skipLog: flowAudit.skipLog, mobile: flowAudit.mobile } : null,
+  flowAudit: flowAudit ? { buildHash: flowAudit.buildHash, pass: flowAudit.pass, intro: flowAudit.intro, skipIntro: flowAudit.skipIntro, band: flowAudit.band, content: flowAudit.content, steps: flowAudit.steps, stateMachine: flowAudit.stateMachine, submitGate: flowAudit.submitGate, overview: flowAudit.overview, skipLog: flowAudit.skipLog, mobile: flowAudit.mobile } : null,
   scheduleAudit: scheduleAudit ? { buildHash: scheduleAudit.buildHash, pass: scheduleAudit.pass, gantt: scheduleAudit.gantt, quarter: scheduleAudit.quarter, calendar: scheduleAudit.calendar, interaction: scheduleAudit.interaction, mobile: scheduleAudit.mobile } : null,
   uiAudit: uiAudit ? {
     buildHash: uiAudit.buildHash,

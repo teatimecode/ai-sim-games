@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T14:59:22.742Z",
-  "buildHash": "7b9c79c9303f94dc",
+  "generatedAt": "2026-12-18T23:59:06.251Z",
+  "buildHash": "0c7ca44abcf01818",
   "pass": true,
   "combos": {
     "paper-1440": {
@@ -29,7 +29,7 @@
       "contrastCountAll": 109,
       "frozenFontCount": 153,
       "frozenContrastCount": 109,
-      "sha256": "ec627fef4343b0337e0cf9902c9521e9c591156c8eb6a204b2b9ce991970828b",
+      "sha256": "0b320f3a00bb56eb825764bb44e39dd0423ac4b910777305c33007b89ffb55c5",
       "pass": true
     },
     "paper-390": {
@@ -57,14 +57,14 @@
       "contrastCountAll": 37,
       "frozenFontCount": 48,
       "frozenContrastCount": 37,
-      "sha256": "9786b048dfa2d11e6116dd36e78011b11237525a1378c2d59ad2624132401102",
+      "sha256": "d50dfeb82e339fd92f86c211e985d811bfa16b7e53336b9c33429086019f8804",
       "pass": true
     },
     "sky-1440": {
       "theme": "sky",
       "viewport": "1440x900",
       "bayThumbCount": 4,
-      "checkedText": 60,
+      "checkedText": 69,
       "fontIssues": [],
       "fontCount": 0,
       "contrastIssues": [],
@@ -79,18 +79,18 @@
       },
       "touchIssues": [],
       "touchCount": 0,
-      "touchChecked": 21,
+      "touchChecked": 23,
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "850748e7d5196e03965230ff5595ab1b209d5fc998c118d58cb0370bbcbc60ce",
+      "sha256": "736c2cffacbe4d7f74855b99e9c3a16b1e879e1925a7311b80d257644e07c601",
       "pass": true
     },
     "sky-390": {
       "theme": "sky",
       "viewport": "401x868",
       "bayThumbCount": 4,
-      "checkedText": 56,
+      "checkedText": 63,
       "fontIssues": [],
       "fontCount": 0,
       "contrastIssues": [],
@@ -105,11 +105,11 @@
       },
       "touchIssues": [],
       "touchCount": 0,
-      "touchChecked": 21,
+      "touchChecked": 23,
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "e4176f5bcf58b271cbdbcb3bb3ba97fa08671b227d20bb6350204987dd432e3d",
+      "sha256": "012fd36cf584b123ba1beabe98cc040baafcdc474caa478daf443a2ad7388c5b",
       "pass": true
     }
   },

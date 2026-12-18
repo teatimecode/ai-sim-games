@@ -1049,3 +1049,43 @@ button.ti:hover{color:var(--ink);text-decoration:underline}
 }
 
 .flow-prev-slot{display:inline-block;min-width:64px}
+
+/* ---------- 返修：流程内容增强 + 甘特可读性 ---------- */
+.flow-choice.on{border-color:var(--accent);background:var(--accent-05);box-shadow:inset 0 0 0 1px var(--accent)}
+.flow-choice span{line-height:1.4}
+.flow-fin-sum b{color:var(--accent);margin-right:4px}
+.flow-dept.over{border-color:var(--red);background:var(--warn-05)}
+.flow-dept header .flow-over,.flow-dept header .flow-ok{font-style:normal;font-size:9px;font-family:var(--mono)}
+.flow-dept header .flow-over{color:var(--red)}
+.flow-dept header .flow-ok{color:var(--ok)}
+.flow-empty{font-size:9px;color:var(--ink-2);padding:3px 0}
+.flow-work .btn.sm{padding:0 4px;min-height:20px;line-height:1.2}
+.flow-offer-meta{display:block;line-height:1.45}
+.flow-offer-tag{display:inline-block;margin-top:2px;font-size:9px;color:var(--warn);border:1px solid var(--warn);padding:0 4px}
+.flow-checklist{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.flow-check{border:1px solid var(--line);background:var(--panel2);padding:5px 8px;display:flex;align-items:baseline;gap:8px;font-size:10px;min-width:0}
+.flow-check b{flex:0 0 auto;color:var(--ink-2);font-weight:500}
+.flow-check span{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flow-check.ok{border-left:2px solid var(--ok)}
+.flow-check.warn{border-left:2px solid var(--red);background:var(--warn-05)}
+.flow-preview{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.flow-prevrow{border:1px solid var(--line);background:var(--panel2);padding:5px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.flow-prevrow b{font-size:9.5px;color:var(--ink-2);font-weight:500;letter-spacing:.04em}
+.flow-prevrow span{font-size:10px;color:var(--ink);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loadbar{top:14px;height:7px}
+.load-over-block{position:absolute;right:0;top:0;bottom:0;background:var(--red);display:block;pointer-events:none;z-index:2}
+.loadbar.over .loadfill{background:var(--accent)}
+.load-over{top:-3px}
+.bar-id{overflow:visible;text-overflow:clip;flex:0 0 auto;white-space:nowrap}
+.bar-bl{flex:0 0 auto}
+.task-links path{opacity:0}
+.task-links path.active{opacity:.34}
+.task-links path.hl{opacity:.55;stroke-width:1.5}
+.task-links path.hover{opacity:.9;stroke-width:1.7}
+@media(max-width:720px){
+  .flow-checklist,.flow-preview{grid-template-columns:1fr}
+  .loadbar{top:31px;height:7px}
+}
+.loadbar{box-sizing:border-box}
+.loadbar{border:0;box-shadow:inset 0 0 0 1px var(--line)}
+.loadbar.over{box-shadow:inset 0 0 0 1px var(--warn)}
