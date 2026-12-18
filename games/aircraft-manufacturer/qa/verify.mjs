@@ -302,7 +302,7 @@ assert(stats.materials >= 6, '被使用的材质组应 ≥6，实际 ' + stats.m
 
 // 关键部件：多段机身、机翼、尾翼、发动机、起落架、桁架型架、AGV、人员
 ['floor', 'rail-a', 'safe-front', 'barrel-radome', 'barrel-forward', 'barrel', 'barrel-tail', 'fairing',
-  'wing-r', 'winglet-r', 'vfin', 'hstab-r', 'nacelle-l', 'intake-ring-l', 'main-strut-l', 'main-oleo-l',
+  'wing-r-root', 'wing-r-tip', 'winglet-r', 'vfin', 'hstab-r', 'nacelle-l', 'intake-ring-l', 'spinner-l', 'main-strut-l', 'main-oleo-l',
   'main-hub-l', 'nose-hub-r', 'jig-post-a-tail', 'jig-top-nose', 'crane-bridge', 'crane-trolley',
   'cart-body', 'drawing', 'warn-lamp', 'agv-body', 'crew-torso-a', 'door-slat-0', 'truss-bottom-0',
   'wall-panel-0-0', 'skylight-0', 'cockpit-front-r', 'cockpit-front-l', 'cockpit-win-r', 'cockpit-win-l',
@@ -313,12 +313,22 @@ assert(barrelParts.every((p) => p && p.kind === 'loft'), '机身应为四段放�
 assert(new Set(barrelParts.map((p) => p.mat)).size === 4, '机身四段应使用各自材质');
 assert(sc.parts.some((p) => p.id === 'barrel' && p.sections.length >= 8), '等直段应为多截面放样');
 assert(sc.parts.filter((p) => p.kind === 'beam' && p.mat === 'jig').length >= 16, '型架应由细杆桁架构成');
-// 机翼展长 / 弦长（相对机身加大）
-const wingR = sc.parts.find((p) => p.id === 'wing-r');
-const fullWingSpan = 2 * Math.max(...wingR.corners.map((c) => Math.abs(c[2])));
+// 机翼展长 / 弦长 / 厚度 / 翼尖小翼
+const wingRRoot = sc.parts.find((p) => p.id === 'wing-r-root');
+const wingRTip = sc.parts.find((p) => p.id === 'wing-r-tip');
+const wingletR = sc.parts.find((p) => p.id === 'winglet-r');
+const fullWingSpan = 2 * Math.max(...wingRRoot.corners.concat(wingRTip.corners).map((c) => Math.abs(c[2])));
 assert(fullWingSpan >= 11.5, '机翼全展长应加大，实际 ' + fullWingSpan.toFixed(2));
-const wingRootChord = Math.abs(Math.max(wingR.corners[0][0], wingR.corners[3][0]) - Math.min(wingR.corners[0][0], wingR.corners[3][0]));
+const wingRootChord = Math.abs(Math.max(wingRRoot.corners[0][0], wingRRoot.corners[3][0]) - Math.min(wingRRoot.corners[0][0], wingRRoot.corners[3][0]));
 assert(wingRootChord >= 3.6, '机翼根弦应加大，实际 ' + wingRootChord.toFixed(2));
+assert(Math.abs(wingRRoot.thick - 0.28) < 0.03 && Math.abs(wingRTip.thick - 0.12) < 0.03, '机翼厚度应翼根 0.28 / 翼尖 0.12');
+assert(wingletR && wingletR.corners[1][1] - wingletR.corners[0][1] >= 0.3, '翼尖应有短上翘小翼');
+const nacelleL = sc.parts.find((p) => p.id === 'nacelle-l');
+const fanL = sc.parts.find((p) => p.id === 'intake-fan-l');
+const spinnerL = sc.parts.find((p) => p.id === 'spinner-l');
+assert(nacelleL && nacelleL.roughness === 0.35, '短舱外罩 roughness 应为 0.35');
+assert(fanL && fanL.capped === true && fanL.radius < 0.6, '进气口应有内缩风扇盘');
+assert(spinnerL && spinnerL.radius2 != null && spinnerL.radius2 <= 0.03, '桨毂应为整流锥');
 // 座舱：深色玻璃前风挡/侧窗与机身有明确分界，雷达罩有分缝线
 ['cockpit-front-r', 'cockpit-front-l', 'cockpit-win-r', 'cockpit-win-l'].forEach((id) => {
   const wp = sc.parts.find((p) => p.id === id);

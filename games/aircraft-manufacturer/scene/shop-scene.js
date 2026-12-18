@@ -12,7 +12,8 @@ export const MATERIALS = {
   wing: { color: [0.89, 0.90, 0.88], spec: 0.22, shine: 16 },
   fin: { color: [0.79, 0.82, 0.85], spec: 0.26, shine: 18 },
   hstab: { color: [0.86, 0.87, 0.86], spec: 0.20, shine: 14 },
-  nacelle: { color: [0.73, 0.76, 0.80], spec: 0.56, shine: 38 },
+  nacelle: { color: [0.72, 0.76, 0.80], spec: 0.62, shine: 36, roughness: 0.35 },
+  spinner: { color: [0.84, 0.87, 0.90], spec: 0.90, shine: 56, roughness: 0.20 },
   gear: { color: [0.47, 0.50, 0.53], spec: 0.72, shine: 48 },
   rubber: { color: [0.10, 0.11, 0.12], spec: 0.18, shine: 14 },
   // 工装、地面与厂房
@@ -264,18 +265,25 @@ beam('radome-seam-line-1', [5.52, 2.372, 0], [5.74, 2.515, 0], 0.035, 'seam');
 beam('pitot', [5.92, 2.66, 0], [6.40, 2.66, 0], 0.035, 'steel');
 
 // 机翼：展长与弦长各加大，后掠 + 上反，带翼梢小翼
-slab('wing-r', [
-  [2.15, 2.05, 1.15], [-1.35, 3.05, 6.0], [-3.05, 3.05, 6.0], [-1.75, 2.05, 1.15]
-], [0, 1, 0], 0.24, 'wing', { tag: 'barrel' });
-slab('wing-l', [
-  [2.15, 2.05, -1.15], [-1.75, 2.05, -1.15], [-3.05, 3.05, -6.0], [-1.35, 3.05, -6.0]
-], [0, 1, 0], 0.24, 'wing', { tag: 'barrel' });
+// 机翼：两段式厚度（翼根 0.28m → 翼尖 0.12m），后缘略下弯
+slab('wing-r-root', [
+  [2.15, 2.02, 1.15], [0.42, 2.66, 3.55], [-2.39, 2.58, 3.55], [-1.75, 1.94, 1.15]
+], [0, 1, 0], 0.28, 'wing', { tag: 'barrel' });
+slab('wing-r-tip', [
+  [0.42, 2.82, 3.55], [-1.35, 3.05, 6.0], [-3.05, 2.95, 6.0], [-2.39, 2.74, 3.55]
+], [0, 1, 0], 0.12, 'wing', { tag: 'barrel' });
+slab('wing-l-root', [
+  [2.15, 2.02, -1.15], [-1.75, 1.94, -1.15], [-2.39, 2.58, -3.55], [0.42, 2.66, -3.55]
+], [0, 1, 0], 0.28, 'wing', { tag: 'barrel' });
+slab('wing-l-tip', [
+  [0.42, 2.82, -3.55], [-2.39, 2.74, -3.55], [-3.05, 2.95, -6.0], [-1.35, 3.05, -6.0]
+], [0, 1, 0], 0.12, 'wing', { tag: 'barrel' });
 slab('winglet-r', [
-  [-1.35, 3.22, 6.0], [-1.95, 3.96, 5.97], [-2.78, 3.96, 5.93], [-3.05, 3.22, 5.93]
-], [0, 0, 1], 0.055, 'fin', { tag: 'barrel' });
+  [-1.35, 3.12, 6.0], [-1.85, 3.58, 5.97], [-2.70, 3.58, 5.93], [-3.05, 3.02, 5.93]
+], [0, 0, 1], 0.06, 'fin', { tag: 'barrel' });
 slab('winglet-l', [
-  [-1.35, 3.22, -6.0], [-3.05, 3.22, -5.93], [-2.78, 3.96, -5.93], [-1.95, 3.96, -5.97]
-], [0, 0, -1], 0.055, 'fin', { tag: 'barrel' });
+  [-1.35, 3.12, -6.0], [-3.05, 3.02, -5.93], [-2.70, 3.58, -5.93], [-1.85, 3.58, -5.97]
+], [0, 0, -1], 0.06, 'fin', { tag: 'barrel' });
 
 // 平尾与垂尾（独立色调）
 slab('hstab-r', [
@@ -297,10 +305,17 @@ slab('vfin', [
     { x: 1.3, r: 0.75 },
     { x: 2.0, r: 0.74 },
     { x: 2.45, r: 0.66 }
-  ], 14, 'nacelle', { tag: 'barrel' });
-  cyl('intake-ring-' + tag, [2.50, 1.95, z], 0.64, 0.15, 'x', 'dark', { tag: 'barrel' });
-  cyl('intake-fan-' + tag, [2.43, 1.95, z], 0.54, 0.06, 'x', 'dark', { capped: true });
-  cyl('spinner-' + tag, [2.58, 1.95, z], 0.15, 0.20, 'x', 'steel', { radius2: 0.03 });
+  ], 18, 'nacelle', { tag: 'barrel', roughness: 0.35 });
+  // 进气口：深色内壁环 + 内缩风扇盘 + 浅灰唇口，不再用实心黑圆柱
+  cyl('intake-lip-' + tag, [2.54, 1.95, z], 0.665, 0.10, 'x', 'nacelle', { sides: 18, capped: false, tag: 'barrel' });
+  cyl('intake-ring-' + tag, [2.49, 1.95, z], 0.60, 0.16, 'x', 'dark', { sides: 18, capped: false, tag: 'barrel' });
+  cyl('intake-fan-' + tag, [2.47, 1.95, z], 0.54, 0.05, 'x', 'steel', { sides: 18, capped: true, tag: 'barrel' });
+  // 整流锥（尖锥，不是黑圆盘）
+  cyl('spinner-' + tag, [2.68, 1.95, z], 0.17, 0.32, 'x', 'spinner', { sides: 18, radius2: 0.015, capped: true, tag: 'barrel' });
+  // 尾喷口：外罩收口 + 向内缩进的深色喷管内壁
+  cyl('exhaust-lip-' + tag, [-0.12, 1.95, z], 0.46, 0.24, 'x', 'metalDark', { sides: 18, capped: false, tag: 'barrel' });
+  cyl('exhaust-' + tag, [-0.22, 1.95, z], 0.35, 0.30, 'x', 'dark', { sides: 18, capped: false, tag: 'barrel' });
+  cyl('exhaust-core-' + tag, [-0.32, 1.95, z], 0.23, 0.10, 'x', 'seam', { sides: 14, capped: true, tag: 'barrel' });
   box('pylon-' + tag, [0.55, 2.56, z], [1.1, 0.5, 0.2], 'jig');
 });
 

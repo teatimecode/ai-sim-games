@@ -183,7 +183,7 @@ function buildTransparent(scene) {
   };
 }
 
-/* 主题取色：paper 保持原参数；sky 时映射为白天场景 */
+/* 主题取色 */
 function parseCssRgb(raw) {
   const str = String(raw || '').trim();
   if (!str) return null;
@@ -212,20 +212,22 @@ function applyDaySceneTheme(canvas, scene) {
   const el = (canvas && canvas.ownerDocument) ? canvas : (typeof document !== 'undefined' ? document.documentElement : null);
   const cs = el && typeof getComputedStyle === 'function' ? getComputedStyle(el) : null;
   const accent = cs ? cssColorVar(cs, '--accent', [0.043, 0.341, 0.643]) : [0.043, 0.341, 0.643];
-  const accentSky = cs ? cssColorVar(cs, '--accent-sky', [0.435, 0.718, 0.91]) : [0.435, 0.718, 0.91];
+  const accentSky = cs ? cssColorVar(cs, '--accent-sky', [0.31, 0.66, 0.86]) : [0.31, 0.66, 0.86];
+  const bgLo = cs ? cssColorVar(cs, '--bg-lo', [0.812, 0.863, 0.910]) : [0.812, 0.863, 0.910];
   const warn = cs ? cssColorVar(cs, '--warn', [0.769, 0.384, 0.176]) : [0.769, 0.384, 0.176];
   const white = [1, 1, 1];
   const skyTop = [0.894, 0.937, 0.969], skyBottom = [0.498, 0.714, 0.871];
   const dayMap = {
-    floor: [0.686, 0.729, 0.769], floorSeam: [0.588, 0.639, 0.682],
-    wall: [0.84, 0.88, 0.91], wallPanel: [0.77, 0.82, 0.86], wallPanel2: [0.80, 0.84, 0.88],
+    floor: [0.55, 0.59, 0.63], floorSeam: [0.46, 0.50, 0.54],
+    wall: [0.92, 0.94, 0.96], wallPanel: [0.85, 0.89, 0.92], wallPanel2: [0.88, 0.91, 0.93],
     ceiling: [0.86, 0.89, 0.92], roof: [0.72, 0.77, 0.82],
-    steel: [0.64, 0.70, 0.75], jig: [0.52, 0.58, 0.64], crane: [0.86, 0.68, 0.24],
+    steel: [0.78, 0.82, 0.86], jig: [0.52, 0.58, 0.64], crane: [0.86, 0.68, 0.24],
     wood: [0.62, 0.47, 0.32], paper: [0.97, 0.96, 0.92], marking: [0.910, 0.698, 0.227],
     hazard: [0.16, 0.18, 0.20], dark: [0.16, 0.19, 0.22], seam: [0.46, 0.53, 0.59],
     skin: [0.949, 0.961, 0.973], forward: [0.94, 0.954, 0.968], radome: [0.92, 0.937, 0.953],
     tailcone: [0.91, 0.93, 0.947], fairing: [0.90, 0.92, 0.94], wing: [0.90, 0.92, 0.94],
-    fin: [0.92, 0.94, 0.955], hstab: [0.91, 0.93, 0.947], nacelle: [0.89, 0.915, 0.935],
+    fin: [0.92, 0.94, 0.955], hstab: [0.91, 0.93, 0.947], nacelle: [0.72, 0.76, 0.80],
+    spinner: [0.84, 0.87, 0.90],
     gear: [0.48, 0.53, 0.58], rubber: [0.13, 0.16, 0.19], glass: [0.14, 0.27, 0.38],
     agv: [0.86, 0.57, 0.22], vest: [0.84, 0.52, 0.20], helmet: [0.88, 0.78, 0.36],
     crew: [0.31, 0.42, 0.53], red: [0.68, 0.28, 0.22], skinTone: [0.80, 0.67, 0.55],
@@ -245,11 +247,13 @@ function applyDaySceneTheme(canvas, scene) {
     key: Object.assign({}, L.key, { dir: sunDir, color: [1.0, 0.97, 0.90], intensity: 1.15 }),
     fill: Object.assign({}, L.fill, { color: mixCss(skyBottom, accentSky, 0.35), intensity: 0.30 }),
     rim: Object.assign({}, L.rim, { color: mixCss(accentSky, white, 0.25), intensity: 0.28 }),
-    hemi: Object.assign({}, L.hemi, { sky: mixCss(skyBottom, accentSky, 0.4), ground: [0.50, 0.54, 0.58], intensity: 0.46 }),
-    fog: Object.assign({}, L.fog, { color: [0.561, 0.706, 0.808], near: 20, far: 76 })
+    hemi: Object.assign({}, L.hemi, { sky: mixCss(bgLo, accentSky, 0.28), ground: [0.50, 0.54, 0.58], intensity: 0.40 }),
+    fog: Object.assign({}, L.fog, { color: mixCss([0.561, 0.706, 0.808], bgLo, 0.18), near: 20, far: 76 })
   });
   const parts = (scene.parts || []).map((part) => Object.assign({}, part));
-  parts.push({ id: 'sky-blue-belt', kind: 'cyl', pos: [0.35, 2.7, 0], radius: 1.512, length: 0.18, axis: 'x', sides: 20, mat: 'blueBelt' });
+  const rs=(x)=>{if(x>=2.56){const arr=[[5.34,.45],[5.14,.62],[4.68,.94],[4.05,1.23],[3.30,1.43],[2.56,1.50]];if(x<=2.56)return 1.5;if(x>=5.34)return .45;for(let i=0;i<arr.length-1;i++){if(x<=arr[i][0]&&x>=arr[i+1][0]){const t=(arr[i][0]-x)/(arr[i][0]-arr[i+1][0]);return arr[i][1]+(arr[i+1][1]-arr[i][1])*t;}}return .45;}if(x>=-2.45)return 1.505;const arr=[[-2.45,1.5],[-2.85,1.43],[-3.45,1.3],[-4.30,1.04],[-5.10,.72],[-5.75,.38]];for(let i=0;i<arr.length-1;i++){if(x>=arr[i+1][0]&&x<=arr[i][0]){const t=(arr[i][0]-x)/(arr[i][0]-arr[i+1][0]);return arr[i][1]+(arr[i+1][1]-arr[i][1])*t;}}return .38;};
+  const bx0=5.9-11.65*.85,bx1=5.9-11.65*.3;
+  for(let i=0;i<10;i++){const xa=bx0+(bx1-bx0)*i/10,xb=bx0+(bx1-bx0)*(i+1)/10,xm=(xa+xb)/2,rr=rs(xm)+.012;parts.push({id:'sky-belt-r-'+i,kind:'box',pos:[xm,2.7,rr],size:[Math.abs(xb-xa)+.02,.18,.032],mat:'blueBelt'});parts.push({id:'sky-belt-l-'+i,kind:'box',pos:[xm,2.7,-rr],size:[Math.abs(xb-xa)+.02,.18,.032],mat:'blueBelt'});}
   const shafts = (scene.shafts || []).map((sh) => Object.assign({}, sh, {
     color: mixCss(mixCss(white, accentSky, 0.16), sh.color || white, 0.25),
     alpha: (sh.alpha || 0.2) * 0.85
