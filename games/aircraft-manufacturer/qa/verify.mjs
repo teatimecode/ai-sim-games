@@ -849,7 +849,12 @@ assert(yardAudit.doorCount >= 4, '厂房门洞数量应 ≥4，实际 ' + yardAu
 assert(yardAudit.spanRatio >= 0.9, '厂房水平跨度应 ≥画面宽 90%，实际 ' + yardAudit.spanRatio);
 assert(yardAudit.groundSkyRatio >= 0.75 && yardAudit.groundSkyRatio <= 0.85, '地面/天空亮度比应在 0.75–0.85，实际 ' + yardAudit.groundSkyRatio);
 assert(yardAudit.wallSkyDeltaE >= 6, '厂房墙面区域与天空 ΔE 应 ≥6，实际 ' + yardAudit.wallSkyDeltaE);
-assert(yardAudit.doorWallLumDiff >= 12, '门洞暗部与墙面亮度差应 ≥12/255，实际 ' + yardAudit.doorWallLumDiff);
+assert(yardAudit.visibleFullDoors >= 3, '画面内应至少有 3 个完整门洞，实际 ' + yardAudit.visibleFullDoors);
+assert(yardAudit.wallGroundRatio >= 1.08, '墙面亮度应 ≥ 地面亮度 1.08 倍，实际 ' + yardAudit.wallGroundRatio);
+assert(yardAudit.wallSat <= 0.08, '墙面应偏中性，饱和度应 ≤8%，实际 ' + yardAudit.wallSat);
+assert(yardAudit.doorWallLumDiff >= 25 && yardAudit.doorWallLumDiff <= 45, '门洞内部与墙面亮度差应落在 25–45/255，实际 ' + yardAudit.doorWallLumDiff);
+assert(yardAudit.lintelWallLumDiff >= 20, '门楣应明显深于墙面，亮度差应 ≥20，实际 ' + yardAudit.lintelWallLumDiff);
+assert(yardAudit.gateDarkAvg >= 60, 'gate 画面最暗区域平均亮度应 ≥60/255，实际 ' + yardAudit.gateDarkAvg);
 assert(Math.abs(yardCheck.lights.fog.near - 60) <= 5 && yardCheck.lights.fog.far >= 320, 'yard 雾 near 应约 60、far 应 ≥320，实际 ' + yardCheck.lights.fog.near + '/' + yardCheck.lights.fog.far);
 const bayInit = E.initialBayLine();
 assert(Array.isArray(bayInit) && bayInit.length === 4, '四机位缩略图数量应为 4');
@@ -986,7 +991,7 @@ const out = {
   verify: { command: 'node qa/verify.mjs', exitCode: failures.length ? 1 : 0 },
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
-  yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, wallSkyDeltaE: yardAudit.wallSkyDeltaE, doorWallLumDiff: yardAudit.doorWallLumDiff, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
+  yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, wallSkyDeltaE: yardAudit.wallSkyDeltaE, wallGroundRatio: yardAudit.wallGroundRatio, wallSat: yardAudit.wallSat, doorWallLumDiff: yardAudit.doorWallLumDiff, lintelWallLumDiff: yardAudit.lintelWallLumDiff, gateDarkAvg: yardAudit.gateDarkAvg, visibleFullDoors: yardAudit.visibleFullDoors, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
   uiAudit: uiAudit ? {
     buildHash: uiAudit.buildHash,
     pass: uiAudit.pass,

@@ -327,7 +327,7 @@ T.box([x + inward * 0.58, 0.29, z + 0.02], [0.16, 0.42, 0.16], bodyM);
 T.box([x + inward * 0.58, 0.06, z - 0.05], [0.18, 0.12, 0.28], darkM);
 }
 }
-export const YARD_PLANT = { wall: '#C9CCC9', roof: '#9BA0A0', seam: '#B5B9B7', lintel: '#3A464C', interior: '#38464C', truss: '#55656C', length: 700, height: 28.82, depth: 46, doors: 5, doorWidth: 52.4, doorHeight: 24.5, lintelHeight: 2, parapet: 1, xMin: -350, xMax: 350, zFront: -110 };
+export const YARD_PLANT = { wall: '#C9CCC9', roof: '#9BA0A0', seam: '#B7BBB9', lintel: '#3A464C', interior: '#9CA4A4', silhouette: '#3D4D53', truss: '#B8BFBD', length: 700, height: 28.82, depth: 46, doors: 5, doorWidth: 52.4, doorHeight: 24.5, lintelHeight: 2, parapet: 1, xMin: -350, xMax: 350, zFront: -80 };
 function applyPlantMats(m) {
   const M = (h, spec, shine, r) => ({ color: hex(h), spec: spec, shine: shine, emissive: 0, roughness: r });
   m.wall = M('#C9CCC9', 0.14, 12, 0.7); m.roofFlat = M('#9BA0A0', 0.12, 10, 0.7); m.parapet = M('#8B9292', 0.12, 10, 0.7);
@@ -338,64 +338,90 @@ function applyPlantMats(m) {
   m.paint = { color: [0.86, 0.86, 0.84], spec: 0.08, shine: 10, emissive: 0, roughness: 0.7 };
   m.hazard = { color: [0.82, 0.64, 0.18], spec: 0.1, shine: 10, emissive: 0, roughness: 0.65 };
 }
+function applyYardMats(m) {
+  const M = (h, spec, shine, r, em) => ({ color: hex(h), spec: spec, shine: shine, emissive: em || 0, roughness: r });
+  m.wall = M('#C9CCC9', 0.08, 10, 0.75); m.roofFlat = M('#9BA0A0', 0.08, 10, 0.75); m.parapet = M('#8F9594', 0.08, 10, 0.75);
+  m.wallSeam = M('#B7BBB9', 0.06, 8, 0.8); m.lintel = M('#3A464C', 0.15, 16, 0.6);
+  m.plantInterior = M('#858D8D', 0.05, 8, 0.85); m.plantSilhouette = M('#3D4D53', 0.08, 10, 0.8); m.plantTruss = M('#B8BFBD', 0.12, 14, 0.6);
+  m.lampStrip = { color: [1, 0.99, 0.96], spec: 0.1, shine: 12, emissive: 1.0, roughness: 0.2 };
+  m.concrete = { color: [0.90, 0.87, 0.81], spec: 0.05, shine: 8, emissive: 0, roughness: 0.78 };
+  m.ground = { color: [0.76, 0.72, 0.66], spec: 0.05, shine: 8, emissive: 0, roughness: 0.8 };
+}
 function addFlatPlant(T, p, opt) {
   const o = opt || {}, P = YARD_PLANT, cx = o.cx != null ? o.cx : 0, zFront = o.zFront != null ? o.zFront : P.zFront;
   const W = o.W || P.length, H = o.H || P.height, D = o.D || P.depth, doors = o.doors != null ? o.doors : P.doors;
-  const dw = o.dw || P.doorWidth, dh = o.dh || P.doorHeight, zc = zFront - D / 2;
+  const dw = o.dw || P.doorWidth, dh = o.dh || P.doorHeight, pitch = doors > 1 ? 64 : 0, start = cx - (doors - 1) * pitch / 2;
   const add = (id, pos, size, mat) => T.parts.push({ id: id, kind: 'box', pos: pos, size: size, mat: mat });
-  add('plant-wall', [cx, H / 2, zc], [W, H, D], 'wall');
-  add('flat-roof', [cx, H + 0.35, zc], [W + 6, 0.7, D + 4], 'roofFlat');
+  const bz = zFront - 30;
+  add('plant-back', [cx, H / 2, bz - 0.5], [W, H, 1.0], 'plantInterior');
+  add('plant-ceil', [cx, H - 0.2, zFront - D / 2], [W + 0.5, 0.35, D], 'plantInterior');
+  add('plant-side-l', [cx - W / 2 + 0.5, H / 2, zFront - D / 2], [1.0, H, D], 'wall');
+  add('plant-side-r', [cx + W / 2 - 0.5, H / 2, zFront - D / 2], [1.0, H, D], 'wall');
+  add('flat-roof', [cx, H + 0.35, zFront - D / 2], [W + 6, 0.7, D + 4], 'roofFlat');
   add('parapet-front', [cx, H + 0.85, zFront + 1.4], [W + 6, 1.0, 0.5], 'parapet');
   add('parapet-back', [cx, H + 0.85, zFront - D - 1.4], [W + 6, 1.0, 0.5], 'parapet');
+  add('plant-wall-top', [cx, (dh + H) / 2, zFront - 0.6], [W, H - dh, 1.2], 'wall');
+  const leftEnd = start - dw / 2, rightStart = start + (doors - 1) * pitch + dw / 2;
+  add('plant-wall-left', [(cx - W / 2 + leftEnd) / 2, H / 2, zFront - 0.6], [leftEnd - (cx - W / 2), H, 1.2], 'wall');
+  add('plant-wall-right', [(rightStart + cx + W / 2) / 2, H / 2, zFront - 0.6], [cx + W / 2 - rightStart, H, 1.2], 'wall');
+  for (let i = 0; i < doors - 1; i++) { const l = start + i * pitch + dw / 2, r = start + (i + 1) * pitch - dw / 2; add('plant-pier-' + i, [(l + r) / 2, dh / 2, zFront - 0.6], [r - l, dh, 1.2], 'wall'); }
+  add('gate-lintel', [cx, dh + 1, zFront + 0.6], [W + 2, 2, 0.8], 'lintel');
   let si = 0;
-  for (let x = -W / 2 + 3; x < W / 2; x += 3.5) add('plant-seam-' + (si++), [cx + x, H / 2, zFront + 0.03], [0.11, H - 0.6, 0.12], 'wallSeam');
-  add('gate-lintel', [cx, dh + 1.0, zFront + 0.62], [W + 2, 2.0, 1.0], 'lintel');
-  const pitch = doors > 1 ? 64 : 0, start = cx - (doors - 1) * pitch / 2;
-  for (let i = 0; i < doors; i += 1) {
-    const dx = start + i * pitch;
-    add('gate-door-' + i, [dx, dh / 2, zFront + 0.22], [dw, dh, 0.35], 'plantInterior');
-    add('gate-jamb-l-' + i, [dx - dw / 2 - 0.35, dh / 2, zFront + 0.45], [0.7, dh, 0.6], 'lintel');
-    add('gate-jamb-r-' + i, [dx + dw / 2 + 0.35, dh / 2, zFront + 0.45], [0.7, dh, 0.6], 'lintel');
-    add('gate-truss-h-' + i, [dx, dh * 0.72, zFront + 0.48], [dw * 0.86, 0.35, 0.12], 'plantTruss');
-    add('gate-truss-v-' + i, [dx, dh * 0.48, zFront + 0.48], [0.35, dh * 0.7, 0.12], 'plantTruss');
-    for (let k = -2; k <= 2; k += 1) add('gate-light-' + i + '-' + k, [dx + k * dw * 0.17, dh * 0.82, zFront + 0.53], [3.0, 0.5, 0.2], 'light');
-    add('gate-inner-body-' + i, [dx, 5.2, zFront + 0.55], [dw * 0.46, 1.7, 0.22], 'plantTruss');
-    add('gate-inner-wing-' + i, [dx, 4.9, zFront + 0.58], [dw * 0.16, 0.35, 1.4], 'plantTruss');
+  for (let x = -220; x < 220; x += 3.5) {
+    const wx = cx + x; let inDoor = false;
+    for (let i = 0; i < doors; i++) { const dx = start + i * pitch; if (wx > dx - dw / 2 && wx < dx + dw / 2) { inDoor = true; break; } }
+    add('plant-seam-top-' + (si++), [wx, (dh + 2 + H) / 2, zFront + 0.03], [0.11, H - dh - 2, 0.12], 'wallSeam');
+    if (!inDoor) add('plant-seam-' + (si++), [wx, dh / 2, zFront + 0.03], [0.11, dh - 0.4, 0.12], 'wallSeam');
   }
-  for (let k = 0; k < 4; k += 1) add('roof-vent-' + k, [cx - 110 + k * 74, H + 1.25, zFront - D * 0.55], [7.5, 1.0, 4.5], 'metalDark');
+  for (let i = 0; i < doors; i++) {
+    const dx = start + i * pitch, sz = zFront - 21;
+    add('gate-jamb-l-' + i, [dx - dw / 2 + 0.35, dh / 2, zFront - 5.2], [0.7, dh, 10], 'plantInterior');
+    add('gate-jamb-r-' + i, [dx + dw / 2 - 0.35, dh / 2, zFront - 5.2], [0.7, dh, 10], 'plantInterior');
+    add('gate-soffit-' + i, [dx, dh - 0.3, zFront - 5.2], [dw, 0.6, 10], 'plantInterior');
+    add('gate-door-' + i, [dx, 0.06, zFront - 4], [dw - 1.2, 0.08, 8], 'concrete');
+    const tz = zFront - 6.5;
+    add('gate-truss-h-' + i, [dx, dh * 0.73, tz], [dw * 0.86, 0.5, 0.45], 'plantTruss');
+    add('gate-truss-h2-' + i, [dx, dh * 0.46, tz - 2.5], [dw * 0.86, 0.38, 0.4], 'plantTruss');
+    add('gate-truss-v-' + i, [dx, dh * 0.5, tz - 0.5], [0.45, dh * 0.74, 0.45], 'plantTruss');
+    add('gate-light-' + i + '-a', [dx, dh * 0.87, zFront - 3.4], [dw * 0.78, 0.55, 0.32], 'lampStrip');
+    add('gate-light-' + i + '-b', [dx, dh * 0.87, zFront - 11], [dw * 0.68, 0.45, 0.3], 'lampStrip');
+    add('gate-inner-body-' + i, [dx, 6.2, sz], [dw * 0.34, 1.8, 1.3], 'plantSilhouette');
+    add('gate-inner-wing-' + i, [dx - dw * 0.06, 5.5, sz + 0.2], [dw * 0.48, 0.4, 1.5], 'plantSilhouette');
+    add('gate-inner-tail-' + i, [dx - dw * 0.1, 7.8, sz + 0.1], [1.0, 2.4, 1.0], 'plantSilhouette');
+  }
+  for (let k = 0; k < 4; k++) add('roof-vent-' + k, [cx - 110 + k * 74, H + 1.25, zFront - D * 0.55], [7.5, 1.0, 4.5], 'metalDark');
 }
 
 export function buildYard(p) {
   const T = tools(p), m = buildMaterials(p);
-  applyPlantMats(m);
-  m.concrete = { color: [0.67, 0.64, 0.59], spec: 0.05, shine: 8, emissive: 0, roughness: 0.78 };
-  T.box([0, -0.5, -70], [520, 1.0, 420], 'ground');
-  T.box([0, 0.02, -40], [360, 0.04, 260], 'concrete');
+  applyYardMats(m);
+  T.box([0, -0.5, -70], [620, 1.0, 520], 'ground');
+  T.box([-4, 0.02, -20], [380, 0.04, 280], 'concrete');
   addFlatPlant(T, p, { cx: 0, zFront: YARD_PLANT.zFront });
-  for (let i = 0; i < 9; i += 1) T.box([-16 + i * 4.5, 0.052, 16], [0.09, 0.02, 26], 'groundDark');
-  for (let i = 0; i < 8; i += 1) T.box([8, 0.052, -2 + i * 4.0], [44, 0.02, 0.09], 'groundDark');
-  T.pool([-12, 0.056, 20], [6.0, 3.0], [0.22, 0.20, 0.18], 0.14);
-  T.pool([7, 0.056, 15], [5.0, 2.6], [0.20, 0.18, 0.16], 0.12);
-  T.box([-3.5, 0.055, 30], [32, 0.03, 1.0], 'hazard');
-  for (let i = 0; i < 7; i += 1) T.box([-11 + i * 1.5, 0.056, 20.5 + i * 1.4], [0.9, 0.025, 0.3], 'paint', [0, -0.35, 0]);
-  const afXf = p.day ? { scale: 1.75, rot: [0, -155, 0], pos: [-4, 0.04, 22] } : { scale: 0.44, rot: [0, -25, 0], pos: [-5.9, 0.02, 5.2] };
+  for (let i = 0; i < 9; i += 1) T.box([-42 + i * 5.2, 0.052, 30], [0.09, 0.02, 28], 'groundDark');
+  for (let i = 0; i < 7; i += 1) T.box([-22, 0.052, 18 + i * 4.2], [52, 0.02, 0.09], 'groundDark');
+  T.box([-10, 0.055, 37], [34, 0.03, 1.0], 'hazard');
+  for (let i = 0; i < 7; i += 1) T.box([-33 + i * 1.7, 0.056, 22 + i * 1.4], [1.0, 0.025, 0.32], 'paint', [0, -0.42, 0]);
+  const afXf = p.day ? { scale: 2.0, rot: [0, -45, 0], pos: [-12, 0.04, 12] } : { scale: 0.44, rot: [0, -25, 0], pos: [-5.9, 0.02, 5.2] };
   const py = p.day ? Object.assign({}, p, { primer: true }) : p;
   buildAirframe(T, m, afXf, py, 'p7');
   const soft = (pos, size, a) => T.shadows.push({ pos: pos, size: size, color: [0.22, 0.21, 0.19], alpha: a });
-  soft([4.0, 0.07, 24.5], [26, 6.0], 0.24); soft([-4.0, 0.065, 22], [19, 5.4], 0.22); soft([8.0, 0.06, 18], [9, 4.0], 0.18);
-  T.box([11.5, 0.55, 22], [2.1, 0.8, 1.4], 'hazard');
-  T.box([11.5, 0.95, 22], [1.0, 0.35, 1.0], 'paint');
-  T.box([15.0, 0.38, 22], [3.0, 0.62, 1.4], 'paint');
-  T.box([15.0, 0.72, 22], [2.0, 0.25, 1.0], 'hazard');
-  [[10.8, 21.5], [12.2, 21.5], [14.2, 21.6], [15.8, 21.6], [11.0, 22.6], [15.6, 22.6]].forEach((pt, i) => T.cyl('yard-wheel-' + i, [pt[0], 0.25, pt[1]], 0.25, 0.16, 'z', 'rubber'));
-  soft([13.5, 0.06, 23.5], [7.0, 2.6], 0.20);
+  soft([-14, 0.07, 15], [29, 9.5], 0.24); soft([-16, 0.065, 10], [23, 8.5], 0.22); soft([-7, 0.06, 13], [10, 5.0], 0.18);
+  T.box([-3, 0.55, 30], [2.1, 0.8, 1.4], 'hazard');
+  T.box([-3, 0.95, 30], [1.0, 0.35, 1.0], 'paint');
+  T.box([1.4, 0.38, 30], [3.0, 0.62, 1.4], 'paint');
+  T.box([1.4, 0.72, 30], [2.0, 0.25, 1.0], 'hazard');
+  [[-3.8, 29.5], [-2.2, 29.5], [-0.2, 29.6], [1.4, 29.6], [-3.6, 30.6], [1.2, 30.6]].forEach((pt, i) => T.cyl('yard-wheel-' + i, [pt[0], 0.25, pt[1]], 0.25, 0.16, 'z', 'rubber'));
+  soft([-0.8, 0.06, 31.5], [7.0, 2.6], 0.20);
   const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.44 };
   const fogCol = p.day ? p.fog : mix(p.skyBottom, p.haze, 0.55);
-  const lights = makeLights(p, [-0.55, 0.78, -0.30], [0.78, 0.28, 0.50], [-0.15, 0.45, -0.88], 1.0, 0.26, 0.22, 0.16, fogCol, 60, 320);
-  lights.key.intensity = 0.74; lights.fill.intensity = 0.28; lights.rim.intensity = 0.22; lights.hemi.intensity = 0.37;
-  lights.hemi.sky = mix(p.skyTop, p.skyBottom, 0.5); lights.hemi.ground = [0.58, 0.66, 0.70];
-  lights.fog.color = mix(p.fog, p.skyBottom, 0.2); lights.fog.near = 60; lights.fog.far = 320;
-  return { id: 'yard', title: '厂区', camera: { pos: [12, 9, 70], target: [-8, 22, -120], fov: 36, parallax: 0 }, lights, sky, airframe: airframeMetrics('p7'), subjectBoxes: [{ name: 'aircraft', min: [-9, 0, 14], max: [3, 6, 28] }], materials: m, parts: T.parts, shafts: [], pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 14, [30, 10, 24], 1.5, 0.08), annotations: [], minChannel: 0.165 };
+  const lights = makeLights(p, [-0.55, 0.78, -0.30], [0.78, 0.28, 0.50], [-0.15, 0.45, -0.88], 1.0, 0.26, 0.22, 0.16, fogCol, 60, 400);
+  lights.key.dir = [-0.18, 0.52, 0.84]; lights.key.color = [1.0, 0.99, 0.97]; lights.key.intensity = 0.48;
+  lights.fill.dir = [0.58, 0.26, 0.77]; lights.fill.color = [0.86, 0.90, 0.94]; lights.fill.intensity = 0.24;
+  lights.rim.dir = [-0.50, 0.35, 0.79]; lights.rim.color = [0.92, 0.95, 0.98]; lights.rim.intensity = 0.18;
+  lights.hemi.sky = [0.86, 0.88, 0.90]; lights.hemi.ground = [0.62, 0.60, 0.56]; lights.hemi.intensity = 0.40;
+  lights.fog.color = [0.82, 0.85, 0.87]; lights.fog.near = 60; lights.fog.far = 400;
+  return { id: 'yard', title: '厂区', camera: { pos: [-24, 12, 46], target: [30, 12.5, -35], fov: 44, parallax: 0 }, lights, sky, airframe: airframeMetrics('p7'), subjectBoxes: [{ name: 'aircraft', min: [-18, 2, 6], max: [-7, 8, 16] }], materials: m, parts: T.parts, shafts: [], pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 14, [30, 10, 24], 1.5, 0.08), annotations: [], minChannel: 0.165 };
 }
 
 function buildNotebook(p) {
@@ -583,24 +609,55 @@ lights.key.intensity = 0.74; lights.fill.intensity = 0.28; lights.rim.intensity 
 return { id: 'runway', title: '首飞', camera: { pos: [8.0, 3.4, 14.8], target: [-3.0, 3.1, -1.5], fov: 36, parallax: 0 }, lights, sky, airframe: airframeMetrics('p19'), subjectBoxes: [{ name: 'aircraft', min: [-5.4, 0.3, -4.5], max: [2.8, 4.3, 5.4] }], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 16, [60, 12, 50], 1.5, 0.10), annotations: [], minChannel: 0.165 };
 }
 function buildGate(p) {
-const m = buildMaterials(p), T = tools(p);
-applyPlantMats(m);
-T.box([0, -0.5, -60], [320, 1.0, 300], 'ground');
-T.box([-2, 0.02, -2], [150, 0.04, 160], 'concrete');
-addFlatPlant(T, p, { cx: -4, zFront: -12, W: 130, H: 31, D: 40, doors: 1, dm: 1, dw: 54, dh: 24 });
-const xf = { scale: 1.05, rot: [0, -155, 0], pos: [-1, 0.04, 8] };
-buildAirframe(T, m, xf, p, 'p19');
-T.box([3.2, 0.55, 7.5], [1.7, 0.8, 1.1], 'hazard');
-T.box([3.2, 0.95, 7.5], [0.9, 0.35, 0.8], 'paper');
-T.cyl([2.5, 0.25, 7.9], 0.22, 0.14, 'z', 'rubber');
-T.cyl([3.9, 0.25, 7.9], 0.22, 0.14, 'z', 'rubber');
-T.beam([1.85, 0.5, 7.5], [2.45, 0.5, 7.5], 0.12, 'steel');
-T.shadow([1.5, 0.07, 9.0], [16, 4.8], 0.36);
-T.shadow([-1.0, 0.065, 8.0], [13, 4.8], 0.25);
-const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.42 };
-const fogCol = p.day ? p.fog : mix(p.skyBottom, p.haze, 0.55);
-const lights = makeLights(p, [-0.55, 0.78, -0.30], [0.78, 0.28, 0.50], [-0.15, 0.45, -0.88], 1.15, 0.62, 0.45, 0.16, fogCol, 18, 78);
-return { id: 'gate', title: '出厂门', camera: { pos: [9, 7, 32], target: [-2, 6, -6], fov: 36, parallax: 0 }, lights, sky, subjectBoxes: [], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 16, [30, 10, 24], 1.5, 0.10), annotations: [], minChannel: 0.165 };
+  const T = tools(p), m = buildMaterials(p);
+  applyPlantMats(m);
+  const M = (h, spec, shine, r, em) => ({ color: hex(h), spec: spec, shine: shine, emissive: em || 0, roughness: r });
+  m.wall = M('#B9BEBC', 0.06, 10, 0.75, 0.22);
+  m.roof = M('#C7CBC9', 0.06, 10, 0.75, 0.18);
+  m.gateTruss = M('#E3E7E5', 0.10, 12, 0.6, 0.24);
+  m.gateColumn = M('#C3C8C6', 0.06, 10, 0.7, 0.18);
+  m.gateFloor = { color: [0.72, 0.70, 0.66], spec: 0.14, shine: 28, emissive: 0, roughness: 0.42 };
+  m.lampWhite = { color: [1, 0.99, 0.96], spec: 0.1, shine: 12, emissive: 1.0, roughness: 0.2 };
+  m.exitSky = { color: [0.84, 0.93, 1.0], spec: 0, shine: 1, emissive: 1.0, roughness: 0.15 };
+  T.box([0, -0.4, -30], [160, 0.8, 180], 'groundDark');
+  T.box([0, -0.05, -30], [51.6, 0.3, 120], 'gateFloor');
+  T.box([-24.4, 9, -30], [0.8, 18, 120], 'wall');
+  T.box([24.4, 9, -30], [0.8, 18, 120], 'wall');
+  T.box([0, 9, -86], [49.6, 18, 1.0], 'wall');
+  T.box([0, 18.3, -30], [49.6, 0.6, 120], 'roof');
+  for (let z = 14; z >= -76; z -= 12) { T.box([-23.4, 9, z], [1.0, 18, 0.9], 'gateColumn'); T.box([23.4, 9, z], [1.0, 18, 0.9], 'gateColumn'); }
+  for (let z = -76; z <= 16; z += 9.5) { T.beam([-23.2, 16.5, z], [23.2, 16.5, z], 0.48, 'gateTruss'); T.beam([-23.2, 16.7, z], [-7.5, 17.5, z], 0.3, 'gateTruss'); T.beam([23.2, 16.7, z], [7.5, 17.5, z], 0.3, 'gateTruss'); }
+  [-12, 0, 12].forEach((x) => T.beam([x, 17.2, -82], [x, 17.2, 18], 0.34, 'gateTruss'));
+  [-8, 8].forEach((x) => {
+    for (let z = -70; z <= 10; z += 10) T.box([x, 15.7, z], [6.6, 0.30, 0.9], 'lampWhite');
+  });
+  T.box([-7, 6.0, -85.2], [16, 10.5, 0.4], 'exitSky');
+  T.box([-15.4, 6.0, -84.9], [0.7, 11.2, 0.7], 'gateColumn');
+  T.box([1.4, 6.0, -84.9], [0.7, 11.2, 0.7], 'gateColumn');
+  T.box([-7, 11.5, -84.9], [17.2, 0.7, 0.7], 'gateColumn');
+  T.pool([-7, 0.03, -76], [22, 14], [0.90, 0.95, 1.0], 0.42);
+  T.pool([-8, 0.03, -18], [12, 76], [1.0, 0.98, 0.93], 0.15);
+  T.pool([8, 0.03, -18], [12, 76], [1.0, 0.98, 0.93], 0.12);
+  T.pool([0, 0.03, -25], [44, 96], [0.85, 0.86, 0.84], 0.10);
+  const xf = { scale: 1.15, rot: [0, -115, 0], pos: [10, 0.04, -8] };
+  buildAirframe(T, m, xf, p, 'p19');
+  T.shadow([8.5, 0.055, -6], [22, 12], 0.26);
+  T.shadow([10.5, 0.06, -2.5], [5.0, 2.2], 0.28);
+  T.shadow([6.0, 0.06, -10.5], [4.5, 2.0], 0.24);
+  T.box([13.5, 0.55, 2], [1.7, 0.8, 1.1], 'hazard');
+  T.box([13.5, 0.95, 2], [0.9, 0.35, 0.8], 'paper');
+  T.cyl([12.7, 0.25, 2.4], 0.22, 0.14, 'z', 'rubber');
+  T.cyl([14.2, 0.25, 2.4], 0.22, 0.14, 'z', 'rubber');
+  T.shadow([13.5, 0.06, 2.6], [4.5, 2.0], 0.20);
+  const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.50 };
+  const fogCol = p.day ? p.fog : mix(p.skyBottom, p.haze, 0.55);
+  const lights = makeLights(p, [-0.55, 0.78, -0.30], [0.78, 0.28, 0.50], [-0.15, 0.45, -0.88], 1.0, 0.26, 0.22, 0.16, fogCol, 90, 430);
+  lights.key.dir = [0.12, 0.86, 0.50]; lights.key.color = [1.0, 0.99, 0.97]; lights.key.intensity = 0.58;
+  lights.fill.dir = [0.62, 0.30, 0.72]; lights.fill.color = [0.90, 0.94, 0.98]; lights.fill.intensity = 0.34;
+  lights.rim.dir = [-0.60, 0.38, 0.70]; lights.rim.color = [0.94, 0.97, 1.0]; lights.rim.intensity = 0.24;
+  lights.hemi.sky = [0.95, 0.96, 0.97]; lights.hemi.ground = [0.74, 0.72, 0.68]; lights.hemi.intensity = 0.58;
+  lights.fog.color = [0.82, 0.84, 0.84]; lights.fog.near = 90; lights.fog.far = 430;
+  return { id: 'gate', title: '出厂门', camera: { pos: [11, 8.4, 34], target: [-7, 7.2, -30], fov: 46, parallax: 0 }, lights, sky, subjectBoxes: [], materials: m, parts: T.parts, shafts: T.shafts, pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 16, [30, 10, 24], 1.5, 0.10), annotations: [], minChannel: 0.25 };
 }
 const BUILDERS = { yard: buildYard, notebook: buildNotebook, board: buildBoard, runway: buildRunway, gate: buildGate };
 export function renderShot(canvas, kind) {
