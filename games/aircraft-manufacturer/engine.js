@@ -47,6 +47,46 @@
     reworkFactor: 0.9
   };
 
+  /* 规则层：六包部件、阶段齐套、遗留工时与停线 */
+  const KIT_DEFS = [
+    { id: 'K1', name: '前机身筒段', critical: true, fromStage: 1, leadDays: 22, unitCost: 6 },
+    { id: 'K2', name: '中机身筒段', critical: true, fromStage: 1, leadDays: 24, unitCost: 8 },
+    { id: 'K3', name: '后机身与尾段', critical: true, fromStage: 1, leadDays: 26, unitCost: 7 },
+    { id: 'K4', name: '外翼盒', critical: false, fromStage: 2, leadDays: 28, unitCost: 9 },
+    { id: 'K5', name: '尾翼组', critical: false, fromStage: 2, leadDays: 21, unitCost: 5 },
+    { id: 'K6', name: '动力装置包（发动机 ×2）', critical: false, fromStage: 3, leadDays: 32, unitCost: 16 }
+  ];
+  const KIT_STAGE_REQ = { 1: ['K1', 'K2', 'K3'], 2: ['K1', 'K2', 'K3', 'K4', 'K5'], 3: ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'], 4: ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'] };
+  const BAY_STAGE_HOURS = { 1: 420, 2: 310, 3: 180, 4: 60 };
+  function kitRiskForTurn(t) { if (t <= 2) return 0; if (t === 3) return 0.08; if (t === 4) return 0.15; return 0.22; }
+  function kitDef(id) { return KIT_DEFS.filter(function (x) { return x.id === id; })[0] || null; }
+  function kitRand(s) { let x = (s.kitRng || ((s.seed || 1) >>> 0) ^ 0x9E3779B9) >>> 0; x = (x + 0x6D2B79F5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; s.kitRng = x; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  function logEvent(s, type, bayId, text, turn) {
+    const se = s && s.turn != null ? s.turn : 1;
+    const entry = { turn: turn != null ? turn : se, bayId: bayId || '—', type: type, text: text || '', line: '第 ' + (turn != null ? turn : se) + ' 季 · ' + (bayId || '—') + ' · ' + type + ' · ' + (text || '') };
+    if (s) { if (!Array.isArray(s.eventLog)) s.eventLog = []; s.eventLog.push(entry); }
+    return entry;
+  }
+  function makeKits(turn, day, s, bayId) {
+    const out = {};
+    KIT_DEFS.forEach(function (def) {
+      const risk = kitRiskForTurn(turn);
+      const leadDays = def.leadDays;
+      out[def.id] = { id: def.id, name: def.name, critical: def.critical, fromStage: def.fromStage, status: '在途', leadDays: leadDays, unitCost: def.unitCost, etaDay: (day || 0) + leadDays, supplierRisk: risk };
+      if (s && bayId) logEvent(s, '下单', bayId, def.id + ' ' + def.name + '（' + leadDays + ' 天，供应商风险 ' + Math.round(risk * 100) + '%）');
+    });
+    return out;
+  }
+  function requiredKits(stage) { return (KIT_STAGE_REQ[stage] || KIT_STAGE_REQ[1]).slice(); }
+  function bayKitStats(bay) {
+    const req = requiredKits(bay.stage);
+    const kits = bay.kits || {};
+    let arrived = 0; const missing = [];
+    req.forEach(function (id) { const k = kits[id]; if (k && k.status === '到货') arrived += 1; else missing.push(id); });
+    const speed = missing.length === 0 ? 1 : missing.length === 1 ? 0.5 : 0;
+    return { required: req, arrived: arrived, missing: missing, rate: req.length ? arrived / req.length : 0, speed: speed, requiredHours: BAY_STAGE_HOURS[bay.stage] || BAY_STAGE_HOURS[1] };
+  }
+
   /* 五个部门：产出的不是"工程队"，而是按专业划分的产能 */
   const DEPTS = [
     { id: 'design', n: '设计部', sub: '气动 · 载荷 · 结构 · 系统布置', base: 2, max: 4, unit: '人' },
@@ -295,6 +335,19 @@
       tail: [],
       history: [],
       log: [],
+      day: 0,
+      eventLog: [],
+      kitRng: ((seed >>> 0) ^ 0x9E3779B9) >>> 0,
+      bays: [],
+      baySeq: 5,
+      _bayPrep: null,
+      lineDelivered: 0,
+      lineStopCount: 0,
+      stopWaitCount: 0,
+      reworkCount: 0,
+      lineStopCapFactor: 1,
+      lineStops: [],
+      qualityIssues: [],
       ending: null,
       delivered: 0,
       progress: 0,
@@ -304,6 +357,7 @@
       lastReport: null,
       flags: {}
     };
+    game.bays = initialBayLine(game);
     return finishInit(game, seat, route);
   }
 
@@ -905,8 +959,164 @@
     });
   }
 
+  function prepareQuarterBays(s) {
+    if (!s || !Array.isArray(s.bays)) return { turn: s && s.turn || 1, endDay: ((s && s.day) || 0) + 90, issues: [], arrivals: [], shortages: [] };
+    const t = s.turn;
+    if (s._bayPrep && s._bayPrep.turn === t) return s._bayPrep;
+    const endDay = (s.day || 0) + 90;
+    const arrivals = [], shortages = [], issues = [];
+    s.bays.forEach(function (bay) {
+      if (!bay.kits) bay.kits = makeKits(t, s.day || 0, null, null);
+      KIT_DEFS.forEach(function (def) {
+        const kit = bay.kits[def.id]; if (!kit) return;
+        if ((kit.status === '在途' || kit.status === '缺件') && kit.etaDay <= endDay) {
+          if (kit.status === '在途') {
+            if (kit.supplierRisk > 0 && kitRand(s) < kit.supplierRisk) {
+              kit.status = '缺件';
+              const delay = 20 + Math.floor(kitRand(s) * 21);
+              kit.leadDays = delay; kit.etaDay = endDay + delay; kit.supplierRisk = kitRiskForTurn(t + 1);
+              logEvent(s, '缺件', bay.id, def.id + ' ' + def.name + ' 抽检不合格，重新下单延期 ' + delay + ' 天');
+              shortages.push({ bayId: bay.id, kitId: def.id, delay: delay });
+            } else {
+              kit.status = '到货';
+              logEvent(s, '到货', bay.id, def.id + ' ' + def.name + ' 到货验收');
+              arrivals.push({ bayId: bay.id, kitId: def.id });
+            }
+          } else if (kit.supplierRisk > 0 && kitRand(s) < kit.supplierRisk) {
+            const delay = 20 + Math.floor(kitRand(s) * 21);
+            kit.leadDays = delay; kit.etaDay = endDay + delay; kit.supplierRisk = kitRiskForTurn(t + 1);
+            logEvent(s, '缺件', bay.id, def.id + ' ' + def.name + ' 补件再次延期 ' + delay + ' 天');
+            shortages.push({ bayId: bay.id, kitId: def.id, delay: delay });
+          } else {
+            kit.status = '到货';
+            logEvent(s, '到货', bay.id, def.id + ' ' + def.name + ' 补件到货验收');
+            arrivals.push({ bayId: bay.id, kitId: def.id });
+          }
+        }
+      });
+      const st = bayKitStats(bay);
+      const shortfall = st.requiredHours * (1 - st.speed);
+      const projected = (bay.backlogHours || 0) + shortfall;
+      const projectedRework = projected > 0.30 * st.requiredHours;
+      const qs = (s.qualityIssues || []).filter(function (q) { return q.bayId === bay.id; });
+      const criticalMissing = st.missing.some(function (id) { return bay.kits[id] && bay.kits[id].critical && bay.kits[id].status === '缺件'; });
+      let reason = '';
+      if (criticalMissing) reason = '关键件缺件';
+      else if (st.missing.length >= 2) reason = '缺两包以上';
+      else if (projectedRework) reason = '返工风险';
+      else if (qs.length) reason = '质量事件';
+      if (reason) issues.push({ bayId: bay.id, bay: bay.bay, stage: bay.stage, reason: reason, missing: st.missing.slice(), criticalMissing: criticalMissing, willRework: projectedRework, quality: qs.map(function (q) { return q.reason; }).join('、'), kitRate: +st.rate.toFixed(2), requiredHours: st.requiredHours, backlogHours: +(bay.backlogHours || 0).toFixed(1) });
+    });
+    s._bayPrep = { turn: t, endDay: endDay, issues: issues, arrivals: arrivals, shortages: shortages };
+    return s._bayPrep;
+  }
+  function runBayQuarter(s, r, opts) {
+    const o = opts || {};
+    const prep = prepareQuarterBays(s);
+    const endDay = prep.endDay;
+    const autoMode = !o.lineStop || !!o.auto;
+    let stopCapFactor = 1;
+    let stopChoice = null, stopDays = 1;
+    const choice = o.lineStop && o.lineStop.choice ? o.lineStop.choice : 'continue';
+    const days = Math.max(1, Math.min(3, (o.lineStop && o.lineStop.days) || 1));
+    if (!o.lineStop) { stopChoice = 'continue'; stopDays = 1; } else { stopChoice = choice; stopDays = days; }
+    const issueByBay = {};
+    prep.issues.forEach(function (it) { issueByBay[it.bayId] = it; });
+    if (prep.issues.length) {
+      if (stopChoice === 'stop') {
+        stopCapFactor = 1 - 0.08 * stopDays;
+        s.stopWaitCount = (s.stopWaitCount || 0) + prep.issues.length;
+      }
+      s.lineStopCount = (s.lineStopCount || 0) + prep.issues.length;
+      s.lineStops.push({ turn: s.turn, choice: stopChoice, days: stopDays, count: prep.issues.length, auto: autoMode });
+      prep.issues.forEach(function (it) {
+        const bay = s.bays.filter(function (b) { return b.id === it.bayId; })[0]; if (!bay) return;
+        if (stopChoice === 'stop') {
+          bay._stopThis = true;
+          bay.holdQuarters = (bay.holdQuarters || 0) + 1;
+          logEvent(s, '停线', bay.id, '停线等件 ' + stopDays + ' 天（本季产能 −' + Math.round(stopDays * 8) + '%，无遗留、无扣分）');
+        } else {
+          bay.backlogHours = (bay.backlogHours || 0) + 0.15 * it.requiredHours;
+          s.quality = Math.max(0, s.quality - 3);
+          logEvent(s, (autoMode ? '停线' : '停线'), bay.id, (autoMode ? '自动推演：' : '') + '带缺件继续' + (it.reason ? '（' + it.reason + '）' : '') + '，遗留工时 +15%，适航分 −3');
+        }
+        if (it.quality) s.qualityIssues = (s.qualityIssues || []).filter(function (q) { return q.bayId !== bay.id; });
+      });
+    }
+    const bayRows = [];
+    s.bays.forEach(function (bay) {
+      const st = bayKitStats(bay);
+      const required = st.requiredHours;
+      const available = required * st.speed;
+      const before = bay.backlogHours || 0;
+      let after = before, reworked = false, stopped = !!bay._stopThis;
+      if (!stopped) {
+        after = before + (required - available);
+        if (after > 0.30 * required) {
+          reworked = true;
+          s.quality = Math.max(0, s.quality - 5);
+          bay.holdQuarters = (bay.holdQuarters || 0) + 1;
+          s.reworkCount = (s.reworkCount || 0) + 1;
+          bay.reworkCount = (bay.reworkCount || 0) + 1;
+          logEvent(s, '返工', bay.id, '遗留工时 ' + Math.round(after) + 'h 超过阶段 ' + Math.round(required * 0.3) + 'h 的 30%，顺延 1 季、适航分 −5、遗留清零');
+          r.notes.push('返工：' + bay.id + ' 遗留工时 ' + Math.round(after) + 'h 超过阈值，交付顺延 1 季，适航分 −5，遗留清零。');
+          after = 0;
+        }
+        bay.backlogHours = after;
+      }
+      bay.lastHours = { required: required, available: available, backlogBefore: before, backlogAfter: after, speed: st.speed, kitRate: st.rate, missing: st.missing.slice(), reworked: reworked, stopped: stopped };
+      bayRows.push({ id: bay.id, bay: bay.bay, stage: bay.stage, kitRate: +st.rate.toFixed(2), missing: st.missing.slice(), speed: st.speed, requiredHours: required, availableHours: available, backlogBefore: before, backlogAfter: after, reworked: reworked, stopped: stopped });
+      bay._stopThis = false;
+    });
+    // Advance / exit one step per quarter, honoring holds (delayed delivery).
+    s.day = endDay;
+    const slots = [null, null, null, null];
+    const byBay = {};
+    s.bays.forEach(function (b) { byBay[b.bay] = b; });
+    const exited = [];
+    for (let i = 4; i >= 1; i -= 1) {
+      const bay = byBay[i]; if (!bay) continue;
+      if ((bay.holdQuarters || 0) > 0) { bay.holdQuarters -= 1; slots[i - 1] = bay; continue; }
+      if (i === 4 && bay.stage >= 4) {
+        exited.push(bay);
+        s.lineDelivered = (s.lineDelivered || 0) + 1;
+        logEvent(s, '出厂', bay.id, 'BAY04 喷漆与交付检查完成，推出出厂门');
+        continue;
+      }
+      if (i < 4 && !slots[i]) {
+        bay.bay = i + 1; bay.stage = Math.min(4, bay.stage + 1); slots[i] = bay;
+      } else if (i === 4) {
+        bay.stage = Math.min(4, bay.stage + 1); slots[3] = bay;
+      } else {
+        slots[i - 1] = bay;
+      }
+    }
+    if (!slots[0]) {
+      const nextNo = s.baySeq || 5; s.baySeq = nextNo + 1;
+      const id = 'P-19-' + String(nextNo).padStart(3, '0');
+      const kits = makeKits(s.turn + 1, s.day, s, id);
+      slots[0] = { id: id, bay: 1, stage: 1, kits: kits, backlogHours: 0, holdQuarters: 0, delayQuarters: 0 };
+    }
+    s.bays = slots.filter(Boolean).sort(function (a, b) { return a.bay - b.bay; });
+    s.lineStopCapFactor = stopCapFactor;
+    r.bays = bayRows;
+    r.bayExited = exited.slice();
+    r.bayDelivered = s.lineDelivered;
+    r.lineStop = prep.issues.length ? { count: prep.issues.length, choice: stopChoice, days: stopDays, auto: autoMode, capFactor: stopCapFactor, issues: prep.issues.map(function (it) { return { bayId: it.bayId, reason: it.reason, missing: it.missing.slice() }; }) } : null;
+    r.eventLogCount = (s.eventLog || []).length;
+    s._bayPrep = null;
+    return stopCapFactor;
+  }
+  function addQualityIssue(s, bayId, reason) {
+    if (!s) return null;
+    const id = bayId || (s.bays && s.bays[0] && s.bays[0].id) || 'P-19-001';
+    const q = { turn: s.turn, bayId: id, reason: reason || '试飞问题' };
+    s.qualityIssues = s.qualityIssues || []; s.qualityIssues.push(q);
+    return q;
+  }
+
   /* ---------- 结算 ---------- */
-  function commit(s) {
+  function commit(s, opts) {
     const cashStart = s.cash;
     const matBefore = s.maturity;
     const r = { turn: s.turn, cashStart: cashStart, lines: [], notes: [], events: [], penalties: [], attribution: null };
@@ -1112,9 +1322,13 @@
       r.notes.push('PC 生产许可证取得，本季起可以交付。');
     }
 
+    /* 规则层：部件到货、齐套推进、遗留与停线 */
+    const stopCapFactor = runBayQuarter(s, r, opts);
+
     /* 产能 */
     if (s.expandReady === t) { s.k = 2; r.notes.push('第二条总装位投产，理论产能翻倍。'); }
     let cap = capacity(s);
+    if (stopCapFactor < 1) cap *= stopCapFactor;
     if (p.overtime) cap *= 1.25;
     if (s.stopTurn === t) cap *= 0.55;
     if (s.capPenalty && s.capPenalty < 1) cap *= s.capPenalty;
@@ -1273,6 +1487,7 @@
 
     s.turn = t + 1;
     s.pending = { overtime: false, expand: false, hires: {}, engines: 0, assign: {}, accept: [], decline: [], release: 0, extra: false, story: null, visits: [], enginesCost: 0, engineUnit: 0.35 };
+    s._bayPrep = null;
     s.offers.forEach(function (o) { if (o.turn === s.turn) o.open = true; });
     s.offers.forEach(function (o) { if (o.open && !o.decided && s.turn - o.turn > 3) o.decided = 'expired'; });
     if (s.turn <= CONFIG.maxTurn) applyTurnStart(s);
@@ -1306,8 +1521,11 @@
     return r;
   }
 
-  function initialBayLine() {
-    return [{ id: 'P-19-001', stage: 1, bay: 1 }, { id: 'P-19-002', stage: 2, bay: 2 }, { id: 'P-19-003', stage: 3, bay: 3 }, { id: 'P-19-004', stage: 4, bay: 4 }];
+  function initialBayLine(s) {
+    const base = [{ id: 'P-19-001', stage: 1, bay: 1 }, { id: 'P-19-002', stage: 2, bay: 2 }, { id: 'P-19-003', stage: 3, bay: 3 }, { id: 'P-19-004', stage: 4, bay: 4 }];
+    return base.map(function (b) {
+      return Object.assign({}, b, { kits: makeKits(s ? s.turn : 1, s ? (s.day || 0) : 0, s, b.id), backlogHours: 0, holdQuarters: 0, delayQuarters: 0 });
+    });
   }
   function pulseBayLine(line, nextId) {
     const src = Array.isArray(line) ? line : initialBayLine();
@@ -1317,7 +1535,8 @@
       if (exited && b === exited) return;
       if (b.bay < 4) { const nb = Object.assign({}, b, { bay: b.bay + 1, stage: Math.min(4, b.stage + 1) }); next.push(nb); moved.push(nb); }
     });
-    next.push({ id: nextId || ('P-19-' + String(Math.floor(100 + Math.random() * 899))), stage: 1, bay: 1 });
+    const nid = nextId || ('P-19-' + String(Math.floor(100 + Math.random() * 899)));
+    next.push({ id: nid, stage: 1, bay: 1, kits: makeKits(1, 0, null, null), backlogHours: 0, holdQuarters: 0, delayQuarters: 0 });
     next.sort((a, b) => a.bay - b.bay);
     return { line: next, exited, moved };
   }
@@ -1337,7 +1556,10 @@
     toggleOvertime: toggleOvertime, requestExpand: requestExpand, requestHire: requestHire,
     buyEngines: buyEngines, decideOffer: decideOffer, canRelease: canRelease, requestRelease: requestRelease, setStory: function (s, k) { s.pending.story = k; return { ok: true }; },
     setFinance: setFinance, setExtra: setExtra, visitAirline: visitAirline, commit: commit,
-    initialBayLine: initialBayLine, pulseBayLine: pulseBayLine
+    initialBayLine: initialBayLine, pulseBayLine: pulseBayLine,
+    KIT_DEFS: KIT_DEFS, KIT_STAGE_REQ: KIT_STAGE_REQ, BAY_STAGE_HOURS: BAY_STAGE_HOURS,
+    kitRiskForTurn: kitRiskForTurn, requiredKits: requiredKits, bayKitStats: bayKitStats,
+    prepareQuarterBays: prepareQuarterBays, addQualityIssue: addQualityIssue
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

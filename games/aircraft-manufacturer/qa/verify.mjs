@@ -861,6 +861,114 @@ assert(/if \(lastDeliveryEventId === key\) return;/.test(uiSrc3), '出厂仪式�
 assert(/class="bay-thumb"/.test(uiSrc3) && /BAY_STAGES/.test(uiSrc3), '主界面应包含四机位程序化缩略图');
 const skyBay = uiAudit && uiAudit.combos && uiAudit.combos['sky-1440'];
 assert(skyBay && skyBay.bayThumbCount === 4, 'sky 主界面应实际渲染 4 个机位缩略图，实际 ' + (skyBay ? skyBay.bayThumbCount : 'missing'));
+/* --- 规则层：六包部件、遗留工时、返工与停线抉择 --- */
+assert(Array.isArray(E.KIT_DEFS) && E.KIT_DEFS.length === 6 && E.KIT_DEFS.map((x) => x.id).join(',') === 'K1,K2,K3,K4,K5,K6', '应定义 K1–K6 六包部件');
+assert(E.KIT_DEFS[0].name === '前机身筒段' && E.KIT_DEFS[1].name === '中机身筒段' && E.KIT_DEFS[2].name === '后机身与尾段' &&
+  E.KIT_DEFS[3].name === '外翼盒' && E.KIT_DEFS[4].name === '尾翼组' && E.KIT_DEFS[5].name === '动力装置包（发动机 ×2）', '六包部件名称应与工单一致');
+assert(E.KIT_DEFS[0].critical && E.KIT_DEFS[1].critical && E.KIT_DEFS[2].critical && !E.KIT_DEFS[3].critical, 'K1–K3 为关键件');
+assert(E.kitRiskForTurn(1) === 0 && E.kitRiskForTurn(2) === 0 && E.kitRiskForTurn(3) === 0.08 && E.kitRiskForTurn(4) === 0.15 && E.kitRiskForTurn(5) === 0.22, '供应商风险应 Q1–2 为 0，随后 0.08→0.15→0.22');
+const rulesS = E.newGame({ seed: 20260419 });
+const kit0 = rulesS.bays[0].kits.K1;
+assert(['status', 'leadDays', 'unitCost', 'etaDay', 'supplierRisk'].every((k) => Object.prototype.hasOwnProperty.call(kit0, k)), '每包应包含 status/leadDays/unitCost/etaDay/supplierRisk');
+assert(['在途', '到货', '缺件'].indexOf(kit0.status) >= 0 && rulesS.bays.every((b) => E.KIT_DEFS.every((d) => b.kits[d.id])), '每架机应带六包独立部件');
+
+function allArrivedState(seed) {
+  const s = E.newGame({ seed: seed || 42 });
+  s.pc = 12; s.turn = 13;
+  s.bays.forEach((b) => Object.values(b.kits).forEach((k) => { k.status = '到货'; }));
+  return s;
+}
+/* 六包齐套驱动推进 + 出厂计数 */
+const adv = allArrivedState(1);
+const advR = E.commit(adv, { auto: true });
+assert(advR.bays.length === 4 && advR.bays.every((b) => b.kitRate === 1 && b.speed === 1 && b.backlogAfter === 0 && !b.reworked), '六包全部到货时各机位应满速推进且无遗留');
+assert(adv.bays.some((b) => b.id === 'P-19-001' && b.bay === 2 && b.stage === 2), '齐套后飞机应推进到下一机位');
+assert(advR.bayExited.length === 1 && advR.bayDelivered === 1 && adv.lineDelivered === 1, '出厂计数应 +1');
+assert(adv.eventLog.some((e) => e.type === '出厂' && /P-19-004/.test(e.line)), '出厂应写入事件日志');
+
+/* 缺包降速：1 包五折、2 包归零 */
+const slow = allArrivedState(2);
+slow.bays[1].kits.K4.status = '缺件'; slow.bays[1].kits.K4.etaDay = 9999;
+const stSlow = E.bayKitStats(slow.bays[1]);
+assert(stSlow.speed === 0.5 && stSlow.requiredHours === 310, '缺一包时该机位本季有效工时应打五折');
+const slowR = E.commit(slow, { lineStop: { choice: 'continue', days: 1 } });
+const slowRow = slowR.bays.find((b) => b.id === 'P-19-002');
+assert(slowRow && slowRow.speed === 0.5 && Math.abs(slowRow.availableHours - slowRow.requiredHours * 0.5) < 0.01, '缺一包时可用工时应为阶段所需工时 50%');
+const zero = allArrivedState(3);
+zero.bays[1].kits.K4.status = '缺件'; zero.bays[1].kits.K4.etaDay = 9999;
+zero.bays[1].kits.K5.status = '缺件'; zero.bays[1].kits.K5.etaDay = 9999;
+assert(E.bayKitStats(zero.bays[1]).speed === 0, '缺两包以上该机位本季有效工时应归零');
+
+/* 到货抽检命中：缺件 + 20–40 天延期 */
+const sh = E.newGame({ seed: 8 });
+sh.bays[0].kits.K1.status = '在途'; sh.bays[0].kits.K1.supplierRisk = 1; sh.bays[0].kits.K1.etaDay = (sh.day || 0) + 10;
+E.prepareQuarterBays(sh);
+const shK = sh.bays[0].kits.K1;
+assert(shK.status === '缺件' && shK.leadDays >= 20 && shK.leadDays <= 40, '到货抽检命中应转缺件并延期 20–40 天');
+assert(sh.eventLog.some((e) => e.type === '缺件' && /P-19-001/.test(e.line)), '缺件应写入事件日志');
+
+/* 遗留工时跨机位传递：质量事件 + 继续 => 15% 遗留，低于 30% 不清零，随飞机走到下一机位 */
+const carry = allArrivedState(4);
+E.addQualityIssue(carry, 'P-19-001', '试飞问题');
+const carryPrep = E.prepareQuarterBays(carry);
+assert(carryPrep.issues.some((x) => x.bayId === 'P-19-001' && x.reason === '质量事件'), '质量事件应触发停线抉择');
+const carryR = E.commit(carry, { lineStop: { choice: 'continue', days: 1 } });
+const carryBay = carry.bays.find((b) => b.id === 'P-19-001');
+assert(carryBay && carryBay.bay === 2 && Math.abs(carryBay.backlogHours - 0.15 * 420) < 0.1, '带缺件继续产生的 15% 遗留工时应随飞机传递到下一机位');
+assert(carryR.eventLogCount > 0, '结算应记录事件日志');
+
+/* 返工阈值：遗留超过该阶段工时 30% 触发返工，清零并顺延 */
+const rw = allArrivedState(5);
+rw.bays[1].kits.K4.status = '缺件'; rw.bays[1].kits.K4.etaDay = 9999;
+const rwR = E.commit(rw, { lineStop: { choice: 'continue', days: 1 } });
+const rwRow = rwR.bays.find((b) => b.id === 'P-19-002');
+const rwBay = rw.bays.find((b) => b.id === 'P-19-002');
+assert(rwR.lineStop && rwR.lineStop.count >= 1, '缺件或返工风险应触发停线抉择');
+assert(rwRow && rwRow.reworked === true && rwBay && rwBay.backlogHours === 0 && rw.reworkCount === 1, '遗留工时超过阶段 30% 应触发返工并清零');
+assert(rwBay && rwBay.bay === 2 && rwBay.stage === 2, '返工应使交付顺延 1 季（本季停留在原机位）');
+assert(rw.eventLog.some((e) => e.type === '返工' && /P-19-002/.test(e.line)), '返工应写入事件日志');
+
+/* 停线两选项数值差异 */
+function qualityClone(seed) {
+  const s = allArrivedState(seed);
+  s.quality = 80;
+  E.addQualityIssue(s, 'P-19-001', '试飞问题');
+  return s;
+}
+const cont = qualityClone(6), stop = qualityClone(6);
+const contR = E.commit(cont, { lineStop: { choice: 'continue', days: 1 } });
+const stopR = E.commit(stop, { lineStop: { choice: 'stop', days: 2 } });
+assert(contR.lineStop && contR.lineStop.choice === 'continue' && Math.abs(contR.lineStop.capFactor - 1) < 1e-9, '继续选项本季产能系数应为 1');
+assert(stopR.lineStop && stopR.lineStop.choice === 'stop' && Math.abs(stopR.lineStop.capFactor - 0.84) < 1e-9, '停线 2 天本季产能系数应为 0.84');
+assert(Math.abs(stopR.capacity - contR.capacity * 0.84) < 0.05, '停线产能应比继续选项低 16%');
+assert(cont.bays.find((b) => b.id === 'P-19-001').backlogHours > 0 && stop.bays.find((b) => b.id === 'P-19-001').backlogHours === 0, '继续增加遗留工时，停线无遗留');
+assert(cont.quality - stop.quality === -3, '继续应比停线多扣 3 点适航分');
+const stop3 = qualityClone(6), stop3R = E.commit(stop3, { lineStop: { choice: 'stop', days: 3 } });
+assert(Math.abs(stop3R.lineStop.capFactor - 0.76) < 1e-9, '停线 3 天产能系数应为 0.76');
+const autoS = qualityClone(7);
+const autoR = E.commit(autoS);
+assert(autoR.lineStop && autoR.lineStop.choice === 'continue' && autoR.lineStop.auto === true, '自动推演模式应默认选择继续');
+assert(autoS.eventLog.some((e) => e.type === '停线' && /自动推演/.test(e.line)), '自动推演默认继续应写入事件日志');
+
+/* 事件日志覆盖与行格式 */
+const arrS = E.newGame({ seed: 10 }); E.commit(arrS, { auto: true });
+const logS = allArrivedState(9);
+logS.bays[1].kits.K4.status = '缺件'; logS.bays[1].kits.K4.etaDay = 9999;
+E.addQualityIssue(logS, 'P-19-001', '试飞问题');
+const beforeLog = logS.eventLog.length;
+E.commit(logS, { lineStop: { choice: 'stop', days: 1 } });
+assert(logS.eventLog.length > beforeLog && logS.eventLog.length >= 24, '事件日志条数应随结算增长，实际 ' + logS.eventLog.length);
+assert(logS.eventLog.every((e) => e.line && e.line.indexOf('第 ') === 0 && / · P-19-\d+ · /.test(e.line) && / · (下单|到货|缺件|停线|返工|出厂) · /.test(e.line)), '事件日志每条应带季号、机号与事件类型');
+const allLogTypes = new Set();
+[adv, slow, carry, rw, sh, arrS, logS].forEach((st) => st.eventLog.forEach((e) => allLogTypes.add(e.type)));
+['下单', '到货', '缺件', '停线', '返工', '出厂'].forEach((t) => assert(allLogTypes.has(t), '事件日志应覆盖类型：' + t));
+assert(uiSrc3.indexOf('six') === -1 && uiSrc3.indexOf('六格部件清单') >= 0 && uiSrc3.indexOf('遗留工时') >= 0 && uiSrc3.indexOf('供应链') >= 0 && uiSrc3.indexOf('停线抉择') >= 0, 'UI 应包含六格部件清单、遗留工时、供应链卡片与停线抉择');
+assert(uiSrc3.indexOf('data-ls-choice="continue"') >= 0 && uiSrc3.indexOf('data-ls-choice="stop"') >= 0 && uiSrc3.indexOf('data-ls-days="1"') >= 0 && uiSrc3.indexOf('data-ls-days="3"') >= 0, '停线弹窗应提供继续/停线二选一与 1–3 天选项');
+const simSrc = readFileSync(resolve(ROOT, 'qa/sim-3seasons.mjs'), 'utf8');
+assert(simSrc.indexOf('simulateThreeSeasons') >= 0 && simSrc.indexOf('齐套') >= 0 && simSrc.indexOf('停线') >= 0 && simSrc.indexOf('出厂') >= 0, '应提供三国季度 headless 模拟脚本');
+const simOut = await import('./sim-3seasons.mjs').then((m) => m.simulateThreeSeasons(15));
+assert(simOut.rows.length === 3 && simOut.rows.every((r) => r.bays.length >= 3 && r.bays.every((b) => typeof b.kitRate === 'number')) && simOut.rows.some((r) => r.stopCount > 0), '三季模拟应输出各机位齐套率并在第 3 季出现缺件停线压力');
+
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',
   render: evidence ? 'PASS' : 'NOT_RUN',

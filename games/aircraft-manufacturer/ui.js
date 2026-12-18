@@ -147,7 +147,9 @@
   ];
   const BAY_STAGES = ['骨架/筒体', '装上机翼平尾', '装上发动机与起落架', '基本成型待喷漆'];
   let bayLine = E.initialBayLine ? E.initialBayLine() : [{ id: 'P-19-001', stage: 1, bay: 1 }, { id: 'P-19-002', stage: 2, bay: 2 }, { id: 'P-19-003', stage: 3, bay: 3 }, { id: 'P-19-004', stage: 4, bay: 4 }];
-  let bayPulse = false, baySeq = 5, lastDeliveryEventId = null, pendingDelivery = null;
+  let bayPulse = false, baySeq = 5, lastDeliveryEventId = null, pendingDelivery = null, lineStopDays = 1;
+  function bayList() { if (!S) return bayLine; if (!Array.isArray(S.bays)) S.bays = E.initialBayLine(S); return S.bays; }
+  function kitRemaining(kit) { return Math.max(0, Math.ceil((kit && kit.etaDay || 0) - (S.day || 0))); }
   function bayAircraftSvg(stage) {
     const body = stage === 1
       ? '<rect x="34" y="27" width="72" height="15" rx="7.5" fill="var(--ink-2)" stroke="currentColor" stroke-width="1.4"/><path d="M48 28 V41 M62 28 V41 M76 28 V41 M90 28 V41" stroke="currentColor" stroke-width="1" opacity=".65"/>'
@@ -208,7 +210,7 @@
   document.addEventListener('keydown', function (ev) {
     if (!modalOpen()) return;
     const modal = document.querySelector('#mask .modal'); if (!modal) return;
-    if (ev.key === 'Escape') { ev.preventDefault(); closeModal(); return; }
+    if (ev.key === 'Escape') { if (modal.querySelector('[data-ls-choice]')) return; ev.preventDefault(); closeModal(); return; }
     if (ev.key === 'Tab') {
       const f = Array.prototype.slice.call(modal.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')).filter(function (el) { return el.offsetParent !== null; });
       if (!f.length) { ev.preventDefault(); return; }
@@ -828,6 +830,37 @@
   }
 
   /* ---------------- 总装线 ---------------- */
+  function removeSupplyCard() { const el = document.getElementById('supplyCard'); if (el) el.remove(); }
+  function renderSupplyCard() {
+    const line = document.querySelector('.card.line'); if (!line) return;
+    let sec = document.getElementById('supplyCard');
+    if (!sec) { sec = document.createElement('section'); sec.id = 'supplyCard'; sec.className = 'card supply'; line.insertAdjacentElement('afterend', sec); }
+    const bays = bayList();
+    const allKits = [];
+    bays.forEach((b) => Object.keys(b.kits || {}).forEach((id) => allKits.push(b.kits[id])));
+    const pendingKits = allKits.filter((k) => k.status === '在途' || k.status === '缺件');
+    const nearestAll = pendingKits.length ? Math.min.apply(null, pendingKits.map(kitRemaining)) : null;
+    const shortCount = allKits.filter((k) => k.status === '缺件').length;
+    const transitCount = allKits.filter((k) => k.status === '在途').length;
+    const rows = E.KIT_DEFS.map((def) => {
+      let transit = 0, short = 0, arrived = 0, nearest = null;
+      bays.forEach((b) => {
+        const k = b.kits && b.kits[def.id]; if (!k) return;
+        if (k.status === '到货') arrived += 1;
+        else { if (k.status === '缺件') short += 1; else transit += 1; const rem = kitRemaining(k); nearest = nearest == null ? rem : Math.min(nearest, rem); }
+      });
+      let right = short ? '<span class="st short">缺件 ' + short + ' !</span>' : transit ? '<span class="st transit">在途 ' + transit + ' · 最近 ' + nearest + ' 天</span>' : '<span class="st ok">到货 ' + arrived + '</span>';
+      if (short && transit) right += '<span class="st transit">在途 ' + transit + ' · 最近 ' + nearest + ' 天</span>';
+      else if (short && arrived) right += '<span class="st ok">到货 ' + arrived + '</span>';
+      return '<div class="sup-row' + (short ? ' warn' : '') + '"><span class="kid mono">' + def.id + '</span><span class="kname">' + esc(def.name) + '</span>' + right + '</div>';
+    }).join('');
+    const log = (S.eventLog || []).slice(-7).reverse();
+    sec.innerHTML = '<header><span class="t">供应链</span><span class="m mono">在途 ' + transitCount + ' · 最近到货 ' + (nearestAll == null ? '—' : nearestAll + ' 天') + ' · 缺件 ' + shortCount + '</span></header>' +
+      '<div class="sup-list">' + rows + '</div>' +
+      (shortCount ? '<div class="sup-alert">缺件预警：' + shortCount + ' 包缺件，需要重新下单，预计延期 20–40 天。</div>' : '') +
+      '<div class="evlog"><div class="evlog-h"><b>事件日志</b><span class="mono">' + (S.eventLog || []).length + ' 条</span></div>' +
+      (log.length ? log.map((e) => '<div class="evline"><span class="et mono">' + esc(e.type) + '</span>' + esc(e.line) + '</div>').join('') : '<div class="evline">暂无记录</div>') + '</div>';
+  }
   function renderLine() {
     const n = S.delivered + 1;
     const L = Math.max(0.45, Math.pow(n, -0.2345));
@@ -859,7 +892,7 @@
     const stop = stopped ? `<div class="stopline">03 工位缺件停线：主起落架作动筒延迟 41 天，本季产能只剩 55%。</div>` : '';
     if (isSkyTheme()) {
       const cards = BAYS.map((b, i) => {
-        const rec = bayLine.find((x) => x.bay === i + 1) || { id: '—', stage: 1 };
+        const rec = bayList().find((x) => x.bay === i + 1) || { id: '—', stage: 1 };
         const st = rec.stage || 1;
         return `<div class="bay bay-card" data-bay="${i}" data-stage="${st}">
           <div class="bh"><span class="code mono">${b.code}</span><span class="tagname">${BAY_STAGES[st - 1]}</span></div>
@@ -876,8 +909,10 @@
         ${stop}
         <div class="legend-strip"><span class="ls-ok"><i></i>已完工推出</span><span class="sp">点机位看机身详情 · 每季末结算整线脉冲前进一格</span></div>
         ${calcBlock()}`;
+      renderSupplyCard();
       return;
     }
+    removeSupplyCard();
     $('.line').innerHTML = `
       <header><span class="t">总装线 · 脉冲图</span><span class="m mono">有效节拍 ${Math.round(maxEff)} 天/架 · 本季理论产能 ${cap.toFixed(2)} 架</span></header>
       <div class="bays">${bays}</div>
@@ -1581,8 +1616,24 @@
   function showBay(i) {
     const b = BAYS[i];
     if (isSkyTheme()) {
-      const rec = bayLine.find((x) => x.bay === i + 1) || { id: '—', stage: 1 };
+      const rec = bayList().find((x) => x.bay === i + 1) || { id: '—', stage: 1, kits: {}, backlogHours: 0 };
       const st = rec.stage || 1;
+      const kstats = E.bayKitStats ? E.bayKitStats(rec) : { rate: 0, missing: [] };
+      const reqKits = E.requiredKits ? E.requiredKits(st) : [];
+      const reqHours = E.BAY_STAGE_HOURS ? (E.BAY_STAGE_HOURS[st] || 420) : 420;
+      const backlog = rec.backlogHours || 0;
+      const pct = Math.min(100, Math.round(backlog / reqHours * 100));
+      const kitsHtml = E.KIT_DEFS.map(function (def) {
+        const k = rec.kits && rec.kits[def.id];
+        const status = k ? k.status : '缺件';
+        const need = reqKits.indexOf(def.id) >= 0;
+        const rem = kitRemaining(k);
+        const icon = status === '到货' ? '✓' : status === '缺件' ? '!' : '…';
+        const detail = status === '到货' ? '到货' : status === '缺件' ? '缺件 · 补件 ' + rem + ' 天' : '在途 · 剩 ' + rem + ' 天';
+        return '<div class="kit-cell ' + (status === '到货' ? 'ok' : status === '缺件' ? 'short' : 'transit') + (need ? '' : ' off') + '">' +
+          '<div class="kit-top"><span class="kid mono">' + def.id + '</span><span class="kit-ic">' + icon + '</span></div>' +
+          '<div class="kit-name">' + esc(def.name) + '</div><div class="kit-st">' + detail + (need ? ' · 本阶段需要' : '') + '</div></div>';
+      }).join('');
       openModal(`
         <header><span class="t">${b.code} · ${b.n}</span><button class="x" data-close>×</button></header>
         <div class="body">
@@ -1590,11 +1641,22 @@
           <table><tr><th>项</th><th>值</th></tr>
           <tr><td>机身编号</td><td class="mono">${rec.id}</td></tr>
           <tr><td>当前阶段</td><td>${st} · ${BAY_STAGES[st - 1]}</td></tr>
-          <tr><td>齐套率</td><td class="mono">${[58, 72, 84, 96][st - 1]}%</td></tr>
-          <tr><td>遗留工时</td><td class="mono">${[420, 310, 180, 60][st - 1]} h</td></tr>
+          <tr><td>齐套率</td><td class="mono">${Math.round(kstats.rate * 100)}%</td></tr>
+          <tr><td>遗留工时</td><td class="mono">${Math.round(backlog)} h</td></tr>
           </table>
+          <div class="kits-cols">
+            <section><h3>六格部件清单</h3><div class="kits-grid">${kitsHtml}</div></section>
+            <section><h3>遗留工时</h3>
+              <div class="backlogbox">
+                <div class="bk-head"><span>累计遗留</span><b class="mono">${Math.round(backlog)} h / ${reqHours} h</b></div>
+                <div class="backlogbar"><i class="backlogfill${pct > 30 ? ' warn' : ''}" style="width:${pct}%"></i></div>
+                <div class="bk-meta${pct > 30 ? ' warn' : ''}">${pct}% · ${pct > 30 ? '超过 30%，触发返工阈值' : '阈值 30%'}</div>
+              </div>
+              <p class="bk-note">遗留工时随这架飞机带到下一机位；超过阶段工时 30% 触发返工：交付顺延 1 季、适航分 −5、遗留清零。</p>
+            </section>
+          </div>
         </div>
-        <footer><button class="btn" data-close>关闭</button></footer>`);
+        <footer><button class="btn" data-close>关闭</button></footer>`, true);
       return;
     }
     const n = S.delivered + 1;
@@ -1720,21 +1782,64 @@
   }
 
   /* ---------------- 交互 ---------------- */
-  function commit() {
+  function showLineStopDialog(issues) {
+    lineStopDays = 1;
+    const rows = issues.map(function (it) {
+      return '<div class="lsissue"><b class="mono">' + esc(it.bayId) + '</b><span>BAY 0' + it.bay + ' · 阶段 ' + it.stage + '</span><em>' + esc(it.reason) +
+        (it.missing && it.missing.length ? ' · 缺 ' + it.missing.join('、') : '') + (it.quality ? ' · ' + esc(it.quality) : '') + '</em></div>';
+    }).join('');
+    openModal(`
+      <header><span class="t">停线抉择 · 第 ${S.turn} 季</span><span class="m mono">结算前必须决定</span></header>
+      <div class="body linestop">
+        <p>本季检测到关键件缺件或质量事件。请选择本季处理方式，确认后立即结算：</p>
+        <div class="lsissues">${rows}</div>
+        <div class="lsopts">
+          <button type="button" class="lsopt" data-ls-choice="continue">
+            <b>带缺件继续</b>
+            <span>本季产能不受影响；该机遗留工时 +15%，适航分 −3。</span>
+            <em>自动推演默认选择此项并写入事件日志</em>
+          </button>
+          <div class="lsopt stopopt">
+            <b>停线等件</b>
+            <span>本季产能 −8% × 停线日数；无遗留、无扣分，交付顺延。</span>
+            <div class="lsdays"><span>停线日数</span><button type="button" data-ls-days="1" class="on">1 天 −8%</button><button type="button" data-ls-days="2">2 天 −16%</button><button type="button" data-ls-days="3">3 天 −24%</button></div>
+            <button type="button" class="btn sm" data-ls-choice="stop">停线等件</button>
+          </div>
+        </div>
+      </div>`, true);
+    const modal = document.querySelector('#mask .modal');
+    if (!modal) return;
+    modal.querySelectorAll('[data-ls-days]').forEach(function (b) {
+      b.onclick = function () { lineStopDays = Number(b.dataset.lsDays) || 1; modal.querySelectorAll('[data-ls-days]').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+    });
+    modal.querySelectorAll('[data-ls-choice]').forEach(function (b) {
+      b.onclick = function () { commitWith({ lineStop: { choice: b.dataset.lsChoice, days: b.dataset.lsChoice === 'stop' ? lineStopDays : 1 } }); };
+    });
+  }
+  function commitWith(opts) {
     if (S.ending) return;
-    if (!S.finance) { askFinance(); return; }
+    if (!Array.isArray(S.bays)) S.bays = E.initialBayLine(S);
     const prev = S.delivered;
-    const r = E.commit(S);
+    const r = E.commit(S, opts);
     r.gained = S.delivered - prev;
     saveGame('game');
     if (S.stopTurn === r.turn) sfx('alarm');
     else if (r.gained > 0) sfx('deliver');
     else sfx('ok');
-    const pulse = E.pulseBayLine ? E.pulseBayLine(bayLine, 'P-19-' + String(baySeq++).padStart(3, '0')) : { line: bayLine, exited: null };
-    bayLine = pulse.line; bayPulse = true;
-    if (pulse.exited) pendingDelivery = pulse.exited;
+    bayPulse = true;
+    if (r.bayExited && r.bayExited.length) pendingDelivery = r.bayExited[0];
     render();
     showSettlement(r);
+  }
+  function commit() {
+    if (S.ending) return;
+    if (!S.finance) { askFinance(); return; }
+    if (!Array.isArray(S.bays)) S.bays = E.initialBayLine(S);
+    if (!S.autoMode) {
+      const prep = E.prepareQuarterBays(S);
+      if (prep && prep.issues && prep.issues.length) { sfx('warn'); showLineStopDialog(prep.issues); return; }
+    }
+    commitWith();
   }
   function restart() {
     clearSave();
@@ -1909,7 +2014,11 @@
     restart,
     settleNext: () => { const b = document.getElementById('settleNext'); if (b) b.click(); },
     showDelivery: (id, n) => showDelivery({ id: id || 'P-19-004' }, n || S.delivered || 1),
-    bayLine: () => bayLine.map((x) => Object.assign({}, x))
+    bayLine: () => bayList().map((x) => Object.assign({}, x)),
+    prepareBays: () => { const p = E.prepareQuarterBays(S); if (p.issues.length) showLineStopDialog(p.issues); return { issues: p.issues.length }; },
+    setAuto: (v) => { S.autoMode = !!v; render(); return S.autoMode; },
+    eventLog: () => (S.eventLog || []).slice(),
+    openBay: (i) => showBay(i)
   };
 
   // 主题切换：dispose 后重新渲染当前静帧/车间，让 canvas 重新读取 CSS 变量

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 478,
+  "assertions": 520,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -36,7 +36,7 @@
     "spanRatio": 1
   },
   "uiAudit": {
-    "buildHash": "510ae8f707b72cb5",
+    "buildHash": "00f8ac99ef6736e8",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -66,7 +66,7 @@
       },
       "sky-1440": {
         "pass": true,
-        "checkedText": 180,
+        "checkedText": 188,
         "fontCount": 0,
         "contrastCount": 0,
         "touchCount": 0,
@@ -74,7 +74,7 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "30336143973c886b1e8f5a7baa1555ee52a27d874bfcefd16faf4eb8823fd397"
+        "sha256": "a55fba1abc7bda7c48733e3b9a50fac903e20b05ed2b9d1fe9f69dd95bdc8766"
       },
       "sky-390": {
         "pass": true,
@@ -91,7 +91,7 @@
     }
   },
   "themeAudit": {
-    "buildHash": "510ae8f707b72cb5",
+    "buildHash": "00f8ac99ef6736e8",
     "pass": true,
     "results": {
       "paper": {
@@ -103,7 +103,7 @@
       },
       "sky": {
         "pass": true,
-        "checked": 168,
+        "checked": 176,
         "failureCount": 0,
         "decorativeSkipped": 11,
         "viewport": "1440x900"
@@ -111,11 +111,11 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "510ae8f707b72cb5",
+    "buildHash": "00f8ac99ef6736e8",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.40753691258259034,
-      "nearBlackRatio": 0.0004034231445842096,
+      "meanBrightness": 0.4074644850541691,
+      "nearBlackRatio": 0.00042326362710474455,
       "probes": {
         "fuselageTop": {
           "lum": 0.9748491716686674,
@@ -128,18 +128,18 @@
           "y": 164.64525441137778
         },
         "ground": {
-          "lum": 0.43831332533013184,
+          "lum": 0.4382332933173267,
           "x": 297.4756435352338,
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.8507414005602242,
+          "lum": 0.8497520288115248,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }
       },
       "topSideDiff": 0.6263061064425767,
-      "groundDiff": 0.22338279311724724
+      "groundDiff": 0.2234628251300524
     },
     "thresholds": {
       "meanRange": [

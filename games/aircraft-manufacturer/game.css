@@ -695,3 +695,64 @@ button.ti:hover{color:var(--ink);text-decoration:underline}
 .bay-pulse .bay-thumb{animation:bayPulse .45s ease}
 @keyframes bayPulse{from{transform:translateX(-18px);opacity:.55}to{transform:none;opacity:1}}
 @media (max-width:720px){.bays-new{grid-template-columns:repeat(2,minmax(0,1fr))}.bay-gate{grid-column:1/-1;border-left:0;border-top:2px solid var(--accent)}}
+
+/* 规则层：供应链、部件齐套、遗留工时与停线抉择 */
+.card.supply{flex:0 0 auto}
+.sup-list{display:flex;flex-direction:column;padding:3px 10px 1px}
+.sup-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px dotted var(--line);min-height:24px}
+.sup-row:last-child{border-bottom:0}
+.sup-row .kid{font-size:10px;color:var(--ink-2)}
+.sup-row .kname{font-size:10.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sup-row .st{font-size:9.5px;letter-spacing:.02em;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.sup-row .st.ok{color:var(--teal)}
+.sup-row .st.transit{color:var(--ink-2)}
+.sup-row .st.short{color:var(--red);font-weight:600}
+.sup-row .st+.st{margin-left:4px}
+.sup-row.warn{background:var(--accent-06);margin:0 -6px;padding-left:6px;padding-right:6px}
+.sup-alert{margin:4px 10px;padding:5px 8px;border-left:2px solid var(--red);background:var(--accent-06);font-size:10px;line-height:1.55;color:var(--ink-2)}
+.evlog{border-top:1px solid var(--line);padding:6px 10px 8px;max-height:132px;overflow:auto}
+.evlog-h{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--ink-2);margin-bottom:2px}
+.evlog-h b{font-weight:500;color:var(--ink)}
+.evline{font-size:9.5px;line-height:1.55;color:var(--ink-2);padding:2px 0;border-bottom:1px dotted var(--line);word-break:break-word}
+.evline:last-child{border-bottom:0}
+.evline .et{display:inline-block;min-width:26px;color:var(--ink-meta);margin-right:5px}
+.kits-cols{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:10px}
+.kits-cols h3{margin-top:0}
+.kits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.kit-cell{border:1px solid var(--line);background:var(--panel2);padding:5px 7px;min-width:0}
+.kit-cell.ok{border-left:2px solid var(--teal)}
+.kit-cell.transit{border-left:2px solid var(--accent-sky)}
+.kit-cell.short{border-left:2px solid var(--red);background:var(--accent-06)}
+.kit-cell.off{opacity:.62}
+.kit-top{display:flex;justify-content:space-between;align-items:center}
+.kit-ic{font-size:12px;font-weight:600}
+.kit-cell.ok .kit-ic{color:var(--teal)}
+.kit-cell.short .kit-ic{color:var(--red)}
+.kit-cell.transit .kit-ic{color:var(--ink-2)}
+.kit-name{font-size:10px;color:var(--ink);margin:1px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kit-st{font-size:9.5px;color:var(--ink-meta);line-height:1.4}
+.backlogbox{border:1px solid var(--line);background:var(--panel2);padding:8px 9px}
+.bk-head{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--ink-2)}
+.bk-head b{color:var(--ink)}
+.backlogbar{height:10px;background:var(--accent-05);border:1px solid var(--line);margin:7px 0 4px;overflow:hidden}
+.backlogfill{display:block;height:100%;background:var(--accent-sky);min-width:0}
+.backlogfill.warn{background:var(--red)}
+.bk-meta{font-size:9.5px;color:var(--ink-meta)}
+.bk-meta.warn{color:var(--red)}
+.bk-note{font-size:10px;color:var(--ink-2);line-height:1.55;margin-top:8px}
+.linestop .lsissues{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}
+.lsissue{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:baseline;border-left:2px solid var(--red);background:var(--accent-06);padding:5px 8px;font-size:10px}
+.lsissue b{font-weight:500}
+.lsissue span{color:var(--ink-2)}
+.lsissue em{font-style:normal;color:var(--red)}
+.lsopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lsopt{display:flex;flex-direction:column;gap:5px;text-align:left;padding:10px 12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;box-shadow:none}
+.lsopt b{font-size:12px}
+.lsopt span{font-size:10.5px;line-height:1.55;color:var(--ink-2)}
+.lsopt em{font-style:normal;font-size:9.5px;color:var(--ink-meta)}
+.lsopt.stopopt{cursor:default}
+.lsopt.stopopt .btn{align-self:flex-start;margin-top:2px}
+.lsdays{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:9.5px;color:var(--ink-meta)}
+.lsdays button{border:1px solid var(--line);background:var(--panel);padding:2px 6px;font-size:9.5px;box-shadow:none}
+.lsdays button.on{border-color:var(--accent);color:var(--accent-text);font-weight:600}
+@media(max-width:720px){.kits-cols,.lsopts{grid-template-columns:1fr}}
