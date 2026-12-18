@@ -64,12 +64,13 @@ function buildPalette(canvas) {
   const warn = wrn4.slice(0, 3);
   const bright = lum(panel2) > lum(ink) ? panel2 : ink;
   const dark = lum(panel2) > lum(ink) ? ink : panel2;
+  const industrial = lum(bg) < 0.35;
   const warm = (accent[0] - accent[2] > warn[0] - warn[2]) ? accent : warn;
   let light = [bright[0] * 0.93, bright[1] * 0.97, bright[2]];
   const mx = Math.max(light[0], light[1], light[2], 0.001);
   light = light.map((v) => Math.min(1, v / mx));
   return {
-    bg, panel2, ink, accent, warn, bright, dark, warm, light,
+    bg, panel2, ink, accent, warn, bright, dark, warm, light, industrial,
     ground: mix(dark, bright, 0.12),
     groundDark: mix(dark, bright, 0.045),
     metal: mix(dark, bright, 0.50),
@@ -82,8 +83,8 @@ function buildPalette(canvas) {
     fog: mix(dark, bright, 0.19),
     interior: mix(dark, bright, 0.055),
     paper: mix(light, panel2, 0.35),
-    hazard: warm,
-    glowWarm: [Math.min(1, warm[0] * 0.96 + 0.08), Math.min(1, warm[1] * 0.82 + 0.04), Math.min(1, warm[2] * 0.80 + 0.02)],
+    hazard: industrial ? mix(warn, accent, 0.30) : warm,
+    glowWarm: industrial ? mix(mix(light, accent, 0.35), panel2, 0.18) : [Math.min(1, warm[0] * 0.96 + 0.08), Math.min(1, warm[1] * 0.82 + 0.04), Math.min(1, warm[2] * 0.80 + 0.02)],
     glowWarn: [Math.min(1, warn[0] * 1.10 + 0.06), warn[1] * 0.45 + 0.04, warn[2] * 0.40 + 0.02]
   };
 }
@@ -105,7 +106,7 @@ function buildMaterials(p) {
   add('hazard', p.hazard, 0.18, 16, 0, 0.62);
   add('dark', p.groundDark, 0.22, 20, 0, 0.55);
   add('light', p.light, 0.18, 20, 0.95, 0.4);
-  add('warmLight', p.warm, 0.18, 20, 0.9, 0.4);
+  add('warmLight', p.industrial ? mix(p.light, p.accent, 0.35) : p.warm, 0.18, 20, 0.9, 0.4);
   add('paint', p.light, 0.10, 12, 0.04, 0.65);
   add('paper', mix(p.light, p.panel2, 0.35), 0.08, 8, 0, 0.82);
   add('line', scale(p.dark, 0.75), 0.10, 10, 0, 0.8);
@@ -132,12 +133,18 @@ function buildMaterials(p) {
   add('obstLight', p.warn, 0.20, 20, 1.05, 0.35);
   return m;
 }
-function ensureShopMat(mats, name) {
+function ensureShopMat(mats, name, p) {
   const key = 'air_' + name;
   if (!mats[key]) {
     const src = MATERIALS[name] || {};
+    let color = (src.color || [0.7, 0.7, 0.7]).slice(0, 3);
+    if (p && p.industrial) {
+      const l = Math.max(0, Math.min(1, lum(color)));
+      const cool = mix(p.dark, p.light, Math.pow(Math.max(0, l - 0.02) / 0.98, 0.85));
+      color = mix(color, cool, 0.62);
+    }
     mats[key] = {
-      color: (src.color || [0.7, 0.7, 0.7]).slice(0, 3),
+      color,
       spec: src.spec != null ? src.spec : 0.2,
       shine: src.shine != null ? src.shine : 16,
       emissive: src.emissive || 0,
@@ -165,10 +172,12 @@ function tools(p) {
   };
 }
 function makeLights(p, keyDir, fillDir, rimDir, ki, fi, ri, hi, fogCol, near, far) {
+  const fillColor = p.industrial ? mix(p.light, p.accent, 0.45) : p.warm;
+  const rimColor = p.industrial ? mix(p.light, p.accent, 0.32) : p.light;
   return {
     key: { dir: keyDir, color: p.light, intensity: ki },
-    fill: { dir: fillDir, color: p.warm, intensity: fi },
-    rim: { dir: rimDir, color: p.light, intensity: ri },
+    fill: { dir: fillDir, color: fillColor, intensity: fi },
+    rim: { dir: rimDir, color: rimColor, intensity: ri },
     hemi: { sky: mix(p.skyBottom, p.light, 0.35), ground: p.groundDark, intensity: hi },
     fog: { color: fogCol, near, near, far }
   };
@@ -207,10 +216,10 @@ function airframeMetrics() {
 }
 
 // 复用 SHOP_SCENE.parts 中的机体部件（tag = AIRFRAME_TAG），材质沿用 MATERIALS
-function buildAirframe(T, mats, xf) {
+function buildAirframe(T, mats, xf, p) {
   SHOP_SCENE.parts.forEach((part) => {
     if (part.tag !== AIRFRAME_TAG) return;
-    const matName = ensureShopMat(mats, part.mat);
+    const matName = ensureShopMat(mats, part.mat, p);
     const np = Object.assign({}, part, { id: 'air-' + part.id, mat: matName, xf: xf });
     // 全部 54 个机体部件共享同一套 xf：先缩放→再绕 pivot 旋转→再平移
     delete np.anim; delete np.anims; delete np.tag;
@@ -330,7 +339,7 @@ function buildYard(p) {
   T.box([-22, 2.2, -22], [12, 4.4, 8], 'wall');
   T.box([24, 1.8, -20], [10, 3.6, 7], 'wall');
   // 机体：复用 SHOP_SCENE 机体，停机库门前，机头朝右，长度≈厂房 1/4
-  buildAirframe(T, m, { scale: 0.44, rot: [0, -25, 0], pos: [-5.9, 0.02, 5.2] });
+  buildAirframe(T, m, { scale: 0.44, rot: [0, -25, 0], pos: [-5.9, 0.02, 5.2] }, p);
   T.shadow([-5.8, 0.06, 5.2], [8.6, 5.2], 0.52);
   // 地面设备（牵引车+拖车）
   T.box([4.7, 0.4, 3.2], [1.2, 0.6, 0.8], 'metalDark');
@@ -533,7 +542,7 @@ function buildRunway(p) {
   // 首飞飞机：复用 SHOP_SCENE 机体，机头抬 10°
   // 绕主起落架接地点 [0.35, 0, 0] 抬头 10°，同时偏航让机翼展开可见
   const xf = { scale: 0.68, rot: [0, -18, 10], pos: [-1.6, 0.45, 0.6], pivot: [0.35, 0, 0] };
-  buildAirframe(T, m, xf);
+  buildAirframe(T, m, xf, p);
   T.shadow([-0.8, 0.04, 0.6], [10.5, 6.0], 0.34);
   const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.50 };
   const fogCol = mix(p.skyBottom, p.haze, 0.55);

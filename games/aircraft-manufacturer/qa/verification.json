@@ -20,12 +20,32 @@
     "outcome": "PASS",
     "restart": "PASS"
   },
+  "themeAudit": {
+    "buildHash": "ba35d3cf68bd15cc",
+    "pass": true,
+    "results": {
+      "paper": {
+        "pass": true,
+        "checked": 175,
+        "failureCount": 0,
+        "decorativeSkipped": 5,
+        "viewport": "1440x900"
+      },
+      "industrial": {
+        "pass": true,
+        "checked": 175,
+        "failureCount": 0,
+        "decorativeSkipped": 5,
+        "viewport": "1440x900"
+      }
+    }
+  },
   "sceneAudit": {
-    "buildHash": "57bab98147e27b46",
+    "buildHash": "ba35d3cf68bd15cc",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.40944945287236434,
-      "nearBlackRatio": 0.007770855653876169,
+      "meanBrightness": 0.4093335899579118,
+      "nearBlackRatio": 0.0077840826422231925,
       "probes": {
         "fuselageTop": {
           "lum": 0.7755456102440975,
@@ -38,7 +58,7 @@
           "y": 132.18032627110912
         },
         "ground": {
-          "lum": 0.4385476430572226,
+          "lum": 0.4382332933173267,
           "x": 297.4756435352338,
           "y": 223.01083407757878
         },
@@ -49,7 +69,7 @@
         }
       },
       "topSideDiff": 0.14553861544617797,
-      "groundDiff": 0.26422865946378593
+      "groundDiff": 0.26454300920368184
     },
     "thresholds": {
       "meanRange": [

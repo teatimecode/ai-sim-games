@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runThemeAudit } from './theme-audit.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -437,7 +438,7 @@ const dark = shadeAt([-0.5, -0.6, -0.6]);
 assert(bright - dark > 0.35, '同材质不同朝向应有明显明暗差，实际差 ' + (bright - dark).toFixed(3));
 
 /* --- 界面主题：变量归并 + paper / industrial --- */
-const reqTokens = ['bg', 'panel', 'panel2', 'line', 'ink', 'ink-2', 'accent', 'warn', 'ok'];
+const reqTokens = ['bg', 'panel', 'panel2', 'line', 'ink', 'ink-2', 'ink-3', 'accent', 'warn', 'ok'];
 const rootBlock = (cssSrc3.match(/:root\{[^}]*\}/) || [''])[0];
 const indBlock = (cssSrc3.match(/html\[data-theme="industrial"\]\{[^}]*\}/) || [''])[0];
 assert(rootBlock.length > 0, 'game.css 缺少 :root paper 主题变量块');
@@ -462,6 +463,20 @@ assert(idxHtml3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('prologue-art') < 
 assert(!/stroke="#16222B"/i.test(idxHtml3), '产线飞机图标应使用 currentColor 跟随主题');
 assert(uiSrc3.indexOf('var(--avatar-bg)') >= 0 && uiSrc3.indexOf('sil dim') >= 0, '首屏头像与产线剪影应走 CSS 变量');
 assert(cssSrc3.indexOf('.sil{fill:var(--silhouette)}') >= 0, '缺少产线剪影主题变量样式');
+assert(/\.dept\{background:var\(--panel2\);color:var\(--ink\);border:1px solid var\(--line\)/.test(cssSrc3),
+  '.dept 应显式使用 panel2 底 / ink 字 / line 描边，不能与 ink/panel 互反');
+assert(/--ink-2\s*:\s*rgba\(230,241,245,\.62\)/.test(indBlock), 'industrial --ink-2 应为 0.62 alpha');
+assert(/--ink-3\s*:\s*rgba\(230,241,245,\.42\)/.test(indBlock), 'industrial --ink-3 应为 0.42 alpha');
+assert(!/var\(--ink-(?:40|55|70)\)/.test(cssSrc3), '不应再残留旧 --ink-40/-55/-70 字号 alpha 别名');
+const indComponentLines = cssSrc3.split('\n').filter((l) => /^\s*html\[data-theme="industrial"\]\s+[.#\[]/.test(l));
+assert(indComponentLines.length <= 40, 'industrial 组件级覆盖应 ≤40 行，实际 ' + indComponentLines.length);
+
+const themeAudit = await runThemeAudit();
+assert(themeAudit.buildHash === buildHash(), 'theme-audit 构建哈希与当前代码不一致（需重跑 node qa/theme-audit.mjs）');
+['paper', 'industrial'].forEach((k) => {
+  const a = themeAudit.themes[k];
+  assert(a && a.pass, 'theme-audit ' + k + ' 对比度未通过：' + (a ? a.failures.slice(0, 3).map((f) => f.selector + ' ' + f.contrast + '<' + f.required).join('; ') : 'missing'));
+});
 
 /* --- 序章四屏 3D 静帧（scene/prologue-shots.js） --- */
 const shotsPath = resolve(sceneDir, 'prologue-shots.js');
@@ -771,6 +786,14 @@ const out = {
   verify: { command: 'node qa/verify.mjs', exitCode: failures.length ? 1 : 0 },
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
+  themeAudit: themeAudit ? {
+    buildHash: themeAudit.buildHash,
+    pass: themeAudit.pass,
+    results: Object.fromEntries(['paper', 'industrial'].map((k) => {
+      const t = themeAudit.themes[k];
+      return [k, { pass: t.pass, checked: t.checked, failureCount: t.failureCount, decorativeSkipped: t.decorativeSkipped, viewport: t.viewport }];
+    }))
+  } : null,
   sceneAudit: sceneAudit ? {
     buildHash: sceneAudit.buildHash,
     pass: sceneAudit.pass,

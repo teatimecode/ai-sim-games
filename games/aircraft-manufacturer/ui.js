@@ -297,7 +297,7 @@
     sceneNoteOpen = true;
     openModal('<header><span class="t">' + esc(a.title) + '</span><span class="m">现场标注</span></header>' +
       '<div class="body"><p>' + esc(a.text) + '</p>' +
-      '<p style="font-size:10px;color:var(--ink-40)">点击场景里的筒段、型架或图纸都能看这条；热区 1/2/3 可用 Tab 选中后按 Enter 打开。</p></div>' +
+      '<p style="font-size:10px;color:var(--ink-2)">点击场景里的筒段、型架或图纸都能看这条；热区 1/2/3 可用 Tab 选中后按 Enter 打开。</p></div>' +
       '<footer><button class="btn" data-close>关闭</button></footer>');
   }
   function mountShop() {
@@ -636,7 +636,7 @@
       <div class="steps">${PROLOGUE.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
       ${art}
       <div class="body">${body}</div>
-      <footer>${p.choice ? '<span style="font-size:9.5px;color:var(--ink-40);align-self:center;margin-right:auto">选完继续</span>' : ''}
+      <footer>${p.choice ? '<span style="font-size:9.5px;color:var(--ink-2);align-self:center;margin-right:auto">选完继续</span>' : ''}
         <button class="btn" id="proNext">${i < PROLOGUE.length - 1 ? '继续' : '开始立项'}</button></footer>`);
     if (p.art === 'shop') setTimeout(mountShop, 0);
     const next = $('#proNext');
@@ -896,11 +896,11 @@
     if (tab === 'buy') {
       const inTransit = S.engineOrders.length
         ? S.engineOrders.map((o) => `<div class="rep"><div><b>第 ${o.arrive} 季</b> 到货 ${o.qty} 台</div><div class="mono">${(o.qty * 0.35 * 0.3).toFixed(2)} 亿已预付</div></div>`).join('')
-        : '<div style="font-size:10px;color:var(--ink-40);padding:4px 0">没有在途订单。</div>';
+        : '<div style="font-size:10px;color:var(--ink-2);padding:4px 0">没有在途订单。</div>';
       return `
         <div class="row">
           <div class="lbl"><b>发动机库存</b><span>2 台装 1 架。没有发动机，工位再快也交不出飞机。</span></div>
-          <div class="mono" style="font-size:16px">${S.engines} <small style="font-size:9px;color:var(--ink-40)">台</small></div>
+          <div class="mono" style="font-size:16px">${S.engines} <small style="font-size:9px;color:var(--ink-2)">台</small></div>
         </div>
         <div class="row">
           <div class="lbl"><b>锁定发动机</b><span>整批下单，30% 预付，3 季后到货，单价 0.35 亿/台。</span></div>
@@ -938,9 +938,9 @@
             <button class="btn" data-offer="${o.id}" data-accept="1">接受</button>
             <button class="btn ghost" data-offer="${o.id}" data-accept="0">拒绝</button>
           </div>
-        </div>`).join('') : '<div style="font-size:10px;color:var(--ink-40);padding:6px 0">本季没有新的询价。</div>'}
+        </div>`).join('') : '<div style="font-size:10px;color:var(--ink-2);padding:6px 0">本季没有新的询价。</div>'}
       ${S.pending.accept.length ? `<div class="attr">本季已接受 ${S.pending.accept.length} 张订单，提交后机位会铺进账本。</div>` : ''}
-      ${decided.length ? '<div class="grp">已处理</div>' + decided.map((o) => `<div style="font-size:10px;color:var(--ink-40);padding:2px 0">${esc(o.cust)} — ${o.decided === 'accept' ? '已承接' : o.decided === 'decline' ? '已拒绝' : '已过期'}</div>`).join('') : ''}
+      ${decided.length ? '<div class="grp">已处理</div>' + decided.map((o) => `<div style="font-size:10px;color:var(--ink-2);padding:2px 0">${esc(o.cust)} — ${o.decided === 'accept' ? '已承接' : o.decided === 'decline' ? '已拒绝' : '已过期'}</div>`).join('') : ''}
       <div class="tabnote">
         <b>接单的判断顺序</b>
         先看窗口，再看折扣，最后才看数量。窗口决定你能不能按时交，折扣决定你每架赚多少 ——
@@ -1034,7 +1034,7 @@
         <span class="dsub">${def.sub}</span>
         ${hireBtn}
       </div>
-      <div class="wcwrap">${cards || '<div style="font-size:10px;color:var(--ink-40)">这个部门的工作已全部完成。</div>'}</div>`;
+      <div class="wcwrap">${cards || '<div style="font-size:10px;color:var(--ink-2)">这个部门的工作已全部完成。</div>'}</div>`;
   }
 
   function judgeBlock() {
@@ -1085,11 +1085,11 @@
       const slot = S.slots.filter((x) => x.cust === n && x.alive && x.got === null)[0];
       return `<tr>
         <td class="who"><b>${esc(n)}</b><em>${Math.round(v.disc * 100)}% 折扣</em></td>
-        <td class="n mono">${v.left}<span style="color:var(--ink-40)">/${v.total}</span>
+        <td class="n mono">${v.left}<span style="color:var(--ink-2)">/${v.total}</span>
           <div class="bar"><i style="width:${Math.round(((v.total - v.left) / v.total) * 100)}%"></i></div></td>
         <td class="n mono ${slot && slot.plan - S.turn <= 2 ? 'near' : ''}">${slot ? 'T' + slot.plan : '—'}</td>
       </tr>`;
-    }).join('') : '<tr><td colspan="3" style="color:var(--ink-40);font-size:10px;padding:10px 8px">还没有订单。第 3 季会有第一家航司来问价。</td></tr>';
+    }).join('') : '<tr><td colspan="3" style="color:var(--ink-2);font-size:10px;padding:10px 8px">还没有订单。第 3 季会有第一家航司来问价。</td></tr>';
     $('.orders').innerHTML = `
       <header><span class="t">订单账本</span><span class="m mono">${E.totalBacklog(S)} 架未交付</span></header>
       <table class="tbl">
@@ -1202,7 +1202,7 @@
   function renderFoot() {
     if (S.ending) {
       $('.check').innerHTML = `<span class="chk on"><i>✓</i>本局结束：${esc(S.ending.title)}</span>
-        <span class="chk" style="color:var(--ink-55)">交付 ${S.delivered} 架 · 净现金 ${money(S.cash)}</span>`;
+        <span class="chk" style="color:var(--ink-2)">交付 ${S.delivered} 架 · 净现金 ${money(S.cash)}</span>`;
       const btn = $('.commit');
       btn.textContent = '再开一局';
       btn.disabled = false;
@@ -1217,7 +1217,7 @@
       { on: S.pending.accept.length > 0 || S.pending.decline.length > 0 || !E.openOffers(S).length, t: '处理询价' }
     ];
     $('.check').innerHTML = checks.map((c) => `<span class="chk ${c.on ? 'on' : ''}"><i>✓</i>${c.t}</span>`).join('') +
-      `<span class="chk" style="color:var(--ink-40)">本季产出预估 <b class="mono" style="color:var(--ink)">${estimate()}</b> 架</span>` +
+      `<span class="chk" style="color:var(--ink-2)">本季产出预估 <b class="mono" style="color:var(--ink)">${estimate()}</b> 架</span>` +
       `<span class="stamp">PLR-P19-ASSY · 小批生产 · v2.0</span>`;
     const b2 = $('.commit'); b2.textContent = '提交本季'; delete b2.dataset.again;
   }
@@ -1270,7 +1270,7 @@
           <h4>${esc(st.b.label)}</h4>
           <p>${esc(st.b.note)}</p>
         </div>
-        <p style="font-size:9.5px;color:var(--ink-40);margin-top:6px">不选也会提交，默认走第一条。</p>
+        <p style="font-size:9.5px;color:var(--ink-2);margin-top:6px">不选也会提交，默认走第一条。</p>
       </div>`);
   }
 
@@ -1295,7 +1295,7 @@
           : bad
             ? '按现在的节奏，现金会在中途跌破 0。要么招人让 TC 提前，要么签单拿预付款，要么两者都做。'
             : '现金能撑住，TC 也推得动。接下来要盯的是：门开之前把产能和发动机准备好，否则你交不出货。'}</div>
-        <p style="font-size:10px;color:var(--ink-40)">预测只按当前产能外推，不包含你未来的招聘、扩线与新订单。</p>
+        <p style="font-size:10px;color:var(--ink-2)">预测只按当前产能外推，不包含你未来的招聘、扩线与新订单。</p>
       </div>
       <footer><button class="btn" data-close>知道了</button></footer>`);
   }
@@ -1350,7 +1350,7 @@
          ${RS.route === 'reusable'
             ? '研制 18 亿 ÷（4.68 − 1.80）≈ 6.25 发回本。同一份 12 发合同，可复用最终多赚 16 亿 —— 但中途现金会掉到 ' + calc.minCash.toFixed(0) + ' 亿，得先找到人替你垫。'
             : '不需要赌订单量，也不会中途失血；代价是同样的合同少赚 16 亿。'}</div>
-         <p style="font-size:9.5px;color:var(--ink-40)">这是垂直切片：不含 TC/PC、客户谈判、发射工位排产与复用翻修，也不进入主线存档。只验证「一次性 vs 可复用」的成本交叉点与现金流风险。</p>`;
+         <p style="font-size:9.5px;color:var(--ink-2)">这是垂直切片：不含 TC/PC、客户谈判、发射工位排产与复用翻修，也不进入主线存档。只验证「一次性 vs 可复用」的成本交叉点与现金流风险。</p>`;
     openModal(`
       <header><span class="t">第三章 · 把总装能力转向箭体</span><span class="m">垂直切片</span></header>
       <div class="body">${body}</div>
@@ -1467,7 +1467,7 @@
     const lines = r.lines.map((l) => `<div><span>${esc(l.k)}</span><span class="mono ${l.v > 0 ? 'pos' : l.v < 0 ? 'neg' : ''}">${typeof l.v === 'number' ? money(l.v) : l.v}</span></div>`).join('');
     const pens = r.penalties.map((p) => `<div><span>${esc(p.cust)} 逾期取消</span><span class="mono neg">−${(p.refund + p.penalty).toFixed(2)} 亿</span></div>`).join('');
     const evs = r.events.map((e) => `<div class="attr" style="border-color:var(--red)"><b>${esc(e.title)}</b> · ${esc(e.text)}</div>`).join('');
-    const notes = r.notes.map((n) => `<div style="font-size:10.5px;color:var(--ink-55);padding:3px 0">· ${esc(n)}</div>`).join('');
+    const notes = r.notes.map((n) => `<div style="font-size:10.5px;color:var(--ink-2);padding:3px 0">· ${esc(n)}</div>`).join('');
     openModal(`
       <header><span class="t">第 ${r.turn} 季 · 结算</span><span class="m mono">现金 ${money(r.cashStart === undefined ? 0 : r.cashStart)} → ${money(r.cashEnd)}</span></header>
       <div class="body">
@@ -1504,7 +1504,7 @@
     const acc = S.endingAccount;
     const bars = S.history.map((h) => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:60px">
       <i style="display:block;background:${h.deliver ? 'var(--teal)' : 'var(--ink-20)'};height:${Math.min(100, h.deliver * 14)}%"></i>
-      <em style="font-style:normal;font-size:8px;color:var(--ink-40);text-align:center;margin-top:3px">${h.turn}</em></div>`).join('');
+      <em style="font-style:normal;font-size:8px;color:var(--ink-2);text-align:center;margin-top:3px">${h.turn}</em></div>`).join('');
     const gates = E.gateState(S);
     const ledger = E.ledgerSummary(S);
     openModal(`
@@ -1614,7 +1614,7 @@
             d.map((x) => '<div class="revrow"><span class="rk">' + esc(x.label) + '</span><b class="mono">' + esc(String(x.from)) + ' → ' + esc(String(x.to)) + '</b><i class="src">forecast</i></div>').join('') +
             '</div><p class="dnote">按当前假设估算，不是保证。forecast 只读推演，不改变存档。</p>';
         })() + '<div>' +
-        '</div><p style="font-size:9.5px;color:var(--ink-40);margin-top:6px">不含本季新签单定金与事件影响。</p></div>' +
+        '</div><p style="font-size:9.5px;color:var(--ink-2);margin-top:6px">不含本季新签单定金与事件影响。</p></div>' +
         '<footer><button class="btn" data-close>关闭</button></footer>');
       return;
     }
@@ -1655,7 +1655,7 @@
         .map(function (k) { return '<div class="revrow"><span class="rk">' + names[k] + '</span><b class="mono">' + (h.parts[k] > 0 ? '+' : '') + h.parts[k] + '</b><i class="src">parts.' + k + '</i></div>'; }).join('');
       openModal('<header><span class="t">第 ' + h.turn + ' 季 · 成熟度 ' + h.value + '</span><span class="m">' + (h.delta > 0 ? '+' : '') + h.delta + '</span></header>' +
         '<div class="body"><div class="rev">' + (rows || '<div class="revrow"><span class="rk">无变化</span></div>') + '</div>' +
-        '<p style="font-size:10px;color:var(--ink-40)">每条都来自当季的实际决策，不是估算。</p></div>' +
+        '<p style="font-size:10px;color:var(--ink-2)">每条都来自当季的实际决策，不是估算。</p></div>' +
         '<footer><button class="btn" data-close>关闭</button></footer>');
       return;
     }
