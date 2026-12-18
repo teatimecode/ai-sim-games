@@ -69,7 +69,7 @@ const OPAQUE_FS =
 'uniform vec3 uFillDir;uniform vec3 uFillCol;uniform float uFillInt;' +
 'uniform vec3 uRimDir;uniform vec3 uRimCol;uniform float uRimInt;' +
 'uniform vec3 uSky;uniform vec3 uGround;uniform float uHemi;' +
-'uniform vec3 uFogCol;uniform float uFogNear;uniform float uFogFar;' +
+'uniform vec3 uFogCol;uniform float uFogNear;uniform float uFogFar;uniform float uMinChannel;' +
 'uniform vec3 uCam;uniform float uHi;uniform vec3 uHiCol;' +
 'vec3 lightTerm(vec3 n,vec3 v,vec3 dir,vec3 col,float inten,float spec,float shine,vec3 base){' +
 '  vec3 L=normalize(dir);float diff=max(dot(n,L),0.0);' +
@@ -91,7 +91,7 @@ const OPAQUE_FS =
 '  col+=(base*0.38+uHiCol*0.5)*uHi;' +
 '  float fog=smoothstep(uFogNear,uFogFar,length(uCam-vP));' +
 '  col=mix(col,uFogCol,fog);' +
-'  gl_FragColor=vec4(col,1.0);' +
+'  gl_FragColor=vec4(max(col,vec3(uMinChannel)),1.0);' +
 '}';
 const TRANS_VS =
 'attribute vec3 aPos;attribute vec3 aColor;attribute float aAlpha;' +
@@ -435,6 +435,7 @@ uSky: gl.getUniformLocation(opaqueProg, 'uSky'),
 uGround: gl.getUniformLocation(opaqueProg, 'uGround'),
 uHemi: gl.getUniformLocation(opaqueProg, 'uHemi'),
 uFogCol: gl.getUniformLocation(opaqueProg, 'uFogCol'),
+      uMinChannel: gl.getUniformLocation(opaqueProg, 'uMinChannel'),
 uFogNear: gl.getUniformLocation(opaqueProg, 'uFogNear'),
 uFogFar: gl.getUniformLocation(opaqueProg, 'uFogFar'),
 uCam: gl.getUniformLocation(opaqueProg, 'uCam'),
@@ -604,6 +605,7 @@ gl.uniform3fv(opq.uSky, new Float32Array(L.hemi.sky));
 gl.uniform3fv(opq.uGround, new Float32Array(L.hemi.ground));
 gl.uniform1f(opq.uHemi, L.hemi.intensity);
 gl.uniform3fv(opq.uFogCol, new Float32Array(L.fog.color));
+      gl.uniform1f(opq.uMinChannel, scene.minChannel || 0);
 gl.uniform1f(opq.uFogNear, L.fog.near);
 gl.uniform1f(opq.uFogFar, L.fog.far);
 gl.uniform3fv(opq.uCam, new Float32Array(camEye(time)));

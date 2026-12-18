@@ -172,10 +172,10 @@ const beam = (id, a, b, w, mat, extra) => add(Object.assign({ id, kind: 'beam', 
 const cyl = (id, pos, radius, length, axis, mat, extra) => add(Object.assign({ id, kind: 'cyl', pos, radius, length, axis, mat, sides: 14 }, extra || {}));
 const loft = (id, pos, sections, sides, mat, extra) => add(Object.assign({ id, kind: 'loft', pos, sections, sides, mat }, extra || {}));
 const slab = (id, corners, dir, thick, mat, extra) => add(Object.assign({ id, kind: 'slab', corners, dir, thick, mat }, extra || {}));
-loft('barrel-radome', [0, CY, 0], [{ x: 5.26, r: 0.24 }, { x: 5.50, r: 0.16 }, { x: 5.72, r: 0.09 }, { x: 5.90, r: 0.025 }], 18, 'radome');
-loft('barrel-forward', [0, CY, 0], [{ x: 2.56, r: R }, { x: 3.30, r: 0.738 }, { x: 4.05, r: 0.635 }, { x: 4.68, r: 0.485 }, { x: 5.14, r: 0.32 }, { x: 5.34, r: 0.23 }], 20, 'forward');
+loft('barrel-radome', [0, CY, 0], [{ x: 5.10, r: 0.50 }, { x: 5.42, r: 0.47 }, { x: 5.70, r: 0.40 }, { x: 5.90, r: 0.30 }], 20, 'radome');
+loft('barrel-forward', [0, CY, 0], [{ x: 2.56, r: R }, { x: 3.30, r: 0.738 }, { x: 4.05, r: 0.65 }, { x: 4.68, r: 0.58 }, { x: 5.18, r: 0.51 }], 20, 'forward');
 loft('barrel', [0, CY, 0], [{ x: -2.45, r: R }, { x: -1.95, r: R + 0.004 }, { x: -0.95, r: R + 0.004 }, { x: 0.2, r: R + 0.004 }, { x: 0.8, r: R + 0.004 }, { x: 1.4, r: R + 0.004 }, { x: 2.0, r: R + 0.004 }, { x: 2.62, r: R }], 20, 'skin');
-loft('barrel-tail', [0, CY, 0], [{ x: -5.75, r: 0.196 }, { x: -5.10, r: 0.371 }, { x: -4.30, r: 0.536 }, { x: -3.45, r: 0.67 }, { x: -2.85, r: 0.737 }, { x: -2.40, r: R }], 20, 'tailcone');
+loft('barrel-tail', [0, CY, 0], [{ x: -5.75, r: 0.16, y: CY + 0.38 }, { x: -5.15, r: 0.30, y: CY + 0.26 }, { x: -4.45, r: 0.48, y: CY + 0.14 }, { x: -3.70, r: 0.64, y: CY + 0.06 }, { x: -3.05, r: 0.73, y: CY + 0.02 }, { x: -2.40, r: R, y: CY }], 20, 'tailcone');
 loft('fairing', [0, CY - 0.15, 0], [{ x: -2.7, r: 0.216 }, { x: -1.9, r: 0.474 }, { x: -0.3, r: 0.587 }, { x: 1.1, r: 0.525 }, { x: 2.0, r: 0.33 }, { x: 2.6, r: 0.185 }], 16, 'fairing', { sy: 0.5, sz: 0.95 });
 slab('cockpit-win-r', [[3.78, CY + 0.26, 0.42], [4.50, CY + 0.17, 0.27], [4.50, CY + 0.41, 0.26], [3.78, CY + 0.52, 0.41]], [0, 0, 1], 0.04, 'glass');
 slab('cockpit-win-l', [[3.78, CY + 0.26, -0.42], [3.78, CY + 0.52, -0.41], [4.50, CY + 0.41, -0.26], [4.50, CY + 0.17, -0.27]], [0, 0, -1], 0.04, 'glass');
@@ -191,8 +191,8 @@ cyl('radome-seam-ring', [5.26, CY, 0], 0.252, 0.03, 'x', 'seam', { sides: 20, ca
 beam('radome-seam-line-0', [5.26, CY - 0.24, 0], [5.52, CY - 0.18, 0], 0.022, 'seam');
 beam('radome-seam-line-1', [5.52, CY - 0.18, 0], [5.74, CY - 0.12, 0], 0.02, 'seam');
 beam('pitot', [5.92, CY, 0], [P.pitotTipX, CY, 0], 0.028, 'steel');
-const yRoot = k === 'p7' ? CY + R + 0.15 : CY - R + 0.10;
-const yTip = yRoot + (k === 'p7' ? 0.28 : 0.30);
+const yRoot = CY - 0.08;
+const yTip = yRoot + 0.42;
 const z0 = R + 0.02, zMid = 3.90, zTip = half;
 const rootLE = 1.55, rootTE = -1.0, tipLE = 0.18, tipTE = -0.97;
 const frac = (zMid - z0) / (zTip - z0);
@@ -206,12 +206,12 @@ slab('wing-' + tag + '-root', [[rootLE, yRoot, Z(z0)], [midLE, yMid, Z(zMid)], [
 slab('wing-' + tag + '-tip', [[midLE, yMid + step, Z(zMid)], [tipLE, yTip, Z(zTip)], [tipTE, yTip - 0.08, Z(zTip)], [midTE, yMid - 0.08 + step, Z(zMid)]], [0, 1, 0], P.tipThickness, 'wing');
 slab('winglet-' + tag, [[tipLE, yTip, Z(zTip) - side * 0.05], [tipLE - 0.12, yTip + P.wingletHeight, Z(zTip - 0.03) - side * 0.05], [tipTE + 0.05, yTip + P.wingletHeight, Z(zTip - 0.03) - side * 0.05], [tipTE, yTip - 0.08, Z(zTip) - side * 0.05]], [0, 0, side], 0.05, 'fin');
 }
-const finBase = CY + 0.30, finTop = finBase + P.finHeight;
+const finBase = CY + 0.35, finTop = finBase + P.finHeight;
 const hz0 = 0.25, hz1 = P.htailSpan / 2;
 const hY = k === 'p7' ? finTop - 0.12 : CY + 0.16;
 slab('hstab-r', [[-4.35, hY, hz0], [-5.05, hY + 0.04, hz1], [-5.65, hY + 0.04, hz1], [-5.35, hY, hz0]], [0, 1, 0], 0.10, 'hstab');
 slab('hstab-l', [[-4.35, hY, -hz0], [-5.35, hY, -hz0], [-5.65, hY + 0.04, -hz1], [-5.05, hY + 0.04, -hz1]], [0, 1, 0], 0.10, 'hstab');
-slab('vfin', [[-4.15, finBase, 0], [-5.05, finTop, 0], [-5.55, finTop, 0], [-4.95, finBase, 0]], [0, 0, 1], 0.12, 'fin');
+slab('vfin', [[-3.90, finBase, 0], [-4.95, finTop, 0], [-5.75, finTop, 0], [-5.20, finBase, 0]], [0, 0, 1], 0.12, 'fin');
 for (const side of [1, -1]) {
 const tag = side === 1 ? 'r' : 'l';
 if (k === 'p7') {
@@ -223,14 +223,14 @@ cyl('spinner-' + tag, [2.38, ey, ez], 0.14, 0.30, 'x', 'spinner', { sides: 16, r
 box('pylon-' + tag, [0.75, ey + 0.22, ez], [1.2, 0.36, 0.16], 'jig');
 } else {
 const ez = 2.55 * side, ey = CY - R - 0.05;
-loft('nacelle-' + tag, [0, ey, ez], [{ x: -0.05, r: 0.46 }, { x: 0.5, r: 0.64 }, { x: 1.3, r: 0.75 }, { x: 2.0, r: 0.74 }, { x: 2.45, r: 0.66 }], 18, 'nacelle', { roughness: 0.35 });
-cyl('intake-lip-' + tag, [2.54, ey, ez], 0.665, 0.10, 'x', 'nacelle', { sides: 18, capped: false });
-cyl('intake-ring-' + tag, [2.49, ey, ez], 0.60, 0.16, 'x', 'dark', { sides: 18, capped: false });
-cyl('intake-fan-' + tag, [2.47, ey, ez], 0.54, 0.05, 'x', 'steel', { sides: 18, capped: true });
-cyl('spinner-' + tag, [2.68, ey, ez], 0.17, 0.32, 'x', 'spinner', { sides: 18, radius2: 0.015, capped: true });
-cyl('exhaust-lip-' + tag, [-0.12, ey, ez], 0.46, 0.24, 'x', 'metalDark', { sides: 18, capped: false });
-cyl('exhaust-' + tag, [-0.22, ey, ez], 0.35, 0.30, 'x', 'dark', { sides: 18, capped: false });
-cyl('exhaust-core-' + tag, [-0.32, ey, ez], 0.23, 0.10, 'x', 'seam', { sides: 14, capped: true });
+loft('nacelle-' + tag, [0, ey, ez], [{ x: -0.30, r: 0.22 }, { x: 0.05, r: 0.38 }, { x: 0.55, r: 0.62 }, { x: 1.15, r: 0.72 }, { x: 1.85, r: 0.70 }, { x: 2.30, r: 0.58 }, { x: 2.55, r: 0.50 }], 18, 'nacelle', { roughness: 0.35 });
+cyl('intake-lip-' + tag, [2.62, ey, ez], 0.505, 0.09, 'x', 'nacelle', { sides: 18, capped: false });
+cyl('intake-ring-' + tag, [2.57, ey, ez], 0.46, 0.15, 'x', 'dark', { sides: 18, capped: false });
+cyl('intake-fan-' + tag, [2.55, ey, ez], 0.41, 0.05, 'x', 'steel', { sides: 18, capped: true });
+cyl('spinner-' + tag, [2.75, ey, ez], 0.13, 0.26, 'x', 'spinner', { sides: 18, radius2: 0.012, capped: true });
+cyl('exhaust-lip-' + tag, [-0.34, ey, ez], 0.25, 0.20, 'x', 'metalDark', { sides: 18, capped: false });
+cyl('exhaust-' + tag, [-0.42, ey, ez], 0.20, 0.24, 'x', 'dark', { sides: 18, capped: false });
+cyl('exhaust-core-' + tag, [-0.50, ey, ez], 0.12, 0.10, 'x', 'seam', { sides: 14, capped: true });
 box('pylon-' + tag, [0.55, ey + 0.68, ez], [1.1, 0.5, 0.2], 'jig');
 }
 }

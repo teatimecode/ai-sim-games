@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 465,
+  "assertions": 472,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -21,8 +21,20 @@
     "outcome": "PASS",
     "restart": "PASS"
   },
+  "yardAudit": {
+    "pass": true,
+    "litBackRatio": 2.1,
+    "minChannel": 42,
+    "groundSkyRatio": 0.75,
+    "brightHex": "#4b7a87",
+    "midHex": "#2a5360",
+    "darkHex": "#2a4654",
+    "satDropPct": 17.7,
+    "doorCount": 5,
+    "spanRatio": 1
+  },
   "uiAudit": {
-    "buildHash": "d234ee0fe18f4cef",
+    "buildHash": "547298c2c5472044",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -60,7 +72,7 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "35620526e18e182ea969b1c0ceb78b7757072666bd3710d0c45f4aa36d903278"
+        "sha256": "30336143973c886b1e8f5a7baa1555ee52a27d874bfcefd16faf4eb8823fd397"
       },
       "sky-390": {
         "pass": true,
@@ -72,12 +84,12 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "17f680ac1295e950f03d018243eafbcbaa3663f71f687a87dbd5269e58f012d3"
+        "sha256": "e81f455b790bdf764dd66bc0cb977cbe9f486533fbadf51911107c6a546a700c"
       }
     }
   },
   "themeAudit": {
-    "buildHash": "d234ee0fe18f4cef",
+    "buildHash": "547298c2c5472044",
     "pass": true,
     "results": {
       "paper": {
@@ -97,35 +109,35 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "d234ee0fe18f4cef",
+    "buildHash": "547298c2c5472044",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.3918367422656477,
-      "nearBlackRatio": 0.00041003663875772127,
+      "meanBrightness": 0.4024268636557005,
+      "nearBlackRatio": 0.00042326362710474455,
       "probes": {
         "fuselageTop": {
-          "lum": 0.9670871228491397,
+          "lum": 0.9748491716686674,
           "x": 408.7261045497396,
           "y": 138.1575160291142
         },
         "fuselageSide": {
-          "lum": 0.3506457462985194,
+          "lum": 0.3485430652260907,
           "x": 399.3880358656474,
           "y": 164.64525441137778
         },
         "ground": {
-          "lum": 0.4384676110444175,
+          "lum": 0.4382332933173267,
           "x": 297.4756435352338,
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.7725170228091236,
+          "lum": 0.7510153181272511,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }
       },
-      "topSideDiff": 0.6164413765506203,
-      "groundDiff": 0.22039882352941204
+      "topSideDiff": 0.6263061064425767,
+      "groundDiff": 0.2234628251300524
     },
     "thresholds": {
       "meanRange": [

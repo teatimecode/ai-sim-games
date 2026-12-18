@@ -10,6 +10,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runThemeAudit } from './theme-audit.mjs';
 import { runUiAudit } from './audit-ui.mjs';
+import { runYardAudit } from './yard-audit.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -334,7 +335,8 @@ const prof = shopMod.AIRFRAME_PROFILE;
 assert(prof && prof.length === 12.15 && prof.maxDiameter === 1.55 && prof.wingspan === 13.1, 'AIRFRAME_PROFILE 应为长 12.15 / 直径 1.55 / 翼展 13.1');
 const p7Parts = shopMod.buildAirframeParts('p7');
 const p19Parts = shopMod.buildAirframeParts('p19');
-assert(p7Parts.some((p) => p.id === 'prop-r') && p7Parts.some((p) => p.id === 'wing-r-root' && p.corners[0][1] > 3.0), 'P-7 应为高单翼 + 涡桨桨盘');
+assert(p7Parts.some((p) => p.id === 'prop-r') && p7Parts.some((p) => p.id === 'wing-r-root' && p.corners[0][1] > 1.6 && p.corners[0][1] < 2.6), 'P-7 应为中下部机翼 + 涡桨桨盘');
+assert(p7Parts.some((p) => p.id === 'wing-r-tip' && p.corners[1][1] - p7Parts.find((x) => x.id === 'wing-r-root').corners[0][1] > 0.25), '机翼应有 3°–5° 可见上反角');
 assert(p19Parts.some((p) => p.id === 'intake-fan-l') && !p19Parts.some((p) => p.id === 'prop-r'), 'P-19 应为翼吊涡扇且无桨盘');
 assert(p19Parts.some((p) => p.id === 'wing-r-root' && p.corners[0][1] < 2.2), 'P-19 应为下单翼');
 assert(Math.abs(prof.htailSpan / prof.wingspan - 0.42) < 0.02, '平尾展应约为 0.42×翼展');
@@ -828,9 +830,16 @@ if (!existsSync(evidencePath)) {
 const shotCheck = await import('../scene/prologue-shots.js');
 const yardCheck = shotCheck.buildYard(shotCheck.dayPalette(null));
 assert(!yardCheck.parts.some((p) => /tooth|sawtooth|saw/i.test(p.id || '')), 'yard 不应再有锯齿屋顶节点');
-assert(yardCheck.parts.some((p) => p.id === 'flat-roof') && yardCheck.parts.some((p) => p.id === 'gate-opening') && yardCheck.parts.some((p) => p.id === 'gate-lintel'), 'yard 应为平屋顶大平房并带巨型门洞/深色门楣');
-assert(shotCheck.YARD_PLANT && shotCheck.YARD_PLANT.doorHeight === 26.5 && shotCheck.YARD_PLANT.doorWidth === 90, '厂房门洞应约 26.5m 高 / 90m 宽');
-assert(shotCheck.YARD_PLANT && /c6cac8/i.test(shotCheck.YARD_PLANT.wall) && /b8bebd/i.test(shotCheck.YARD_PLANT.roof), '厂房墙面/屋顶采样色应保持 #C6CAC8 / #B8BEBD');
+assert(yardCheck.parts.some((p) => p.id === 'flat-roof') && yardCheck.parts.some((p) => p.id === 'gate-lintel') && yardCheck.parts.filter((p) => /^gate-door-\d+$/.test(p.id || '')).length >= 4, 'yard 应为平屋顶大平房并带≥4 个巨型门洞/深色门楣');
+assert(shotCheck.YARD_PLANT && shotCheck.YARD_PLANT.doors >= 4, '厂房应并排 4–6 个巨大门洞');
+assert(shotCheck.YARD_PLANT && /c9ccc9/i.test(shotCheck.YARD_PLANT.wall) && /9ba0a0/i.test(shotCheck.YARD_PLANT.roof), '厂房墙面/屋顶采样色应为 #C9CCC9 / #9BA0A0');
+const yardAudit = await runYardAudit();
+assert(yardAudit.buildHash === buildHash(), 'yard-audit 构建哈希与当前代码不一致');
+assert(yardAudit.litBackRatio <= 3, '受光/背光亮度比应 ≤3，实际 ' + yardAudit.litBackRatio);
+assert(yardAudit.minChannel >= 40, '画面最暗分量应 ≥40，实际 ' + yardAudit.minChannel);
+assert(yardAudit.doorCount >= 4, '厂房门洞数量应 ≥4，实际 ' + yardAudit.doorCount);
+assert(yardAudit.spanRatio >= 0.9, '厂房水平跨度应 ≥画面宽 90%，实际 ' + yardAudit.spanRatio);
+assert(yardAudit.groundSkyRatio >= 0.75 && yardAudit.groundSkyRatio <= 0.85, '地面/天空亮度比应在 0.75–0.85，实际 ' + yardAudit.groundSkyRatio);
 const bayInit = E.initialBayLine();
 assert(Array.isArray(bayInit) && bayInit.length === 4, '四机位缩略图数量应为 4');
 const bayPulse = E.pulseBayLine(bayInit, 'P-19-999');
@@ -858,6 +867,7 @@ const out = {
   verify: { command: 'node qa/verify.mjs', exitCode: failures.length ? 1 : 0 },
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
+  yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
   uiAudit: uiAudit ? {
     buildHash: uiAudit.buildHash,
     pass: uiAudit.pass,

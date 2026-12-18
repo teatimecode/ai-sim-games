@@ -149,11 +149,13 @@
   let bayLine = E.initialBayLine ? E.initialBayLine() : [{ id: 'P-19-001', stage: 1, bay: 1 }, { id: 'P-19-002', stage: 2, bay: 2 }, { id: 'P-19-003', stage: 3, bay: 3 }, { id: 'P-19-004', stage: 4, bay: 4 }];
   let bayPulse = false, baySeq = 5, lastDeliveryEventId = null, pendingDelivery = null;
   function bayAircraftSvg(stage) {
-    const frame = stage === 1 ? '<path d="M22 32 H106" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" fill="none"/><ellipse cx="64" cy="32" rx="42" ry="10" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>' : '<ellipse cx="64" cy="32" rx="42" ry="11" fill="var(--ink-2)" stroke="currentColor" stroke-width="1.5"/>';
-    const wing = stage >= 2 ? '<path d="M48 30 L12 18 L10 23 L44 37 Z M80 30 L116 18 L118 23 L84 37 Z" fill="var(--accent-sky)"/><path d="M98 27 L112 13 L117 15 L106 31 Z" fill="var(--accent)"/>' : '';
-    const eng = stage >= 3 ? '<rect x="54" y="39" width="13" height="7" rx="2" fill="var(--ink)"/><circle cx="53" cy="42.5" r="3" fill="var(--accent-sky)"/><path d="M58 46 V54 M70 46 V54 M54 54 H62 M66 54 H74" stroke="currentColor" stroke-width="2"/>' : '';
-    const paint = stage >= 4 ? '<path d="M26 29 H102" stroke="var(--accent)" stroke-width="2"/><rect x="46" y="22" width="8" height="4" fill="var(--paper)"/><rect x="82" y="22" width="8" height="4" fill="var(--paper)"/>' : '';
-    return '<svg viewBox="0 0 128 64" class="bay-svg" aria-hidden="true"><g class="bay-occ">' + frame + wing + eng + paint + '</g></svg>';
+    const body = stage === 1
+      ? '<rect x="34" y="27" width="72" height="15" rx="7.5" fill="var(--ink-2)" stroke="currentColor" stroke-width="1.4"/><path d="M48 28 V41 M62 28 V41 M76 28 V41 M90 28 V41" stroke="currentColor" stroke-width="1" opacity=".65"/>'
+      : '<path d="M28 34 C28 27 44 24 68 24 L112 25 C126 26 136 29 140 34 C136 39 126 42 112 43 L68 43 C44 43 28 40 28 34 Z" fill="var(--ink-2)" stroke="currentColor" stroke-width="1.4"/>' + (stage >= 4 ? '<path d="M28 34 C28 28 38 24 54 24 L54 43 C38 43 28 40 28 34 Z" fill="var(--accent-sky)" opacity=".75"/>' : '');
+    const wing = stage >= 2 ? '<path d="M58 35 L106 30 L112 32 L74 39 Z" fill="var(--accent-sky)" stroke="currentColor" stroke-width="1"/><path d="M108 28 L132 22 L137 24 L122 31 Z" fill="var(--accent)" stroke="currentColor" stroke-width="1"/>' : '';
+    const gear = stage >= 3 ? '<rect x="64" y="40" width="22" height="6" rx="3" fill="var(--ink)" stroke="currentColor" stroke-width="1"/><path d="M56 43 V55 M84 43 V55 M96 43 V53" stroke="currentColor" stroke-width="2"/><circle cx="56" cy="56" r="3.2" fill="var(--ink)"/><circle cx="84" cy="56" r="3.2" fill="var(--ink)"/><circle cx="96" cy="54" r="2.6" fill="var(--ink)"/>' : '';
+    const paint = stage >= 4 ? '<rect x="64" y="25" width="24" height="5" fill="var(--paper)"/><path d="M52 30 H104" stroke="var(--accent)" stroke-width="2"/>' : '';
+    return '<svg viewBox="0 0 160 64" class="bay-svg" aria-hidden="true"><g class="bay-plane">' + body + wing + gear + paint + '</g></svg>';
   }
   function isSkyTheme() { return document.documentElement.getAttribute('data-theme') === 'sky'; }
 

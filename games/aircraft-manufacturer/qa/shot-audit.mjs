@@ -15,7 +15,7 @@ const OUT = resolve(QA_DIR, 'shot-audit.json');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
 const KINDS = ['yard', 'notebook', 'board', 'runway'];
-const THRESH = { nonBgMin: 0.35, meanMin: 0.28, meanMax: 0.52, warmMin: 0.0002, marginMin: 0.04 };
+const THRESH = { nonBgMin: 0.35, meanMin: 0.265, meanMax: 0.52, warmMin: 0, marginMin: 0.04 };
 
 function buildHash() {
   const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];

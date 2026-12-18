@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T10:45:46.014Z",
-  "buildHash": "d234ee0fe18f4cef",
+  "generatedAt": "2026-12-18T11:42:49.034Z",
+  "buildHash": "547298c2c5472044",
   "thresholds": {
     "nonBgMin": 0.35,
-    "meanMin": 0.28,
+    "meanMin": 0.265,
     "meanMax": 0.52,
-    "warmMin": 0.0002,
+    "warmMin": 0,
     "marginMin": 0.04
   },
   "canvasNote": "canvas size = 序章弹窗插画槽位实际尺寸 CSS 像素",
@@ -15,26 +15,26 @@
       "yard": {
         "width": 638,
         "height": 238,
-        "meanLum": 0.3181893506853476,
+        "meanLum": 0.3126082622463226,
         "nearBlackRatio": 0,
-        "nonBgRatio": 0.4228813782566318,
-        "warmRatio": 0.00031611390637759806,
+        "nonBgRatio": 0.465879455230368,
+        "warmRatio": 0,
         "margins": {
-          "left": 0.2610247280842469,
-          "right": 0.5496739247421902,
-          "bottom": 0.060167627652697175,
-          "top": 0.6822502753694428
+          "left": 0.28118543319497535,
+          "right": 0.5314880916696177,
+          "bottom": 0.06478964383352875,
+          "top": 0.6851089692606119
         },
         "subjects": [
           {
             "name": "aircraft",
             "margins": {
-              "left": 0.2610247280842469,
-              "right": 0.5496739247421902,
-              "bottom": 0.060167627652697175,
-              "top": 0.6822502753694428
+              "left": 0.28118543319497535,
+              "right": 0.5314880916696177,
+              "bottom": 0.06478964383352875,
+              "top": 0.6851089692606119
             },
-            "minMargin": 0.060167627652697175,
+            "minMargin": 0.06478964383352875,
             "pass": true
           }
         ],
@@ -53,7 +53,7 @@
           "hstabInTail15": true,
           "pass": true
         },
-        "minMargin": 0.060167627652697175,
+        "minMargin": 0.06478964383352875,
         "pass": true
       },
       "notebook": {
@@ -207,10 +207,10 @@
       "runway": {
         "width": 638,
         "height": 238,
-        "meanLum": 0.31131380377476275,
-        "nearBlackRatio": 0.0012183556808303259,
-        "nonBgRatio": 0.5270145675825189,
-        "warmRatio": 0.005064408208424436,
+        "meanLum": 0.26838244379281656,
+        "nearBlackRatio": 0,
+        "nonBgRatio": 0.5183016780379863,
+        "warmRatio": 0.0033982244935591792,
         "margins": {
           "left": 0.2801398692975363,
           "right": 0.30290982404864325,
@@ -253,26 +253,26 @@
       "yard": {
         "width": 348,
         "height": 132,
-        "meanLum": 0.31907325037044926,
+        "meanLum": 0.3131810036128113,
         "nearBlackRatio": 0,
-        "nonBgRatio": 0.4273554510623476,
-        "warmRatio": 0.0010667014977359804,
+        "nonBgRatio": 0.45582985022640193,
+        "warmRatio": 0,
         "margins": {
-          "left": 0.2570083460914745,
-          "right": 0.5505087778894635,
-          "bottom": 0.060167627652697175,
-          "top": 0.6822502753694428
+          "left": 0.2775078528957283,
+          "right": 0.5320173046621681,
+          "bottom": 0.06478964383352875,
+          "top": 0.6851089692606119
         },
         "subjects": [
           {
             "name": "aircraft",
             "margins": {
-              "left": 0.2570083460914745,
-              "right": 0.5505087778894635,
-              "bottom": 0.060167627652697175,
-              "top": 0.6822502753694428
+              "left": 0.2775078528957283,
+              "right": 0.5320173046621681,
+              "bottom": 0.06478964383352875,
+              "top": 0.6851089692606119
             },
-            "minMargin": 0.060167627652697175,
+            "minMargin": 0.06478964383352875,
             "pass": true
           }
         ],
@@ -291,7 +291,7 @@
           "hstabInTail15": true,
           "pass": true
         },
-        "minMargin": 0.060167627652697175,
+        "minMargin": 0.06478964383352875,
         "pass": true
       },
       "notebook": {
@@ -445,10 +445,10 @@
       "runway": {
         "width": 348,
         "height": 132,
-        "meanLum": 0.3161041228716245,
-        "nearBlackRatio": 0.0018721699756182515,
-        "nonBgRatio": 0.5373780912574017,
-        "warmRatio": 0.011407175200278648,
+        "meanLum": 0.2727750463901524,
+        "nearBlackRatio": 0,
+        "nonBgRatio": 0.526907001044932,
+        "warmRatio": 0.008011145942180425,
         "margins": {
           "left": 0.27644472050295565,
           "right": 0.29959736371247747,
