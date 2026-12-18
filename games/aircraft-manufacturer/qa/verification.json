@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 525,
+  "assertions": 547,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -23,25 +23,20 @@
   },
   "yardAudit": {
     "pass": true,
-    "litBackRatio": 2.04,
+    "litBackRatio": 2.08,
     "minChannel": 42,
-    "groundSkyRatio": 0.758,
-    "wallSkyDeltaE": 27.18,
-    "wallGroundRatio": 1.3,
-    "wallSat": 0.023,
-    "doorWallLumDiff": 32.5,
-    "lintelWallLumDiff": 87.6,
-    "gateDarkAvg": 112,
-    "visibleFullDoors": 3,
-    "brightHex": "#376e75",
-    "midHex": "#2a5057",
-    "darkHex": "#2a484e",
-    "satDropPct": 24.4,
+    "groundSkyRatio": 0.803,
+    "wallSkyDeltaE": 25.72,
+    "doorWallLumDiff": 22.5,
+    "brightHex": "#527a81",
+    "midHex": "#2c5f6b",
+    "darkHex": "#2a4651",
+    "satDropPct": 13.9,
     "doorCount": 5,
     "spanRatio": 1
   },
   "uiAudit": {
-    "buildHash": "596ceeb8102757bd",
+    "buildHash": "463aa00b88adedb2",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -79,7 +74,7 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "a55fba1abc7bda7c48733e3b9a50fac903e20b05ed2b9d1fe9f69dd95bdc8766"
+        "sha256": "3c5a33be40aacbab2e235858387fc0572cb13908c9f0bc720a75897e569e7aa1"
       },
       "sky-390": {
         "pass": true,
@@ -91,12 +86,12 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "e81f455b790bdf764dd66bc0cb977cbe9f486533fbadf51911107c6a546a700c"
+        "sha256": "f4439557cd876d5b6706c3775bb72c53db6ba6a8ac199fe05cd040fc14ef9cde"
       }
     }
   },
   "themeAudit": {
-    "buildHash": "596ceeb8102757bd",
+    "buildHash": "463aa00b88adedb2",
     "pass": true,
     "results": {
       "paper": {
@@ -116,10 +111,10 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "596ceeb8102757bd",
+    "buildHash": "463aa00b88adedb2",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.40741381796009096,
+      "meanBrightness": 0.40741447633213895,
       "nearBlackRatio": 0.00042987712127825616,
       "probes": {
         "fuselageTop": {

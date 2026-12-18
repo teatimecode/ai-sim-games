@@ -894,12 +894,15 @@
       const cards = BAYS.map((b, i) => {
         const rec = bayList().find((x) => x.bay === i + 1) || { id: '—', stage: 1 };
         const st = rec.stage || 1;
-        return `<div class="bay bay-card" data-bay="${i}" data-stage="${st}">
-          <div class="bh"><span class="code mono">${b.code}</span><span class="tagname">${BAY_STAGES[st - 1]}</span></div>
+        const stat = E.bayKitStats ? E.bayKitStats(rec) : { rate: 0 };
+        const wi = E.bayWaitInfo ? E.bayWaitInfo(rec, S.day || 0) : { status: '齐套', waitDays: 0 };
+        const tag = wi.status === '等件' ? ('等件 ' + wi.waitDays + ' 天') : wi.status === '缺件' ? ('缺件 ' + wi.waitDays + ' 天') : BAY_STAGES[st - 1];
+        return `<div class="bay bay-card" data-bay="${i}" data-stage="${st}" data-wait="${wi.waitDays || 0}">
+          <div class="bh"><span class="code mono">${b.code}</span><span class="tagname">${tag}</span></div>
           <div class="nm">${b.n}</div>
           <div class="bay-thumb">${bayAircraftSvg(st)}</div>
           <div class="bay-id mono">${rec.id}</div>
-          <div class="ft"><span>阶段 ${st}</span><span class="mono">${[58, 72, 84, 96][st - 1]}%</span></div>
+          <div class="ft"><span>齐套 ${Math.round((stat.rate || 0) * 100)}%</span><span class="mono">${wi.status === '齐套' ? ('阶段 ' + st) : (wi.status + ' ' + wi.waitDays + '天')}</span></div>
         </div>`;
       }).join('');
       const pulseCls = bayPulse ? ' bay-pulse' : ''; bayPulse = false;
@@ -1641,7 +1644,9 @@
           <table><tr><th>项</th><th>值</th></tr>
           <tr><td>机身编号</td><td class="mono">${rec.id}</td></tr>
           <tr><td>当前阶段</td><td>${st} · ${BAY_STAGES[st - 1]}</td></tr>
+          <tr><td>机位状态</td><td>${(E.bayWaitInfo ? E.bayWaitInfo(rec, S.day || 0) : { status: '齐套', waitDays: 0 }).status === '齐套' ? '齐套可开工' : ((E.bayWaitInfo(rec, S.day || 0).status) + ' · 等件 ' + E.bayWaitInfo(rec, S.day || 0).waitDays + ' 天')}</td></tr>
           <tr><td>齐套率</td><td class="mono">${Math.round(kstats.rate * 100)}%</td></tr>
+          <tr><td>最近遗留峰值</td><td class="mono">${Math.round(rec.backlogPeak || 0)} h</td></tr>
           <tr><td>遗留工时</td><td class="mono">${Math.round(backlog)} h</td></tr>
           </table>
           <div class="kits-cols">
@@ -1826,7 +1831,7 @@
     if (S.stopTurn === r.turn) sfx('alarm');
     else if (r.gained > 0) sfx('deliver');
     else sfx('ok');
-    bayPulse = true;
+    bayPulse = !!(r.pulse && r.pulse.advanced);
     if (r.bayExited && r.bayExited.length) pendingDelivery = r.bayExited[0];
     render();
     showSettlement(r);
