@@ -159,7 +159,7 @@ length: 12.15, maxDiameter: 1.55, radius: 0.775, centerY: 2.15,
 noseX: 5.90, tailX: -5.75, pitotTipX: 6.40,
 wingspan: 13.10, rootChord: 2.55, tipChord: 1.15,
 rootThickness: 0.34, tipThickness: 0.14, wingletHeight: 0.46,
-htailSpan: 5.502, finHeight: 2.916,
+htailSpan: 5.502, finHeight: 2.64, finHeightP19: 2.916,
 beltWidth: 0.093, beltColor: [0.043, 0.373, 0.753]
 };
 export function buildAirframeParts(kind) {
@@ -190,7 +190,7 @@ beam('sidewin-frame-l', [3.78, CY + 0.24, -0.43], [4.50, CY + 0.15, -0.28], 0.02
 cyl('radome-seam-ring', [5.26, CY, 0], 0.252, 0.03, 'x', 'seam', { sides: 20, capped: false });
 beam('radome-seam-line-0', [5.26, CY - 0.24, 0], [5.52, CY - 0.18, 0], 0.022, 'seam');
 beam('radome-seam-line-1', [5.52, CY - 0.18, 0], [5.74, CY - 0.12, 0], 0.02, 'seam');
-beam('pitot', [5.92, CY, 0], [P.pitotTipX, CY, 0], 0.028, 'steel');
+beam('pitot', [5.92, CY, 0], [k === 'p7' ? 6.14 : P.pitotTipX, CY, 0], k === 'p7' ? 0.022 : 0.028, 'steel');
 const yRoot = CY - 0.08;
 const yTip = yRoot + 0.42;
 const z0 = R + 0.02, zMid = 3.90, zTip = half;
@@ -206,19 +206,23 @@ slab('wing-' + tag + '-root', [[rootLE, yRoot, Z(z0)], [midLE, yMid, Z(zMid)], [
 slab('wing-' + tag + '-tip', [[midLE, yMid + step, Z(zMid)], [tipLE, yTip, Z(zTip)], [tipTE, yTip - 0.08, Z(zTip)], [midTE, yMid - 0.08 + step, Z(zMid)]], [0, 1, 0], P.tipThickness, 'wing');
 slab('winglet-' + tag, [[tipLE, yTip, Z(zTip) - side * 0.05], [tipLE - 0.12, yTip + P.wingletHeight, Z(zTip - 0.03) - side * 0.05], [tipTE + 0.05, yTip + P.wingletHeight, Z(zTip - 0.03) - side * 0.05], [tipTE, yTip - 0.08, Z(zTip) - side * 0.05]], [0, 0, side], 0.05, 'fin');
 }
-const finBase = CY + 0.35, finTop = finBase + P.finHeight;
+const finH = k === 'p7' ? P.finHeight : P.finHeightP19;
+const finBase = CY + 0.35, finTop = finBase + finH;
 const hz0 = 0.25, hz1 = P.htailSpan / 2;
-const hY = k === 'p7' ? finTop - 0.12 : CY + 0.16;
+const hY = CY + 0.16;
 slab('hstab-r', [[-4.35, hY, hz0], [-5.05, hY + 0.04, hz1], [-5.65, hY + 0.04, hz1], [-5.35, hY, hz0]], [0, 1, 0], 0.10, 'hstab');
 slab('hstab-l', [[-4.35, hY, -hz0], [-5.35, hY, -hz0], [-5.65, hY + 0.04, -hz1], [-5.05, hY + 0.04, -hz1]], [0, 1, 0], 0.10, 'hstab');
-slab('vfin', [[-3.90, finBase, 0], [-4.95, finTop, 0], [-5.75, finTop, 0], [-5.20, finBase, 0]], [0, 0, 1], 0.12, 'fin');
+const finCorners = k === 'p7'
+  ? [[-3.92, finBase, 0], [-4.82, finTop, 0], [-5.68, finTop, 0], [-5.18, finBase, 0]]
+  : [[-3.90, finBase, 0], [-4.95, finTop, 0], [-5.75, finTop, 0], [-5.20, finBase, 0]];
+slab('vfin', finCorners, [0, 0, 1], 0.12, 'fin');
 for (const side of [1, -1]) {
 const tag = side === 1 ? 'r' : 'l';
 if (k === 'p7') {
 const ez = 2.45 * side, ey = yRoot + (yTip - yRoot) * ((2.45 - z0) / (zTip - z0)) - 0.12;
 loft('nacelle-' + tag, [0, ey, ez], [{ x: 0.15, r: 0.26 }, { x: 0.55, r: 0.38 }, { x: 1.2, r: 0.42 }, { x: 1.85, r: 0.37 }, { x: 2.1, r: 0.28 }], 16, 'nacelle', { roughness: 0.35 });
-cyl('prop-' + tag, [2.24, ey, ez], 0.98, 0.04, 'x', 'prop', { sides: 24, capped: true });
-for (let b0 = 0; b0 < 3; b0 += 1) box('prop-blade-' + tag + '-' + b0, [2.22, ey, ez], [0.035, 0.10, 1.90], 'dark', { rot: [b0 * Math.PI / 3, 0, 0] });
+cyl('prop-' + tag, [2.24, ey, ez], 0.13, 0.12, 'x', 'prop', { sides: 16, capped: true });
+for (let b0 = 0; b0 < 3; b0 += 1) box('prop-blade-' + tag + '-' + b0, [2.20, ey, ez], [0.035, 0.12, 1.72], 'prop', { rot: [b0 * 120, 0, 0] });
 cyl('spinner-' + tag, [2.38, ey, ez], 0.14, 0.30, 'x', 'spinner', { sides: 16, radius2: 0.012, capped: true });
 box('pylon-' + tag, [0.75, ey + 0.22, ez], [1.2, 0.36, 0.16], 'jig');
 } else {

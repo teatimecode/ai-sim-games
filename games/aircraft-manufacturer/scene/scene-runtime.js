@@ -492,7 +492,8 @@ return [x + ox, y + oy, z - oy * 0.8];
 }
 function computeView(time) {
 const aspect = canvas.width / canvas.height;
-perspective(proj, (scene.camera.fov * Math.PI) / 180, aspect, 0.1, 80);
+const farClip = scene.id === 'yard' ? 640 : 80;
+perspective(proj, (scene.camera.fov * Math.PI) / 180, aspect, 0.1, farClip);
 lookAt(view, camEye(time), scene.camera.target, [0, 1, 0]);
 mul(vp, proj, view);
 return vp;

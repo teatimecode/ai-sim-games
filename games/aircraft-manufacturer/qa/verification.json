@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 472,
+  "assertions": 478,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -23,18 +23,20 @@
   },
   "yardAudit": {
     "pass": true,
-    "litBackRatio": 2.1,
+    "litBackRatio": 2.08,
     "minChannel": 42,
-    "groundSkyRatio": 0.75,
-    "brightHex": "#4b7a87",
-    "midHex": "#2a5360",
-    "darkHex": "#2a4654",
-    "satDropPct": 17.7,
+    "groundSkyRatio": 0.803,
+    "wallSkyDeltaE": 25.72,
+    "doorWallLumDiff": 22.5,
+    "brightHex": "#527a81",
+    "midHex": "#2c5f6b",
+    "darkHex": "#2a4651",
+    "satDropPct": 13.9,
     "doorCount": 5,
     "spanRatio": 1
   },
   "uiAudit": {
-    "buildHash": "547298c2c5472044",
+    "buildHash": "510ae8f707b72cb5",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -89,7 +91,7 @@
     }
   },
   "themeAudit": {
-    "buildHash": "547298c2c5472044",
+    "buildHash": "510ae8f707b72cb5",
     "pass": true,
     "results": {
       "paper": {
@@ -109,11 +111,11 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "547298c2c5472044",
+    "buildHash": "510ae8f707b72cb5",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4024268636557005,
-      "nearBlackRatio": 0.00042326362710474455,
+      "meanBrightness": 0.40753691258259034,
+      "nearBlackRatio": 0.0004034231445842096,
       "probes": {
         "fuselageTop": {
           "lum": 0.9748491716686674,
@@ -126,18 +128,18 @@
           "y": 164.64525441137778
         },
         "ground": {
-          "lum": 0.4382332933173267,
+          "lum": 0.43831332533013184,
           "x": 297.4756435352338,
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.7510153181272511,
+          "lum": 0.8507414005602242,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }
       },
       "topSideDiff": 0.6263061064425767,
-      "groundDiff": 0.2234628251300524
+      "groundDiff": 0.22338279311724724
     },
     "thresholds": {
       "meanRange": [

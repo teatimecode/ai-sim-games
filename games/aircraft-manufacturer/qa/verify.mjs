@@ -340,7 +340,15 @@ assert(p7Parts.some((p) => p.id === 'wing-r-tip' && p.corners[1][1] - p7Parts.fi
 assert(p19Parts.some((p) => p.id === 'intake-fan-l') && !p19Parts.some((p) => p.id === 'prop-r'), 'P-19 应为翼吊涡扇且无桨盘');
 assert(p19Parts.some((p) => p.id === 'wing-r-root' && p.corners[0][1] < 2.2), 'P-19 应为下单翼');
 assert(Math.abs(prof.htailSpan / prof.wingspan - 0.42) < 0.02, '平尾展应约为 0.42×翼展');
-assert(Math.abs(prof.finHeight / prof.length - 0.24) < 0.02, '垂尾高应约为 0.24×机长');
+const p7Fin = p7Parts.find((p) => p.id === 'vfin');
+const p7FinH = Math.max(...p7Fin.corners.map((c) => c[1])) - Math.min(...p7Fin.corners.map((c) => c[1]));
+const p7FinRatio = p7FinH / prof.maxDiameter;
+assert(p7FinRatio >= 1.6 && p7FinRatio <= 1.8, '垂尾高径比应在 1.6–1.8，实际 ' + p7FinRatio.toFixed(3));
+const p7Hstab = p7Parts.find((p) => p.id === 'hstab-r');
+assert(p7Hstab && Math.max(...p7Hstab.corners.map((c) => c[1])) < 3.0, '7 系平尾应为常规尾翼，不应装在垂尾顶端');
+const p7Pitot = p7Parts.find((p) => p.id === 'pitot');
+assert(p7Pitot && Math.hypot(p7Pitot.b[0] - p7Pitot.a[0], p7Pitot.b[2] - p7Pitot.a[2]) <= 0.3, 'pitot 应只保留机头短探杆并贴机身');
+assert(!p7Parts.some((p) => (p.id || '').indexOf('ladder-rail') === 0), '机身中部不应保留梯架竖杆');
 const shotMod2 = await import('../scene/prologue-shots.js');
 const m7 = shotMod2.airframeMetrics('p7'), m19 = shotMod2.airframeMetrics('p19');
 [m7, m19].forEach((m) => {
@@ -840,6 +848,9 @@ assert(yardAudit.minChannel >= 40, '画面最暗分量应 ≥40，实际 ' + yar
 assert(yardAudit.doorCount >= 4, '厂房门洞数量应 ≥4，实际 ' + yardAudit.doorCount);
 assert(yardAudit.spanRatio >= 0.9, '厂房水平跨度应 ≥画面宽 90%，实际 ' + yardAudit.spanRatio);
 assert(yardAudit.groundSkyRatio >= 0.75 && yardAudit.groundSkyRatio <= 0.85, '地面/天空亮度比应在 0.75–0.85，实际 ' + yardAudit.groundSkyRatio);
+assert(yardAudit.wallSkyDeltaE >= 6, '厂房墙面区域与天空 ΔE 应 ≥6，实际 ' + yardAudit.wallSkyDeltaE);
+assert(yardAudit.doorWallLumDiff >= 12, '门洞暗部与墙面亮度差应 ≥12/255，实际 ' + yardAudit.doorWallLumDiff);
+assert(Math.abs(yardCheck.lights.fog.near - 60) <= 5 && yardCheck.lights.fog.far >= 320, 'yard 雾 near 应约 60、far 应 ≥320，实际 ' + yardCheck.lights.fog.near + '/' + yardCheck.lights.fog.far);
 const bayInit = E.initialBayLine();
 assert(Array.isArray(bayInit) && bayInit.length === 4, '四机位缩略图数量应为 4');
 const bayPulse = E.pulseBayLine(bayInit, 'P-19-999');
@@ -867,7 +878,7 @@ const out = {
   verify: { command: 'node qa/verify.mjs', exitCode: failures.length ? 1 : 0 },
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
-  yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
+  yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, wallSkyDeltaE: yardAudit.wallSkyDeltaE, doorWallLumDiff: yardAudit.doorWallLumDiff, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
   uiAudit: uiAudit ? {
     buildHash: uiAudit.buildHash,
     pass: uiAudit.pass,

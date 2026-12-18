@@ -279,7 +279,6 @@ wp('air-chock-nose-' + side, [3.75, 0.16, side * 0.48], [0.42, 0.26, 0.18], 'haz
 });
 wp('air-ladder-platform', [-0.2, 1.18, 3.15], [0.78, 0.08, 1.0], 'paper');
 for (let i = 0; i < 3; i++) wp('air-ladder-step-' + i, [-0.2, 0.28 + i * 0.30, 3.25], [0.62, 0.07, 0.26], 'paper');
-[-0.52, 0.12].forEach((x, i) => wp('air-ladder-rail-' + i, [x, 0.72, 3.15], [0.06, 1.06, 0.90], 'paper'));
 }
 if (p && p.day && !p.primer) {
 const P = AIRFRAME_PROFILE, R = P.radius, CY = P.centerY;
@@ -369,6 +368,7 @@ function addFlatPlant(T, p, opt) {
 export function buildYard(p) {
   const T = tools(p), m = buildMaterials(p);
   applyPlantMats(m);
+  m.concrete = { color: [0.67, 0.64, 0.59], spec: 0.05, shine: 8, emissive: 0, roughness: 0.78 };
   T.box([0, -0.5, -70], [520, 1.0, 420], 'ground');
   T.box([0, 0.02, -40], [360, 0.04, 260], 'concrete');
   addFlatPlant(T, p, { cx: 0, zFront: YARD_PLANT.zFront });
@@ -391,10 +391,10 @@ export function buildYard(p) {
   soft([13.5, 0.06, 23.5], [7.0, 2.6], 0.20);
   const sky = { top: p.skyTop, bottom: p.skyBottom, haze: p.haze, horizon: 0.44 };
   const fogCol = p.day ? p.fog : mix(p.skyBottom, p.haze, 0.55);
-  const lights = makeLights(p, [-0.55, 0.78, -0.30], [0.78, 0.28, 0.50], [-0.15, 0.45, -0.88], 1.0, 0.26, 0.22, 0.16, fogCol, 18, 78);
+  const lights = makeLights(p, [-0.55, 0.78, -0.30], [0.78, 0.28, 0.50], [-0.15, 0.45, -0.88], 1.0, 0.26, 0.22, 0.16, fogCol, 60, 320);
   lights.key.intensity = 0.74; lights.fill.intensity = 0.28; lights.rim.intensity = 0.22; lights.hemi.intensity = 0.37;
   lights.hemi.sky = mix(p.skyTop, p.skyBottom, 0.5); lights.hemi.ground = [0.58, 0.66, 0.70];
-  lights.fog.color = mix(p.fog, p.skyBottom, 0.2);
+  lights.fog.color = mix(p.fog, p.skyBottom, 0.2); lights.fog.near = 60; lights.fog.far = 320;
   return { id: 'yard', title: '厂区', camera: { pos: [12, 9, 70], target: [-8, 22, -120], fov: 36, parallax: 0 }, lights, sky, airframe: airframeMetrics('p7'), subjectBoxes: [{ name: 'aircraft', min: [-9, 0, 14], max: [3, 6, 28] }], materials: m, parts: T.parts, shafts: [], pools: T.pools, shadows: T.shadows, glows: T.glows, particles: makeDust(p, 14, [30, 10, 24], 1.5, 0.08), annotations: [], minChannel: 0.165 };
 }
 
