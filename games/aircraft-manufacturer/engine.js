@@ -1566,6 +1566,42 @@
   const SCHEDULE_QUARTERS = 18;
   const SCHEDULE_QUARTER_DAYS = 60;
   const MILESTONE_PLAN = { d4: 4, m2: 6, f1: 9, c5: 12, c6: 14 };
+  const SCHEDULE_DEPTS = ['设计部', '制造工程', '装配', '试验', '质量'];
+  const SCHEDULE_LOAD_PX = 1.4;
+  const SCHEDULE_MILESTONE_TASKS = [
+    { id: 'G1-T1', ms: 'G1', name: '机翼盒段详细设计', dept: '设计部', requiredDays: 130, start: 1, end: 2 },
+    { id: 'G1-T2', ms: 'G1', name: '系统布置与数字样机', dept: '设计部', requiredDays: 55, start: 1, end: 3 },
+    { id: 'G1-T3', ms: 'G1', name: '载荷与结构强度复核', dept: '设计部', requiredDays: 45, start: 2, end: 3 },
+    { id: 'G1-T4', ms: 'G1', name: '设计冻结评审 CDR', dept: '设计部', requiredDays: 30, start: 3, end: 4 },
+    { id: 'G1-T5', ms: 'G1', name: '构型基线冻结', dept: '制造工程', requiredDays: 25, start: 3, end: 4 },
+    { id: 'G2-T1', ms: 'G2', name: '工装与型架制造', dept: '制造工程', requiredDays: 80, start: 1, end: 3 },
+    { id: 'G2-T2', ms: 'G2', name: '首架机对接', dept: '装配', requiredDays: 90, start: 3, end: 5 },
+    { id: 'G2-T3', ms: 'G2', name: '翼身对接与系统穿线', dept: '装配', requiredDays: 70, start: 4, end: 5 },
+    { id: 'G2-T4', ms: 'G2', name: '密封测试', dept: '质量', requiredDays: 35, start: 5, end: 6 },
+    { id: 'G2-T5', ms: 'G2', name: '下线检查与评审', dept: '质量', requiredDays: 30, start: 5, end: 6 },
+    { id: 'G3-T1', ms: 'G3', name: '铁鸟台系统联试', dept: '试验', requiredDays: 65, start: 4, end: 6 },
+    { id: 'G3-T2', ms: 'G3', name: '试飞大纲与安全评审', dept: '试验', requiredDays: 70, start: 1, end: 2 },
+    { id: 'G3-T3', ms: 'G3', name: '试飞科目 60 项', dept: '试验', requiredDays: 120, start: 6, end: 9 },
+    { id: 'G3-T4', ms: 'G3', name: '首飞执行与遥测', dept: '试验', requiredDays: 45, start: 8, end: 9 },
+    { id: 'G3-T5', ms: 'G3', name: '首飞前质量放行', dept: '质量', requiredDays: 35, start: 8, end: 9 },
+    { id: 'G4-T1', ms: 'G4', name: '全机静力试验', dept: '试验', requiredDays: 75, start: 5, end: 7 },
+    { id: 'G4-T2', ms: 'G4', name: '疲劳试验', dept: '试验', requiredDays: 65, start: 7, end: 9 },
+    { id: 'G4-T3', ms: 'G4', name: '包线与颤振试飞', dept: '试验', requiredDays: 80, start: 9, end: 11 },
+    { id: 'G4-T4', ms: 'G4', name: '结构符合性文件', dept: '质量', requiredDays: 55, start: 10, end: 11 },
+    { id: 'G4-T5', ms: 'G4', name: '系统符合性归档', dept: '质量', requiredDays: 60, start: 11, end: 12 },
+    { id: 'G5-T1', ms: 'G5', name: '生产质量体系审核策划', dept: '质量', requiredDays: 65, start: 1, end: 2 },
+    { id: 'G5-T2', ms: 'G5', name: '装配工艺固化与首件检验', dept: '装配', requiredDays: 45, start: 1, end: 2 },
+    { id: 'G5-T3', ms: 'G5', name: '供应链来料质量控制', dept: '质量', requiredDays: 45, start: 12, end: 13 },
+    { id: 'G5-T4', ms: 'G5', name: '量产构型冻结', dept: '设计部', requiredDays: 35, start: 13, end: 14 },
+    { id: 'G5-T5', ms: 'G5', name: 'PC 现场审查与颁证', dept: '质量', requiredDays: 40, start: 13, end: 14 }
+  ];
+  const SCHEDULE_AIRCRAFT_TASKS = [
+    { key: 'A1', name: '部件齐套与配盘', dept: '制造工程', requiredDays: 10 },
+    { key: 'A2', name: '机身对接', dept: '装配', requiredDays: 15 },
+    { key: 'A3', name: '系统安装与测试', dept: '装配', requiredDays: 15 },
+    { key: 'A4', name: '喷漆与交付检查', dept: '质量', requiredDays: 10 }
+  ];
+
   function scheduleModel(s) {
     const QN = (CONFIG && CONFIG.maxTurn) || SCHEDULE_QUARTERS, QD = SCHEDULE_QUARTER_DAYS, TD = QN * QD;
     const currentDay = Math.max(0, Math.min(TD, s && s.day != null ? s.day : 0));
@@ -1622,12 +1658,71 @@
       }
       return { quarter: qq, events: evs, weeks: weeks, count: evs.length };
     }
+    const msMap = {};
+    milestones.forEach(function (m) { msMap[m.id] = m; });
+    const tasks = SCHEDULE_MILESTONE_TASKS.map(function (def) {
+      const ms = msMap[def.ms], done = !!(ms && ms.actualTurn != null);
+      let status = '计划中', invested = 0, actualStart = null, actualEnd = null;
+      if (done) { status = '已完成'; invested = def.requiredDays; actualStart = def.start; actualEnd = ms.actualTurn; }
+      else if (currentQuarter >= def.start) {
+        actualStart = def.start;
+        if (currentQuarter > def.end) { status = '延期'; invested = Math.max(0, Math.min(def.requiredDays - 1, Math.round(def.requiredDays * 0.75))); }
+        else { status = '进行中'; const prog = (currentQuarter - def.start + 1) / (def.end - def.start + 1); invested = Math.max(0, Math.min(def.requiredDays - 1, Math.round(def.requiredDays * prog * 0.85))); }
+      }
+      return { id: def.id, name: def.name, milestone: def.ms, milestoneName: ms ? ms.name : '', dept: def.dept, requiredDays: def.requiredDays, investedDays: invested, remainingDays: Math.max(0, def.requiredDays - invested), planStartQuarter: def.start, planEndQuarter: def.end, actualStartQuarter: actualStart, actualEndQuarter: actualEnd, status: status, aircraftId: null };
+    });
+    bays.forEach(function (bay) {
+      const msId = bay.stage >= 4 ? 'G4' : bay.stage >= 3 ? 'G3' : 'G2';
+      const ms = msMap[msId];
+      const planStart = Math.max(1, Math.min(QN, bay.turnEntered || currentQuarter));
+      const planEnd = Math.min(QN, planStart + 1);
+      const st = bayKitStats(bay);
+      const complete = !!(bay.lastHours && bay.lastHours.complete);
+      const blocked = st.missing.length > 0;
+      SCHEDULE_AIRCRAFT_TASKS.forEach(function (def, idx) {
+        let status = '计划中', invested = 0, actualStart = null, actualEnd = null;
+        if (complete) { status = '已完成'; invested = def.requiredDays; actualStart = planStart; actualEnd = currentQuarter; }
+        else if (currentQuarter >= planStart) {
+          actualStart = planStart;
+          if (blocked) { status = '受阻'; invested = Math.round(def.requiredDays * 0.2); }
+          else if (currentQuarter > planEnd) { status = '延期'; invested = Math.round(def.requiredDays * 0.75); }
+          else { status = '进行中'; invested = Math.round(def.requiredDays * 0.6); }
+        }
+        const id = bay.id + '-T' + (idx + 1);
+        tasks.push({ id: id, name: def.name, milestone: msId, milestoneName: ms ? ms.name : '', dept: def.dept, requiredDays: def.requiredDays, investedDays: invested, remainingDays: Math.max(0, def.requiredDays - invested), planStartQuarter: planStart, planEndQuarter: planEnd, actualStartQuarter: actualStart, actualEndQuarter: actualEnd, status: status, aircraftId: bay.id });
+      });
+    });
+    const dstate = (s && s.depts) || {};
+    const kLines = Math.max(1, (s && s.k) || 1);
+    const deptAvail = {
+      '设计部': Math.max(1, dstate.design || 2) * 60,
+      '制造工程': Math.max(1, dstate.mfg || 1) * 60,
+      '装配': kLines * 3 * 60,
+      '试验': Math.max(1, dstate.test || 1) * 60,
+      '质量': Math.max(1, dstate.cert || 1) * 60
+    };
+    tasks.forEach(function (t) {
+      t.active = t.planStartQuarter <= currentQuarter && t.planEndQuarter >= currentQuarter;
+      t.overloaded = !!(t.active && t.requiredDays > deptAvail[t.dept]);
+      t.overloadDays = t.overloaded ? t.requiredDays - deptAvail[t.dept] : 0;
+    });
+    const deptLoad = SCHEDULE_DEPTS.map(function (dept) {
+      const available = deptAvail[dept];
+      const list = tasks.filter(function (t) { return t.dept === dept; });
+      const activeList = list.filter(function (t) { return t.active; });
+      const allocated = activeList.reduce(function (a, t) { return a + t.requiredDays; }, 0);
+      return { dept: dept, available: available, allocated: allocated, remaining: available - allocated, over: allocated > available, overBy: Math.max(0, allocated - available), taskCount: list.length, activeCount: activeList.length };
+    });
+    const overloadedTasks = tasks.filter(function (t) { return t.overloaded; }).map(function (t) { return { id: t.id, name: t.name, dept: t.dept, requiredDays: t.requiredDays, overloadDays: t.overloadDays }; });
+    const milestoneTaskCounts = {};
+    milestones.forEach(function (m) { milestoneTaskCounts[m.id] = tasks.filter(function (t) { return t.milestone === m.id && !t.aircraftId; }).length; });
     const calendarByQuarter = {};
     for (let q = 1; q <= QN; q += 1) calendarByQuarter[q] = calendarEvents(q);
     return {
       quarterCount: QN, quarterDays: QD, totalDays: TD, currentDay: currentDay, currentQuarter: currentQuarter, currentRatio: currentDay / TD,
       quarters: Array.from({ length: QN }, function (_, i) { return { q: i + 1, label: 'Q' + (i + 1), year: 'Y' + (Math.floor(i / 4) + 1) }; }),
       kitGroups: kitGroups, hatchBlocks: hatchBlocks, bayBars: bayBars, milestones: milestones, pulseBlocked: pulseBlocked,
+      tasks: tasks, deptLoad: deptLoad, overloadedTasks: overloadedTasks, milestoneTaskCounts: milestoneTaskCounts, loadPxPerDay: SCHEDULE_LOAD_PX, deptNames: SCHEDULE_DEPTS,
       calendarEvents: calendarEvents, calendarByQuarter: calendarByQuarter
     };
   }

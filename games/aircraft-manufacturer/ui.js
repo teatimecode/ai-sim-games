@@ -1377,6 +1377,7 @@
 
   /* ---------------- 排期视图（sky）：甘特图 + 季度日历 ---------------- */
   let view = 'work', schedMode = 'gantt', schedScope = 'all', schedQuarter = null, calQuarter = null;
+  let schedDept = null;
   const schedCollapsed = {}, schedTips = {};
   function schedTip(html) { const k = 't' + Object.keys(schedTips).length; schedTips[k] = html; return k; }
   function schedFmtDay(d) { const day = Math.max(0, Math.round(d)); return 'Q' + Math.min(18, Math.floor(day / 60) + 1) + ' D' + ((day % 60) + 1); }
@@ -1394,6 +1395,36 @@
     app.classList.toggle('schedule-view', view === 'schedule');
     if (view !== 'schedule') { const old = document.getElementById('scheduleShell'); if (old) old.remove(); return; }
     renderSchedulePage();
+  }
+  function deptBoardHtml(m) {
+    const rows = (m.deptLoad || []).map(function (d) {
+      return '<button type="button" class="dept-row' + (d.over ? ' over' : '') + (schedDept === d.dept ? ' sel' : '') + '" data-sched-dept="' + esc(d.dept) + '" data-available="' + d.available + '" data-allocated="' + d.allocated + '" data-remaining="' + d.remaining + '"><b>' + esc(d.dept) + '</b><span class="dr"><em>可用</em>' + d.available + '</span><span class="dr"><em>已分配</em>' + d.allocated + '</span><span class="dr rem' + (d.remaining < 0 ? ' neg' : '') + '"><em>剩余</em>' + d.remaining + '</span>' + (d.over ? '<i class="over-tag">超配 ' + d.overBy + ' 人天</i>' : '') + '</button>';
+    }).join('');
+    return '<aside class="dept-board"><header><b>本季人天看板</b><span class="mono">Q' + m.currentQuarter + ' · 点部门高亮任务</span></header>' + rows + '<p class="dept-note">剩余人天 = 可用 − 已分配；季度结算或任务进度变化后自动重算。</p></aside>';
+  }
+  function drawTaskLinks() {
+    const inner = document.querySelector('.sched-inner'); if (!inner) return;
+    const old = inner.querySelector('.task-links'); if (old) old.remove();
+    const rows = Array.from(inner.querySelectorAll('.g-task-row')); if (!rows.length) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'task-links'); svg.setAttribute('width', inner.scrollWidth); svg.setAttribute('height', inner.scrollHeight);
+    const base = inner.getBoundingClientRect();
+    const targets = {};
+    inner.querySelectorAll('.ms-plan[data-ms],.ms-actual[data-ms]').forEach(function (el) {
+      const id = el.dataset.ms, r = el.getBoundingClientRect();
+      if (!targets[id] || el.classList.contains('ms-actual')) targets[id] = { x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top };
+    });
+    rows.forEach(function (row) {
+      const ms = row.dataset.milestone, bar = row.querySelector('.g-task-bar'), tg = targets[ms];
+      if (!bar || !tg) return;
+      const r = bar.getBoundingClientRect();
+      const x1 = r.right - base.left, y1 = r.top + r.height / 2 - base.top;
+      const d = 'M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' C ' + x1.toFixed(1) + ' ' + (y1 - 16).toFixed(1) + ', ' + tg.x.toFixed(1) + ' ' + (tg.y + 20).toFixed(1) + ', ' + tg.x.toFixed(1) + ' ' + tg.y.toFixed(1);
+      const path = document.createElementNS(ns, 'path'); path.setAttribute('d', d);
+      if (schedDept && row.dataset.dept === schedDept) path.setAttribute('class', 'hl');
+      svg.appendChild(path);
+    });
+    inner.appendChild(svg);
   }
   function scheduleControls(m) {
     const gantt = schedMode === 'gantt', qv = schedScope === 'quarter';
@@ -1431,8 +1462,8 @@
       const px = ratio(pday) * 100, ax = aday != null ? ratio(aday) * 100 : null;
       const tip = schedTip('<b>' + esc(ms.name) + '</b><br>计划 Q' + ms.planTurn + ' · 实际 ' + (ms.actualTurn ? 'Q' + ms.actualTurn + (ms.delayed ? '（滞后 ' + (ms.actualTurn - ms.planTurn) + ' 季）' : '') : '未完成') + '<br>计划 ' + schedFmtDay(pday) + (aday != null ? ' · 实际 ' + schedFmtDay(aday) : ''));
       if (ms.delayed && pOk && aOk) msElems += '<span class="ms-delay-line" style="left:' + Math.min(px, ax).toFixed(3) + '%;width:' + Math.abs(ax - px).toFixed(3) + '%"></span>';
-      if (pOk) msElems += '<i class="ms-plan" data-sched-tip="' + tip + '" style="left:' + px.toFixed(3) + '%"></i><span class="ms-lab" style="left:' + px.toFixed(3) + '%">' + esc(ms.name) + '</span>';
-      if (aOk) msElems += '<i class="ms-actual' + (ms.delayed ? ' late' : '') + '" data-sched-tip="' + tip + '" style="left:' + ax.toFixed(3) + '%"></i>';
+      if (pOk) msElems += '<i class="ms-plan" data-ms="' + ms.id + '" data-sched-tip="' + tip + '" style="left:' + px.toFixed(3) + '%"></i><span class="ms-lab" style="left:' + px.toFixed(3) + '%">' + esc(ms.name) + '</span>';
+      if (aOk) msElems += '<i class="ms-actual' + (ms.delayed ? ' late' : '') + '" data-ms="' + ms.id + '" data-sched-tip="' + tip + '" style="left:' + ax.toFixed(3) + '%"></i>';
     });
     const msRow = '<div class="g-row g-ms-row"><div class="g-label"><b>里程碑</b><em>◇ 计划 · ◆ 实际</em></div><div class="g-timeline g-lane-ms">' + msElems + '</div></div>';
     /* 机位泳道：每个在制机恰好一条 */
@@ -1446,6 +1477,22 @@
       }).join('');
       return '<div class="g-row g-bay-row"><div class="g-label"><b>BAY0' + num + '</b><em>' + esc(b.n) + '</em></div><div class="g-timeline">' + bars + '</div></div>';
     }).join('');
+    const visibleTasks = m.tasks.filter((t) => !quarterView || (t.planStartQuarter <= qSel && t.planEndQuarter >= qSel));
+    const taskRows = visibleTasks.map((t) => {
+      const pStart = (t.planStartQuarter - 1) * m.quarterDays, pEnd = t.planEndQuarter * m.quarterDays;
+      const bp = barPos(pStart, pEnd); if (!bp) return '';
+      const leftPct = ratio(Math.max(pStart, startDay)) * 100;
+      const loadW = Math.max(4, t.requiredDays * (m.loadPxPerDay || 1.4));
+      const fill = Math.max(0, Math.min(100, Math.round(t.investedDays / Math.max(1, t.requiredDays) * 100)));
+      const tip = schedTip('<b>' + esc(t.id) + ' · ' + esc(t.name) + '</b><br>所属里程碑：' + esc(t.milestoneName || t.milestone || '—') + (t.aircraftId ? ' · 机号 ' + esc(t.aircraftId) : '') + '<br>责任部门：' + esc(t.dept) + '<br>需求 ' + t.requiredDays + ' 人天 · 已投入 ' + t.investedDays + ' 人天 · 剩余 ' + t.remainingDays + ' 人天<br>状态：' + esc(t.status) + ' · 计划 Q' + t.planStartQuarter + '–Q' + t.planEndQuarter + (t.actualStartQuarter ? ' · 实际 Q' + t.actualStartQuarter + (t.actualEndQuarter ? '–Q' + t.actualEndQuarter : '–进行中') : '') + (t.overloaded ? '<br>超配 ' + t.overloadDays + ' 人天' : ''));
+      const ab = t.aircraftId ? m.bayBars.filter((x) => x.id === t.aircraftId)[0] : null;
+      const cls = schedDept ? (t.dept === schedDept ? ' hl' : ' dim') : '';
+      const stCls = t.status === '已完成' ? 'done' : (t.status === '延期' || t.status === '受阻') ? 'late' : 'active';
+      return '<div class="g-row g-task-row' + cls + '" data-task-id="' + esc(t.id) + '" data-dept="' + esc(t.dept) + '" data-milestone="' + esc(t.milestone || '') + '"><div class="g-label"><span class="task-id mono">' + esc(t.id) + '</span><span class="task-ms">' + esc(t.milestoneName || '在制机') + '</span></div><div class="g-timeline">' +
+        '<div class="g-task-bar ' + stCls + '" data-sched-task="' + esc(t.id) + '"' + (ab ? ' data-bay="' + (ab.bay - 1) + '"' : '') + ' data-sched-tip="' + tip + '" style="' + bp + '"><span class="task-dept">' + esc(t.dept) + '</span><span class="task-name">' + esc(t.name) + '</span></div>' +
+        '<div class="loadbar' + (t.overloaded ? ' over' : '') + '" data-days="' + t.requiredDays + '" data-invested="' + t.investedDays + '" data-overload="' + (t.overloadDays || 0) + '" data-sched-task="' + esc(t.id) + '"' + (ab ? ' data-bay="' + (ab.bay - 1) + '"' : '') + ' data-sched-tip="' + tip + '" style="left:' + leftPct.toFixed(3) + '%;width:' + loadW.toFixed(1) + 'px"><i class="loadfill" style="width:' + fill + '%"></i>' + (t.overloaded ? '<span class="load-over">超配 ' + t.overloadDays + ' 人天</span>' : '') + '</div></div></div>';
+    }).join('');
+    const taskLane = '<div class="g-row g-lane-head"><div class="g-label"><b>任务 · 人天负荷</b><em>条长 = 需求人天</em></div><div class="g-timeline"></div></div>' + taskRows;
     /* 部件泳道：按机号可折叠，每机 K1–K6 */
     const kitRows = m.kitGroups.map((g) => {
       const collapsed = !!schedCollapsed[g.aircraftId];
@@ -1463,9 +1510,9 @@
       });
       return out;
     }).join('');
-    return '<div class="sched-scroll" id="schedScroll"><div class="sched-inner' + (quarterView ? ' quarter-view' : '') + '">' +
+    return '<div class="sched-layout">' + deptBoardHtml(m) + '<div class="sched-scroll" id="schedScroll"><div class="sched-inner' + (quarterView ? ' quarter-view' : '') + '">' +
       '<div class="g-row g-head-row"><div class="g-label g-corner"><b>泳道 / 机号</b><em>' + (quarterView ? '第 ' + qSel + ' 季 · 60 天' : '18 季 · 每季 60 天') + '</em></div><div class="g-timeline g-head">' + headTicks + '</div></div>' +
-      msRow + '<div class="g-spacer"></div>' + stopRow + bayRows + '<div class="g-spacer"></div>' + kitRows + nowHtml + '</div></div>';
+      msRow + '<div class="g-spacer"></div>' + stopRow + bayRows + '<div class="g-spacer"></div>' + taskLane + '<div class="g-spacer"></div>' + kitRows + nowHtml + '</div></div></div>';
   }
   function calendarHtml(m) {
     const qt = Math.max(1, Math.min(m.quarterCount, calQuarter || m.currentQuarter));
@@ -1489,6 +1536,7 @@
     calQuarter = Math.max(1, Math.min(m.quarterCount, calQuarter));
     Object.keys(schedTips).forEach((k) => delete schedTips[k]);
     shell.innerHTML = scheduleControls(m) + (schedMode === 'calendar' ? calendarHtml(m) : ganttHtml(m));
+    if (schedMode === 'gantt') drawTaskLinks();
   }
 
   function render() {
@@ -1972,7 +2020,7 @@
   }
 
   document.addEventListener('click', (ev) => {
-    const t = ev.target.closest('[data-act],[data-buy],[data-work],[data-unwork],[data-dept],[data-hire],[data-offer],[data-tab],[data-open],[data-bay],[data-close],[data-assist],[data-codex],[data-story],[data-pick],[data-guide],[data-run],[data-visit],[data-audio],[data-route],[data-assist-op],[data-preview],[data-view],[data-schedule-mode],[data-schedule-scope],[data-sched-quarter],[data-sched-shift],[data-toggle-aircraft]');
+    const t = ev.target.closest('[data-act],[data-buy],[data-work],[data-unwork],[data-dept],[data-hire],[data-offer],[data-tab],[data-open],[data-bay],[data-close],[data-assist],[data-codex],[data-story],[data-pick],[data-guide],[data-run],[data-visit],[data-audio],[data-route],[data-assist-op],[data-preview],[data-view],[data-schedule-mode],[data-schedule-scope],[data-sched-quarter],[data-sched-shift],[data-toggle-aircraft],[data-sched-dept],[data-sched-task]');
     if (!t) return;
     if (t.dataset.pick) {
       prologuePick[t.dataset.pick] = t.dataset.val;
@@ -2034,6 +2082,8 @@
     if (t.dataset.open === 'legend') return showLegend();
     if (t.dataset.open === 'help') return showHelp();
     if (t.dataset.open === 'restart') return showRestartConfirm();
+    if (t.dataset.schedDept) { schedDept = schedDept === t.dataset.schedDept ? null : t.dataset.schedDept; render(); return; }
+    if (t.dataset.schedTask) { if (t.dataset.bay !== undefined) return showBay(+t.dataset.bay); view = 'work'; tab = 'biz'; render(); return; }
     if (t.dataset.bay !== undefined) return showBay(+t.dataset.bay);
     if (t.dataset.tab) { tab = t.dataset.tab; sfx('tab'); return render(); }
     if (t.dataset.view) { view = t.dataset.view; if (view === 'schedule') { schedQuarter = S.turn || 1; calQuarter = S.turn || 1; } sfx('tab'); return render(); }

@@ -1030,6 +1030,7 @@ const expectedHatch = [];
 schedState.bays.forEach((b) => Object.keys(b.kits || {}).forEach((id) => { const k = b.kits[id]; if (k.delayedDays > 0 || k.status === '缺件') expectedHatch.push(b.id + ':' + id); }));
 assert(schedM.hatchBlocks.length === expectedHatch.length && schedM.hatchBlocks.length > 0, '缺件斜纹区块数量应与数据一致，实际 ' + schedM.hatchBlocks.length + '/' + expectedHatch.length);
 assert(schedM.currentDay === (schedState.turn - 1) * 60 && Math.abs(schedM.currentRatio - schedM.currentDay / 1080) < 1e-9, '当前日期线位置应按当前季推算');
+
 for (let q = 1; q <= 18; q += 1) {
   const cal = schedM.calendarByQuarter[q];
   const logs = (schedState.eventLog || []).filter((e) => e.turn === q && ['到货', '缺件', '停线', '返工', '出厂'].indexOf(e.type) >= 0).length;
@@ -1037,6 +1038,18 @@ for (let q = 1; q <= 18; q += 1) {
   assert(cal.count === logs + ms, '第 ' + q + ' 季日历事件数应与日志一致，实际 ' + cal.count + ' vs ' + (logs + ms));
 }
 assert(uiSrc3.indexOf('openSchedule') >= 0 && uiSrc3.indexOf('季度日历') >= 0 && uiSrc3.indexOf('data-schedule-scope') >= 0 && uiSrc3.indexOf('data-sched-tip') >= 0, 'UI 应包含排期视图入口、甘特/日历切换与悬停提示');
+/* --- 排期增补：任务模型 + 人天负荷 + 看板 --- */
+const q1Sched = E.scheduleModel(E.newGame({ seed: 15 }));
+assert(Object.keys(q1Sched.milestoneTaskCounts).length === 5 && Object.values(q1Sched.milestoneTaskCounts).every((n) => n >= 4), '五个里程碑应各分解 ≥4 个任务');
+assert(q1Sched.tasks.length >= 25 && ['机翼盒段详细设计', '系统布置与数字样机', '首架机对接', '密封测试', '试飞科目 60 项'].every((n) => q1Sched.tasks.some((t) => t.name === n)), '任务模型应包含工单示例任务');
+assert(q1Sched.tasks.every((t) => ['id', 'name', 'milestone', 'dept', 'requiredDays', 'investedDays', 'planStartQuarter', 'planEndQuarter', 'actualStartQuarter', 'actualEndQuarter', 'status'].every((k) => t[k] !== undefined) && ['设计部', '制造工程', '装配', '试验', '质量'].indexOf(t.dept) >= 0 && t.remainingDays === t.requiredDays - t.investedDays && t.investedDays >= 0 && t.investedDays <= t.requiredDays), '任务字段与已投入/剩余人天应完整自洽');
+assert(q1Sched.deptLoad.length === 5 && q1Sched.deptLoad.every((d) => d.remaining === d.available - d.allocated && d.over === (d.remaining < 0)), '人天看板剩余应等于可用 − 已分配');
+assert(q1Sched.deptLoad.some((d) => d.over) && q1Sched.overloadedTasks.length > 0, '第 1 季应存在超配部门与超配任务');
+const q1Avail = Object.fromEntries(q1Sched.deptLoad.map((d) => [d.dept, d.available]));
+const q1ExpectedOver = q1Sched.tasks.filter((t) => t.planStartQuarter <= 1 && t.planEndQuarter >= 1 && t.requiredDays > q1Avail[t.dept]);
+assert(q1Sched.overloadedTasks.length === q1ExpectedOver.length && q1Sched.overloadedTasks.every((t) => t.overloadDays > 0), '超配任务数量应与数据一致');
+assert(q1Sched.deptLoad.find((d) => d.dept === '设计部').available === 120 && q1Sched.deptLoad.find((d) => d.dept === '设计部').allocated === 185, '第 1 季设计部可用 120 / 已分配 185 应可复现');
+
 const scheduleAudit = await runScheduleAudit();
 assert(scheduleAudit.buildHash === buildHash(), 'schedule-audit 构建哈希与当前代码不一致');
 assert(scheduleAudit.pass === true, 'schedule-audit 未通过');
@@ -1050,6 +1063,12 @@ assert(scheduleAudit.calendar.overflow > 0, '每周超过 3 条事件时应显�
 assert(scheduleAudit.quarter.dayTicks === 60 && scheduleAudit.quarter.quarterClass, '本季视图横轴应展开为 60 天');
 assert(scheduleAudit.interaction.hasTip && scheduleAudit.interaction.clickOpensBay && scheduleAudit.interaction.barsHaveBay, '排期条块应支持悬停信息与点击跳转机位');
 assert(scheduleAudit.mobile.scrollable && scheduleAudit.mobile.labelSticky && scheduleAudit.mobile.labelLeftStable && scheduleAudit.mobile.headerSticky && scheduleAudit.mobile.barMinHeight >= 28, '移动端应固定左侧标签、横向滚动并保证条块 ≥28px');
+assert(scheduleAudit.gantt.minMilestoneTasks >= 4 && scheduleAudit.gantt.taskModelCount >= 25 && scheduleAudit.gantt.taskRowCount === scheduleAudit.gantt.taskModelCount && scheduleAudit.gantt.loadBarCount === scheduleAudit.gantt.taskModelCount, '任务层应绘制全部任务与负荷条');
+assert(scheduleAudit.gantt.loadWidthConsistent, '任务人天与负荷条长度应一致');
+assert(scheduleAudit.gantt.overloadModel > 0 && scheduleAudit.gantt.overloadDom === scheduleAudit.gantt.overloadModel && scheduleAudit.gantt.overloadLabels === scheduleAudit.gantt.overloadModel, '超配任务数量应与数据一致');
+assert(scheduleAudit.gantt.boardFormulaOk && scheduleAudit.gantt.boardModelOk && scheduleAudit.gantt.deptHighlightOk && scheduleAudit.gantt.linkCount > 0 && scheduleAudit.gantt.taskTipOk, '人天看板/部门高亮/里程碑连接线/人天悬停应通过');
+assert(scheduleAudit.mobile.taskBarMinHeight >= 28, '移动端任务条最小高度应 ≥28px');
+assert(uiSrc3.indexOf('本季人天看板') >= 0 && uiSrc3.indexOf('g-task-bar') >= 0 && uiSrc3.indexOf('loadbar') >= 0 && uiSrc3.indexOf('task-links') >= 0, 'UI 应包含任务层、负荷条、连接线与人天看板');
 
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',

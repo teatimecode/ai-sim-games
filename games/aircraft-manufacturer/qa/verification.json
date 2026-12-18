@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 582,
+  "assertions": 595,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -36,7 +36,7 @@
     "spanRatio": 1
   },
   "scheduleAudit": {
-    "buildHash": "c7e0ed5b58cda445",
+    "buildHash": "a9dd97a6a9da9283",
     "pass": true,
     "gantt": {
       "tickCount": 18,
@@ -58,9 +58,29 @@
       "planCount": 5,
       "actualCount": 1,
       "pulseStop": 1,
-      "quarterMinWidth": 67,
-      "scrollH": 711,
-      "clientH": 711
+      "quarterMinWidth": 58.67,
+      "scrollH": 1641,
+      "clientH": 711,
+      "taskModelCount": 41,
+      "taskRowCount": 41,
+      "loadBarCount": 41,
+      "loadWidthConsistent": true,
+      "overloadModel": 2,
+      "overloadDom": 2,
+      "overloadLabels": 2,
+      "milestoneCounts": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "minMilestoneTasks": 5,
+      "boardFormulaOk": true,
+      "boardModelOk": true,
+      "deptHighlightOk": true,
+      "linkCount": 41,
+      "taskTipOk": true
     },
     "quarter": {
       "dayTicks": 60,
@@ -116,12 +136,13 @@
       "labelLeftStable": true,
       "headerSticky": true,
       "barMinHeight": 28,
-      "barCount": 28,
+      "barCount": 69,
+      "taskBarMinHeight": 28,
       "pageOverflow": false
     }
   },
   "uiAudit": {
-    "buildHash": "c7e0ed5b58cda445",
+    "buildHash": "a9dd97a6a9da9283",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -176,7 +197,7 @@
     }
   },
   "themeAudit": {
-    "buildHash": "c7e0ed5b58cda445",
+    "buildHash": "a9dd97a6a9da9283",
     "pass": true,
     "results": {
       "paper": {
@@ -196,11 +217,11 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "c7e0ed5b58cda445",
+    "buildHash": "a9dd97a6a9da9283",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4074244483142652,
-      "nearBlackRatio": 0.00042987712127825616,
+      "meanBrightness": 0.4074603373351637,
+      "nearBlackRatio": 0.0007076438765657448,
       "probes": {
         "fuselageTop": {
           "lum": 0.9748491716686674,
@@ -218,7 +239,7 @@
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.849409107643057,
+          "lum": 0.850123617446979,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }

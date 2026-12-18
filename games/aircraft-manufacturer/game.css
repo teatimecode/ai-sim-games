@@ -894,3 +894,59 @@ button.ti:hover{color:var(--ink);text-decoration:underline}
   .cal-qbar{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;gap:2px}
   .cal-q{flex:0 0 auto;min-height:32px;min-width:36px}
 }
+
+/* 排期增补：任务层 + 人天负荷 + 左侧人天看板 */
+.schedule-shell{--label-w:120px;--tl-w:1056px}
+.sched-layout{flex:1;min-height:0;display:grid;grid-template-columns:184px minmax(0,1fr);gap:8px}
+.sched-layout .sched-scroll{min-width:0;min-height:0;height:100%}
+.dept-board{border:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;min-height:0;overflow:auto}
+.dept-board header{padding:6px 8px;border-bottom:1px solid var(--line);background:var(--card-head-bg);display:flex;flex-direction:column;gap:2px;flex:0 0 auto}
+.dept-board header b{font-size:11px;letter-spacing:.04em;color:var(--ink)}
+.dept-board header span{font-size:9px;color:var(--ink-2)}
+.dept-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;border:0;border-bottom:1px solid var(--ink-06);padding:5px 8px;text-align:left;background:transparent;cursor:pointer;width:100%;font-size:9.5px;color:var(--ink-2)}
+.dept-row b{flex:0 0 100%;font-size:10px;color:var(--ink);font-weight:600}
+.dept-row .dr{display:inline-flex;gap:3px;align-items:baseline;white-space:nowrap}
+.dept-row .dr em{font-style:normal;font-size:8.5px;color:var(--ink-meta)}
+.dept-row .dr.rem{font-family:var(--mono)}
+.dept-row .dr.rem.neg{color:var(--red);font-weight:700}
+.dept-row .over-tag{flex:0 0 100%;font-style:normal;font-size:9px;color:var(--red);font-family:var(--mono)}
+.dept-row.over{background:var(--warn-05);border-left:2px solid var(--red)}
+.dept-row.sel{box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-05)}
+.dept-note{padding:6px 8px;font-size:8.5px;line-height:1.5;color:var(--ink-2);margin-top:auto}
+.g-lane-head{height:18px;background:var(--bg-lo);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.g-lane-head .g-label{background:var(--bg-lo)}
+.g-task-row{height:23px}
+.g-task-row .g-label{gap:3px;padding:1px 5px}
+.task-id{font-size:8.5px;color:var(--ink-meta);flex:0 0 auto}
+.task-ms{font-size:8.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis}
+.g-task-bar{position:absolute;top:1px;height:14px;border:1px solid var(--accent);background:var(--accent-05);display:flex;align-items:center;gap:3px;padding:0 3px;overflow:hidden;white-space:nowrap;z-index:4;cursor:pointer}
+.g-task-bar.done{border-color:var(--ok);background:var(--ok-05)}
+.g-task-bar.late{border-color:var(--warn);background:var(--warn-05)}
+.task-dept{font-size:8.5px;color:var(--accent);border-right:1px solid var(--ink-10);padding-right:3px;flex:0 0 auto}
+.task-name{font-size:8.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.loadbar{position:absolute;top:16px;height:5px;background:var(--accent-05);border:1px solid var(--line);z-index:4;overflow:visible;cursor:pointer}
+.loadfill{display:block;height:100%;background:var(--accent)}
+.loadbar.over{background:var(--warn-08);border-color:var(--warn)}
+.loadbar.over .loadfill{background:var(--warn)}
+.load-over{position:absolute;left:100%;top:-4px;margin-left:5px;font-size:8.5px;color:var(--red);white-space:nowrap;font-family:var(--mono)}
+.g-task-row.hl .g-task-bar{box-shadow:0 0 0 2px var(--accent);z-index:6}
+.g-task-row.hl .loadbar{box-shadow:0 0 0 1px var(--accent)}
+.g-task-row.dim .g-task-bar,.g-task-row.dim .loadbar{opacity:.28}
+.task-links{position:absolute;left:0;top:0;pointer-events:none;z-index:2;overflow:visible}
+.task-links path{fill:none;stroke:var(--accent);stroke-width:1;opacity:.16}
+.task-links path.hl{opacity:.55;stroke-width:1.5}
+@media(max-width:720px){
+  .sched-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .dept-board{max-height:170px;overflow:auto}
+  .dept-board header{flex-direction:row;justify-content:space-between;align-items:center}
+  .dept-row{padding:4px 6px;flex-wrap:nowrap;overflow:hidden}
+  .dept-row b{flex:0 0 64px}
+  .dept-row .dr em{display:none}
+  .dept-row .over-tag{flex:0 0 auto;margin-left:auto}
+  .dept-note{display:none}
+  .g-task-row{height:44px}
+  .g-task-bar{top:2px;height:28px;min-height:28px}
+  .loadbar{top:33px;height:6px}
+  .task-dept,.task-name,.task-id,.task-ms,.load-over,.dept-row b,.dept-row .dr{font-size:11px!important}
+  .task-links{display:none}
+}
