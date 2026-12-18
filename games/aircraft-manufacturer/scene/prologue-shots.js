@@ -57,20 +57,20 @@ function themeOf(canvas) {
   return (de && de.getAttribute('data-theme')) || 'paper';
 }
 function dayPalette() {
-  const skyTop = hex('#E7F0F7'), skyBottom = hex('#8FBEDD'), haze = hex('#B9D4E6');
+  const skyTop = hex('#E4EFF7'), skyBottom = hex('#7FB6DE'), haze = hex('#A6C9E1');
   const accent = hex('#0B57A4'), accentSky = hex('#6FB7E8'), ink = hex('#0E2233');
   const warn = hex('#C4622D'), ok = hex('#157A6E');
   const light = [1.0, 0.97, 0.90], warm = [1.0, 0.86, 0.62], bright = [1, 1, 1];
-  const ground = hex('#B9C3CB'), groundDark = hex('#9DA9B4'), concrete = hex('#C1CAD2');
-  const metal = hex('#A9B8C4'), metalDark = hex('#7F8E9C'), wall = hex('#D8E0E6');
+  const ground = hex('#AFBAC4'), groundDark = hex('#96A3AE'), concrete = hex('#B7C0C8');
+  const metal = hex('#A3B3C0'), metalDark = hex('#758593'), wall = hex('#D3DDE5');
   return {
     day: true,
     bg: hex('#E9EFF5'), panel2: bright, ink, accent, accentSky, warn, ok,
     bright, dark: [0.20, 0.24, 0.28], warm, light,
     ground, groundDark, metal, metalDark, wall, concrete,
-    skyTop, skyBottom, haze, fog: hex('#9CC4DF'),
-    interior: hex('#D4DEE6'), paper: bright, hazard: hex('#D9B23E'),
-    belt: accent, glowWarm: [1.0, 0.95, 0.80], glowWarn: warn
+    skyTop, skyBottom, haze, fog: hex('#8FB4CE'),
+    interior: hex('#D0DCE6'), paper: bright, hazard: hex('#E8B23A'),
+    belt: hex('#0B5FC0'), glowWarm: [1.0, 0.95, 0.80], glowWarn: warn
   };
 }
 function buildPalette(canvas) {
@@ -165,9 +165,9 @@ function ensureShopMat(mats, name, p) {
     let color = (src.color || [0.7, 0.7, 0.7]).slice(0, 3);
     if (p && p.day) {
       const dayMap = {
-        radome: [0.94, 0.96, 0.98], forward: [0.955, 0.972, 0.985], skin: [0.97, 0.98, 0.99],
-        tailcone: [0.93, 0.95, 0.97], fairing: [0.91, 0.935, 0.955], wing: [0.92, 0.945, 0.965],
-        fin: [0.93, 0.95, 0.97], hstab: [0.92, 0.94, 0.96], nacelle: [0.90, 0.93, 0.95],
+        radome: [0.92, 0.937, 0.953], forward: [0.94, 0.954, 0.968], skin: [0.949, 0.961, 0.973],
+        tailcone: [0.91, 0.93, 0.947], fairing: [0.90, 0.92, 0.94], wing: [0.90, 0.92, 0.94],
+        fin: [0.92, 0.94, 0.955], hstab: [0.91, 0.93, 0.947], nacelle: [0.89, 0.915, 0.935],
         gear: [0.48, 0.53, 0.58], rubber: [0.13, 0.16, 0.19], jig: [0.55, 0.61, 0.67],
         steel: [0.70, 0.75, 0.80], glass: [0.13, 0.25, 0.35], seam: [0.42, 0.49, 0.55],
         dark: [0.17, 0.21, 0.24], crew: [0.31, 0.42, 0.53], vest: [0.84, 0.52, 0.20],
@@ -197,7 +197,7 @@ function tools(p) {
     },
     slab: function (corners, dir, thick, matName) { parts.push({ kind: 'slab', corners, dir, thick, mat: matName }); },
     pool: function (pos, size, color, alpha) { pools.push({ pos, size, color, alpha }); },
-    shadow: function (pos, size, alpha) { shadows.push({ pos, size, color: scale(p.groundDark, 0.55), alpha }); },
+    shadow: function (pos, size, alpha) { shadows.push({ pos, size, color: scale(p.groundDark, p.day ? 0.42 : 0.55), alpha }); },
     shaft: function (top, topSize, bottom, bottomSize, color, alpha) {
       shafts.push({ top, topSize, bottom, bottomSize, color, alpha });
     },
@@ -211,11 +211,11 @@ function makeLights(p, keyDir, fillDir, rimDir, ki, fi, ri, hi, fogCol, near, fa
   const rimColor = day ? mix(p.accentSky, p.light, 0.35) : p.light;
   const keyCol = day ? mix(p.light, [1, 1, 1], 0.15) : p.light;
   return {
-    key: { dir: day ? sunDir : keyDir, color: keyCol, intensity: ki * (day ? 1.02 : 1) },
-    fill: { dir: fillDir, color: fillColor, intensity: fi * (day ? 0.30 : 1) },
-    rim: { dir: rimDir, color: rimColor, intensity: ri * (day ? 0.34 : 1) },
+    key: { dir: day ? sunDir : keyDir, color: keyCol, intensity: day ? 1.15 : ki },
+    fill: { dir: fillDir, color: fillColor, intensity: fi * (day ? 0.28 : 1) },
+    rim: { dir: rimDir, color: rimColor, intensity: ri * (day ? 0.32 : 1) },
     hemi: { sky: day ? mix(p.skyBottom, p.accentSky, 0.4) : mix(p.skyBottom, p.light, 0.35), ground: day ? p.ground : p.groundDark, intensity: day ? Math.max(0.30, hi * 1.25) : hi },
-    fog: { color: day ? p.fog : fogCol, near: day ? near * 1.25 : near, far: day ? far * 1.85 : far }
+    fog: { color: day ? p.fog : fogCol, near: day ? near * 1.25 : near, far: day ? far * 1.95 : far }
   };
 }
 function makeDust(p, count, spread, size, alpha) {
@@ -263,7 +263,7 @@ function buildAirframe(T, mats, xf, p) {
   });
   if (p && p.day) {
     // 白天主题：等直段外侧一条蓝色腰带（与机体共用同一 xf）
-    T.parts.push({ id: 'air-blue-belt', kind: 'cyl', pos: [0.35, 2.7, 0], radius: 1.512, length: 0.42, axis: 'x', sides: 20, mat: 'blueBelt', xf: xf });
+    T.parts.push({ id: 'air-blue-belt', kind: 'cyl', pos: [0.35, 2.7, 0], radius: 1.512, length: 0.18, axis: 'x', sides: 20, mat: 'blueBelt', xf: xf });
   }
 }
 function addChair(T, mats, x, z, p) {
@@ -391,7 +391,7 @@ function buildYard(p) {
   buildAirframe(T, m, afXf, p);
   if (p.day) {
     T.shadow([-5.0, 0.065, 5.4], [7.6, 5.2], 0.25);
-    T.shadow([-6.2, 0.06, 4.7], [5.2, 2.9], 0.16);
+    T.shadow([-6.2, 0.06, 4.7], [5.2, 2.9], 0.22);
   } else {
     T.shadow([-5.8, 0.06, 5.2], [8.6, 5.2], 0.52);
   }

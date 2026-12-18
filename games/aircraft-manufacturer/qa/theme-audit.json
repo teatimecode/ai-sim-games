@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T07:13:27.402Z",
-  "buildHash": "5c2a05f01624d9bd",
+  "generatedAt": "2026-12-18T07:22:35.795Z",
+  "buildHash": "05660cbd54bb530d",
   "method": "Chromium 可见文本节点遍历：文字 alpha 与祖先透明度合成后，按 WCAG sRGB 相对亮度对最近不透明祖先背景（含半透明背景叠层）计算对比度；正文 ≥4.5:1，≥18px 或 bold ≥14px ≥3:1。paper 为逐字节锁定的线上基线不设门槛，sky 为强制审计主题。",
   "pass": true,
   "themes": {
@@ -1091,50 +1091,50 @@
       "focus": {
         ".dept .dn": {
           "text": "设计部",
-          "contrast": 16.21,
+          "contrast": 16.96,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(14,34,51,1.00)",
+          "color": "rgba(10,30,46,1.00)",
           "background": "rgb(255,255,255)"
         },
         ".dept .dc": {
           "text": "2/2",
-          "contrast": 4.65,
+          "contrast": 4.83,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(14,34,51,0.62)",
+          "color": "rgba(10,30,46,0.62)",
           "background": "rgb(255,255,255)"
         },
         ".dept .ds": {
           "text": "1 项可推进",
-          "contrast": 4.65,
+          "contrast": 4.83,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(14,34,51,0.62)",
+          "color": "rgba(10,30,46,0.62)",
           "background": "rgb(255,255,255)"
         },
         ".dept.on .dn": {
           "text": "设计部",
-          "contrast": 16.21,
+          "contrast": 16.96,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(14,34,51,1.00)",
+          "color": "rgba(10,30,46,1.00)",
           "background": "rgb(255,255,255)"
         },
         ".dept.on .dc": {
           "text": "2/2",
-          "contrast": 4.65,
+          "contrast": 4.83,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(14,34,51,0.62)",
+          "color": "rgba(10,30,46,0.62)",
           "background": "rgb(255,255,255)"
         },
         ".dept.on .ds": {
           "text": "1 项可推进",
-          "contrast": 4.65,
+          "contrast": 4.83,
           "required": 4.5,
           "pass": true,
-          "color": "rgba(14,34,51,0.62)",
+          "color": "rgba(10,30,46,0.62)",
           "background": "rgb(255,255,255)"
         }
       },

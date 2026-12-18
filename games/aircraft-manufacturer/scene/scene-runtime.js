@@ -215,21 +215,21 @@ function applyDaySceneTheme(canvas, scene) {
   const accentSky = cs ? cssColorVar(cs, '--accent-sky', [0.435, 0.718, 0.91]) : [0.435, 0.718, 0.91];
   const warn = cs ? cssColorVar(cs, '--warn', [0.769, 0.384, 0.176]) : [0.769, 0.384, 0.176];
   const white = [1, 1, 1];
-  const skyTop = [0.906, 0.941, 0.969], skyBottom = [0.561, 0.745, 0.867];
+  const skyTop = [0.894, 0.937, 0.969], skyBottom = [0.498, 0.714, 0.871];
   const dayMap = {
-    floor: [0.725, 0.765, 0.796], floorSeam: [0.60, 0.65, 0.70],
+    floor: [0.686, 0.729, 0.769], floorSeam: [0.588, 0.639, 0.682],
     wall: [0.84, 0.88, 0.91], wallPanel: [0.77, 0.82, 0.86], wallPanel2: [0.80, 0.84, 0.88],
     ceiling: [0.86, 0.89, 0.92], roof: [0.72, 0.77, 0.82],
     steel: [0.64, 0.70, 0.75], jig: [0.52, 0.58, 0.64], crane: [0.86, 0.68, 0.24],
-    wood: [0.62, 0.47, 0.32], paper: [0.97, 0.96, 0.92], marking: [0.86, 0.68, 0.20],
+    wood: [0.62, 0.47, 0.32], paper: [0.97, 0.96, 0.92], marking: [0.910, 0.698, 0.227],
     hazard: [0.16, 0.18, 0.20], dark: [0.16, 0.19, 0.22], seam: [0.46, 0.53, 0.59],
-    skin: [0.97, 0.98, 0.99], forward: [0.96, 0.975, 0.985], radome: [0.94, 0.96, 0.975],
-    tailcone: [0.93, 0.95, 0.965], fairing: [0.91, 0.93, 0.95], wing: [0.92, 0.94, 0.96],
-    fin: [0.93, 0.95, 0.97], hstab: [0.92, 0.94, 0.95], nacelle: [0.90, 0.93, 0.95],
+    skin: [0.949, 0.961, 0.973], forward: [0.94, 0.954, 0.968], radome: [0.92, 0.937, 0.953],
+    tailcone: [0.91, 0.93, 0.947], fairing: [0.90, 0.92, 0.94], wing: [0.90, 0.92, 0.94],
+    fin: [0.92, 0.94, 0.955], hstab: [0.91, 0.93, 0.947], nacelle: [0.89, 0.915, 0.935],
     gear: [0.48, 0.53, 0.58], rubber: [0.13, 0.16, 0.19], glass: [0.14, 0.27, 0.38],
     agv: [0.86, 0.57, 0.22], vest: [0.84, 0.52, 0.20], helmet: [0.88, 0.78, 0.36],
     crew: [0.31, 0.42, 0.53], red: [0.68, 0.28, 0.22], skinTone: [0.80, 0.67, 0.55],
-    lamp: [1.0, 0.96, 0.87], coolLamp: [0.94, 0.98, 1.0], blueBelt: accent
+    lamp: [1.0, 0.96, 0.87], coolLamp: [0.94, 0.98, 1.0], blueBelt: [0.043, 0.373, 0.753]
   };
   const materials = {};
   Object.keys(scene.materials || {}).forEach((name) => {
@@ -238,18 +238,18 @@ function applyDaySceneTheme(canvas, scene) {
     const nc = dayMap[name] || mixCss(c, [0.93, 0.95, 0.97], 0.42);
     materials[name] = Object.assign({}, src, { color: nc.map((v) => Math.max(0, Math.min(1, v))) });
   });
-  materials.blueBelt = { color: accent, spec: 0.55, shine: 48, emissive: 0.02, roughness: 0.4 };
+  materials.blueBelt = { color: [0.043, 0.373, 0.753], spec: 0.55, shine: 48, emissive: 0.04, roughness: 0.4 };
   const L = scene.lights || {};
   const sunDir = [-0.329, 0.819, 0.470];
   const lights = Object.assign({}, L, {
-    key: Object.assign({}, L.key, { dir: sunDir, color: [1.0, 0.97, 0.90], intensity: 1.0 }),
+    key: Object.assign({}, L.key, { dir: sunDir, color: [1.0, 0.97, 0.90], intensity: 1.15 }),
     fill: Object.assign({}, L.fill, { color: mixCss(skyBottom, accentSky, 0.35), intensity: 0.30 }),
     rim: Object.assign({}, L.rim, { color: mixCss(accentSky, white, 0.25), intensity: 0.28 }),
     hemi: Object.assign({}, L.hemi, { sky: mixCss(skyBottom, accentSky, 0.4), ground: [0.50, 0.54, 0.58], intensity: 0.46 }),
-    fog: Object.assign({}, L.fog, { color: [0.60, 0.75, 0.87], near: 20, far: 72 })
+    fog: Object.assign({}, L.fog, { color: [0.561, 0.706, 0.808], near: 20, far: 76 })
   });
   const parts = (scene.parts || []).map((part) => Object.assign({}, part));
-  parts.push({ id: 'sky-blue-belt', kind: 'cyl', pos: [0.35, 2.7, 0], radius: 1.512, length: 0.42, axis: 'x', sides: 20, mat: 'blueBelt' });
+  parts.push({ id: 'sky-blue-belt', kind: 'cyl', pos: [0.35, 2.7, 0], radius: 1.512, length: 0.18, axis: 'x', sides: 20, mat: 'blueBelt' });
   const shafts = (scene.shafts || []).map((sh) => Object.assign({}, sh, {
     color: mixCss(mixCss(white, accentSky, 0.16), sh.color || white, 0.25),
     alpha: (sh.alpha || 0.2) * 0.85
@@ -259,8 +259,8 @@ function applyDaySceneTheme(canvas, scene) {
     alpha: (pl.alpha || 0.15) * 0.85
   }));
   const shadows = (scene.shadows || []).map((sh) => Object.assign({}, sh, {
-    color: [0.30, 0.38, 0.47],
-    alpha: Math.min(0.28, (sh.alpha || 0.2) * 0.65)
+    color: [0.25, 0.33, 0.42],
+    alpha: Math.min(0.36, (sh.alpha || 0.2) * 0.78)
   }));
   let particles = scene.particles;
   if (particles) {

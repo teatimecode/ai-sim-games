@@ -453,17 +453,17 @@ reqTokens.forEach((t) => {
 assert(/--line\s*:\s*rgba\(22,34,43,\.18\)/.test(rootBlock), 'paper 主题 --line 应保持 rgba(22,34,43,.18)');
 assert(/--ink-2\s*:\s*rgba\(22,34,43,\.55\)/.test(rootBlock) && /--ink-3\s*:\s*rgba\(22,34,43,\.38\)/.test(rootBlock), 'paper 次级/三级 alpha 应保持线上旧值');
 assert(/--dept-bg\s*:\s*var\(--panel\)/.test(rootBlock) && /--dept-on-bg\s*:\s*var\(--ink\)/.test(rootBlock), 'paper 部门瓦片应保持线上原样');
-[['bg', '#E9EFF5'], ['bg-hi', '#F4F8FB'], ['bg-lo', '#DCE6EF'], ['panel2', '#FFFFFF'], ['ink', '#0E2233'], ['accent', '#0B57A4'], ['accent-sky', '#6FB7E8'], ['warn', '#C4622D'], ['ok', '#157A6E']].forEach(([k, v]) => {
+[['bg', '#DFE9F2'], ['bg-hi', '#EEF5FB'], ['bg-lo', '#CFDCE8'], ['panel2', '#FFFFFF'], ['ink', '#0A1E2E'], ['accent', '#0A57B8'], ['accent-sky', '#4FA8DC'], ['warn', '#B85525'], ['ok', '#0F7A6A']].forEach(([k, v]) => {
   assert(new RegExp('--' + k + '\\s*:\\s*' + v).test(skyBlock), 'sky 主题 --' + k + ' 应为 ' + v);
 });
-assert(/--panel\s*:\s*rgba\(255,255,255,\.86\)/.test(skyBlock), 'sky 主题 --panel 应为白 0.86');
-assert(/--line\s*:\s*rgba\(16,44,72,\.16\)/.test(skyBlock), 'sky 主题 --line 应为 rgba(16,44,72,.16)');
-assert(/--ink-2\s*:\s*rgba\(14,34,51,\.62\)/.test(skyBlock) && /--ink-3\s*:\s*rgba\(14,34,51,\.40\)/.test(skyBlock), 'sky --ink-2/.62 与 --ink-3/.40 应保持');
-assert(/--card-shadow\s*:\s*0 2px 6px rgba\(16,44,72,\.07\),inset 0 1px 0 rgba\(255,255,255,\.9\)/.test(skyBlock), 'sky 卡片阴影应为 0 2px 6px .07 + 顶部受光 insets');
+assert(/--panel\s*:\s*rgba\(255,255,255,\.92\)/.test(skyBlock), 'sky 主题 --panel 应为白 0.92');
+assert(/--line\s*:\s*rgba\(11,47,80,\.18\)/.test(skyBlock), 'sky 主题 --line 应为 rgba(11,47,80,.18)');
+assert(/--ink-2\s*:\s*rgba\(10,30,46,\.62\)/.test(skyBlock) && /--ink-3\s*:\s*rgba\(10,30,46,\.40\)/.test(skyBlock), 'sky --ink-2/.62 与 --ink-3/.40 应使用新墨色');
+assert(/--card-shadow\s*:\s*0 2px 6px rgba\(11,47,80,\.08\),inset 0 1px 0 rgba\(255,255,255,\.9\)/.test(skyBlock), 'sky 卡片阴影应含顶部受光 inset');
 assert(/--card-head-bg\s*:\s*var\(--bg-lo\)/.test(skyBlock), 'sky 卡片头部底应为 --bg-lo');
-assert(/--page-bg\s*:\s*linear-gradient\(180deg,#F3F7FB,#E4EBF2\)/.test(skyBlock), 'sky 页面底应为指定线性渐变');
-assert(/--grid-line\s*:\s*rgba\(16,44,72,\.08\)/.test(skyBlock), 'sky 网格应取 --line 一半浓度 .08');
-assert(/--tick-done-bg\s*:\s*rgba\(14,34,51,\.15\)/.test(skyBlock) && /--tick-now-bg\s*:\s*var\(--accent\)/.test(skyBlock), 'sky 18 季刻度尺应为已完成 ink 15% / 当前季 accent');
+assert(/--page-bg\s*:\s*linear-gradient\(180deg,#EEF5FB,#DFE9F2\)/.test(skyBlock), 'sky 页面底应为新色板线性渐变');
+assert(/--grid-line\s*:\s*rgba\(11,47,80,\.09\)/.test(skyBlock), 'sky 网格应取 --line 一半浓度 .09');
+assert(/--tick-done-bg\s*:\s*rgba\(10,30,46,\.15\)/.test(skyBlock) && /--tick-now-bg\s*:\s*var\(--accent\)/.test(skyBlock), 'sky 18 季刻度尺应为已完成 ink 15% / 当前季 accent');
 assert(/--dept-bg\s*:\s*var\(--panel2\)[^}]*--dept-on-shadow\s*:\s*inset 2px 0 0 var\(--accent\)/.test(skyBlock), 'sky 部门瓦片应明色不反色并带 2px 蓝色选中左条');
 const cssNoThemes = cssSrc3.replace(/(^|\n)\s*(:root|html\[data-theme="sky"\])\{[^}]*\}/g, '');
 const rawColorLeft = cssNoThemes.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g) || [];

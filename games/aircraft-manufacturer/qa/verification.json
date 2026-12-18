@@ -21,7 +21,7 @@
     "restart": "PASS"
   },
   "themeAudit": {
-    "buildHash": "5c2a05f01624d9bd",
+    "buildHash": "05660cbd54bb530d",
     "pass": true,
     "results": {
       "paper": {
@@ -41,11 +41,11 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "5c2a05f01624d9bd",
+    "buildHash": "05660cbd54bb530d",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.409308118155127,
-      "nearBlackRatio": 0.0078039231247437274,
+      "meanBrightness": 0.4092924714422813,
+      "nearBlackRatio": 0.0077906961363967036,
       "probes": {
         "fuselageTop": {
           "lum": 0.7755456102440975,
