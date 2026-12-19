@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T02:52:36.777Z",
-  "buildHash": "2e9fa4003e5e9902",
+  "generatedAt": "2026-12-19T06:59:41.503Z",
+  "buildHash": "a99fd284080538b3",
   "pass": true,
   "combos": {
     "paper-1440": {
@@ -83,7 +83,7 @@
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "134c58e2164caca5f98daf1f59d5b2d3edd2e9ca00c9f897d156be20d1aafca9",
+      "sha256": "531ddda6fd8e15d1fe7c820449eee11a71987e6becfa3f92aec70b934526d97e",
       "pass": true
     },
     "sky-390": {
@@ -109,7 +109,7 @@
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "e3a00130fbc7339a6b5c574524688fe6a6b0cb9160b4b2bc04921022c8e1db34",
+      "sha256": "350542e7e69cbf96123c77e5af11a22be253d0b89ecb91025fb3b7c35b94b308",
       "pass": true
     }
   },

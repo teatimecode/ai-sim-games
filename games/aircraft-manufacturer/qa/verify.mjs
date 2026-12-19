@@ -26,7 +26,7 @@ let assertionCount = 0;
 const assert = (cond, msg) => { assertionCount += 1; if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -756,7 +756,9 @@ assert(htmlSrc.indexOf('data-preview') >= 0, '底栏应有结算预览入口');
 assert(cssSrc.indexOf('.assist-chip') >= 0, '折叠态样式应存在');
 /* --- 林工头像与角色卡源码契约 --- */
 const linSrc = readFileSync(resolve(ROOT, 'lin.js'), 'utf8');
-assert(linSrc.indexOf("'assets/lin-avatar.png'") >= 0 && linSrc.indexOf('lin-avatar-fallback') >= 0 && linSrc.indexOf('林') >= 0 && linSrc.indexOf('onerror="this.remove()"') >= 0, '头像应指向固定资源并带失败移除兜底');
+const avatarAsset = await import('../assets/lin-avatar.js');
+assert(typeof avatarAsset.LIN_AVATAR === 'string' && avatarAsset.LIN_AVATAR.startsWith('data:image/webp;base64,') && avatarAsset.LIN_AVATAR.length > 4000 && avatarAsset.LIN_AVATAR_SIZE === 96, 'LIN_AVATAR 应为长度>4000 的 webp data URI，尺寸常量 96');
+assert(linSrc.indexOf("from './assets/lin-avatar.js'") >= 0 && linSrc.indexOf('LIN_AVATAR') >= 0 && linSrc.indexOf('lin-avatar-fallback') >= 0 && linSrc.indexOf('林') >= 0 && linSrc.indexOf('onerror="this.remove()"') >= 0, '头像应 import LIN_AVATAR 并保留失败移除 SVG 兜底');
 assert(linSrc.indexOf('data-lin-profile') >= 0 && linSrc.indexOf('data-role-act="suggest"') >= 0 && linSrc.indexOf('data-role-act="history"') >= 0 && linSrc.indexOf('型号总师办公室 · 结构组出身') >= 0 && linSrc.indexOf('三十七年厂史里，我只信图纸和工时') >= 0, '角色卡应包含头像入口、职位、签名与两个按钮');
 assert(cssSrc.indexOf('.lin-avatar-28') >= 0 && cssSrc.indexOf('.lin-avatar-20') >= 0 && cssSrc.indexOf('.lin-avatar-96') >= 0 && cssSrc.indexOf('border:2px solid var(--white)') >= 0 && cssSrc.indexOf('outline:1px solid var(--line)') >= 0 && cssSrc.indexOf('prefers-reduced-motion') >= 0 && cssSrc.indexOf('.lin-dot{animation') >= 0, '头像样式应含 28/20/96、白色描边外圈与 reduced-motion 关闭脉冲');
 assert(uiSrc.indexOf('LinAvatar') >= 0 && uiSrc.indexOf('data-lin-profile') >= 0 && uiSrc.indexOf('data-role-act') >= 0 && /isSkyTheme\(\)&&window\.LinAvatar/.test(uiSrc), 'UI 应仅在 sky 主题接入新头像与角色卡，保持 paper 不变');
@@ -784,7 +786,7 @@ assert(E.nextAssistStep(walk, seenIds) === null, '走完后不应再有步骤');
 const assetsDir = resolve(ROOT, 'assets');
 assert(existsSync(resolve(assetsDir, 'README.md')), '缺少 assets/README.md 资源契约');
 const spec = readFileSync(resolve(assetsDir, 'README.md'), 'utf8');
-['prologue-yard.jpg', 'prologue-shop.jpg', 'prologue-notebook.jpg', 'prologue-board.jpg', 'prologue-runway.jpg', 'assistant.jpg', 'lin-avatar.png']
+['prologue-yard.jpg', 'prologue-shop.jpg', 'prologue-notebook.jpg', 'prologue-board.jpg', 'prologue-runway.jpg', 'assistant.jpg', 'lin-avatar.js']
   .forEach((n) => assert(spec.indexOf(n) >= 0, '资源契约缺少 ' + n));
 
 /* --- 航天切片 --- */
@@ -1116,6 +1118,7 @@ assert(flowAudit.avatar.chip && flowAudit.avatar.chipSize === 28 && flowAudit.av
 assert(flowAudit.avatar.who && flowAudit.avatar.whoSize === 20 && flowAudit.avatar.whoTxt.indexOf('林工 · 设计部') >= 0, '建议卡片应含 20px 头像与“林工 · 设计部”');
 assert(flowAudit.avatar.card && flowAudit.avatar.cardSize === 96 && flowAudit.avatar.cardText.indexOf('林工') >= 0 && flowAudit.avatar.cardText.indexOf('型号总师办公室 · 结构组出身') >= 0 && flowAudit.avatar.cardText.indexOf('三十七年厂史里，我只信图纸和工时。') >= 0 && ['本季建议','历史发言'].every((x) => flowAudit.avatar.roleBtns.indexOf(x) >= 0), '角色卡应为 96px 头像并含姓名/职位/签名/两个按钮');
 assert(flowAudit.avatar.fallback && flowAudit.avatar.reducedMotionOk && flowAudit.avatar.hist, '图片失败应回落 SVG 兜底且 reduced-motion 不脉冲、历史发言可打开');
+assert(flowAudit.avatar.srcOk && flowAudit.avatar.src28.startsWith('data:image/webp;base64,') && flowAudit.avatar.src20.startsWith('data:image/webp;base64,') && flowAudit.avatar.src96.startsWith('data:image/webp;base64,') && flowAudit.avatar.src28.length > 4000 && flowAudit.avatar.fallbackPath, '三处头像 img src 应指向长度>4000 的 webp data URI 且保留兜底路径');
 assert(uiSrc3.indexOf('FLOW_STEPS') >= 0 && uiSrc3.indexOf('flow-scene') >= 0 && uiSrc3.indexOf('flow-next') >= 0 && uiSrc3.indexOf('data-flow-submit') >= 0, 'ui.js 应包含六步流程、场景带、下一步与提交按钮');
 assert(Array.isArray(flowAudit.bandPaints) && flowAudit.bandPaints.length === 6 && flowAudit.bandPaints.every((b) => b.nonPure && b.cw > 0 && b.ch > 0 && b.darkCell255 >= 90), '六个 band 画布应非空非纯色且最暗区域亮度≥90/255');
 assert(Array.isArray(flowAudit.content.bayLabels) && flowAudit.content.bayLabels.length > 0 && flowAudit.content.bayLabels.every((l) => !l.text.includes('--') && !l.clip && (l.text === l.title || /^\d{3}$/.test(l.text) || /^…-\d{3}$/.test(l.text))), '甘特机位条机号不得出现 -- 残缺前缀');

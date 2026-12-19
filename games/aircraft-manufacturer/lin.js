@@ -1,6 +1,7 @@
+import { LIN_AVATAR, LIN_AVATAR_SIZE } from './assets/lin-avatar.js';
 (function(){
 'use strict';
-const SRC='assets/lin-avatar.png';
+const SRC=LIN_AVATAR;
 function fallbackSvg(){
 return '<svg class="lin-avatar-fallback" viewBox="0 0 96 96" aria-hidden="true">'+
 '<rect width="96" height="96" fill="var(--sign-bg)"/>'+
@@ -11,7 +12,7 @@ return '<svg class="lin-avatar-fallback" viewBox="0 0 96 96" aria-hidden="true">
 }
 function html(size,extra,interactive){
 const cls='lin-avatar lin-avatar-'+size+(extra?' '+extra:'');
-const inner=fallbackSvg()+'<img class="lin-avatar-img" src="'+SRC+'" alt="" draggable="false" onerror="this.remove()">';
+const inner=fallbackSvg()+'<img class="lin-avatar-img" src="'+SRC+'" width="'+LIN_AVATAR_SIZE+'" height="'+LIN_AVATAR_SIZE+'" alt="" draggable="false" onerror="this.remove()">';
 return interactive?
 '<button type="button" class="'+cls+'" data-lin-profile="1" title="林工角色卡" aria-label="查看林工角色卡">'+inner+'</button>':
 '<span class="'+cls+'">'+inner+'</span>';
@@ -32,5 +33,6 @@ return '<div class="lin-card" data-lin-card="1"><div class="lin-card-head">'+htm
 '<p class="lin-card-sign">“三十七年厂史里，我只信图纸和工时。”</p>'+
 '<div class="lin-card-actions"><button type="button" class="btn sm" data-role-act="suggest">本季建议</button><button type="button" class="btn sm ghost" data-role-act="history">历史发言</button></div></div>';
 }
-window.LinAvatar={src:SRC,fallbackSvg:fallbackSvg,html:html,chip:chip,expanded:expanded,roleCard:roleCard};
+window.LinAvatar={src:SRC,size:LIN_AVATAR_SIZE,fallbackSvg:fallbackSvg,html:html,chip:chip,expanded:expanded,roleCard:roleCard};
+if(document.documentElement.getAttribute('data-theme')==='sky'){const m=document.getElementById('mask');if((!m||m.classList.contains('hidden'))&&window.__game&&typeof window.__game.render==='function')window.__game.render();}
 })();
