@@ -617,7 +617,7 @@ const BAND_CFG = {
   },
   board: {
     camera: { pos: [0.4, 2.25, 6.72], target: [0.2, 1.12, 0.2], fov: 34 },
-    lights: { key: 1.05, fill: 0.48, rim: 0.32, hemi: 0.52 }, fog: [32, 130], minChannel: 0.22
+    lights: { key: 1.12, fill: 0.64, rim: 0.42, hemi: 0.72 }, fog: [32, 130], minChannel: 0.27
   },
   runway: {
     camera: { pos: [5.2, 2.7, 15.0], target: [-1.8, 2.3, 0.5], fov: 34 },

@@ -25,7 +25,7 @@ const TYPES = {
 };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'lin.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {

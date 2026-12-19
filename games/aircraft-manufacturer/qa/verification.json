@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 633,
+  "assertions": 636,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -36,7 +36,7 @@
     "spanRatio": 1
   },
   "flowAudit": {
-    "buildHash": "a7757b2bb251f16a",
+    "buildHash": "2e9fa4003e5e9902",
     "pass": true,
     "avatar": {
       "chip": true,
@@ -77,90 +77,86 @@
     "skipIntro": {
       "noModal": true,
       "canvas": true,
-      "info": {
-        "kind": "board",
-        "band": true,
-        "wrap": "flow-scene shotwrap"
-      },
-      "nonBg": 0.6646909827760892,
+      "info": null,
+      "nonBg": 0,
       "blanks": 0
     },
     "band": {
       "scenes": {
         "yard": {
-          "darkCell255": 105.5,
+          "darkCell255": 93.9,
           "subjectHeight": 0.768794947024445,
           "margins": {
-            "left": 0.3675928553255827,
-            "right": 0.4152256864208047,
+            "left": 0.15270253795849204,
+            "right": 0.27764115236922315,
             "bottom": 0.03501069667726242,
             "top": 0.19619435629829257
           },
           "probes": {
             "wall": {
               "rgb": [
-                0.17821350762527213,
-                0.3276688453159038,
-                0.3908496732026138
+                0.19138223190510753,
+                0.3244250786734444,
+                0.3847978697651895
               ],
-              "lum": 0.30045629629629594
+              "lum": 0.30049908496732
             },
             "sky": {
               "rgb": [
-                0.37584120067780136,
-                0.5359961268458008,
-                0.681868796901477
+                0.40334059549745754,
+                0.562527233115469,
+                0.7192447349310098
               ],
-              "lum": 0.5124791963205038
+              "lum": 0.5399991575889619
             }
           }
         },
         "notebook": {
-          "darkCell255": 106.5,
+          "darkCell255": 130.5,
           "subjectHeight": 0.7635794397939566,
           "margins": {
-            "left": 0.339318222110919,
-            "right": 0.3524554024822754,
+            "left": 0.07853958657773008,
+            "right": 0.11299776346381118,
             "bottom": 0.032544689654909364,
             "top": 0.20387587055113415
           },
           "probes": {}
         },
         "board": {
-          "darkCell255": 103.4,
+          "darkCell255": 115.7,
           "subjectHeight": 0.6555924407143057,
           "margins": {
-            "left": 0.33211474859090084,
-            "right": 0.3600738815104329,
+            "left": 0.05964522252467963,
+            "right": 0.1329806565306177,
             "bottom": 0.09990322163746762,
             "top": 0.2445043376482267
           },
           "probes": {}
         },
         "runway": {
-          "darkCell255": 161.5,
+          "darkCell255": 156.1,
           "subjectHeight": 0.6742402648651218,
           "margins": {
-            "left": 0.38914894332565686,
-            "right": 0.407232848341689,
+            "left": 0.20924313227579067,
+            "right": 0.2566763221213113,
             "bottom": 0.1377440648493315,
             "top": 0.1880156702855466
           },
           "probes": {}
         },
         "gate": {
-          "darkCell255": 127.5,
+          "darkCell255": 124.1,
           "subjectHeight": 0.677361310877918,
           "margins": {
-            "left": 0.3977722378764161,
-            "right": 0.41661158190743375,
+            "left": 0.23186161877926853,
+            "right": 0.2812762708043469,
             "bottom": 0.04164776024072486,
             "top": 0.28099092888135724
           },
           "probes": {}
         }
       },
-      "yardDeltaE": 24.8,
+      "yardDeltaE": 28.1,
       "pass": true
     },
     "content": {
@@ -248,30 +244,30 @@
       "q1Ratio": 0.7,
       "labels": [
         {
-          "text": "…-001",
+          "text": "001",
           "title": "P-19-001",
           "clip": false
         },
         {
-          "text": "…-002",
+          "text": "002",
           "title": "P-19-002",
           "clip": false
         },
         {
-          "text": "…-003",
+          "text": "003",
           "title": "P-19-003",
           "clip": false
         },
         {
-          "text": "…-004",
+          "text": "004",
           "title": "P-19-004",
           "clip": false
         }
       ],
       "loadBarMinHeight": 7,
-      "activePaths": 22,
+      "activePaths": 6,
       "activeTaskCount": 22,
-      "futurePaths": 19,
+      "futurePaths": 0,
       "futureDefaultHidden": true,
       "hoverFutureOk": true,
       "overBlocks": 2,
@@ -321,6 +317,29 @@
       ],
       "deptSingleSource": true,
       "bayLabelsOk": true,
+      "bayLabels": [
+        {
+          "text": "001",
+          "title": "P-19-001",
+          "clip": false
+        },
+        {
+          "text": "002",
+          "title": "P-19-002",
+          "clip": false
+        },
+        {
+          "text": "003",
+          "title": "P-19-003",
+          "clip": false
+        },
+        {
+          "text": "004",
+          "title": "P-19-004",
+          "clip": false
+        }
+      ],
+      "defaultLinks": 6,
       "ganttLinksOk": true,
       "overloadOk": true
     },
@@ -550,7 +569,7 @@
     }
   },
   "scheduleAudit": {
-    "buildHash": "a7757b2bb251f16a",
+    "buildHash": "2e9fa4003e5e9902",
     "pass": true,
     "gantt": {
       "tickCount": 18,
@@ -594,7 +613,7 @@
       "boardFormulaOk": true,
       "boardModelOk": true,
       "deptHighlightOk": true,
-      "linkCount": 41,
+      "linkCount": 4,
       "taskTipOk": true
     },
     "quarter": {
@@ -657,7 +676,7 @@
     }
   },
   "uiAudit": {
-    "buildHash": "a7757b2bb251f16a",
+    "buildHash": "2e9fa4003e5e9902",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -695,7 +714,7 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "864132e2c51681909bdc0318b9fad3bd8515bd51825de1383dea450bc968714e"
+        "sha256": "134c58e2164caca5f98daf1f59d5b2d3edd2e9ca00c9f897d156be20d1aafca9"
       },
       "sky-390": {
         "pass": true,
@@ -707,12 +726,12 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "1ba7ceaf8613a48c34c66f88bc55ae35b483902f0f22c35a13d703608820392c"
+        "sha256": "e3a00130fbc7339a6b5c574524688fe6a6b0cb9160b4b2bc04921022c8e1db34"
       }
     }
   },
   "themeAudit": {
-    "buildHash": "a7757b2bb251f16a",
+    "buildHash": "2e9fa4003e5e9902",
     "pass": true,
     "results": {
       "paper": {
@@ -732,11 +751,11 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "a7757b2bb251f16a",
+    "buildHash": "2e9fa4003e5e9902",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4075061434591567,
-      "nearBlackRatio": 0.0004166501329312329,
+      "meanBrightness": 0.4074360093349,
+      "nearBlackRatio": 0.00043649061545176777,
       "probes": {
         "fuselageTop": {
           "lum": 0.9748491716686674,
@@ -754,7 +773,7 @@
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.8501178391356543,
+          "lum": 0.8498548539415767,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }

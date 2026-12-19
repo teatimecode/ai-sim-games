@@ -26,7 +26,7 @@ let assertionCount = 0;
 const assert = (cond, msg) => { assertionCount += 1; if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'lin.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -426,7 +426,7 @@ const idxHtml3 = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
 assert(!/https?:\/\//i.test(idxHtml3), 'index.html 不得引入远程资源');
 const vList = Array.from(idxHtml3.matchAll(/\?v=([^"'\s>]+)/g)).map((m) => m[1]);
 const wantVersion = buildHash().slice(0, 8);
-assert(vList.length === 5, 'index.html 应有 5 处 ?v= 版本参数，实际 ' + vList.length);
+assert(vList.length === 6, 'index.html 应有 6 处 ?v= 版本参数，实际 ' + vList.length);
 assert(vList.every((v) => v === wantVersion), 'index.html 的 ?v= 应全部等于构建哈希前 8 位 ' + wantVersion + '，实际 ' + vList.join(','));
 assert(idxHtml3.indexOf('scene/scene-runtime.js') >= 0 && idxHtml3.indexOf('scene/shop-scene.js') >= 0, 'index 应加载场景模块');
 assert(!/three(\.module)?\.js/i.test(idxHtml3), '不得引入 three.js');
@@ -1084,7 +1084,7 @@ assert(scheduleAudit.gantt.loadWidthConsistent, '任务人天与负荷条长度�
 assert(scheduleAudit.gantt.overloadModel > 0 && scheduleAudit.gantt.overloadDom === scheduleAudit.gantt.overloadModel && scheduleAudit.gantt.overloadLabels === scheduleAudit.gantt.overloadModel, '超配任务数量应与数据一致');
 assert(scheduleAudit.gantt.boardFormulaOk && scheduleAudit.gantt.boardModelOk && scheduleAudit.gantt.deptHighlightOk && scheduleAudit.gantt.linkCount > 0 && scheduleAudit.gantt.taskTipOk, '人天看板/部门高亮/里程碑连接线/人天悬停应通过');
 assert(scheduleAudit.mobile.taskBarMinHeight >= 28, '移动端任务条最小高度应 ≥28px');
-assert(uiSrc3.indexOf('本季人天看板') >= 0 && uiSrc3.indexOf('g-task-bar') >= 0 && uiSrc3.indexOf('loadbar') >= 0 && uiSrc3.indexOf('task-links') >= 0, 'UI 应包含任务层、负荷条、连接线与人天看板');
+assert(uiSrc3.indexOf('本季人天看板') >= 0 && uiSrc3.indexOf('g-task-bar') >= 0 && uiSrc3.indexOf('loadbar') >= 0 && (uiSrc3.indexOf('task-links') >= 0 || readFileSync(resolve(ROOT, 'gantt-links.js'), 'utf8').indexOf('task-links') >= 0), 'UI 应包含任务层、负荷条、连接线与人天看板');
 
 const flowAudit = await runFlowAudit();
 assert(flowAudit.buildHash === buildHash(), 'flow-audit 构建哈希与当前代码不一致');
@@ -1117,6 +1117,9 @@ assert(flowAudit.avatar.who && flowAudit.avatar.whoSize === 20 && flowAudit.avat
 assert(flowAudit.avatar.card && flowAudit.avatar.cardSize === 96 && flowAudit.avatar.cardText.indexOf('林工') >= 0 && flowAudit.avatar.cardText.indexOf('型号总师办公室 · 结构组出身') >= 0 && flowAudit.avatar.cardText.indexOf('三十七年厂史里，我只信图纸和工时。') >= 0 && ['本季建议','历史发言'].every((x) => flowAudit.avatar.roleBtns.indexOf(x) >= 0), '角色卡应为 96px 头像并含姓名/职位/签名/两个按钮');
 assert(flowAudit.avatar.fallback && flowAudit.avatar.reducedMotionOk && flowAudit.avatar.hist, '图片失败应回落 SVG 兜底且 reduced-motion 不脉冲、历史发言可打开');
 assert(uiSrc3.indexOf('FLOW_STEPS') >= 0 && uiSrc3.indexOf('flow-scene') >= 0 && uiSrc3.indexOf('flow-next') >= 0 && uiSrc3.indexOf('data-flow-submit') >= 0, 'ui.js 应包含六步流程、场景带、下一步与提交按钮');
+assert(Array.isArray(flowAudit.bandPaints) && flowAudit.bandPaints.length === 6 && flowAudit.bandPaints.every((b) => b.nonPure && b.cw > 0 && b.ch > 0 && b.darkCell255 >= 90), '六个 band 画布应非空非纯色且最暗区域亮度≥90/255');
+assert(Array.isArray(flowAudit.content.bayLabels) && flowAudit.content.bayLabels.length > 0 && flowAudit.content.bayLabels.every((l) => !l.text.includes('--') && !l.clip && (l.text === l.title || /^\d{3}$/.test(l.text) || /^…-\d{3}$/.test(l.text))), '甘特机位条机号不得出现 -- 残缺前缀');
+assert(flowAudit.content.defaultLinks > 0 && flowAudit.content.defaultLinks <= 8 && flowAudit.content.ganttLinksOk, '甘特默认连线应≤8且其余连线仅在悬停任务/里程碑时显示');
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',
   render: evidence ? 'PASS' : 'NOT_RUN',

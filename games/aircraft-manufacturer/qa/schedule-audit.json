@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T02:45:42.957Z",
-  "buildHash": "a7757b2bb251f16a",
+  "generatedAt": "2026-12-19T02:52:43.346Z",
+  "buildHash": "2e9fa4003e5e9902",
   "pass": true,
   "gantt": {
     "tickCount": 18,
@@ -45,7 +45,7 @@
     "boardFormulaOk": true,
     "boardModelOk": true,
     "deptHighlightOk": true,
-    "linkCount": 41,
+    "linkCount": 4,
     "taskTipOk": true
   },
   "quarter": {
