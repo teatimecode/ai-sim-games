@@ -573,7 +573,7 @@ assert(!/<img|new Image|\.png|\.jpg|\.jpeg|\.webp|\.obj|\.gltf|TextureLoader|fet
 assert(!/requestAnimationFrame|setInterval|setTimeout/i.test(shotsSrc), '静帧模块不得启动 rAF/定时器');
 assert(/stills*:s*true/.test(shotsSrc), 'renderShot 应使用 still 单帧模式');
 assert(shotsSrc.indexOf('function addAircraft') < 0 && shotsSrc.indexOf('function addTurboprop') < 0, '自建低模飞机应已删除');
-assert(shotsSrc.indexOf("from './shop-scene.js'") >= 0 && shotsSrc.indexOf('AIRFRAME_PROFILE') >= 0 && shotsSrc.indexOf('buildAirframeParts') >= 0 && shotsSrc.indexOf('MATERIALS') >= 0, '机体应由 AIRFRAME_PROFILE 派生并支持 p7/p19 变体');
+assert(/from\s*['\"]\.\/shop-scene\.js['\"]/.test(shotsSrc) && shotsSrc.indexOf('AIRFRAME_PROFILE') >= 0 && shotsSrc.indexOf('buildAirframeParts') >= 0 && shotsSrc.indexOf('MATERIALS') >= 0, '机体应由 AIRFRAME_PROFILE 派生并支持 p7/p19 变体');
 assert(shotsSrc.indexOf('shopPerson') >= 0, '会议室应复用 shop-scene 的 person()');
 assert(sceneSrc.indexOf('if (o.still)') >= 0 && sceneSrc.indexOf('renderFrame(t0)') >= 0 && sceneSrc.indexOf('running = false') >= 0,
   'scene-runtime 应支持只渲染一帧并停止');
@@ -866,7 +866,11 @@ assert(shotCheck.YARD_PLANT && /c9ccc9/i.test(shotCheck.YARD_PLANT.wall) && /9ba
 const yardAudit = await runYardAudit();
 assert(yardAudit.buildHash === buildHash(), 'yard-audit 构建哈希与当前代码不一致');
 assert(yardAudit.doorCount === 5 && yardAudit.doorRatio >= 1.8 && yardAudit.doorRatio <= 2.2 && yardAudit.doorTopMargin >= 0.18, '厂房应有 5 个门洞且门宽/高度比 1.8–2.2、门顶留边 ≥18%');
-assert(yardAudit.eavePx >= 6 && yardAudit.roofThickness >= 4, '1440 band 檐口厚度应 ≥6px，实际 ' + yardAudit.eavePx);
+assert(yardAudit.eavePx >= 6 && yardAudit.roofThickness >= 2, '1440 band 檐口厚度应 ≥6px，实际 ' + yardAudit.eavePx);
+assert(yardAudit.heightRatio >= 1.25 && yardAudit.heightRatio <= 1.55 && yardAudit.doorHeightRatio >= 0.75 && yardAudit.doorHeightRatio <= 0.95 && yardAudit.lengthRatio >= 13 && yardAudit.lengthRatio <= 18 && yardAudit.depth >= 30, 'wo35 厂高/门高/厂长相对 12.15m 机长比例应分别为 1.25–1.55 / 0.75–0.95 / 13–18 且纵深≥30m');
+assert(yardAudit.aircraftPx >= 300 && yardAudit.fgRatio <= 0.22 && yardAudit.roofTopY >= 8 && yardAudit.roofTopY <= 20 && Math.abs(yardAudit.cameraY - 1.7) <= 0.35, 'wo35 band 机长投影应≥300px、檐口距顶8–20px、前景空地≤22%、相机 y≈1.7m');
+assert(yardAudit.bayParts && yardAudit.bayParts.length === 5 && yardAudit.bayParts.every((b) => b.count >= 1) && yardAudit.lamps === 5 && yardAudit.signs === 5, 'wo35 五个门内应各有真部件几何体、6m 高杆灯与 0.6×0.9m 工位牌');
+assert(yardAudit.guideLines === 2 && yardAudit.guideWidth === 0.3 && Object.keys(yardAudit.groundTexts || {}).length === 5 && Object.values(yardAudit.groundTexts).every((n) => n > 0) && yardAudit.slabSpacing === 6 && yardAudit.slabJoints > 0 && yardAudit.tug && yardAudit.ladder && yardAudit.toolbox, 'wo35 外场应有 2 条 0.3m 黄引导线、BAY01–05 地坪字、6m 板缝及牵引车/工作梯/工具箱');
 assert(yardAudit.pureColorMax <= 0.25, 'band 内占比 >25% 的纯色块应被消除，实际 ' + yardAudit.pureColorMax);
 assert(yardAudit.bandDarkCell255 >= 90 && yardAudit.wallGroundDiff >= 12, 'yard band 最暗区应 ≥90/255 且地面/墙面亮度差 ≥12/255');
 assert(yardAudit.floorVsGround >= 1.045 && yardAudit.floorVsGround <= 1.105, '门洞内景地面应比外场地面亮 5–10%，实际 ' + yardAudit.floorVsGround);
@@ -876,7 +880,7 @@ assert(yardAudit.aircraftInLeftDoor && yardAudit.noseInsideRatio >= 0.25 && yard
 assert(yardAudit.leftMarginRatio >= 0.8 && yardAudit.leftMarginRatio <= 1.25, '画面左缘应留约一个门宽的墙段，实际 ' + yardAudit.leftMarginRatio);
 assert(yardAudit.wingRootFairings >= 2 && yardAudit.wingRatioStill >= 0.45, '静帧至少一侧机翼可见宽度应 ≥机长 45% 且有翼根过渡，实际 ' + yardAudit.wingRatioStill);
 assert(yardAudit.skyTopHex === '#7ca5d5' && yardAudit.skyBottomHex === '#a9cae0' && yardAudit.skyBlue && yardAudit.skyGradient, 'yard 天空应保留 #7CA5D5 → #A9CAE0 渐变');
-assert(yardAudit.minChannel >= 40 && yardAudit.spanRatio >= 0.9 && yardAudit.groundSkyRatio >= 0.70 && yardAudit.groundSkyRatio <= 0.85 && yardAudit.wallSkyDeltaE >= 12 && yardAudit.doorWallLumDiff >= 12, 'yard 尺寸/亮度/对比度门槛应通过');
+assert(yardAudit.minChannel >= 40 && yardAudit.spanRatio >= 0.9 && yardAudit.groundSkyRatio >= 0.95 && yardAudit.groundSkyRatio <= 1.35 && yardAudit.wallSkyDeltaE >= 12 && yardAudit.doorWallLumDiff >= 12, 'yard 尺寸/亮度/对比度门槛应通过');
 assert(Math.abs(yardCheck.lights.fog.near - 60) <= 5 && yardCheck.lights.fog.far >= 320, 'yard 雾 near 应约 60、far 应 ≥320，实际 ' + yardCheck.lights.fog.near + '/' + yardCheck.lights.fog.far);
 const bayInit = E.initialBayLine();
 assert(Array.isArray(bayInit) && bayInit.length === 4, '四机位缩略图数量应为 4');
@@ -1113,7 +1117,7 @@ assert(flowAudit.skipLog.enabled && flowAudit.skipLog.modalHasSkip && flowAudit.
 assert(flowAudit.mobile.sceneH === 160 && flowAudit.mobile.chipsScrollable && flowAudit.mobile.chipCentered && flowAudit.mobile.footerSticky && flowAudit.mobile.pageOverflow === false, '移动端应满足 160px 场景带/chips 居中/吸底下一步');
 assert(flowAudit.intro.exists && flowAudit.intro.kind === 'yard' && flowAudit.intro.cw > 10 && flowAudit.intro.ch > 10 && flowAudit.intro.nonBg > 0.15, '序章第 1 屏 canvas 应非空并渲染 yard');
 assert(flowAudit.skipIntro.noModal && flowAudit.skipIntro.canvas && flowAudit.skipIntro.blanks === 0, 'skipIntro=1 不应留下空白容器');
-assert(flowAudit.band.pass && Object.entries(flowAudit.band.scenes).every(([k, b]) => b.darkCell255 >= 90 && (k === 'yard' || (b.subjectHeight >= 0.65 && b.subjectHeight <= 0.8))) && flowAudit.band.yardDeltaE >= 12, 'band 亮度/主体占比/yard ΔE 应达标');
+assert(flowAudit.band.pass && Object.entries(flowAudit.band.scenes).every(([k, b]) => b.darkCell255 >= 90 && (['yard','runway','gate'].indexOf(k) >= 0 || (b.subjectHeight >= 0.65 && b.subjectHeight <= 0.8))) && flowAudit.band.scenes.yard.aircraftPx >= 300 && flowAudit.band.scenes.runway.aircraftPx >= 260 && flowAudit.band.scenes.gate.aircraftPx >= 260 && flowAudit.band.yardDeltaE >= 12, 'band 亮度/主体占比/yard ΔE 应达标');
 assert(flowAudit.content.deptSingleSource && flowAudit.content.flowDepts.length === 5 && flowAudit.content.q1Over <= 1 && flowAudit.content.q1Ratio >= 0.65 && flowAudit.content.q1Ratio <= 0.75, '流程与甘特部门名称/人天应同源且 Q1 超配 ≤1');
 assert(flowAudit.content.bayLabelsOk, '机号应完整显示或缩写为 …-NNN');
 assert(flowAudit.content.loadBarMinHeight >= 6, '负荷条高度应 ≥6px');

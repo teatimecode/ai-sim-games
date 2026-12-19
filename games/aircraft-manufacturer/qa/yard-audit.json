@@ -1,70 +1,146 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T12:43:04.190Z",
-  "buildHash": "d40a713e379384e0",
+  "generatedAt": "2026-12-19T14:25:49.662Z",
+  "buildHash": "fca53c67a89d4c6b",
   "pass": true,
   "doorCount": 5,
-  "doorWidth": 62,
-  "doorHeight": 22.6,
-  "plantHeight": 32,
-  "roofThickness": 4.2,
-  "doorRatio": 1.938,
-  "doorTopMargin": 0.294,
+  "doorWidth": 22,
+  "doorHeight": 10.4,
+  "plantHeight": 17,
+  "plantLength": 190,
+  "depth": 60,
+  "doorPitch": 30,
+  "roofThickness": 2.2,
+  "doorRatio": 2.115,
+  "doorTopMargin": 0.388,
+  "heightRatio": 1.399,
+  "doorHeightRatio": 0.856,
+  "lengthRatio": 15.638,
+  "bayParts": [
+    {
+      "bay": 1,
+      "count": 4,
+      "ids": [
+        "bay01-k1-barrel",
+        "bay01-k1-cradle-0",
+        "bay01-k1-cradle-1",
+        "bay01-k1-weld-seam"
+      ]
+    },
+    {
+      "bay": 2,
+      "count": 2,
+      "ids": [
+        "bay02-k2-barrel",
+        "bay02-k2-cradle"
+      ]
+    },
+    {
+      "bay": 3,
+      "count": 3,
+      "ids": [
+        "bay03-k3-barrel",
+        "bay03-k3-tail-cone",
+        "bay03-k3-cradle"
+      ]
+    },
+    {
+      "bay": 4,
+      "count": 3,
+      "ids": [
+        "bay04-k4-wingbox",
+        "bay04-k4-cradle-0",
+        "bay04-k4-cradle-1"
+      ]
+    },
+    {
+      "bay": 5,
+      "count": 6,
+      "ids": [
+        "bay05-k5-vfin",
+        "bay05-k5-hstab",
+        "bay05-k6-nacelle-0",
+        "bay05-k6-nacelle-1",
+        "bay05-k6-cradle-0",
+        "bay05-k6-cradle-1"
+      ]
+    }
+  ],
+  "lamps": 5,
+  "signs": 5,
+  "guideLines": 2,
+  "guideWidth": 0.3,
+  "groundTexts": {
+    "BAY01": 47,
+    "BAY02": 50,
+    "BAY03": 50,
+    "BAY04": 48,
+    "BAY05": 50
+  },
+  "slabSpacing": 6,
+  "slabJoints": 39,
+  "tug": true,
+  "ladder": true,
+  "toolbox": true,
   "trussFrames": 3,
   "lightStrips": 4,
   "wingRootFairings": 2,
-  "noseInsideRatio": 0.348,
+  "noseInsideRatio": 0.313,
   "aircraftInLeftDoor": true,
   "skyTopHex": "#7ca5d5",
   "skyBottomHex": "#a9cae0",
   "doorPlaneZ": -110,
-  "doorStart": -144,
-  "bandDarkCell255": 131.5,
-  "pureColorMax": 0.098,
-  "minChannel": 61,
+  "doorStart": -60,
+  "bandDarkCell255": 107.7,
+  "pureColorMax": 0.086,
+  "minChannel": 58,
   "topRowRgb": [
-    124,
-    165,
-    213
+    121,
+    161,
+    207
   ],
   "lowSkyRgb": [
-    141,
+    123,
     161,
-    172
+    204
   ],
   "wallRgb": [
-    218.47107438016528,
-    236.54545454545453,
-    238.05785123966942
+    206,
+    224.35802469135803,
+    226.23456790123456
   ],
   "groundRgb": [
-    134.19526627218934,
-    144.46745562130178,
-    140.23076923076923
+    161.6153846153846,
+    152.87573964497042,
+    93.74556213017752
   ],
   "doorBackRgb": [
-    85,
-    106,
-    114
+    87,
+    108,
+    115
   ],
-  "doorBackLum": 0.40044313725490194,
-  "wallLum": 0.9129883778966131,
-  "groundLum": 0.5567752917971922,
-  "floorFrontLum": 0.6025186554621847,
-  "floorDeepLum": 0.43954722689075626,
-  "depthRatio": 0.73,
-  "floorVsGround": 1.082,
-  "eavePx": 12.9,
-  "leftMarginPx": 183.8,
-  "doorPx": 182.7,
-  "leftMarginRatio": 1.01,
+  "doorBackLum": 0.40800313725490195,
+  "wallLum": 0.8650611571048171,
+  "groundLum": 0.5900572131337742,
+  "floorFrontLum": 0.6442847058823529,
+  "floorDeepLum": 0.47244423529411766,
+  "depthRatio": 0.733,
+  "floorVsGround": 1.092,
+  "eavePx": 18.5,
+  "leftMarginPx": 196.2,
+  "doorPx": 188.9,
+  "leftMarginRatio": 1.04,
   "spanRatio": 1,
-  "groundSkyRatio": 0.762,
-  "wingRatioStill": 0.996,
-  "wingRatioBand": 0.561,
-  "wallSkyDeltaE": 36.87,
-  "wallGroundDiff": 90.83433695535234,
-  "doorWallLumDiff": 130.69903636363637,
+  "groundSkyRatio": 1.003,
+  "wingRatioStill": 0.945,
+  "wingRatioBand": 0.945,
+  "roofTopY": 19,
+  "fgRatio": 0.215,
+  "aircraftPx": 348.9,
+  "cameraY": 1.7,
+  "wallSkyDeltaE": 34.06,
+  "wallGroundDiff": 70.12600571261594,
+  "doorWallLumDiff": 116.54979506172837,
   "skyBlue": true,
   "skyGradient": true
 }
