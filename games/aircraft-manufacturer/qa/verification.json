@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 643,
+  "assertions": 649,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -23,20 +23,30 @@
   },
   "yardAudit": {
     "pass": true,
-    "litBackRatio": 2.08,
-    "minChannel": 42,
-    "groundSkyRatio": 0.803,
-    "wallSkyDeltaE": 25.72,
-    "doorWallLumDiff": 22.5,
-    "brightHex": "#527a81",
-    "midHex": "#2c5f6b",
-    "darkHex": "#2a4651",
-    "satDropPct": 13.9,
     "doorCount": 5,
+    "doorRatio": 1.938,
+    "doorTopMargin": 0.294,
+    "eavePx": 12.9,
+    "pureColorMax": 0.098,
+    "bandDarkCell255": 131.5,
+    "wallGroundDiff": 90.83433695535234,
+    "floorVsGround": 1.082,
+    "depthRatio": 0.73,
+    "leftMarginRatio": 1.01,
+    "trussFrames": 3,
+    "lightStrips": 4,
+    "noseInsideRatio": 0.348,
+    "wingRatioStill": 0.996,
+    "wingRootFairings": 2,
+    "skyTopHex": "#7ca5d5",
+    "skyBottomHex": "#a9cae0",
+    "wallSkyDeltaE": 36.87,
+    "groundSkyRatio": 0.762,
+    "minChannel": 61,
     "spanRatio": 1
   },
   "flowAudit": {
-    "buildHash": "e95998a38f448372",
+    "buildHash": "d40a713e379384e0",
     "pass": true,
     "avatar": {
       "src28": "data:image/webp;base64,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",
@@ -71,8 +81,8 @@
       "kind": "yard",
       "cw": 638,
       "ch": 237,
-      "mean": 0.5502069088914981,
-      "nonBg": 0.7667685144769387,
+      "mean": 0.5185625913017177,
+      "nonBg": 0.5664193219845773,
       "info": {
         "kind": "yard",
         "band": false,
@@ -82,37 +92,41 @@
     "skipIntro": {
       "noModal": true,
       "canvas": true,
-      "info": null,
-      "nonBg": 0,
+      "info": {
+        "kind": "board",
+        "band": true,
+        "wrap": "flow-scene shotwrap"
+      },
+      "nonBg": 0.6909257852077001,
       "blanks": 0
     },
     "band": {
       "scenes": {
         "yard": {
-          "darkCell255": 93.9,
-          "subjectHeight": 0.768794947024445,
+          "darkCell255": 127.8,
+          "subjectHeight": 0.1771449516369662,
           "margins": {
-            "left": 0.15270253795849204,
-            "right": 0.27764115236922315,
-            "bottom": 0.03501069667726242,
-            "top": 0.19619435629829257
+            "left": -0.5435234564787597,
+            "right": 1,
+            "bottom": 0.35585353030566436,
+            "top": 0.4670015180573695
           },
           "probes": {
             "wall": {
               "rgb": [
-                0.19138223190510753,
-                0.3244250786734444,
-                0.3847978697651895
+                0.8622125393367208,
+                0.9334301621883313,
+                0.9392398934882581
               ],
-              "lum": 0.30049908496732
+              "lum": 0.9187087581699337
             },
             "sky": {
               "rgb": [
-                0.40334059549745754,
-                0.562527233115469,
-                0.7192447349310098
+                0.5581699346405232,
+                0.6771241830065367,
+                0.7858629871701756
               ],
-              "lum": 0.5399991575889619
+              "lum": 0.6596854514645369
             }
           }
         },
@@ -161,7 +175,7 @@
           "probes": {}
         }
       },
-      "yardDeltaE": 28.1,
+      "yardDeltaE": 27.9,
       "pass": true
     },
     "content": {
@@ -574,7 +588,7 @@
     }
   },
   "scheduleAudit": {
-    "buildHash": "e95998a38f448372",
+    "buildHash": "d40a713e379384e0",
     "pass": true,
     "gantt": {
       "tickCount": 18,
@@ -681,7 +695,7 @@
     }
   },
   "uiAudit": {
-    "buildHash": "e95998a38f448372",
+    "buildHash": "d40a713e379384e0",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -764,7 +778,7 @@
     }
   },
   "themeAudit": {
-    "buildHash": "e95998a38f448372",
+    "buildHash": "d40a713e379384e0",
     "pass": true,
     "results": {
       "paper": {
@@ -784,11 +798,11 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "e95998a38f448372",
+    "buildHash": "d40a713e379384e0",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4075180600575484,
-      "nearBlackRatio": 0.00042326362710474455,
+      "meanBrightness": 0.4074614858164068,
+      "nearBlackRatio": 0.000720870864912768,
       "probes": {
         "fuselageTop": {
           "lum": 0.9748491716686674,
@@ -806,7 +820,7 @@
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.8498950780312127,
+          "lum": 0.8502148859543818,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }

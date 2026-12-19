@@ -1,34 +1,70 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T11:40:27.687Z",
-  "buildHash": "e95998a38f448372",
+  "generatedAt": "2026-12-19T12:43:04.190Z",
+  "buildHash": "d40a713e379384e0",
   "pass": true,
   "doorCount": 5,
+  "doorWidth": 62,
+  "doorHeight": 22.6,
+  "plantHeight": 32,
+  "roofThickness": 4.2,
+  "doorRatio": 1.938,
+  "doorTopMargin": 0.294,
+  "trussFrames": 3,
+  "lightStrips": 4,
+  "wingRootFairings": 2,
+  "noseInsideRatio": 0.348,
+  "aircraftInLeftDoor": true,
+  "skyTopHex": "#7ca5d5",
+  "skyBottomHex": "#a9cae0",
+  "doorPlaneZ": -110,
+  "doorStart": -144,
+  "bandDarkCell255": 131.5,
+  "pureColorMax": 0.098,
+  "minChannel": 61,
+  "topRowRgb": [
+    124,
+    165,
+    213
+  ],
+  "lowSkyRgb": [
+    141,
+    161,
+    172
+  ],
+  "wallRgb": [
+    218.47107438016528,
+    236.54545454545453,
+    238.05785123966942
+  ],
+  "groundRgb": [
+    134.19526627218934,
+    144.46745562130178,
+    140.23076923076923
+  ],
+  "doorBackRgb": [
+    85,
+    106,
+    114
+  ],
+  "doorBackLum": 0.40044313725490194,
+  "wallLum": 0.9129883778966131,
+  "groundLum": 0.5567752917971922,
+  "floorFrontLum": 0.6025186554621847,
+  "floorDeepLum": 0.43954722689075626,
+  "depthRatio": 0.73,
+  "floorVsGround": 1.082,
+  "eavePx": 12.9,
+  "leftMarginPx": 183.8,
+  "doorPx": 182.7,
+  "leftMarginRatio": 1.01,
   "spanRatio": 1,
-  "wall": "#C9CCC9",
-  "roof": "#9BA0A0",
-  "plantHeight": 28.82,
-  "doorHeight": 24.5,
-  "doorWidth": 52.4,
-  "wallPx": [
-    690,
-    275
-  ],
-  "doorPx": [
-    581,
-    276
-  ],
-  "minChannel": 42,
-  "groundSkyRatio": 0.803,
-  "brightHex": "#527a81",
-  "midHex": "#2c5f6b",
-  "darkHex": "#2a4651",
-  "litBackRatio": 2.08,
-  "satMid": 0.589,
-  "wallHex": "#5d7484",
-  "doorHex": "#495d6b",
-  "skyHex": "#81a9d6",
-  "doorWallLumDiff": 22.5,
-  "wallSkyDeltaE": 25.72,
-  "satDropPct": 13.9
+  "groundSkyRatio": 0.762,
+  "wingRatioStill": 0.996,
+  "wingRatioBand": 0.561,
+  "wallSkyDeltaE": 36.87,
+  "wallGroundDiff": 90.83433695535234,
+  "doorWallLumDiff": 130.69903636363637,
+  "skyBlue": true,
+  "skyGradient": true
 }
