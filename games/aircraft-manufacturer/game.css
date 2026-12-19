@@ -1089,3 +1089,31 @@ button.ti:hover{color:var(--ink);text-decoration:underline}
 .loadbar{box-sizing:border-box}
 .loadbar{border:0;box-shadow:inset 0 0 0 1px var(--line)}
 .loadbar.over{box-shadow:inset 0 0 0 1px var(--warn)}
+
+/* ---------- 林工头像与角色卡 ---------- */
+.lin-avatar{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-sizing:border-box;padding:0;border:2px solid var(--white);outline:1px solid var(--line);outline-offset:0;border-radius:50%;overflow:hidden;background:var(--sign-bg);color:inherit;font:inherit;vertical-align:middle;cursor:pointer}
+.lin-avatar:not(button){cursor:default}
+.lin-avatar-28{width:28px;height:28px}
+.lin-avatar-20{width:20px;height:20px}
+.lin-avatar-96{width:96px;height:96px}
+.lin-avatar>svg,.lin-avatar>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lin-avatar>svg{z-index:0}
+.lin-avatar>img{z-index:1;object-fit:cover}
+.lin-avatar-fallback text{font-family:serif;font-weight:700;color:var(--sign-ink);fill:var(--sign-ink)}
+.lin-chip{box-shadow:none}
+.assist-chip-main{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.lin-dot{animation:linDotPulse .65s ease-out 1}
+@keyframes linDotPulse{0%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.35}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.lin-dot{animation:none}}
+.lin-bubble{box-shadow:none}
+.lin-bubble::before{display:none}
+.lin-bubble .awho{align-items:center;gap:6px;margin-bottom:5px}
+.lin-who{font-size:9.5px;letter-spacing:.04em;color:var(--ink-2);white-space:nowrap}
+.lin-card{padding:14px 16px 12px;min-width:250px;max-width:320px;box-shadow:none}
+.lin-card-head{display:flex;align-items:center;gap:12px}
+.lin-card-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lin-card-name{font-size:16px;color:var(--ink)}
+.lin-card-title{font-size:10.5px;line-height:1.45;color:var(--ink-2)}
+.lin-card-sign{margin:11px 0 12px;padding:7px 9px;border-left:2px solid var(--accent);background:var(--accent-05);font-size:11px;line-height:1.55;color:var(--ink)}
+.lin-card-actions{display:flex;gap:6px}
+@media(max-width:420px){.lin-card{min-width:0;max-width:calc(100vw - 28px)}}

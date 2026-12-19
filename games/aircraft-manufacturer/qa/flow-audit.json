@@ -1,8 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T23:59:26.995Z",
-  "buildHash": "0c7ca44abcf01818",
+  "generatedAt": "2026-12-19T02:46:02.952Z",
+  "buildHash": "a7757b2bb251f16a",
   "pass": true,
+  "avatar": {
+    "chip": true,
+    "chipSize": 28,
+    "chipH": 28,
+    "chipText": "林工",
+    "styleOk": true,
+    "dotAnim": "linDotPulse",
+    "card": true,
+    "cardSize": 96,
+    "cardText": "林林工型号总师办公室 · 结构组出身“三十七年厂史里，我只信图纸和工时。”本季建议历史发言",
+    "roleBtns": [
+      "本季建议",
+      "历史发言"
+    ],
+    "hist": true,
+    "who": true,
+    "whoSize": 20,
+    "whoTxt": "林林工 · 设计部第1季",
+    "fallback": true,
+    "dotPulse": true,
+    "reducedMotionOk": true,
+    "pass": true
+  },
   "intro": {
     "exists": true,
     "kind": "yard",

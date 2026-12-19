@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 623,
+  "assertions": 633,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -36,8 +36,31 @@
     "spanRatio": 1
   },
   "flowAudit": {
-    "buildHash": "0c7ca44abcf01818",
+    "buildHash": "a7757b2bb251f16a",
     "pass": true,
+    "avatar": {
+      "chip": true,
+      "chipSize": 28,
+      "chipH": 28,
+      "chipText": "林工",
+      "styleOk": true,
+      "dotAnim": "linDotPulse",
+      "card": true,
+      "cardSize": 96,
+      "cardText": "林林工型号总师办公室 · 结构组出身“三十七年厂史里，我只信图纸和工时。”本季建议历史发言",
+      "roleBtns": [
+        "本季建议",
+        "历史发言"
+      ],
+      "hist": true,
+      "who": true,
+      "whoSize": 20,
+      "whoTxt": "林林工 · 设计部第1季",
+      "fallback": true,
+      "dotPulse": true,
+      "reducedMotionOk": true,
+      "pass": true
+    },
     "intro": {
       "exists": true,
       "kind": "yard",
@@ -527,7 +550,7 @@
     }
   },
   "scheduleAudit": {
-    "buildHash": "0c7ca44abcf01818",
+    "buildHash": "a7757b2bb251f16a",
     "pass": true,
     "gantt": {
       "tickCount": 18,
@@ -634,7 +657,7 @@
     }
   },
   "uiAudit": {
-    "buildHash": "0c7ca44abcf01818",
+    "buildHash": "a7757b2bb251f16a",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -664,32 +687,32 @@
       },
       "sky-1440": {
         "pass": true,
-        "checkedText": 69,
+        "checkedText": 70,
         "fontCount": 0,
         "contrastCount": 0,
         "touchCount": 0,
-        "touchChecked": 23,
+        "touchChecked": 24,
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "736c2cffacbe4d7f74855b99e9c3a16b1e879e1925a7311b80d257644e07c601"
+        "sha256": "864132e2c51681909bdc0318b9fad3bd8515bd51825de1383dea450bc968714e"
       },
       "sky-390": {
         "pass": true,
-        "checkedText": 63,
+        "checkedText": 64,
         "fontCount": 0,
         "contrastCount": 0,
         "touchCount": 0,
-        "touchChecked": 23,
+        "touchChecked": 24,
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "012fd36cf584b123ba1beabe98cc040baafcdc474caa478daf443a2ad7388c5b"
+        "sha256": "1ba7ceaf8613a48c34c66f88bc55ae35b483902f0f22c35a13d703608820392c"
       }
     }
   },
   "themeAudit": {
-    "buildHash": "0c7ca44abcf01818",
+    "buildHash": "a7757b2bb251f16a",
     "pass": true,
     "results": {
       "paper": {
@@ -701,7 +724,7 @@
       },
       "sky": {
         "pass": true,
-        "checked": 64,
+        "checked": 65,
         "failureCount": 0,
         "decorativeSkipped": 5,
         "viewport": "1440x900"
@@ -709,11 +732,11 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "0c7ca44abcf01818",
+    "buildHash": "a7757b2bb251f16a",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4074523483950019,
-      "nearBlackRatio": 0.00044971760379879105,
+      "meanBrightness": 0.4075061434591567,
+      "nearBlackRatio": 0.0004166501329312329,
       "probes": {
         "fuselageTop": {
           "lum": 0.9748491716686674,
@@ -731,7 +754,7 @@
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.849340632252901,
+          "lum": 0.8501178391356543,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }

@@ -26,7 +26,7 @@ let assertionCount = 0;
 const assert = (cond, msg) => { assertionCount += 1; if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'lin.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -426,7 +426,7 @@ const idxHtml3 = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
 assert(!/https?:\/\//i.test(idxHtml3), 'index.html 不得引入远程资源');
 const vList = Array.from(idxHtml3.matchAll(/\?v=([^"'\s>]+)/g)).map((m) => m[1]);
 const wantVersion = buildHash().slice(0, 8);
-assert(vList.length === 4, 'index.html 应有 4 处 ?v= 版本参数，实际 ' + vList.length);
+assert(vList.length === 5, 'index.html 应有 5 处 ?v= 版本参数，实际 ' + vList.length);
 assert(vList.every((v) => v === wantVersion), 'index.html 的 ?v= 应全部等于构建哈希前 8 位 ' + wantVersion + '，实际 ' + vList.join(','));
 assert(idxHtml3.indexOf('scene/scene-runtime.js') >= 0 && idxHtml3.indexOf('scene/shop-scene.js') >= 0, 'index 应加载场景模块');
 assert(!/three(\.module)?\.js/i.test(idxHtml3), '不得引入 three.js');
@@ -754,6 +754,12 @@ assert(uiSrc.indexOf('probeAssets') >= 0 && uiSrc.indexOf('ASSET_OK') >= 0, '应
 assert(htmlSrc.indexOf('assisthost') >= 0, '页面应挂载助理容器');
 assert(htmlSrc.indexOf('data-preview') >= 0, '底栏应有结算预览入口');
 assert(cssSrc.indexOf('.assist-chip') >= 0, '折叠态样式应存在');
+/* --- 林工头像与角色卡源码契约 --- */
+const linSrc = readFileSync(resolve(ROOT, 'lin.js'), 'utf8');
+assert(linSrc.indexOf("'assets/lin-avatar.png'") >= 0 && linSrc.indexOf('lin-avatar-fallback') >= 0 && linSrc.indexOf('林') >= 0 && linSrc.indexOf('onerror="this.remove()"') >= 0, '头像应指向固定资源并带失败移除兜底');
+assert(linSrc.indexOf('data-lin-profile') >= 0 && linSrc.indexOf('data-role-act="suggest"') >= 0 && linSrc.indexOf('data-role-act="history"') >= 0 && linSrc.indexOf('型号总师办公室 · 结构组出身') >= 0 && linSrc.indexOf('三十七年厂史里，我只信图纸和工时') >= 0, '角色卡应包含头像入口、职位、签名与两个按钮');
+assert(cssSrc.indexOf('.lin-avatar-28') >= 0 && cssSrc.indexOf('.lin-avatar-20') >= 0 && cssSrc.indexOf('.lin-avatar-96') >= 0 && cssSrc.indexOf('border:2px solid var(--white)') >= 0 && cssSrc.indexOf('outline:1px solid var(--line)') >= 0 && cssSrc.indexOf('prefers-reduced-motion') >= 0 && cssSrc.indexOf('.lin-dot{animation') >= 0, '头像样式应含 28/20/96、白色描边外圈与 reduced-motion 关闭脉冲');
+assert(uiSrc.indexOf('LinAvatar') >= 0 && uiSrc.indexOf('data-lin-profile') >= 0 && uiSrc.indexOf('data-role-act') >= 0 && /isSkyTheme\(\)&&window\.LinAvatar/.test(uiSrc), 'UI 应仅在 sky 主题接入新头像与角色卡，保持 paper 不变');
 
 /* --- 助理引导 --- */
 assert(E.ASSIST && E.ASSIST.steps.length >= 8, '助理脚本应有 8 步以上，实际 ' + (E.ASSIST.steps || []).length);
@@ -778,7 +784,7 @@ assert(E.nextAssistStep(walk, seenIds) === null, '走完后不应再有步骤');
 const assetsDir = resolve(ROOT, 'assets');
 assert(existsSync(resolve(assetsDir, 'README.md')), '缺少 assets/README.md 资源契约');
 const spec = readFileSync(resolve(assetsDir, 'README.md'), 'utf8');
-['prologue-yard.jpg', 'prologue-shop.jpg', 'prologue-notebook.jpg', 'prologue-board.jpg', 'prologue-runway.jpg', 'assistant.jpg']
+['prologue-yard.jpg', 'prologue-shop.jpg', 'prologue-notebook.jpg', 'prologue-board.jpg', 'prologue-runway.jpg', 'assistant.jpg', 'lin-avatar.png']
   .forEach((n) => assert(spec.indexOf(n) >= 0, '资源契约缺少 ' + n));
 
 /* --- 航天切片 --- */
@@ -1105,6 +1111,11 @@ assert(flowAudit.content.step1.choices === 2 && /额度/.test(flowAudit.content.
 assert(flowAudit.content.allocBtns > 0 && flowAudit.content.autoBtn && flowAudit.content.overAfter > 0 && flowAudit.content.overReset === 0, '第②步应可加减/自动分配并实时显示超配');
 assert(flowAudit.content.offerTxt.includes('需求架数') && flowAudit.content.offerTxt.includes('期望交期') && flowAudit.content.offerTxt.includes('报价窗口') && ['接受','还价','放弃'].every((x) => flowAudit.content.offerBtns.includes(x)), '第③步询价卡片应含客户/需求/交期/窗口与接受/还价/放弃');
 assert(flowAudit.content.checks.length === 4 && flowAudit.content.preview.length === 4, '第⑤步检查清单与第⑥步结算预览应完整');
+assert(flowAudit.avatar && flowAudit.avatar.pass === true, '林工头像浏览器审计未通过');
+assert(flowAudit.avatar.chip && flowAudit.avatar.chipSize === 28 && flowAudit.avatar.chipH === 28 && flowAudit.avatar.chipText === '林工' && flowAudit.avatar.styleOk && flowAudit.avatar.dotPulse, '左下按钮头像应为 28px 圆形并带待读脉冲');
+assert(flowAudit.avatar.who && flowAudit.avatar.whoSize === 20 && flowAudit.avatar.whoTxt.indexOf('林工 · 设计部') >= 0, '建议卡片应含 20px 头像与“林工 · 设计部”');
+assert(flowAudit.avatar.card && flowAudit.avatar.cardSize === 96 && flowAudit.avatar.cardText.indexOf('林工') >= 0 && flowAudit.avatar.cardText.indexOf('型号总师办公室 · 结构组出身') >= 0 && flowAudit.avatar.cardText.indexOf('三十七年厂史里，我只信图纸和工时。') >= 0 && ['本季建议','历史发言'].every((x) => flowAudit.avatar.roleBtns.indexOf(x) >= 0), '角色卡应为 96px 头像并含姓名/职位/签名/两个按钮');
+assert(flowAudit.avatar.fallback && flowAudit.avatar.reducedMotionOk && flowAudit.avatar.hist, '图片失败应回落 SVG 兜底且 reduced-motion 不脉冲、历史发言可打开');
 assert(uiSrc3.indexOf('FLOW_STEPS') >= 0 && uiSrc3.indexOf('flow-scene') >= 0 && uiSrc3.indexOf('flow-next') >= 0 && uiSrc3.indexOf('data-flow-submit') >= 0, 'ui.js 应包含六步流程、场景带、下一步与提交按钮');
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',
@@ -1124,7 +1135,7 @@ const out = {
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
   yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, wallSkyDeltaE: yardAudit.wallSkyDeltaE, doorWallLumDiff: yardAudit.doorWallLumDiff, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
-  flowAudit: flowAudit ? { buildHash: flowAudit.buildHash, pass: flowAudit.pass, intro: flowAudit.intro, skipIntro: flowAudit.skipIntro, band: flowAudit.band, content: flowAudit.content, steps: flowAudit.steps, stateMachine: flowAudit.stateMachine, submitGate: flowAudit.submitGate, overview: flowAudit.overview, skipLog: flowAudit.skipLog, mobile: flowAudit.mobile } : null,
+  flowAudit: flowAudit ? { buildHash: flowAudit.buildHash, pass: flowAudit.pass, avatar: flowAudit.avatar, intro: flowAudit.intro, skipIntro: flowAudit.skipIntro, band: flowAudit.band, content: flowAudit.content, steps: flowAudit.steps, stateMachine: flowAudit.stateMachine, submitGate: flowAudit.submitGate, overview: flowAudit.overview, skipLog: flowAudit.skipLog, mobile: flowAudit.mobile } : null,
   scheduleAudit: scheduleAudit ? { buildHash: scheduleAudit.buildHash, pass: scheduleAudit.pass, gantt: scheduleAudit.gantt, quarter: scheduleAudit.quarter, calendar: scheduleAudit.calendar, interaction: scheduleAudit.interaction, mobile: scheduleAudit.mobile } : null,
   uiAudit: uiAudit ? {
     buildHash: uiAudit.buildHash,
