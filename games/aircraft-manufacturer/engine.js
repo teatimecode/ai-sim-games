@@ -47,6 +47,48 @@
     reworkFactor: 0.9
   };
 
+  /* 规则层：六包部件、阶段齐套、遗留工时与停线 */
+  const KIT_DEFS = [
+    { id: 'K1', name: '前机身筒段', critical: true, fromStage: 1, leadDays: 26, unitCost: 6 },
+    { id: 'K2', name: '中机身筒段', critical: true, fromStage: 1, leadDays: 30, unitCost: 8 },
+    { id: 'K3', name: '后机身与尾段', critical: true, fromStage: 1, leadDays: 34, unitCost: 7 },
+    { id: 'K4', name: '外翼盒', critical: false, fromStage: 2, leadDays: 28, unitCost: 9 },
+    { id: 'K5', name: '尾翼组', critical: false, fromStage: 2, leadDays: 21, unitCost: 5 },
+    { id: 'K6', name: '动力装置包（发动机 ×2）', critical: false, fromStage: 3, leadDays: 32, unitCost: 16 }
+  ];
+  const KIT_STAGE_REQ = { 1: ['K1', 'K2', 'K3'], 2: ['K1', 'K2', 'K3', 'K4', 'K5'], 3: ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'], 4: ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'] };
+  const BAY_STAGE_HOURS = { 1: 420, 2: 310, 3: 180, 4: 60 };
+  const QUARTER_DAYS = 60;
+  function kitRiskForTurn(t) { if (t <= 2) return 0; if (t === 3) return 0.08; if (t === 4) return 0.15; return 0.22; }
+  function kitDef(id) { return KIT_DEFS.filter(function (x) { return x.id === id; })[0] || null; }
+  function kitRand(s) { let x = (s.kitRng || ((s.seed || 1) >>> 0) ^ 0x9E3779B9) >>> 0; x = (x + 0x6D2B79F5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; s.kitRng = x; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  function logEvent(s, type, bayId, text, turn, day) {
+    const se = s && s.turn != null ? s.turn : 1;
+    const qd = Math.max(1, Math.min(QUARTER_DAYS, Math.round(day != null ? day : QUARTER_DAYS)));
+    const entry = { turn: turn != null ? turn : se, bayId: bayId || '—', type: type, text: text || '', day: qd, line: '第 ' + (turn != null ? turn : se) + ' 季 · ' + (bayId || '—') + ' · ' + type + ' · ' + (text || '') };
+    if (s) { if (!Array.isArray(s.eventLog)) s.eventLog = []; s.eventLog.push(entry); }
+    return entry;
+  }
+  function makeKits(turn, day, s, bayId) {
+    const out = {};
+    KIT_DEFS.forEach(function (def) {
+      const risk = kitRiskForTurn(turn);
+      const leadDays = def.leadDays;
+      out[def.id] = { id: def.id, name: def.name, critical: def.critical, fromStage: def.fromStage, status: '在途', leadDays: leadDays, unitCost: def.unitCost, orderDay: (day || 0), origEtaDay: (day || 0) + leadDays, etaDay: (day || 0) + leadDays, delayedDays: 0, supplierRisk: risk };
+      if (s && bayId) logEvent(s, '下单', bayId, def.id + ' ' + def.name + '（' + leadDays + ' 天，供应商风险 ' + Math.round(risk * 100) + '%）');
+    });
+    return out;
+  }
+  function requiredKits(stage) { return (KIT_STAGE_REQ[stage] || KIT_STAGE_REQ[1]).slice(); }
+  function bayKitStats(bay) {
+    const req = requiredKits(bay.stage);
+    const kits = bay.kits || {};
+    let arrived = 0; const missing = [];
+    req.forEach(function (id) { const k = kits[id]; if (k && k.status === '到货') arrived += 1; else missing.push(id); });
+    const speed = missing.length === 0 ? 1 : missing.length === 1 ? 0.5 : 0;
+    return { required: req, arrived: arrived, missing: missing, rate: req.length ? arrived / req.length : 0, speed: speed, requiredHours: BAY_STAGE_HOURS[bay.stage] || BAY_STAGE_HOURS[1] };
+  }
+
   /* 五个部门：产出的不是"工程队"，而是按专业划分的产能 */
   const DEPTS = [
     { id: 'design', n: '设计部', sub: '气动 · 载荷 · 结构 · 系统布置', base: 2, max: 4, unit: '人' },
@@ -295,6 +337,21 @@
       tail: [],
       history: [],
       log: [],
+      day: 0,
+      eventLog: [],
+      kitRng: ((seed >>> 0) ^ 0x9E3779B9) >>> 0,
+      bays: [],
+      baySeq: 5,
+      _bayPrep: null,
+      lineDelivered: 0,
+      lineStopCount: 0,
+      stopWaitCount: 0,
+      pulseBlockedCount: 0,
+      reworkCount: 0,
+      lineStopCapFactor: 1,
+      lineStops: [],
+      gateTurns: {},
+      qualityIssues: [],
       ending: null,
       delivered: 0,
       progress: 0,
@@ -304,6 +361,7 @@
       lastReport: null,
       flags: {}
     };
+    game.bays = initialBayLine(game);
     return finishInit(game, seat, route);
   }
 
@@ -905,13 +963,184 @@
     });
   }
 
+  function bayWaitInfo(bay, day) {
+    const st = bayKitStats(bay);
+    if (!st.missing.length) return { status: '齐套', waitDays: 0, missing: [] };
+    let maxEta = 0, anyShort = false;
+    st.missing.forEach(function (id) { const k = bay.kits && bay.kits[id]; if (!k) return; if (k.status === '缺件') anyShort = true; if (k.etaDay != null) maxEta = Math.max(maxEta, k.etaDay); });
+    return { status: anyShort ? '缺件' : '等件', waitDays: Math.max(0, Math.ceil(maxEta - (day || 0))), missing: st.missing.slice() };
+  }
+  function bayWaitInfo(bay, day) {
+    const st = bayKitStats(bay);
+    if (!st.missing.length) return { status: '齐套', waitDays: 0, missing: [] };
+    let maxEta = 0, anyShort = false;
+    st.missing.forEach(function (id) { const k = bay.kits && bay.kits[id]; if (!k) return; if (k.status === '缺件') anyShort = true; if (k.etaDay != null) maxEta = Math.max(maxEta, k.etaDay); });
+    return { status: anyShort ? '缺件' : '等件', waitDays: Math.max(0, Math.ceil(maxEta - (day || 0))), missing: st.missing.slice() };
+  }
+  function prepareQuarterBays(s) {
+    if (!s || !Array.isArray(s.bays)) return { turn: s && s.turn || 1, endDay: ((s && s.day) || 0) + 90, issues: [], arrivals: [], shortages: [] };
+    const t = s.turn;
+    if (s._bayPrep && s._bayPrep.turn === t) return s._bayPrep;
+    const endDay = (s.day || 0) + QUARTER_DAYS;
+    const issues = [];
+    s.bays.forEach(function (bay) {
+      const st = bayKitStats(bay), wi = bayWaitInfo(bay, s.day || 0);
+      const projected = (bay.backlogHours || 0) + st.requiredHours * (1 - st.speed);
+      const projectedRework = projected > 0.30 * st.requiredHours;
+      const qs = (s.qualityIssues || []).filter(function (q) { return q.bayId === bay.id; });
+      const criticalMissing = st.missing.some(function (id) { return bay.kits[id] && bay.kits[id].critical && bay.kits[id].status === '缺件'; });
+      const anyShort = wi.status === '缺件';
+      let reason = '';
+      if (criticalMissing) reason = '关键件缺件';
+      else if (st.missing.length >= 2) reason = anyShort ? '缺件两包以上' : '等件未到（' + wi.waitDays + '天）';
+      else if (projectedRework) reason = anyShort ? '缺件返工风险' : '等件返工风险';
+      else if (qs.length) reason = '质量事件';
+      const trigger = criticalMissing || (st.missing.length >= 2 && anyShort) || (projectedRework && anyShort) || qs.length > 0;
+      if (reason && trigger) issues.push({ bayId: bay.id, bay: bay.bay, stage: bay.stage, reason: reason, missing: st.missing.slice(), criticalMissing: criticalMissing, willRework: projectedRework, quality: qs.map(function (q) { return q.reason; }).join('、'), kitRate: +st.rate.toFixed(2), requiredHours: st.requiredHours, backlogHours: +(bay.backlogHours || 0).toFixed(1), waitDays: wi.waitDays, kitStatus: wi.status });
+    });
+    s._bayPrep = { turn: t, endDay: endDay, issues: issues, arrivals: [], shortages: [] };
+    return s._bayPrep;
+  }
+  function runBayQuarter(s, r, opts) {
+    const o = opts || {}, prep = prepareQuarterBays(s), endDay = prep.endDay, t = s.turn;
+    const autoMode = !o.lineStop || !!o.auto;
+    const stopChoice = o.lineStop && o.lineStop.choice ? o.lineStop.choice : 'continue';
+    const stopDays = Math.max(1, Math.min(3, (o.lineStop && o.lineStop.days) || 1));
+    let stopCapFactor = 1;
+    if (prep.issues.length) {
+      if (stopChoice === 'stop') { stopCapFactor = 1 - 0.08 * stopDays; s.stopWaitCount = (s.stopWaitCount || 0) + prep.issues.length; }
+      s.lineStopCount = (s.lineStopCount || 0) + prep.issues.length;
+      s.lineStops.push({ turn: t, choice: stopChoice, days: stopDays, count: prep.issues.length, auto: autoMode });
+      prep.issues.forEach(function (it) {
+        const bay = s.bays.filter(function (b) { return b.id === it.bayId; })[0]; if (!bay) return;
+        if (stopChoice === 'stop') {
+          bay._stopThis = true;
+          logEvent(s, '停线', bay.id, '停线等件 ' + stopDays + ' 天（本季产能 −' + Math.round(stopDays * 8) + '%，无遗留、无扣分）');
+        } else {
+          bay._continuePenalty = (bay._continuePenalty || 0) + 0.15 * it.requiredHours;
+          s.quality = Math.max(0, s.quality - 3);
+          logEvent(s, '停线', bay.id, (autoMode ? '自动推演：' : '') + '带缺件继续（' + it.reason + '），遗留工时 +15%，适航分 −3');
+        }
+        if (it.quality) s.qualityIssues = (s.qualityIssues || []).filter(function (q) { return q.bayId !== bay.id; });
+      });
+    }
+    const bayRows = [], blocked = [];
+    s.bays.slice().sort(function (a, b) { return a.bay - b.bay; }).forEach(function (bay) {
+      const st = bayKitStats(bay), wi = bayWaitInfo(bay, s.day || 0);
+      const required = st.requiredHours, available = required * st.speed, before = bay.backlogHours || 0;
+      const stopped = !!bay._stopThis, contPen = bay._continuePenalty || 0;
+      const shortfall = stopped ? 0 : (required - available);
+      const added = stopped ? 0 : (shortfall + contPen);
+      const peak = before + added;
+      let after = peak, reworked = false;
+      if (!stopped && after > 0.30 * required) {
+        reworked = true;
+        s.quality = Math.max(0, s.quality - 5);
+        s.reworkCount = (s.reworkCount || 0) + 1;
+        bay.reworkCount = (bay.reworkCount || 0) + 1;
+        logEvent(s, '返工', bay.id, '遗留工时 ' + Math.round(after) + 'h 超过阶段 ' + Math.round(required * 0.3) + 'h 的 30%，交付顺延 1 季、适航分 −5、遗留清零');
+        r.notes.push('返工：' + bay.id + ' 遗留工时 ' + Math.round(after) + 'h 超过阈值，整线脉冲受阻，交付顺延 1 季，适航分 −5，遗留清零。');
+        after = 0;
+      }
+      bay.backlogHours = after;
+      const complete = !stopped && !reworked && st.speed === 1;
+      const statusText = stopped ? '停线' : reworked ? '返工' : st.missing.length ? (wi.status === '缺件' ? '缺件' : '等件') : '完工';
+      if (!complete) blocked.push({ bay: bay.bay, id: bay.id, reason: statusText, kitStatus: wi.status, waitDays: wi.waitDays, backlogAfter: after, reworked: reworked, stopped: stopped });
+      const entry = { bay: bay.bay, id: bay.id, stage: bay.stage, kitRate: +st.rate.toFixed(2), kitStatus: wi.status, waitDays: wi.waitDays, missing: st.missing.slice(), speed: st.speed, requiredHours: required, availableHours: available, shortfallHours: shortfall, backlogBefore: before, backlogAdded: added, backlogPeak: peak, backlogAfter: after, reworked: reworked, stopped: stopped, status: statusText, complete: complete };
+      bayRows.push(entry);
+      bay.lastHours = entry;
+      bay.backlogHistory = bay.backlogHistory || [];
+      bay.backlogHistory.push({ turn: t, before: before, shortfall: shortfall, added: added, peak: peak, after: after, reworked: reworked, stopped: stopped });
+      if (bay.backlogHistory.length > 12) bay.backlogHistory.shift();
+      bay._stopThis = false; bay._continuePenalty = 0;
+    });
+    /* 季末：按 leadDays 倒计时到货并抽检；下季开工才使用这批到货状态 */
+    s.day = endDay;
+    const arrivals = [], shortages = [];
+    s.bays.forEach(function (bay) {
+      KIT_DEFS.forEach(function (def) {
+        const kit = bay.kits && bay.kits[def.id]; if (!kit) return;
+        if ((kit.status === '在途' || kit.status === '缺件') && kit.etaDay <= endDay) {
+          const dq = Math.max(1, Math.min(QUARTER_DAYS, ((kit.etaDay - 1) % QUARTER_DAYS) + 1));
+          if (kit.status === '在途') {
+            if (kit.supplierRisk > 0 && kitRand(s) < kit.supplierRisk) {
+              kit.status = '缺件'; const delay = 20 + Math.floor(kitRand(s) * 21); kit.leadDays = delay; kit.etaDay = endDay + delay; kit.supplierRisk = kitRiskForTurn(t + 1);
+              kit.delayedDays = Math.max(0, kit.etaDay - (kit.origEtaDay != null ? kit.origEtaDay : kit.etaDay));
+              logEvent(s, '缺件', bay.id, def.id + ' ' + def.name + ' 抽检不合格，重新下单延期 ' + delay + ' 天', t, dq);
+              shortages.push({ bayId: bay.id, kitId: def.id, delay: delay });
+            } else { kit.status = '到货'; logEvent(s, '到货', bay.id, def.id + ' ' + def.name + ' 到货验收', t, dq); arrivals.push({ bayId: bay.id, kitId: def.id }); }
+          } else if (kit.supplierRisk > 0 && kitRand(s) < kit.supplierRisk) {
+            const delay = 20 + Math.floor(kitRand(s) * 21); kit.leadDays = delay; kit.etaDay = endDay + delay; kit.supplierRisk = kitRiskForTurn(t + 1);
+            kit.delayedDays = Math.max(0, kit.etaDay - (kit.origEtaDay != null ? kit.origEtaDay : kit.etaDay));
+            logEvent(s, '缺件', bay.id, def.id + ' ' + def.name + ' 补件再次延期 ' + delay + ' 天', t, dq);
+            shortages.push({ bayId: bay.id, kitId: def.id, delay: delay });
+          } else { kit.status = '到货'; logEvent(s, '到货', bay.id, def.id + ' ' + def.name + ' 补件到货验收', t, dq); arrivals.push({ bayId: bay.id, kitId: def.id }); }
+        }
+      });
+    });
+    /* 整体脉冲：全部在制机完成本阶段才整线前进一格，否则整线原地、不出厂 */
+    const exited = [];
+    let pulseAdvanced = false;
+    if (blocked.length === 0 && bayRows.every(function (x) { return x.complete; })) {
+      pulseAdvanced = true;
+      const old = s.bays.slice().sort(function (a, b) { return a.bay - b.bay; });
+      const retired = old.filter(function (b) { return b.bay === 4 && b.stage >= 4; })[0] || null;
+      const remain = [];
+      old.forEach(function (b) {
+        if (retired && b === retired) return;
+        if (b.bay < 4) { b.bay += 1; b.stage = Math.min(4, b.stage + 1); }
+        else { b.stage = Math.min(4, b.stage + 1); }
+        b.turnEntered = t + 1;
+        remain.push(b);
+      });
+      s.bays = remain;
+      if (retired) {
+        exited.push(retired);
+        s.lineDelivered = (s.lineDelivered || 0) + 1;
+        logEvent(s, '出厂', retired.id, 'BAY04 喷漆与交付检查完成，推出出厂门');
+        const nextNo = s.baySeq || 5; s.baySeq = nextNo + 1;
+        const id = 'P-19-' + String(nextNo).padStart(3, '0');
+        const kits = makeKits(s.turn + 1, s.day, s, id);
+        s.bays.push({ id: id, bay: 1, stage: 1, kits: kits, backlogHours: 0, backlogHistory: [], reworkCount: 0, turnEntered: s.turn + 1, enteredTurn: s.turn + 1 });
+      }
+    } else {
+      s.pulseBlockedCount = (s.pulseBlockedCount || 0) + 1;
+      blocked.forEach(function (b) {
+        logEvent(s, '脉冲', b.id, '第 ' + t + ' 季脉冲受阻：BAY0' + b.bay + ' 未完工（' + b.reason + (b.waitDays ? '，等件 ' + b.waitDays + ' 天' : '') + '）');
+      });
+      r.notes.push('第 ' + t + ' 季脉冲受阻：' + blocked.map(function (b) { return 'BAY0' + b.bay; }).join('、') + ' 未完工，整线不前进，本季出厂 0 架。');
+    }
+    s.bays.sort(function (a, b) { return a.bay - b.bay; });
+    s.lineStopCapFactor = stopCapFactor;
+    r.bays = bayRows;
+    r.pulse = { turn: t, advanced: pulseAdvanced, blocked: blocked, exited: exited.length, exitedIds: exited.map(function (b) { return b.id; }) };
+    r.pulseAdvanced = pulseAdvanced;
+    r.blockedBays = blocked.map(function (b) { return { bay: b.bay, id: b.id, reason: b.reason, waitDays: b.waitDays }; });
+    r.bayExited = exited.slice();
+    r.bayDelivered = s.lineDelivered;
+    r.lineStop = prep.issues.length ? { count: prep.issues.length, choice: stopChoice, days: stopDays, auto: autoMode, capFactor: stopCapFactor, issues: prep.issues.map(function (it) { return { bayId: it.bayId, reason: it.reason, missing: it.missing.slice() }; }) } : null;
+    r.kitArrivals = arrivals; r.kitShortages = shortages;
+    r.eventLogCount = (s.eventLog || []).length;
+    s._bayPrep = null;
+    return stopCapFactor;
+  }
+  function addQualityIssue(s, bayId, reason) {
+    if (!s) return null;
+    const id = bayId || (s.bays && s.bays[0] && s.bays[0].id) || 'P-19-001';
+    const q = { turn: s.turn, bayId: id, reason: reason || '试飞问题' };
+    s.qualityIssues = s.qualityIssues || []; s.qualityIssues.push(q);
+    return q;
+  }
+
   /* ---------- 结算 ---------- */
-  function commit(s) {
+  function commit(s, opts) {
     const cashStart = s.cash;
     const matBefore = s.maturity;
     const r = { turn: s.turn, cashStart: cashStart, lines: [], notes: [], events: [], penalties: [], attribution: null };
     const p = s.pending;
     const t = s.turn;
+    const flowSkipped = opts && Array.isArray(opts.flowSkipped) ? opts.flowSkipped : [];
+    if (flowSkipped.length) flowSkipped.forEach(function (x) { const label = x && x.label ? x.label : (typeof x === 'string' ? x : ''); if (!label) return; const text = '第 ' + t + ' 季 · 跳过 ' + label; r.notes.push(text); logEvent(s, '跳过', (x && x.bayId) || '项目', text); });
 
     if (s.finance === 'gov' && !s.flags.govPaid) {
       s.cash += 11.0; s.flags.govPaid = true;
@@ -1112,9 +1341,13 @@
       r.notes.push('PC 生产许可证取得，本季起可以交付。');
     }
 
+    /* 规则层：部件到货、齐套推进、遗留与停线 */
+    const stopCapFactor = runBayQuarter(s, r, opts);
+
     /* 产能 */
     if (s.expandReady === t) { s.k = 2; r.notes.push('第二条总装位投产，理论产能翻倍。'); }
     let cap = capacity(s);
+    if (stopCapFactor < 1) cap *= stopCapFactor;
     if (p.overtime) cap *= 1.25;
     if (s.stopTurn === t) cap *= 0.55;
     if (s.capPenalty && s.capPenalty < 1) cap *= s.capPenalty;
@@ -1261,6 +1494,8 @@
       });
       if (s.maturityHistory.length > CONFIG.maxTurn) s.maturityHistory.shift();
     }
+    s.gateTurns = s.gateTurns || {};
+    GATES.forEach(function (g) { if (!s.gateTurns[g.work] && workDone(s, g.work)) s.gateTurns[g.work] = t; });
     r.review = buildReview(s, r);
     r.deliveredTotal = s.delivered;
     r.capacity = cap;
@@ -1273,6 +1508,7 @@
 
     s.turn = t + 1;
     s.pending = { overtime: false, expand: false, hires: {}, engines: 0, assign: {}, accept: [], decline: [], release: 0, extra: false, story: null, visits: [], enginesCost: 0, engineUnit: 0.35 };
+    s._bayPrep = null;
     s.offers.forEach(function (o) { if (o.turn === s.turn) o.open = true; });
     s.offers.forEach(function (o) { if (o.open && !o.decided && s.turn - o.turn > 3) o.decided = 'expired'; });
     if (s.turn <= CONFIG.maxTurn) applyTurnStart(s);
@@ -1306,6 +1542,209 @@
     return r;
   }
 
+  function initialBayLine(s) {
+    const base = [{ id: 'P-19-001', stage: 1, bay: 1 }, { id: 'P-19-002', stage: 2, bay: 2 }, { id: 'P-19-003', stage: 3, bay: 3 }, { id: 'P-19-004', stage: 4, bay: 4 }];
+    return base.map(function (b) {
+      const kits = makeKits(s ? s.turn : 1, s ? (s.day || 0) : 0, s, b.id);
+      Object.keys(kits).forEach(function (id, idx) { kits[id].status = '到货'; kits[id].etaDay = 0; kits[id].origEtaDay = 0; kits[id].orderDay = 0; kits[id].delayedDays = 0; if (s) logEvent(s, '到货', b.id, kits[id].id + ' ' + kits[id].name + ' 初始库存到货', s ? s.turn : 1, 1 + (idx % 5)); });
+      return Object.assign({}, b, { kits: kits, backlogHours: 0, backlogHistory: [], reworkCount: 0, turnEntered: 1 });
+    });
+  }
+  function pulseBayLine(line, nextId) {
+    const src = Array.isArray(line) ? line : initialBayLine();
+    const exited = src.find((b) => b.bay === 4 && b.stage >= 4) || null;
+    const next = [], moved = [];
+    src.forEach((b) => {
+      if (exited && b === exited) return;
+      if (b.bay < 4) { const nb = Object.assign({}, b, { bay: b.bay + 1, stage: Math.min(4, b.stage + 1) }); next.push(nb); moved.push(nb); }
+    });
+    const nid = nextId || ('P-19-' + String(Math.floor(100 + Math.random() * 899)));
+    next.push({ id: nid, stage: 1, bay: 1, kits: makeKits(1, 0, null, null), backlogHours: 0, holdQuarters: 0, delayQuarters: 0 });
+    next.sort((a, b) => a.bay - b.bay);
+    return { line: next, exited, moved };
+  }
+
+  /* ---------- 排期数据模型：全部从当前状态推导（不存第二套数据） ---------- */
+  const SCHEDULE_QUARTERS = 18;
+  const SCHEDULE_QUARTER_DAYS = 60;
+  const MILESTONE_PLAN = { d4: 4, m2: 7, f1: 9, c5: 12, c6: 15 };
+  /* 五部门唯一来源：直接取运营规则 DEPTS 的名称；人天统一按 deptCap × 20 人天 */
+  const SCHEDULE_DEPTS = DEPTS.map(function (d) { return d.n; });
+  const SCHEDULE_DEPT_NAME = { design: '设计部', mfg: '制造工程', test: '试验部', flight: '试飞部', cert: '适航部' };
+  const SCHEDULE_LOAD_PX = 1.4;
+  const SCHEDULE_MILESTONE_TASKS = [
+    { id: 'G1-T1', ms: 'G1', name: '机翼盒段详细设计', dept: '设计部', requiredDays: 18, start: 1, end: 3 },
+    { id: 'G1-T2', ms: 'G1', name: '系统布置与数字样机', dept: '设计部', requiredDays: 10, start: 1, end: 2 },
+    { id: 'G1-T3', ms: 'G1', name: '载荷与结构强度复核', dept: '设计部', requiredDays: 12, start: 3, end: 4 },
+    { id: 'G1-T4', ms: 'G1', name: '设计冻结评审 CDR', dept: '设计部', requiredDays: 10, start: 3, end: 4 },
+    { id: 'G1-T5', ms: 'G1', name: '构型基线冻结', dept: '制造工程', requiredDays: 6, start: 3, end: 4 },
+    { id: 'G2-T1', ms: 'G2', name: '工装与型架制造', dept: '制造工程', requiredDays: 10, start: 1, end: 3 },
+    { id: 'G2-T2', ms: 'G2', name: '首架机对接', dept: '制造工程', requiredDays: 8, start: 4, end: 5 },
+    { id: 'G2-T3', ms: 'G2', name: '翼身对接与系统穿线', dept: '制造工程', requiredDays: 8, start: 5, end: 6 },
+    { id: 'G2-T4', ms: 'G2', name: '密封测试', dept: '适航部', requiredDays: 6, start: 5, end: 6 },
+    { id: 'G2-T5', ms: 'G2', name: '下线检查与评审', dept: '适航部', requiredDays: 6, start: 6, end: 7 },
+    { id: 'G3-T1', ms: 'G3', name: '铁鸟台系统联试', dept: '试验部', requiredDays: 14, start: 3, end: 5 },
+    { id: 'G3-T2', ms: 'G3', name: '试飞大纲与安全评审', dept: '试飞部', requiredDays: 18, start: 1, end: 2 },
+    { id: 'G3-T3', ms: 'G3', name: '试飞科目 60 项', dept: '试飞部', requiredDays: 28, start: 6, end: 8 },
+    { id: 'G3-T4', ms: 'G3', name: '首飞执行与遥测', dept: '试飞部', requiredDays: 12, start: 8, end: 9 },
+    { id: 'G3-T5', ms: 'G3', name: '首飞前质量放行', dept: '适航部', requiredDays: 8, start: 8, end: 9 },
+    { id: 'G4-T1', ms: 'G4', name: '全机静力试验', dept: '试验部', requiredDays: 12, start: 1, end: 2 },
+    { id: 'G4-T2', ms: 'G4', name: '疲劳试验', dept: '试验部', requiredDays: 16, start: 6, end: 8 },
+    { id: 'G4-T3', ms: 'G4', name: '包线与颤振试飞', dept: '试飞部', requiredDays: 20, start: 9, end: 11 },
+    { id: 'G4-T4', ms: 'G4', name: '结构符合性文件', dept: '适航部', requiredDays: 12, start: 8, end: 9 },
+    { id: 'G4-T5', ms: 'G4', name: '系统符合性归档', dept: '适航部', requiredDays: 12, start: 10, end: 12 },
+    { id: 'G5-T1', ms: 'G5', name: '生产质量体系审核策划', dept: '适航部', requiredDays: 14, start: 1, end: 2 },
+    { id: 'G5-T2', ms: 'G5', name: '装配工艺固化与首件检验', dept: '制造工程', requiredDays: 8, start: 7, end: 9 },
+    { id: 'G5-T3', ms: 'G5', name: '供应链来料质量控制', dept: '适航部', requiredDays: 8, start: 12, end: 13 },
+    { id: 'G5-T4', ms: 'G5', name: '量产构型冻结', dept: '设计部', requiredDays: 14, start: 11, end: 13 },
+    { id: 'G5-T5', ms: 'G5', name: 'PC 现场审查与颁证', dept: '适航部', requiredDays: 10, start: 13, end: 15 }
+  ];
+  const SCHEDULE_AIRCRAFT_TASKS = [
+    { key: 'A1', name: '部件齐套与配盘', dept: '制造工程', requiredDays: 1 },
+    { key: 'A2', name: '机身对接', dept: '制造工程', requiredDays: 1 },
+    { key: 'A3', name: '系统安装与测试', dept: '试验部', requiredDays: 1 },
+    { key: 'A4', name: '喷漆与交付检查', dept: '适航部', requiredDays: 1 }
+  ];
+
+  function adjustSchedTask(s, id, delta) {
+    if (!id || !delta) return { ok: false, reason: '无效调整' };
+    s.schedAdjust = s.schedAdjust || {};
+    const cur = s.schedAdjust[id] || 0;
+    const next = cur + Number(delta);
+    if (next <= -30) return { ok: false, reason: '不能低于 1 人天' };
+    s.schedAdjust[id] = next;
+    return { ok: true, value: next };
+  }
+  function resetSchedAdjust(s) { s.schedAdjust = {}; return { ok: true }; }
+
+  function scheduleModel(s) {
+    const QN = (CONFIG && CONFIG.maxTurn) || SCHEDULE_QUARTERS, QD = SCHEDULE_QUARTER_DAYS, TD = QN * QD;
+    const currentDay = Math.max(0, Math.min(TD, s && s.day != null ? s.day : 0));
+    const currentQuarter = Math.max(1, Math.min(QN, s && s.turn ? s.turn : 1));
+    const bays = ((s && s.bays) || []).slice().sort(function (a, b) { return a.bay - b.bay; });
+    const kitGroups = bays.map(function (bay) {
+      const kits = KIT_DEFS.map(function (def) {
+        const k = (bay.kits && bay.kits[def.id]) || {};
+        const status = k.status || '在途';
+        const orderDay = k.orderDay != null ? k.orderDay : 0;
+        const origEtaDay = k.origEtaDay != null ? k.origEtaDay : (k.etaDay != null ? k.etaDay : orderDay);
+        const etaDay = k.etaDay != null ? k.etaDay : origEtaDay;
+        const delayedDays = k.delayedDays || 0;
+        const hatch = (delayedDays > 0 || status === '缺件') ? { from: Math.min(origEtaDay, etaDay), to: Math.max(origEtaDay, etaDay), days: delayedDays || Math.max(0, etaDay - origEtaDay) } : null;
+        return { id: def.id, name: def.name, critical: def.critical, aircraftId: bay.id, bay: bay.bay, status: status, orderDay: orderDay, origEtaDay: origEtaDay, etaDay: etaDay, delayedDays: delayedDays, remainingDays: Math.max(0, Math.ceil(etaDay - currentDay)), color: status === '到货' ? 'ok' : status === '缺件' ? 'warn' : 'accent', hatch: hatch };
+      });
+      return { aircraftId: bay.id, bay: bay.bay, stage: bay.stage, kits: kits };
+    });
+    const hatchBlocks = [];
+    kitGroups.forEach(function (g) { g.kits.forEach(function (k) { if (k.hatch) hatchBlocks.push({ aircraftId: g.aircraftId, kitId: k.id, bay: g.bay, from: k.hatch.from, to: k.hatch.to, days: k.hatch.days }); }); });
+    const bayBars = bays.map(function (bay) {
+      const startTurn = Math.max(1, Math.min(QN, bay.turnEntered || currentQuarter));
+      const endTurn = Math.max(startTurn, currentQuarter);
+      const st = bayKitStats(bay);
+      const backlog = Math.max(0, Math.round(bay.backlogHours || 0));
+      const stalled = st.missing.length > 0 || backlog > 0 || !!(bay.lastHours && (bay.lastHours.reworked || bay.lastHours.stopped));
+      return { id: bay.id, bay: bay.bay, startTurn: startTurn, endTurn: endTurn, startDay: (startTurn - 1) * QD, endDay: endTurn * QD, backlogHours: backlog, stalled: stalled, missing: st.missing.slice() };
+    });
+    const milestones = GATES.map(function (g) {
+      const planTurn = MILESTONE_PLAN[g.work] || 4;
+      const actualTurn = (s && s.gateTurns && s.gateTurns[g.work]) || (g.work === 'c5' && s && s.tc ? s.tc : null) || (g.work === 'c6' && s && s.pc ? s.pc : null) || null;
+      return { id: g.id, work: g.work, name: g.n, planTurn: planTurn, actualTurn: actualTurn, delayed: actualTurn != null && actualTurn > planTurn };
+    });
+    const lastPulse = s && s.lastReport && s.lastReport.pulse ? s.lastReport.pulse : null;
+    const pulseBlocked = lastPulse && !lastPulse.advanced ? { turn: lastPulse.turn, blocked: (lastPulse.blocked || []).map(function (b) { return { bay: b.bay, id: b.id, reason: b.reason }; }) } : null;
+    function calendarEvents(q) {
+      const qq = Math.max(1, Math.min(QN, q));
+      const evs = [];
+      ((s && s.eventLog) || []).forEach(function (e, idx) {
+        if (e.turn !== qq) return;
+        if (['到货', '缺件', '停线', '返工', '出厂'].indexOf(e.type) < 0) return;
+        const day = Math.max(1, Math.min(QD, Math.round(e.day != null ? e.day : QD)));
+        evs.push({ id: 'log-' + idx, type: e.type, label: e.text || e.line || e.type, bayId: e.bayId || '', turn: qq, day: day, week: Math.min(9, Math.floor((day - 1) / 7) + 1), source: 'log' });
+      });
+      milestones.forEach(function (m) {
+        if (m.actualTurn === qq) evs.push({ id: 'ms-actual-' + m.id, type: '里程碑', label: m.name + ' · 实际完成', day: 45, week: 7, source: 'milestone', msType: 'actual' });
+        else if (m.planTurn === qq) evs.push({ id: 'ms-plan-' + m.id, type: '里程碑', label: m.name + ' · 计划', day: 45, week: 7, source: 'milestone', msType: 'plan' });
+      });
+      evs.sort(function (a, b) { return a.day - b.day || String(a.type).localeCompare(String(b.type)); });
+      const weeks = [];
+      for (let w = 1; w <= 9; w += 1) {
+        const list = evs.filter(function (e) { return e.week === w; });
+        weeks.push({ week: w, from: (w - 1) * 7 + 1, to: Math.min(QD, w * 7), events: list, overflow: Math.max(0, list.length - 3) });
+      }
+      return { quarter: qq, events: evs, weeks: weeks, count: evs.length };
+    }
+    const msMap = {};
+    milestones.forEach(function (m) { msMap[m.id] = m; });
+    const schedAdj = (s && s.schedAdjust) || {};
+    function reqDays(id, base) { return Math.max(1, Math.round(base + (schedAdj[id] || 0))); }
+    const tasks = SCHEDULE_MILESTONE_TASKS.map(function (def) {
+      const rid = reqDays(def.id, def.requiredDays);
+      const ms = msMap[def.ms], done = !!(ms && ms.actualTurn != null);
+      let status = '计划中', invested = 0, actualStart = null, actualEnd = null;
+      if (done) { status = '已完成'; invested = def.requiredDays; actualStart = def.start; actualEnd = ms.actualTurn; }
+      else if (currentQuarter >= def.start) {
+        actualStart = def.start;
+        if (currentQuarter > def.end) { status = '延期'; invested = Math.max(0, Math.min(def.requiredDays - 1, Math.round(def.requiredDays * 0.75))); }
+        else { status = '进行中'; const prog = (currentQuarter - def.start + 1) / (def.end - def.start + 1); invested = Math.max(0, Math.min(def.requiredDays - 1, Math.round(def.requiredDays * prog * 0.85))); }
+      }
+      if (done) invested = rid;
+      if (status === '延期') invested = Math.max(0, Math.min(rid - 1, Math.round(rid * 0.75)));
+      else if (status === '进行中') { const prog = (currentQuarter - def.start + 1) / (def.end - def.start + 1); invested = Math.max(0, Math.min(rid - 1, Math.round(rid * prog * 0.85))); }
+      return { id: def.id, name: def.name, milestone: def.ms, milestoneName: ms ? ms.name : '', dept: def.dept, requiredDays: rid, baseRequiredDays: def.requiredDays, investedDays: invested, remainingDays: Math.max(0, rid - invested), planStartQuarter: def.start, planEndQuarter: def.end, actualStartQuarter: actualStart, actualEndQuarter: actualEnd, status: status, aircraftId: null };
+    });
+    bays.forEach(function (bay) {
+      const msId = bay.stage >= 4 ? 'G4' : bay.stage >= 3 ? 'G3' : 'G2';
+      const ms = msMap[msId];
+      const planStart = Math.max(1, Math.min(QN, bay.turnEntered || currentQuarter));
+      const planEnd = Math.min(QN, planStart + 1);
+      const st = bayKitStats(bay);
+      const complete = !!(bay.lastHours && bay.lastHours.complete);
+      const blocked = st.missing.length > 0;
+      SCHEDULE_AIRCRAFT_TASKS.forEach(function (def, idx) {
+        const id = bay.id + '-T' + (idx + 1);
+        const rid = reqDays(id, def.requiredDays);
+        let status = '计划中', invested = 0, actualStart = null, actualEnd = null;
+        if (complete) { status = '已完成'; invested = rid; actualStart = planStart; actualEnd = currentQuarter; }
+        else if (currentQuarter >= planStart) {
+          actualStart = planStart;
+          if (blocked) { status = '受阻'; invested = Math.round(rid * 0.2); }
+          else if (currentQuarter > planEnd) { status = '延期'; invested = Math.round(rid * 0.75); }
+          else { status = '进行中'; invested = Math.round(rid * 0.6); }
+        }
+        tasks.push({ id: id, name: def.name, milestone: msId, milestoneName: ms ? ms.name : '', dept: def.dept, requiredDays: rid, baseRequiredDays: def.requiredDays, investedDays: invested, remainingDays: Math.max(0, rid - invested), planStartQuarter: planStart, planEndQuarter: planEnd, actualStartQuarter: actualStart, actualEndQuarter: actualEnd, status: status, aircraftId: bay.id });
+      });
+    });
+    /* 与流程第②步共用 DEPTS / deptCap：一部门一名、一人天口径 */
+    const deptAvail = {};
+    DEPTS.forEach(function (d) { deptAvail[SCHEDULE_DEPT_NAME[d.id]] = Math.max(1, deptCap(s, d.id)) * 20; });
+    tasks.forEach(function (t) { t.active = t.planStartQuarter <= currentQuarter && t.planEndQuarter >= currentQuarter; t.overloaded = false; t.overloadDays = 0; });
+    const _usedCap = {};
+    tasks.filter(function (t) { return t.active; }).sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); }).forEach(function (t) {
+      const av = deptAvail[t.dept] || 0, used = _usedCap[t.dept] || 0, room = Math.max(0, av - used), over = Math.max(0, t.requiredDays - room);
+      t.overloaded = over > 0; t.overloadDays = over; _usedCap[t.dept] = used + t.requiredDays;
+    });
+    const deptLoad = SCHEDULE_DEPTS.map(function (dept) {
+      const available = deptAvail[dept];
+      const list = tasks.filter(function (t) { return t.dept === dept; });
+      const activeList = list.filter(function (t) { return t.active; });
+      const allocated = activeList.reduce(function (a, t) { return a + t.requiredDays; }, 0);
+      const def = DEPTS.filter(function (d) { return d.n === dept; })[0] || {};
+      return { dept: dept, deptId: def.id || '', available: available, allocated: allocated, remaining: available - allocated, over: allocated > available, overBy: Math.max(0, allocated - available), taskCount: list.length, activeCount: activeList.length };
+    });
+    const overloadedTasks = tasks.filter(function (t) { return t.overloaded; }).map(function (t) { return { id: t.id, name: t.name, dept: t.dept, requiredDays: t.requiredDays, overloadDays: t.overloadDays }; });
+    const milestoneTaskCounts = {};
+    milestones.forEach(function (m) { milestoneTaskCounts[m.id] = tasks.filter(function (t) { return t.milestone === m.id && !t.aircraftId; }).length; });
+    const calendarByQuarter = {};
+    for (let q = 1; q <= QN; q += 1) calendarByQuarter[q] = calendarEvents(q);
+    return {
+      quarterCount: QN, quarterDays: QD, totalDays: TD, currentDay: currentDay, currentQuarter: currentQuarter, currentRatio: currentDay / TD,
+      quarters: Array.from({ length: QN }, function (_, i) { return { q: i + 1, label: 'Q' + (i + 1), year: 'Y' + (Math.floor(i / 4) + 1) }; }),
+      kitGroups: kitGroups, hatchBlocks: hatchBlocks, bayBars: bayBars, milestones: milestones, pulseBlocked: pulseBlocked,
+      tasks: tasks, deptLoad: deptLoad, overloadedTasks: overloadedTasks, milestoneTaskCounts: milestoneTaskCounts, loadPxPerDay: SCHEDULE_LOAD_PX, deptNames: SCHEDULE_DEPTS,
+      calendarEvents: calendarEvents, calendarByQuarter: calendarByQuarter
+    };
+  }
+
   const api = {
     CONFIG_TPL: CONFIG_TPL,
     CONFIG: CONFIG, DEPTS: DEPTS, WORKS: WORKS, GATES: GATES, OFFERS: OFFERS, EVENT_POOL: EVENT_POOL, BEATS: BEATS, needOf: needOf,
@@ -1320,7 +1759,12 @@
     openOffers: openOffers, activeSlots: activeSlots, totalBacklog: totalBacklog, pdpLiability: pdpLiability,
     toggleOvertime: toggleOvertime, requestExpand: requestExpand, requestHire: requestHire,
     buyEngines: buyEngines, decideOffer: decideOffer, canRelease: canRelease, requestRelease: requestRelease, setStory: function (s, k) { s.pending.story = k; return { ok: true }; },
-    setFinance: setFinance, setExtra: setExtra, visitAirline: visitAirline, commit: commit
+    setFinance: setFinance, setExtra: setExtra, visitAirline: visitAirline, commit: commit,
+    initialBayLine: initialBayLine, pulseBayLine: pulseBayLine,
+    KIT_DEFS: KIT_DEFS, KIT_STAGE_REQ: KIT_STAGE_REQ, BAY_STAGE_HOURS: BAY_STAGE_HOURS,
+    kitRiskForTurn: kitRiskForTurn, requiredKits: requiredKits, bayKitStats: bayKitStats, bayWaitInfo: bayWaitInfo,
+    prepareQuarterBays: prepareQuarterBays, addQualityIssue: addQualityIssue, adjustSchedTask: adjustSchedTask, resetSchedAdjust: resetSchedAdjust,
+    scheduleModel: scheduleModel
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-19T11:40:27.687Z",
+  "buildHash": "e95998a38f448372",
+  "pass": true,
+  "doorCount": 5,
+  "spanRatio": 1,
+  "wall": "#C9CCC9",
+  "roof": "#9BA0A0",
+  "plantHeight": 28.82,
+  "doorHeight": 24.5,
+  "doorWidth": 52.4,
+  "wallPx": [
+    690,
+    275
+  ],
+  "doorPx": [
+    581,
+    276
+  ],
+  "minChannel": 42,
+  "groundSkyRatio": 0.803,
+  "brightHex": "#527a81",
+  "midHex": "#2c5f6b",
+  "darkHex": "#2a4651",
+  "litBackRatio": 2.08,
+  "satMid": 0.589,
+  "wallHex": "#5d7484",
+  "doorHex": "#495d6b",
+  "skyHex": "#81a9d6",
+  "doorWallLumDiff": 22.5,
+  "wallSkyDeltaE": 25.72,
+  "satDropPct": 13.9
+}

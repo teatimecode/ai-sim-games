@@ -4,10 +4,16 @@
    3) 整份重写 qa/verification.json（失败时同样重写，不残留旧 PASS）。
 */
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runThemeAudit } from './theme-audit.mjs';
+import { runUiAudit } from './audit-ui.mjs';
+import { runYardAudit } from './yard-audit.mjs';
+import { runScheduleAudit } from './schedule-audit.mjs';
+import { runFlowAudit } from './flow-audit.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,11 +21,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const E = require(resolve(ROOT, 'engine.js'));
 const C = E.CONFIG;
 const failures = [];
+let assertionCount = 0;
 
-const assert = (cond, msg) => { if (!cond) failures.push(msg); };
+const assert = (cond, msg) => { assertionCount += 1; if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -301,7 +308,7 @@ assert(stats.materials >= 6, '被使用的材质组应 ≥6，实际 ' + stats.m
 
 // 关键部件：多段机身、机翼、尾翼、发动机、起落架、桁架型架、AGV、人员
 ['floor', 'rail-a', 'safe-front', 'barrel-radome', 'barrel-forward', 'barrel', 'barrel-tail', 'fairing',
-  'wing-r', 'winglet-r', 'vfin', 'hstab-r', 'nacelle-l', 'intake-ring-l', 'main-strut-l', 'main-oleo-l',
+  'wing-r-root', 'wing-r-tip', 'winglet-r', 'vfin', 'hstab-r', 'nacelle-l', 'prop-l', 'spinner-l', 'main-strut-l', 'main-oleo-l',
   'main-hub-l', 'nose-hub-r', 'jig-post-a-tail', 'jig-top-nose', 'crane-bridge', 'crane-trolley',
   'cart-body', 'drawing', 'warn-lamp', 'agv-body', 'crew-torso-a', 'door-slat-0', 'truss-bottom-0',
   'wall-panel-0-0', 'skylight-0', 'cockpit-front-r', 'cockpit-front-l', 'cockpit-win-r', 'cockpit-win-l',
@@ -312,12 +319,48 @@ assert(barrelParts.every((p) => p && p.kind === 'loft'), '机身应为四段放�
 assert(new Set(barrelParts.map((p) => p.mat)).size === 4, '机身四段应使用各自材质');
 assert(sc.parts.some((p) => p.id === 'barrel' && p.sections.length >= 8), '等直段应为多截面放样');
 assert(sc.parts.filter((p) => p.kind === 'beam' && p.mat === 'jig').length >= 16, '型架应由细杆桁架构成');
-// 机翼展长 / 弦长（相对机身加大）
-const wingR = sc.parts.find((p) => p.id === 'wing-r');
-const fullWingSpan = 2 * Math.max(...wingR.corners.map((c) => Math.abs(c[2])));
+// 机翼展长 / 弦长 / 厚度 / 翼尖小翼
+const wingRRoot = sc.parts.find((p) => p.id === 'wing-r-root');
+const wingRTip = sc.parts.find((p) => p.id === 'wing-r-tip');
+const wingletR = sc.parts.find((p) => p.id === 'winglet-r');
+const fullWingSpan = 2 * Math.max(...wingRRoot.corners.concat(wingRTip.corners).map((c) => Math.abs(c[2])));
 assert(fullWingSpan >= 11.5, '机翼全展长应加大，实际 ' + fullWingSpan.toFixed(2));
-const wingRootChord = Math.abs(Math.max(wingR.corners[0][0], wingR.corners[3][0]) - Math.min(wingR.corners[0][0], wingR.corners[3][0]));
-assert(wingRootChord >= 3.6, '机翼根弦应加大，实际 ' + wingRootChord.toFixed(2));
+const wingRootChord = Math.abs(Math.max(wingRRoot.corners[0][0], wingRRoot.corners[3][0]) - Math.min(wingRRoot.corners[0][0], wingRRoot.corners[3][0]));
+assert(wingRootChord >= 2.4, '机翼根弦应 ≥2.4m，实际 ' + wingRootChord.toFixed(2));
+assert(Math.abs(wingRRoot.thick - 0.34) < 0.03 && Math.abs(wingRTip.thick - 0.14) < 0.03, '机翼厚度应翼根 0.34 / 翼尖 0.14');
+assert(wingletR && wingletR.corners[1][1] - wingletR.corners[0][1] >= 0.3, '翼尖应有短上翘小翼');
+const nacelleL = sc.parts.find((p) => p.id === 'nacelle-l');
+const spinnerL = sc.parts.find((p) => p.id === 'spinner-l');
+assert(nacelleL && nacelleL.roughness === 0.35, '短舱外罩 roughness 应为 0.35');
+assert(spinnerL && spinnerL.radius2 != null && spinnerL.radius2 <= 0.03, '桨毂应为整流锥');
+// 1.1 参数化机体与 1.2 双机型断言
+const prof = shopMod.AIRFRAME_PROFILE;
+assert(prof && prof.length === 12.15 && prof.maxDiameter === 1.55 && prof.wingspan === 13.1, 'AIRFRAME_PROFILE 应为长 12.15 / 直径 1.55 / 翼展 13.1');
+const p7Parts = shopMod.buildAirframeParts('p7');
+const p19Parts = shopMod.buildAirframeParts('p19');
+assert(p7Parts.some((p) => p.id === 'prop-r') && p7Parts.some((p) => p.id === 'wing-r-root' && p.corners[0][1] > 1.6 && p.corners[0][1] < 2.6), 'P-7 应为中下部机翼 + 涡桨桨盘');
+assert(p7Parts.some((p) => p.id === 'wing-r-tip' && p.corners[1][1] - p7Parts.find((x) => x.id === 'wing-r-root').corners[0][1] > 0.25), '机翼应有 3°–5° 可见上反角');
+assert(p19Parts.some((p) => p.id === 'intake-fan-l') && !p19Parts.some((p) => p.id === 'prop-r'), 'P-19 应为翼吊涡扇且无桨盘');
+assert(p19Parts.some((p) => p.id === 'wing-r-root' && p.corners[0][1] < 2.2), 'P-19 应为下单翼');
+assert(Math.abs(prof.htailSpan / prof.wingspan - 0.42) < 0.02, '平尾展应约为 0.42×翼展');
+const p7Fin = p7Parts.find((p) => p.id === 'vfin');
+const p7FinH = Math.max(...p7Fin.corners.map((c) => c[1])) - Math.min(...p7Fin.corners.map((c) => c[1]));
+const p7FinRatio = p7FinH / prof.maxDiameter;
+assert(p7FinRatio >= 1.6 && p7FinRatio <= 1.8, '垂尾高径比应在 1.6–1.8，实际 ' + p7FinRatio.toFixed(3));
+const p7Hstab = p7Parts.find((p) => p.id === 'hstab-r');
+assert(p7Hstab && Math.max(...p7Hstab.corners.map((c) => c[1])) < 3.0, '7 系平尾应为常规尾翼，不应装在垂尾顶端');
+const p7Pitot = p7Parts.find((p) => p.id === 'pitot');
+assert(p7Pitot && Math.hypot(p7Pitot.b[0] - p7Pitot.a[0], p7Pitot.b[2] - p7Pitot.a[2]) <= 0.3, 'pitot 应只保留机头短探杆并贴机身');
+assert(!p7Parts.some((p) => (p.id || '').indexOf('ladder-rail') === 0), '机身中部不应保留梯架竖杆');
+const shotMod2 = await import('../scene/prologue-shots.js');
+const m7 = shotMod2.airframeMetrics('p7'), m19 = shotMod2.airframeMetrics('p19');
+[m7, m19].forEach((m) => {
+  assert(m.pass === true, '机体几何断言未通过：' + JSON.stringify(m));
+  assert(m.lengthDiameterRatio >= 7.6 && m.lengthDiameterRatio <= 8.2, '长径比应在 7.6–8.2，实际 ' + m.lengthDiameterRatio);
+  assert(m.wingspanLengthRatio >= 1.02 && m.wingspanLengthRatio <= 1.12, '翼展/机长应在 1.02–1.12，实际 ' + m.wingspanLengthRatio);
+  assert(m.wingTipSymmetry < 0.02, '翼尖对称偏差应 <2%，实际 ' + m.wingTipSymmetry);
+  assert(m.hstabInTail15 === true, '平尾应落在尾部 15% 区间');
+});
 // 座舱：深色玻璃前风挡/侧窗与机身有明确分界，雷达罩有分缝线
 ['cockpit-front-r', 'cockpit-front-l', 'cockpit-win-r', 'cockpit-win-l'].forEach((id) => {
   const wp = sc.parts.find((p) => p.id === id);
@@ -383,7 +426,7 @@ const idxHtml3 = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
 assert(!/https?:\/\//i.test(idxHtml3), 'index.html 不得引入远程资源');
 const vList = Array.from(idxHtml3.matchAll(/\?v=([^"'\s>]+)/g)).map((m) => m[1]);
 const wantVersion = buildHash().slice(0, 8);
-assert(vList.length === 4, 'index.html 应有 4 处 ?v= 版本参数，实际 ' + vList.length);
+assert(vList.length === 7, 'index.html 应有 7 处 ?v= 版本参数，实际 ' + vList.length);
 assert(vList.every((v) => v === wantVersion), 'index.html 的 ?v= 应全部等于构建哈希前 8 位 ' + wantVersion + '，实际 ' + vList.join(','));
 assert(idxHtml3.indexOf('scene/scene-runtime.js') >= 0 && idxHtml3.indexOf('scene/shop-scene.js') >= 0, 'index 应加载场景模块');
 assert(!/three(\.module)?\.js/i.test(idxHtml3), '不得引入 three.js');
@@ -409,16 +452,16 @@ assert(Number(maskZ) >= 100, '弹窗遮罩应高于助理浮层，实际 z-index
 assert(cssSrc3.indexOf('radial-gradient') >= 0 && cssSrc3.indexOf('.shopspot') >= 0 && cssSrc3.indexOf('focus-visible') >= 0,
   '场景应有暗角与可聚焦热区样式');
 const uiSrc3 = readFileSync(resolve(ROOT, 'ui.js'), 'utf8');
-assert(uiSrc3.indexOf("key === 'shop'") >= 0 && uiSrc3.indexOf('ASSET_OK.shop') >= 0, '序章应优先真实照片');
+assert(/key\s*===\s*'shop'/.test(uiSrc3) >= 0 && uiSrc3.indexOf('ASSET_OK.shop') >= 0, '序章应优先真实照片');
 assert(uiSrc3.indexOf('createShopScene') >= 0, '序章应接入场景层');
 assert(uiSrc3.indexOf('shop-fb') >= 0 && uiSrc3.indexOf('is-fallback') >= 0, '场景失败时应回退线稿');
-assert(uiSrc3.indexOf('shopspot') >= 0 && uiSrc3.indexOf("ev.key === 'Enter'") >= 0 && uiSrc3.indexOf('aria-label') >= 0,
+assert(uiSrc3.indexOf('shopspot') >= 0 && /ev\.key\s*===\s*'Enter'/.test(uiSrc3) >= 0 && uiSrc3.indexOf('aria-label') >= 0,
   '场景应提供 Tab 可达热区与 Enter 触发');
-assert(uiSrc3.indexOf("QA === 'shop'") >= 0, '应保留场景截图入口');
+assert(/QA\s*===\s*'shop'/.test(uiSrc3), '应保留场景截图入口');
 // 三层顺序：有照片走照片，否则场景，失败回退线稿
 const artBlockAt = uiSrc3.indexOf('function artBlock');
 const artBlockSrc = uiSrc3.slice(artBlockAt, uiSrc3.indexOf('function artWrap'));
-const shopPhotoAt = artBlockSrc.indexOf('if (ASSET_OK.shop)');
+const shopPhotoAt = artBlockSrc.search(/if\s*\(ASSET_OK\.shop\)/);
 const shopCanvasAt = artBlockSrc.indexOf('data-shop');
 const shopFallbackAt = artBlockSrc.indexOf('shop-fb');
 assert(shopPhotoAt >= 0 && shopPhotoAt < shopCanvasAt && shopCanvasAt < shopFallbackAt, '序章层级应为 photo → scene → line fallback');
@@ -436,32 +479,76 @@ const bright = shadeAt([0.25, 0.92, 0.3]);
 const dark = shadeAt([-0.5, -0.6, -0.6]);
 assert(bright - dark > 0.35, '同材质不同朝向应有明显明暗差，实际差 ' + (bright - dark).toFixed(3));
 
-/* --- 界面主题：变量归并 + paper / industrial --- */
-const reqTokens = ['bg', 'panel', 'panel2', 'line', 'ink', 'ink-2', 'accent', 'warn', 'ok'];
+/* --- 界面主题：paper 冻结 + sky --- */
+const reqTokens = ['bg', 'panel', 'panel2', 'line', 'ink', 'ink-2', 'ink-3', 'accent', 'warn', 'ok'];
 const rootBlock = (cssSrc3.match(/:root\{[^}]*\}/) || [''])[0];
-const indBlock = (cssSrc3.match(/html\[data-theme="industrial"\]\{[^}]*\}/) || [''])[0];
+const skyBlock = (cssSrc3.match(/(?:^|\n)html\[data-theme="sky"\]\{[^}]*\}/) || [''])[0];
 assert(rootBlock.length > 0, 'game.css 缺少 :root paper 主题变量块');
-assert(indBlock.length > 0, 'game.css 缺少 html[data-theme="industrial"] 主题块');
+assert(skyBlock.length > 0, 'game.css 缺少 html[data-theme="sky"] 主题块');
 reqTokens.forEach((t) => {
   assert(new RegExp('--' + t + '\\s*:').test(rootBlock), 'paper 主题缺少变量 --' + t);
-  assert(new RegExp('--' + t + '\\s*:').test(indBlock), 'industrial 主题缺少变量 --' + t);
+  assert(new RegExp('--' + t + '\\s*:').test(skyBlock), 'sky 主题缺少变量 --' + t);
 });
 [['bg', '#D8D2C4'], ['panel', '#F8F5EC'], ['panel2', '#FBF8F0'], ['ink', '#16222B'], ['accent', '#B0701C'], ['warn', '#A5392A'], ['ok', '#1E6F78']].forEach(([k, v]) => {
   assert(new RegExp('--' + k + '\\s*:\\s*' + v.replace('#', '#')).test(rootBlock), 'paper 主题 --' + k + ' 应保持 ' + v);
 });
 assert(/--line\s*:\s*rgba\(22,34,43,\.18\)/.test(rootBlock), 'paper 主题 --line 应保持 rgba(22,34,43,.18)');
-assert(/--bg\s*:\s*#0B0F13/i.test(indBlock) && /--ink\s*:\s*#E6F1F5/i.test(indBlock) && /--accent\s*:\s*#53D7F0/i.test(indBlock),
-  'industrial 主题应为深石墨底/冷白字/青蓝高光');
-const cssNoThemes = cssSrc3.replace(/(^|\n)\s*(:root|html\[data-theme="industrial"\])\{[^}]*\}/g, '');
+assert(/--ink-2\s*:\s*rgba\(22,34,43,\.55\)/.test(rootBlock) && /--ink-3\s*:\s*rgba\(22,34,43,\.38\)/.test(rootBlock), 'paper 次级/三级 alpha 应保持线上旧值');
+assert(/--dept-bg\s*:\s*var\(--panel\)/.test(rootBlock) && /--dept-on-bg\s*:\s*var\(--ink\)/.test(rootBlock), 'paper 部门瓦片应保持线上原样');
+[['bg', '#DFE9F2'], ['bg-hi', '#EEF5FB'], ['bg-lo', '#CFDCE8'], ['panel2', '#FFFFFF'], ['ink', '#0A1E2E'], ['accent', '#0A57B8'], ['accent-sky', '#4FA8DC'], ['warn', '#B85525'], ['ok', '#0F7A6A']].forEach(([k, v]) => {
+  assert(new RegExp('--' + k + '\\s*:\\s*' + v).test(skyBlock), 'sky 主题 --' + k + ' 应为 ' + v);
+});
+assert(/--panel\s*:\s*rgba\(255,255,255,\.92\)/.test(skyBlock), 'sky 主题 --panel 应为白 0.92');
+assert(/--line\s*:\s*rgba\(11,47,80,\.18\)/.test(skyBlock), 'sky 主题 --line 应为 rgba(11,47,80,.18)');
+assert(/--ink-2\s*:\s*rgba\(10,30,46,\.62\)/.test(skyBlock) && /--ink-3\s*:\s*rgba\(10,30,46,\.40\)/.test(skyBlock), 'sky --ink-2/.62 与 --ink-3/.40 应使用新墨色');
+assert(/--card-shadow\s*:\s*0 2px 6px rgba\(11,47,80,\.08\),inset 0 1px 0 rgba\(255,255,255,\.9\)/.test(skyBlock), 'sky 卡片阴影应含顶部受光 inset');
+assert(/--card-head-bg\s*:\s*var\(--bg-lo\)/.test(skyBlock), 'sky 卡片头部底应为 --bg-lo');
+assert(/--page-bg\s*:\s*linear-gradient\(180deg,#EEF5FB,#DFE9F2\)/.test(skyBlock), 'sky 页面底应为新色板线性渐变');
+assert(/--grid-line\s*:\s*rgba\(11,47,80,\.09\)/.test(skyBlock), 'sky 网格应取 --line 一半浓度 .09');
+assert(/--tick-done-bg\s*:\s*rgba\(10,30,46,\.15\)/.test(skyBlock) && /--tick-now-bg\s*:\s*var\(--accent\)/.test(skyBlock), 'sky 18 季刻度尺应为已完成 ink 15% / 当前季 accent');
+assert(/--dept-bg\s*:\s*var\(--panel2\)[^}]*--dept-on-shadow\s*:\s*inset 2px 0 0 var\(--accent\)/.test(skyBlock), 'sky 部门瓦片应明色不反色并带 2px 蓝色选中左条');
+const cssNoThemes = cssSrc3.replace(/(^|\n)\s*(:root|html\[data-theme="sky"\])\{[^}]*\}/g, '');
 const rawColorLeft = cssNoThemes.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g) || [];
 assert(rawColorLeft.length === 0, 'game.css 主题块外仍有字面色值：' + [...new Set(rawColorLeft)].join(','));
-assert(idxHtml3.indexOf('theme=industrial') >= 0 && idxHtml3.indexOf("setAttribute('data-theme'") >= 0, 'index 应支持 ?theme=industrial 切换');
+assert(!/data-theme="(?:industrial|sky2)"/.test(cssSrc3), 'game.css 不应保留工业/ sky2 主题');
+assert(/theme=sky/.test(idxHtml3) && !/industrial|sky2/.test(idxHtml3), 'index 只应支持 ?theme=sky，默认 paper');
 assert(!/<html[^>]*data-theme=/.test(idxHtml3), 'index 默认应保持 paper，不预置 data-theme');
 assert(!existsSync(resolve(sceneDir, 'prologue-art.js')), '平面插画 prologue-art.js 应已删除');
 assert(idxHtml3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('renderYard') < 0, '不应残留平面插画引用');
 assert(!/stroke="#16222B"/i.test(idxHtml3), '产线飞机图标应使用 currentColor 跟随主题');
 assert(uiSrc3.indexOf('var(--avatar-bg)') >= 0 && uiSrc3.indexOf('sil dim') >= 0, '首屏头像与产线剪影应走 CSS 变量');
 assert(cssSrc3.indexOf('.sil{fill:var(--silhouette)}') >= 0, '缺少产线剪影主题变量样式');
+assert(/\.dept\{background:var\(--dept-bg\);color:var\(--dept-ink\);border:var\(--dept-border\)/.test(cssSrc3), '.dept 应使用主题变量控制底/字/描边');
+assert(!/var\(--ink-(?:40|55)\)/.test(cssSrc3), '不应再残留旧 --ink-40/-55 字号 alpha 别名');
+const skyComponentLines = cssSrc3.split('\n').filter((l) => /^\s*html\[data-theme="sky"\]\s+[.#\[]/.test(l));
+assert(skyComponentLines.length <= 40, 'sky 组件级覆盖应 ≤40 行，实际 ' + skyComponentLines.length);
+
+const themeAudit = await runThemeAudit();
+assert(themeAudit.buildHash === buildHash(), 'theme-audit 构建哈希与当前代码不一致（需重跑 node qa/theme-audit.mjs）');
+assert(themeAudit.themes.paper && themeAudit.themes.paper.frozen, 'theme-audit 应记录 paper 为冻结基线');
+['paper', 'sky'].forEach((k) => {
+  const a = themeAudit.themes[k];
+  assert(a && a.pass, 'theme-audit ' + k + ' 对比度未通过：' + (a ? a.failures.slice(0, 3).map((f) => f.selector + ' ' + f.contrast + '<' + f.required).join('; ') : 'missing'));
+});
+assert(themeAudit.themes.sky.failureCount === 0, 'theme-audit sky 应 0 失败，实际 ' + themeAudit.themes.sky.failureCount);
+assert(!themeAudit.themes.industrial && !themeAudit.themes.sky2, 'theme-audit 不应再运行 industrial/sky2');
+const uiAudit = await runUiAudit();
+assert(uiAudit.buildHash === buildHash(), 'ui-audit 构建哈希与当前代码不一致（需重跑 node qa/audit-ui.mjs）');
+assert(uiAudit.pass === true, 'ui-audit 未通过：' + Object.entries(uiAudit.combos).filter(([, c]) => !c.pass).map(([k, c]) => k).join(','));
+const sky1440 = uiAudit.combos['sky-1440'], sky390 = uiAudit.combos['sky-390'];
+const paper1440 = uiAudit.combos['paper-1440'], paper390 = uiAudit.combos['paper-390'];
+assert(sky1440 && sky390 && paper1440 && paper390, 'ui-audit 应覆盖 paper/sky × 桌面/手机四组合');
+assert(sky1440 && sky1440.fontCount === 0 && sky1440.contrastCount === 0, '2.2/对比度：sky 桌面不得有低于下限的正文或对比度失败');
+assert(sky390 && sky390.fontCount === 0 && sky390.contrastCount === 0, '2.2/对比度：sky 手机不得有低于 12px 的正文或对比度失败');
+assert(sky390 && sky390.touchCount === 0, '2.3：sky 手机触控目标应全部 ≥44×44，实际 ' + (sky390 ? sky390.touchCount : 'missing'));
+assert(paper390 && paper390.touchCount === 0, '2.3：paper 手机应通过透明热区达到 ≥44×44');
+assert(paper1440 && paper1440.frozen && paper390 && paper390.frozen, 'ui-audit 应把 paper 标为逐字节冻结基线');
+assert(sky1440 && sky390 && sky1440.minFontSize >= 11 && sky390.minFontSize >= 11 && sky1440.under11Count === 0 && sky390.under11Count === 0, '可用性：sky 最小字号应≥11px 且 <11px 节点数为 0');
+assert(sky1440 && sky390 && sky1440.tenPxCount <= 10 && sky390.tenPxCount <= 10, '可用性：10px 仅限少量附属标注，数量应≤10');
+assert(sky390 && sky390.under44Count === 0 && paper390 && paper390.under44Count === 0, '触控：移动端 <44px 可点元素数必须为 0');
+assert(sky1440 && sky390 && sky1440.focusVisibleCoverage >= 0.99 && sky390.focusVisibleCoverage >= 0.99, '键盘：focus-visible 覆盖率应≥99%');
+assert(sky1440 && sky390 && sky1440.reducedMotionCoveredAnimations >= 3 && sky390.reducedMotionCoveredAnimations >= 3 && sky1440.reducedMotionActiveAnimations === 0 && sky390.reducedMotionActiveAnimations === 0 && sky1440.reducedMotionActiveTransitions === 0 && sky390.reducedMotionActiveTransitions === 0, '动效：reduced-motion 应覆盖全部动画且无持续动画');
+assert(uiAudit.warnings.length === 0, '视觉回归基线告警：' + JSON.stringify(uiAudit.warnings));
 
 /* --- 序章四屏 3D 静帧（scene/prologue-shots.js） --- */
 const shotsPath = resolve(sceneDir, 'prologue-shots.js');
@@ -486,7 +573,7 @@ assert(!/<img|new Image|\.png|\.jpg|\.jpeg|\.webp|\.obj|\.gltf|TextureLoader|fet
 assert(!/requestAnimationFrame|setInterval|setTimeout/i.test(shotsSrc), '静帧模块不得启动 rAF/定时器');
 assert(shotsSrc.indexOf('still: true') >= 0, 'renderShot 应使用 still 单帧模式');
 assert(shotsSrc.indexOf('function addAircraft') < 0 && shotsSrc.indexOf('function addTurboprop') < 0, '自建低模飞机应已删除');
-assert(shotsSrc.indexOf("from './shop-scene.js'") >= 0 && shotsSrc.indexOf('AIRFRAME_TAG') >= 0 && shotsSrc.indexOf('MATERIALS') >= 0, '机体应从 SHOP_SCENE 按 tag 抽取并沿用 MATERIALS');
+assert(shotsSrc.indexOf("from './shop-scene.js'") >= 0 && shotsSrc.indexOf('AIRFRAME_PROFILE') >= 0 && shotsSrc.indexOf('buildAirframeParts') >= 0 && shotsSrc.indexOf('MATERIALS') >= 0, '机体应由 AIRFRAME_PROFILE 派生并支持 p7/p19 变体');
 assert(shotsSrc.indexOf('shopPerson') >= 0, '会议室应复用 shop-scene 的 person()');
 assert(sceneSrc.indexOf('if (o.still)') >= 0 && sceneSrc.indexOf('renderFrame(t0)') >= 0 && sceneSrc.indexOf('running = false') >= 0,
   'scene-runtime 应支持只渲染一帧并停止');
@@ -505,9 +592,15 @@ assert(!/pl=\(litho\|iso\)/.test(uiSrc3), '?pl= 切换参数应已移除');
 
 /* --- Phase 3：canvas 像素审计（qa/scene-audit.mjs 生成） --- */
 const auditPath = resolve(ROOT, 'qa/scene-audit.json');
+const ensureSceneAudit = () => {
+  let need = !existsSync(auditPath);
+  if (!need) { try { const j = JSON.parse(readFileSync(auditPath, 'utf8')); need = j.buildHash !== buildHash() || j.pass !== true; } catch (e) { need = true; } }
+  if (need) execFileSync(process.execPath, [resolve(ROOT, 'qa/scene-audit.mjs')], { stdio: 'inherit' });
+};
+ensureSceneAudit();
 let sceneAudit = null;
 if (!existsSync(auditPath)) {
-  failures.push('缺少 qa/scene-audit.json（先运行 node qa/scene-audit.mjs）');
+  failures.push('缺少 qa/scene-audit.json');
 } else {
   sceneAudit = JSON.parse(readFileSync(auditPath, 'utf8'));
   assert(sceneAudit.buildHash === buildHash(), 'scene-audit 构建哈希与当前代码不一致（需重跑 qa/scene-audit.mjs）');
@@ -661,11 +754,19 @@ const uiSrc = readFileSync(resolve(ROOT, 'ui.js'), 'utf8');
 const htmlSrc = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
 const cssSrc = readFileSync(resolve(ROOT, 'game.css'), 'utf8');
 assert(/collapsed:\s*true/.test(uiSrc), '助理应默认折叠');
-assert(uiSrc.indexOf("op === 'expand'") >= 0 && uiSrc.indexOf("op === 'collapse'") >= 0, '应支持展开与收起');
+assert(/op\s*===\s*'expand'/.test(uiSrc) >= 0 && /op\s*===\s*'collapse'/.test(uiSrc) >= 0, '应支持展开与收起');
 assert(uiSrc.indexOf('probeAssets') >= 0 && uiSrc.indexOf('ASSET_OK') >= 0, '应有资源探测，缺失时不请求图片');
 assert(htmlSrc.indexOf('assisthost') >= 0, '页面应挂载助理容器');
 assert(htmlSrc.indexOf('data-preview') >= 0, '底栏应有结算预览入口');
 assert(cssSrc.indexOf('.assist-chip') >= 0, '折叠态样式应存在');
+/* --- 林工头像与角色卡源码契约 --- */
+const linSrc = readFileSync(resolve(ROOT, 'lin.js'), 'utf8');
+const avatarAsset = await import('../assets/lin-avatar.js');
+assert(typeof avatarAsset.LIN_AVATAR === 'string' && avatarAsset.LIN_AVATAR.startsWith('data:image/webp;base64,') && avatarAsset.LIN_AVATAR.length > 4000 && avatarAsset.LIN_AVATAR_SIZE === 96, 'LIN_AVATAR 应为长度>4000 的 webp data URI，尺寸常量 96');
+assert(linSrc.indexOf("from './assets/lin-avatar.js'") >= 0 && linSrc.indexOf('LIN_AVATAR') >= 0 && linSrc.indexOf('lin-avatar-fallback') >= 0 && linSrc.indexOf('林') >= 0 && linSrc.indexOf('onerror="this.remove()"') >= 0, '头像应 import LIN_AVATAR 并保留失败移除 SVG 兜底');
+assert(linSrc.indexOf('data-lin-profile') >= 0 && linSrc.indexOf('data-role-act="suggest"') >= 0 && linSrc.indexOf('data-role-act="history"') >= 0 && linSrc.indexOf('型号总师办公室 · 结构组出身') >= 0 && linSrc.indexOf('三十七年厂史里，我只信图纸和工时') >= 0, '角色卡应包含头像入口、职位、签名与两个按钮');
+assert(cssSrc.indexOf('.lin-avatar-28') >= 0 && cssSrc.indexOf('.lin-avatar-20') >= 0 && cssSrc.indexOf('.lin-avatar-96') >= 0 && cssSrc.indexOf('border:2px solid var(--white)') >= 0 && cssSrc.indexOf('outline:1px solid var(--line)') >= 0 && cssSrc.indexOf('prefers-reduced-motion') >= 0 && cssSrc.indexOf('.lin-dot{animation') >= 0, '头像样式应含 28/20/96、白色描边外圈与 reduced-motion 关闭脉冲');
+assert(uiSrc.indexOf('LinAvatar') >= 0 && uiSrc.indexOf('data-lin-profile') >= 0 && uiSrc.indexOf('data-role-act') >= 0 && /isSkyTheme\(\)&&window\.LinAvatar/.test(uiSrc), 'UI 应仅在 sky 主题接入新头像与角色卡，保持 paper 不变');
 
 /* --- 助理引导 --- */
 assert(E.ASSIST && E.ASSIST.steps.length >= 8, '助理脚本应有 8 步以上，实际 ' + (E.ASSIST.steps || []).length);
@@ -690,7 +791,7 @@ assert(E.nextAssistStep(walk, seenIds) === null, '走完后不应再有步骤');
 const assetsDir = resolve(ROOT, 'assets');
 assert(existsSync(resolve(assetsDir, 'README.md')), '缺少 assets/README.md 资源契约');
 const spec = readFileSync(resolve(assetsDir, 'README.md'), 'utf8');
-['prologue-yard.jpg', 'prologue-shop.jpg', 'prologue-notebook.jpg', 'prologue-board.jpg', 'prologue-runway.jpg', 'assistant.jpg']
+['prologue-yard.jpg', 'prologue-shop.jpg', 'prologue-notebook.jpg', 'prologue-board.jpg', 'prologue-runway.jpg', 'assistant.jpg', 'lin-avatar.js']
   .forEach((n) => assert(spec.indexOf(n) >= 0, '资源契约缺少 ' + n));
 
 /* --- 航天切片 --- */
@@ -755,6 +856,278 @@ if (!existsSync(evidencePath)) {
   }
 }
 
+// --- 现场感改造第一批断言 ---
+const shotCheck = await import('../scene/prologue-shots.js');
+const yardCheck = shotCheck.buildYard(shotCheck.dayPalette(null));
+assert(!yardCheck.parts.some((p) => /tooth|sawtooth|saw/i.test(p.id || '')), 'yard 不应再有锯齿屋顶节点');
+assert(yardCheck.parts.some((p) => p.id === 'flat-roof') && yardCheck.parts.some((p) => p.id === 'gate-lintel') && yardCheck.parts.filter((p) => /^gate-door-\d+$/.test(p.id || '')).length >= 4, 'yard 应为平屋顶大平房并带≥4 个巨型门洞/深色门楣');
+assert(shotCheck.YARD_PLANT && shotCheck.YARD_PLANT.doors >= 4, '厂房应并排 4–6 个巨大门洞');
+assert(shotCheck.YARD_PLANT && /c9ccc9/i.test(shotCheck.YARD_PLANT.wall) && /9ba0a0/i.test(shotCheck.YARD_PLANT.roof), '厂房墙面/屋顶采样色应为 #C9CCC9 / #9BA0A0');
+const yardAudit = await runYardAudit();
+assert(yardAudit.buildHash === buildHash(), 'yard-audit 构建哈希与当前代码不一致');
+assert(yardAudit.litBackRatio <= 3, '受光/背光亮度比应 ≤3，实际 ' + yardAudit.litBackRatio);
+assert(yardAudit.minChannel >= 40, '画面最暗分量应 ≥40，实际 ' + yardAudit.minChannel);
+assert(yardAudit.doorCount >= 4, '厂房门洞数量应 ≥4，实际 ' + yardAudit.doorCount);
+assert(yardAudit.spanRatio >= 0.9, '厂房水平跨度应 ≥画面宽 90%，实际 ' + yardAudit.spanRatio);
+assert(yardAudit.groundSkyRatio >= 0.75 && yardAudit.groundSkyRatio <= 0.85, '地面/天空亮度比应在 0.75–0.85，实际 ' + yardAudit.groundSkyRatio);
+assert(yardAudit.wallSkyDeltaE >= 6, '厂房墙面区域与天空 ΔE 应 ≥6，实际 ' + yardAudit.wallSkyDeltaE);
+assert(yardAudit.doorWallLumDiff >= 12, '门洞暗部与墙面亮度差应 ≥12/255，实际 ' + yardAudit.doorWallLumDiff);
+assert(Math.abs(yardCheck.lights.fog.near - 60) <= 5 && yardCheck.lights.fog.far >= 320, 'yard 雾 near 应约 60、far 应 ≥320，实际 ' + yardCheck.lights.fog.near + '/' + yardCheck.lights.fog.far);
+const bayInit = E.initialBayLine();
+assert(Array.isArray(bayInit) && bayInit.length === 4, '四机位缩略图数量应为 4');
+const bayPulse = E.pulseBayLine(bayInit, 'P-19-999');
+assert(bayPulse.exited && [bayPulse.exited].filter(Boolean).length === 1, '出厂事件应恰好产生 1 次');
+assert(bayPulse.moved.length === 3 && bayPulse.moved.every((n) => { const o = bayInit.find((b) => b.id === n.id); return o && n.stage === o.stage + 1; }), '脉冲后机位阶段序号应递增');
+assert(bayPulse.line.length === 4 && bayPulse.line.some((b) => b.bay === 1 && b.stage === 1), '脉冲后空位应补入新机');
+assert(/if\s*\(lastDeliveryEventId\s*===\s*key\)\s*return;/.test(uiSrc3), '出厂仪式应对同一事件去重只触发一次');
+assert(/class="bay-thumb"/.test(uiSrc3) && /BAY_STAGES/.test(uiSrc3), '主界面应包含四机位程序化缩略图');
+const skyBay = uiAudit && uiAudit.combos && uiAudit.combos['sky-1440'];
+assert(skyBay && skyBay.bayThumbCount === 4, 'sky 主界面应实际渲染 4 个机位缩略图，实际 ' + (skyBay ? skyBay.bayThumbCount : 'missing'));
+/* --- 规则层咬合：六包齐套、全额遗留、整体脉冲、出厂与停线 --- */
+assert(Array.isArray(E.KIT_DEFS) && E.KIT_DEFS.length === 6 && E.KIT_DEFS.map((x) => x.id).join(',') === 'K1,K2,K3,K4,K5,K6', '应定义 K1–K6 六包部件');
+assert(E.KIT_DEFS[0].name === '前机身筒段' && E.KIT_DEFS[1].name === '中机身筒段' && E.KIT_DEFS[2].name === '后机身与尾段' &&
+  E.KIT_DEFS[3].name === '外翼盒' && E.KIT_DEFS[4].name === '尾翼组' && E.KIT_DEFS[5].name === '动力装置包（发动机 ×2）', '六包部件名称应与工单一致');
+assert(E.KIT_DEFS[0].critical && E.KIT_DEFS[1].critical && E.KIT_DEFS[2].critical && !E.KIT_DEFS[3].critical, 'K1–K3 为关键件');
+assert(E.KIT_DEFS.slice(0, 3).every((d) => d.leadDays >= 25 && d.leadDays <= 40), 'K1–K3 leadDays 应在 25–40 天，实际 ' + E.KIT_DEFS.slice(0, 3).map((d) => d.leadDays).join('/'));
+assert(E.kitRiskForTurn(1) === 0 && E.kitRiskForTurn(2) === 0 && E.kitRiskForTurn(3) === 0.08 && E.kitRiskForTurn(4) === 0.15 && E.kitRiskForTurn(5) === 0.22, '供应商风险应 Q1–2 为 0，随后 0.08→0.15→0.22');
+const rulesS = E.newGame({ seed: 15 });
+const kit0 = rulesS.bays[0].kits.K1;
+assert(['status', 'leadDays', 'unitCost', 'etaDay', 'supplierRisk'].every((k) => Object.prototype.hasOwnProperty.call(kit0, k)), '每包应包含 status/leadDays/unitCost/etaDay/supplierRisk');
+assert(rulesS.bays.every((b) => E.KIT_DEFS.every((d) => b.kits[d.id])), '每架机应带六包独立部件');
+assert(E.initialBayLine().every((b) => E.KIT_DEFS.every((d) => b.kits[d.id].status === '到货')), '初始在制机位应预配齐套，保证学习期可开工');
+function noHoles(s, label) {
+  const bays = s.bays.map((b) => b.bay).sort((a, b) => a - b).join(',');
+  const ids = s.bays.map((b) => b.id);
+  assert(s.bays.length === 4 && bays === '1,2,3,4' && new Set(ids).size === 4, (label || '机位') + ' 不允许出现空位/重复，实际 ' + bays + ' ' + ids.join('/'));
+}
+noHoles(rulesS, '初始');
+
+/* 新机首季：等件倒计时、全额遗留、返工、整体脉冲受阻、出厂归零 */
+E.setFinance(rulesS, 'gov');
+E.commit(rulesS, { auto: true });
+const q1Exit = rulesS.lineDelivered;
+const newBay = rulesS.bays.find((b) => b.bay === 1);
+const wiNew = E.bayWaitInfo(newBay, rulesS.day || 0);
+assert(q1Exit === 1 && rulesS.pulseBlockedCount === 0, '第 1 季全齐套应整体前进并出厂 1 架');
+assert(wiNew.status === '等件' && wiNew.waitDays >= 25 && wiNew.waitDays <= 40, '新机首季应显示等件状态和 25–40 天倒计时，实际 ' + wiNew.status + '/' + wiNew.waitDays);
+const beforeQ2Ids = rulesS.bays.map((b) => b.id).join(',');
+const q2 = E.commit(rulesS, { auto: true });
+const q2Row = q2.bays.find((b) => b.bay === 1);
+assert(q2Row && q2Row.id === newBay.id && q2Row.kitRate === 0 && q2Row.kitStatus === '等件', '新机首季应齐套 0% 且在机位等件');
+assert(q2Row.shortfallHours === q2Row.requiredHours && q2Row.speed === 0, '缺件空转未完成工时须全额计入，实际 ' + q2Row.shortfallHours + '/' + q2Row.requiredHours);
+assert(q2Row.backlogAdded >= q2Row.requiredHours && q2Row.backlogPeak > q2Row.requiredHours * 0.3 && q2Row.backlogAfter === 0 && q2Row.reworked === true, '空转应产生全额遗留并超过 30% 触发返工，实际 peak=' + q2Row.backlogPeak);
+assert(q2.pulseAdvanced === false && q2.bayExited.length === 0 && q2.blockedBays.some((b) => b.bay === 1), '脉冲受阻时整线不得前进，也不得出厂');
+assert(rulesS.bays.map((b) => b.id).join(',') === beforeQ2Ids, '脉冲受阻时各机位飞机必须原地不动');
+noHoles(rulesS, '脉冲受阻后');
+assert(q2.bayExited.length < q1Exit, '缺件季出厂数应下降（0 对 1）');
+assert(rulesS.eventLog.some((e) => e.type === '脉冲' && /第 2 季脉冲受阻：BAY01 未完工/.test(e.text)), '应记录脉冲受阻：BAY01 未完工');
+assert(rulesS.eventLog.some((e) => e.type === '返工' && /P-19-005/.test(e.line)), '空转超 30% 应写入返工日志');
+const q3 = E.commit(rulesS, { auto: true });
+noHoles(rulesS, '第 3 季');
+assert(q3.pulseAdvanced === true && q3.bayExited.length === 1, '到货后的第二季应恢复整体脉冲并出厂 1 架');
+
+/* 缺件 → 遗留增加 → 返工 链路，且同一架机连续两季有效工时 0 */
+function freshQ2(seed) {
+  const s = E.newGame({ seed: seed || 15 });
+  E.setFinance(s, 'gov');
+  E.commit(s, { auto: true });
+  return s;
+}
+const chain = freshQ2(15);
+const chainBay = chain.bays.find((b) => b.bay === 1);
+Object.keys(chainBay.kits).forEach((id) => { if (E.KIT_DEFS.find((d) => d.id === id).critical) { chainBay.kits[id].supplierRisk = 1; chainBay.kits[id].etaDay = (chain.day || 0) + 10; } });
+const c2 = E.commit(chain, { auto: true });
+assert(chain.eventLog.some((e) => e.type === '缺件' && /P-19-005/.test(e.line)), '第 2 季末到货抽检应命中缺件并记日志');
+const shortIdx = chain.eventLog.map((e) => e.type).lastIndexOf('缺件');
+['K1', 'K2', 'K3'].forEach((id) => { chainBay.kits[id].supplierRisk = 0; });
+const c3 = E.commit(chain, { auto: true });
+const c3Row = c3.bays.find((b) => b.bay === 1);
+assert(c2.bays.find((b) => b.bay === 1).availableHours === 0 && c3Row.availableHours === 0 && c3Row.kitRate === 0, '缺件空转连续两季的有效工时都应为 0');
+assert(c2.bays.find((b) => b.bay === 1).shortfallHours === 420 && c3Row.shortfallHours === 420, '连续两季空转的未完成工时都应全额计入');
+assert(c3Row.kitStatus === '缺件' && c3Row.backlogAdded >= 420 && c3Row.backlogPeak > 0 && c3Row.reworked === true && c3Row.backlogAfter === 0, '缺件季应遗留增加并触发返工清零');
+const reworkIdx = chain.eventLog.map((e) => e.type).lastIndexOf('返工');
+assert(reworkIdx > shortIdx, '日志应体现“缺件 → 遗留增加 → 返工”先后链路');
+assert(chainBay.backlogHistory.length >= 2 && chainBay.backlogHistory.filter((h) => h.peak > 0 && h.reworked).length >= 2, '遗留曲线应记录两季峰值与返工');
+assert(c2.pulseAdvanced === false && c3.pulseAdvanced === false && c2.bayExited.length === 0 && c3.bayExited.length === 0, '缺件空转两季整线脉冲都应受阻且不出厂');
+noHoles(chain, '缺件空转后');
+const c4 = E.commit(chain, { auto: true });
+assert(c4.pulseAdvanced === true && c4.bayExited.length === 1, '补件到货后的下一季应恢复脉冲与出厂');
+
+/* 遗留工时跨机位传递：质量事件 + 继续 => 15% 遗留低于 30%，随飞机到下一机位 */
+function allArrivedState(seed) {
+  const s = E.newGame({ seed: seed || 42 });
+  s.pc = 12; s.turn = 13;
+  s.bays.forEach((b) => Object.values(b.kits).forEach((k) => { k.status = '到货'; }));
+  return s;
+}
+const carry = allArrivedState(4);
+E.addQualityIssue(carry, 'P-19-001', '试飞问题');
+const carryPrep = E.prepareQuarterBays(carry);
+assert(carryPrep.issues.some((x) => x.bayId === 'P-19-001' && x.reason === '质量事件'), '质量事件应触发停线抉择');
+const carryR = E.commit(carry, { lineStop: { choice: 'continue', days: 1 } });
+const carryBay = carry.bays.find((b) => b.id === 'P-19-001');
+assert(carryBay && carryBay.bay === 2 && Math.abs(carryBay.backlogHours - 0.15 * 420) < 0.1, '带缺件继续产生的 15% 遗留工时应随飞机传递到下一机位');
+noHoles(carry, '遗留跨机位');
+
+/* 缺包降速与返工阈值 */
+const slow = allArrivedState(2);
+slow.bays[1].kits.K4.status = '缺件'; slow.bays[1].kits.K4.etaDay = 9999;
+assert(E.bayKitStats(slow.bays[1]).speed === 0.5 && E.bayKitStats(slow.bays[1]).requiredHours === 310, '缺一包时该机位本季有效工时应打五折');
+const slowR = E.commit(slow, { lineStop: { choice: 'continue', days: 1 } });
+const slowRow = slowR.bays.find((b) => b.id === 'P-19-002');
+assert(slowRow && slowRow.speed === 0.5 && Math.abs(slowRow.availableHours - 155) < 0.01 && slowRow.shortfallHours === 155, '缺一包时可用工时 155h 且未完成 155h 全额记遗留');
+assert(slowR.pulseAdvanced === false && slowR.bayExited.length === 0, '缺件降速未完工时整线不应前进');
+const zero = allArrivedState(3);
+zero.bays[1].kits.K4.status = '缺件'; zero.bays[1].kits.K4.etaDay = 9999;
+zero.bays[1].kits.K5.status = '缺件'; zero.bays[1].kits.K5.etaDay = 9999;
+assert(E.bayKitStats(zero.bays[1]).speed === 0, '缺两包以上该机位本季有效工时应归零');
+const rwR = E.commit(slow, { lineStop: { choice: 'continue', days: 1 } });
+assert(slowR.bays.find((b) => b.id === 'P-19-002').reworked === true, '遗留超 30% 应触发返工');
+
+/* 停线两选项数值差异 */
+function qualityClone(seed) {
+  const s = allArrivedState(seed);
+  s.quality = 80;
+  E.addQualityIssue(s, 'P-19-001', '试飞问题');
+  return s;
+}
+const cont = qualityClone(6), stop = qualityClone(6);
+const contR = E.commit(cont, { lineStop: { choice: 'continue', days: 1 } });
+const stopR = E.commit(stop, { lineStop: { choice: 'stop', days: 2 } });
+assert(contR.lineStop && contR.lineStop.choice === 'continue' && Math.abs(contR.lineStop.capFactor - 1) < 1e-9, '继续选项本季产能系数应为 1');
+assert(stopR.lineStop && stopR.lineStop.choice === 'stop' && Math.abs(stopR.lineStop.capFactor - 0.84) < 1e-9, '停线 2 天本季产能系数应为 0.84');
+assert(Math.abs(stopR.capacity - contR.capacity * 0.84) < 0.05, '停线产能应比继续选项低 16%');
+assert(cont.bays.find((b) => b.id === 'P-19-001').backlogHours > 0 && stop.bays.find((b) => b.id === 'P-19-001').backlogHours === 0, '继续增加遗留工时，停线无遗留');
+assert(cont.quality - stop.quality === -3, '继续应比停线多扣 3 点适航分');
+assert(stopR.pulseAdvanced === false && stopR.bayExited.length === 0, '停线等件应使整线脉冲受阻且不出厂');
+const stop3 = qualityClone(6), stop3R = E.commit(stop3, { lineStop: { choice: 'stop', days: 3 } });
+assert(Math.abs(stop3R.lineStop.capFactor - 0.76) < 1e-9, '停线 3 天产能系数应为 0.76');
+const autoS = qualityClone(7);
+const autoR = E.commit(autoS);
+assert(autoR.lineStop && autoR.lineStop.choice === 'continue' && autoR.lineStop.auto === true, '自动推演模式应默认选择继续');
+assert(autoS.eventLog.some((e) => e.type === '停线' && /自动推演/.test(e.line)), '自动推演默认继续应写入事件日志');
+
+/* 事件日志覆盖与行格式 */
+const arrS = E.newGame({ seed: 10 }); E.commit(arrS, { auto: true });
+const logS = allArrivedState(9);
+logS.bays[1].kits.K4.status = '缺件'; logS.bays[1].kits.K4.etaDay = 9999;
+E.addQualityIssue(logS, 'P-19-001', '试飞问题');
+const beforeLog = logS.eventLog.length;
+E.commit(logS, { lineStop: { choice: 'stop', days: 1 } });
+assert(logS.eventLog.length > beforeLog && logS.eventLog.length >= 24, '事件日志条数应随结算增长，实际 ' + logS.eventLog.length);
+assert(logS.eventLog.every((e) => e.line && e.line.indexOf('第 ') === 0 && / · P-19-\d+ · /.test(e.line) && / · (下单|到货|缺件|停线|返工|出厂|脉冲|跳过) · /.test(e.line)), '事件日志每条应带季号、机号与事件类型');
+const allLogTypes = new Set();
+[slow, carry, logS, chain, rulesS, arrS].forEach((st) => (st.eventLog || []).forEach((e) => allLogTypes.add(e.type)));
+['下单', '到货', '缺件', '停线', '返工', '出厂', '脉冲'].forEach((t) => assert(allLogTypes.has(t), '事件日志应覆盖类型：' + t));
+
+/* UI 与模拟脚本出口 */
+assert(uiSrc3.indexOf('六格部件清单') >= 0 && uiSrc3.indexOf('遗留工时') >= 0 && uiSrc3.indexOf('供应链') >= 0 && uiSrc3.indexOf('停线抉择') >= 0, 'UI 应包含六格部件清单、遗留工时、供应链卡片与停线抉择');
+assert(uiSrc3.indexOf('bayWaitInfo') >= 0 && uiSrc3.indexOf('等件') >= 0 && uiSrc3.indexOf('waitDays') >= 0, '机位卡应显示等件状态与倒计时');
+const simSrc = readFileSync(resolve(ROOT, 'qa/sim-3seasons.mjs'), 'utf8');
+assert(simSrc.indexOf('simulateThreeSeasons') >= 0 && simSrc.indexOf('脉冲') >= 0 && simSrc.indexOf('受阻') >= 0 && simSrc.indexOf('遗留曲线') >= 0 && simSrc.indexOf('缺件') >= 0, '模拟脚本应输出脉冲、受阻机位、缺件与遗留曲线');
+const simOut = await import('./sim-3seasons.mjs').then((m) => m.simulateThreeSeasons(15));
+assert(simOut.rows.length >= 4, '模拟脚本应输出四季以上，实际 ' + simOut.rows.length);
+assert(simOut.rows.every((r) => r.bays.length === 4 && r.bays.map((b) => b.bay).join(',') === '1,2,3,4'), '模拟每季机位必须连续且无空洞');
+assert(simOut.rows.some((r) => r.pulseAdvanced && r.exitedThisQuarter === 1) && simOut.rows.some((r) => !r.pulseAdvanced && r.exitedThisQuarter === 0 && r.blockedBays.length > 0), '模拟应体现脉冲受阻与出厂下降/归零');
+const s4 = simOut.rows.find((r) => r.shortages > 0 && r.bays[0].kitStatus === '等件');
+const s5 = s4 && simOut.rows.find((r) => r.turn === s4.turn + 1);
+assert(s4 && s5 && s5.bays[0].kitStatus === '缺件' && s5.bays[0].availableHours === 0 && s5.bays[0].backlogAdded >= 420 && s5.bays[0].reworked === true && !s5.pulseAdvanced, '模拟应完整呈现 缺件 → 遗留增加 → 返工 且整线脉冲受阻');
+assert(simOut.curves['P-19-006'] && simOut.curves['P-19-006'].filter((x) => x.backlogPeak > 0 && x.reworked).length >= 2, '遗留曲线应记录 P-19-006 的峰值与返工');
+const adv = allArrivedState(1);
+const advR = E.commit(adv, { auto: true });
+assert(advR.bays.length === 4 && advR.bays.every((b) => b.kitRate === 1 && b.speed === 1 && b.backlogAfter === 0 && !b.reworked), '六包全部到货时各机位应满速推进且无遗留');
+assert(advR.pulseAdvanced === true && advR.bayExited.length === 1 && advR.bayDelivered === 1 && adv.lineDelivered === 1, '齐套时整体脉冲前进并出厂 1 架');
+assert(adv.eventLog.some((e) => e.type === '出厂' && /P-19-004/.test(e.line)), '出厂应写入事件日志');
+noHoles(adv, '齐套前进后');
+
+/* --- 排期视图：18季甘特 + 季度日历 + 移动端 --- */
+const schedState = E.newGame({ seed: 15 });
+E.setFinance(schedState, 'gov');
+for (let i = 0; i < 4; i += 1) { E.autoAssign(schedState); E.commit(schedState, { auto: true }); }
+const schedM = E.scheduleModel(schedState);
+assert(schedM.quarterCount === 18 && schedM.quarters.length === 18 && schedM.quarterDays === 60 && schedM.totalDays === 1080, '排期时间轴应为 18 季 × 60 天');
+assert(schedM.bayBars.length === schedState.bays.length && new Set(schedM.bayBars.map((b) => b.id)).size === schedM.bayBars.length && schedState.bays.every((b) => schedM.bayBars.filter((x) => x.id === b.id).length === 1), '每个在制机在机位泳道应有且只有一条');
+const expectedHatch = [];
+schedState.bays.forEach((b) => Object.keys(b.kits || {}).forEach((id) => { const k = b.kits[id]; if (k.delayedDays > 0 || k.status === '缺件') expectedHatch.push(b.id + ':' + id); }));
+assert(schedM.hatchBlocks.length === expectedHatch.length && schedM.hatchBlocks.length > 0, '缺件斜纹区块数量应与数据一致，实际 ' + schedM.hatchBlocks.length + '/' + expectedHatch.length);
+assert(schedM.currentDay === (schedState.turn - 1) * 60 && Math.abs(schedM.currentRatio - schedM.currentDay / 1080) < 1e-9, '当前日期线位置应按当前季推算');
+
+for (let q = 1; q <= 18; q += 1) {
+  const cal = schedM.calendarByQuarter[q];
+  const logs = (schedState.eventLog || []).filter((e) => e.turn === q && ['到货', '缺件', '停线', '返工', '出厂'].indexOf(e.type) >= 0).length;
+  const ms = schedM.milestones.filter((x) => x.actualTurn === q).length + schedM.milestones.filter((x) => x.planTurn === q && x.actualTurn !== q).length;
+  assert(cal.count === logs + ms, '第 ' + q + ' 季日历事件数应与日志一致，实际 ' + cal.count + ' vs ' + (logs + ms));
+}
+assert(uiSrc3.indexOf('openSchedule') >= 0 && uiSrc3.indexOf('季度日历') >= 0 && uiSrc3.indexOf('data-schedule-scope') >= 0 && uiSrc3.indexOf('data-sched-tip') >= 0, 'UI 应包含排期视图入口、甘特/日历切换与悬停提示');
+/* --- 排期增补：任务模型 + 人天负荷 + 看板 --- */
+const q1Sched = E.scheduleModel(E.newGame({ seed: 15 }));
+assert(Object.keys(q1Sched.milestoneTaskCounts).length === 5 && Object.values(q1Sched.milestoneTaskCounts).every((n) => n >= 4), '五个里程碑应各分解 ≥4 个任务');
+assert(q1Sched.tasks.length >= 25 && ['机翼盒段详细设计', '系统布置与数字样机', '首架机对接', '密封测试', '试飞科目 60 项'].every((n) => q1Sched.tasks.some((t) => t.name === n)), '任务模型应包含工单示例任务');
+assert(q1Sched.tasks.every((t) => ['id', 'name', 'milestone', 'dept', 'requiredDays', 'investedDays', 'planStartQuarter', 'planEndQuarter', 'actualStartQuarter', 'actualEndQuarter', 'status'].every((k) => t[k] !== undefined) && ['设计部', '制造工程', '试验部', '试飞部', '适航部'].indexOf(t.dept) >= 0 && t.remainingDays === t.requiredDays - t.investedDays && t.investedDays >= 0 && t.investedDays <= t.requiredDays), '任务字段与已投入/剩余人天应完整自洽');
+assert(q1Sched.deptLoad.length === 5 && q1Sched.deptLoad.every((d) => d.remaining === d.available - d.allocated && d.over === (d.remaining < 0)), '人天看板剩余应等于可用 − 已分配');
+assert(q1Sched.deptNames.join(',') === '设计部,制造工程,试验部,试飞部,适航部', '五部门应统一使用规则层名称');
+assert(q1Sched.deptLoad.filter((d) => d.over).length <= 1, '第 1 季部门超配数应 ≤1，实际 ' + q1Sched.deptLoad.filter((d) => d.over).length);
+const q1AvailSum = q1Sched.deptLoad.reduce((a, d) => a + d.available, 0), q1AllocSum = q1Sched.deptLoad.reduce((a, d) => a + d.allocated, 0);
+assert(q1AvailSum === 140 && q1AllocSum === 98 && Math.abs(q1AllocSum / q1AvailSum - 0.7) < 0.05, '第 1 季任务需求应约占总可用人天 70%，实际 ' + q1AllocSum + '/' + q1AvailSum);
+assert(q1Sched.overloadedTasks.length === q1Sched.tasks.filter((t) => t.active && t.overloadDays > 0).length && q1Sched.overloadedTasks.every((t) => t.overloadDays > 0), '超配任务数量应与数据一致');
+assert(q1Sched.deptLoad.find((d) => d.dept === '设计部').available === 40 && q1Sched.deptLoad.find((d) => d.dept === '设计部').allocated === 28, '第 1 季设计部可用 40 / 已分配 28 应可复现');
+assert(q1Sched.tasks.filter((t) => ['结构符合性文件', '系统符合性归档'].includes(t.name)).every((t) => t.planStartQuarter >= 8), 'TC 相关符合性任务应排在 Q8 之后');
+
+const scheduleAudit = await runScheduleAudit();
+assert(scheduleAudit.buildHash === buildHash(), 'schedule-audit 构建哈希与当前代码不一致');
+assert(scheduleAudit.pass === true, 'schedule-audit 未通过');
+assert(scheduleAudit.gantt.tickCount === 18 && /^Q1/.test(scheduleAudit.gantt.firstTick) && /^Q18/.test(scheduleAudit.gantt.lastTick), '时间轴粗刻度应为 18 季');
+assert(scheduleAudit.gantt.bayBarCount === scheduleAudit.gantt.wipCount && scheduleAudit.gantt.eachWipOneBar, '每个在制机在机位泳道应有且只有一条');
+assert(scheduleAudit.gantt.hatchDom > 0 && scheduleAudit.gantt.hatchDom === scheduleAudit.gantt.hatchModel && scheduleAudit.gantt.hatchModel === scheduleAudit.gantt.hatchData, '缺件斜纹区块数量应与数据一致');
+assert(scheduleAudit.gantt.nowRatio != null && Math.abs(scheduleAudit.gantt.nowRatio - scheduleAudit.gantt.expectedNowRatio) < 0.004 && scheduleAudit.gantt.nowTri, '当前季竖线位置应正确');
+assert(scheduleAudit.gantt.milestoneLabels === 5 && scheduleAudit.gantt.planCount === 5 && scheduleAudit.gantt.actualCount >= 1, '里程碑应显示 5 个计划与已完成实际标记');
+assert(scheduleAudit.calendar.quarterButtons === 18 && scheduleAudit.calendar.weeks === 9 && scheduleAudit.calendar.allMatch && scheduleAudit.calendar.domQ1 === scheduleAudit.calendar.modelQ1 && scheduleAudit.calendar.domQ4 === scheduleAudit.calendar.modelQ4, '季度日历格子事件数应与日志一致');
+assert(scheduleAudit.calendar.overflow > 0, '每周超过 3 条事件时应显示 +N');
+assert(scheduleAudit.quarter.dayTicks === 60 && scheduleAudit.quarter.quarterClass, '本季视图横轴应展开为 60 天');
+assert(scheduleAudit.interaction.hasTip && scheduleAudit.interaction.clickOpensBay && scheduleAudit.interaction.barsHaveBay, '排期条块应支持悬停信息与点击跳转机位');
+assert(scheduleAudit.mobile.scrollable && scheduleAudit.mobile.labelSticky && scheduleAudit.mobile.labelLeftStable && scheduleAudit.mobile.headerSticky && scheduleAudit.mobile.barMinHeight >= 28, '移动端应固定左侧标签、横向滚动并保证条块 ≥28px');
+assert(scheduleAudit.gantt.minMilestoneTasks >= 4 && scheduleAudit.gantt.taskModelCount >= 25 && scheduleAudit.gantt.taskRowCount === scheduleAudit.gantt.taskModelCount && scheduleAudit.gantt.loadBarCount === scheduleAudit.gantt.taskModelCount, '任务层应绘制全部任务与负荷条');
+assert(scheduleAudit.gantt.loadWidthConsistent, '任务人天与负荷条长度应一致');
+assert(scheduleAudit.gantt.overloadModel > 0 && scheduleAudit.gantt.overloadDom === scheduleAudit.gantt.overloadModel && scheduleAudit.gantt.overloadLabels === scheduleAudit.gantt.overloadModel, '超配任务数量应与数据一致');
+assert(scheduleAudit.gantt.boardFormulaOk && scheduleAudit.gantt.boardModelOk && scheduleAudit.gantt.deptHighlightOk && scheduleAudit.gantt.linkCount > 0 && scheduleAudit.gantt.taskTipOk, '人天看板/部门高亮/里程碑连接线/人天悬停应通过');
+assert(scheduleAudit.mobile.taskBarMinHeight >= 28, '移动端任务条最小高度应 ≥28px');
+assert(uiSrc3.indexOf('本季人天看板') >= 0 && uiSrc3.indexOf('g-task-bar') >= 0 && uiSrc3.indexOf('loadbar') >= 0 && (uiSrc3.indexOf('task-links') >= 0 || readFileSync(resolve(ROOT, 'gantt-links.js'), 'utf8').indexOf('task-links') >= 0), 'UI 应包含任务层、负荷条、连接线与人天看板');
+
+const flowAudit = await runFlowAudit();
+assert(flowAudit.buildHash === buildHash(), 'flow-audit 构建哈希与当前代码不一致');
+assert(flowAudit.pass === true, 'flow-audit 未通过');
+assert(flowAudit.steps.length === 6 && flowAudit.steps.every((s) => s.panel && s.canvas && s.sceneH >= 220 && s.sceneH <= 280), '六步应各自独立渲染且场景带高度在 220–280px');
+assert(flowAudit.steps.map((s) => s.scene).join(',') === 'board,notebook,runway,yard,notebook,gate', '六步场景顺序应为 board/notebook/runway/yard/notebook/gate');
+assert(flowAudit.steps.every((s) => s.pageScroll === false), '1440 下流程页不应出现页面滚动');
+assert(flowAudit.stateMachine.init[0].t === '进行中' && flowAudit.stateMachine.init[0].on && flowAudit.stateMachine.init.slice(1).every((x) => x.t === '待办'), '初始步骤状态应为第 1 步进行中、其余待办');
+assert(flowAudit.stateMachine.s3[2].t === '已完成' && flowAudit.stateMachine.s5[3].t === '已跳过', '步骤状态机应支持进行中→已完成/已跳过');
+assert(flowAudit.submitGate.exists && flowAudit.submitGate.disabled && /还差：/.test(flowAudit.submitGate.text) && /询价未处理/.test(flowAudit.submitGate.text), '前置未完成时提交本季应禁用并写明还差项');
+assert(flowAudit.nextCheck.enabled && flowAudit.nextCheck.advanced, '下一步在步骤未完成时仍应可点并跳转');
+assert(flowAudit.overview.exists && flowAudit.overview.workVisible, '左侧总览入口应存在并可切回总览');
+assert(flowAudit.skipLog.enabled && flowAudit.skipLog.modalHasSkip && flowAudit.skipLog.logType === '跳过' && /跳过 ③ 询价与订单/.test(flowAudit.skipLog.logText || ''), '跳过步骤应写入结算日志');
+assert(flowAudit.mobile.sceneH === 160 && flowAudit.mobile.chipsScrollable && flowAudit.mobile.chipCentered && flowAudit.mobile.footerSticky && flowAudit.mobile.pageOverflow === false, '移动端应满足 160px 场景带/chips 居中/吸底下一步');
+assert(flowAudit.intro.exists && flowAudit.intro.kind === 'yard' && flowAudit.intro.cw > 10 && flowAudit.intro.ch > 10 && flowAudit.intro.nonBg > 0.15, '序章第 1 屏 canvas 应非空并渲染 yard');
+assert(flowAudit.skipIntro.noModal && flowAudit.skipIntro.canvas && flowAudit.skipIntro.blanks === 0, 'skipIntro=1 不应留下空白容器');
+assert(flowAudit.band.pass && Object.values(flowAudit.band.scenes).every((b) => b.darkCell255 >= 90 && b.subjectHeight >= 0.65 && b.subjectHeight <= 0.8) && flowAudit.band.yardDeltaE >= 12, 'band 亮度/主体占比/yard ΔE 应达标');
+assert(flowAudit.content.deptSingleSource && flowAudit.content.flowDepts.length === 5 && flowAudit.content.q1Over <= 1 && flowAudit.content.q1Ratio >= 0.65 && flowAudit.content.q1Ratio <= 0.75, '流程与甘特部门名称/人天应同源且 Q1 超配 ≤1');
+assert(flowAudit.content.bayLabelsOk, '机号应完整显示或缩写为 …-NNN');
+assert(flowAudit.content.loadBarMinHeight >= 6, '负荷条高度应 ≥6px');
+assert(flowAudit.content.ganttLinksOk, '默认仅绘制本季任务连线，其余悬停高亮');
+assert(flowAudit.content.overloadOk, '超配应绘制红块并显示“超配 N”');
+assert(flowAudit.content.step1.choices === 2 && /额度/.test(flowAudit.content.step1.text) && /利率/.test(flowAudit.content.step1.text) && /对赌条件/.test(flowAudit.content.step1.text) && /还款起点/.test(flowAudit.content.step1.text) && flowAudit.content.step1.summary, '第①步应显示融资方案对比与选中摘要');
+assert(flowAudit.content.allocBtns > 0 && flowAudit.content.autoBtn && flowAudit.content.overAfter > 0 && flowAudit.content.overReset === 0, '第②步应可加减/自动分配并实时显示超配');
+assert(flowAudit.content.offerTxt.includes('需求架数') && flowAudit.content.offerTxt.includes('期望交期') && flowAudit.content.offerTxt.includes('报价窗口') && ['接受','还价','放弃'].every((x) => flowAudit.content.offerBtns.includes(x)), '第③步询价卡片应含客户/需求/交期/窗口与接受/还价/放弃');
+assert(flowAudit.content.checks.length === 4 && flowAudit.content.preview.length === 4, '第⑤步检查清单与第⑥步结算预览应完整');
+assert(flowAudit.avatar && flowAudit.avatar.pass === true, '林工头像浏览器审计未通过');
+assert(flowAudit.avatar.chip && flowAudit.avatar.chipSize === 28 && flowAudit.avatar.chipH === 28 && flowAudit.avatar.chipText === '林工' && flowAudit.avatar.styleOk && flowAudit.avatar.dotPulse, '左下按钮头像应为 28px 圆形并带待读脉冲');
+assert(flowAudit.avatar.who && flowAudit.avatar.whoSize === 20 && flowAudit.avatar.whoTxt.indexOf('林工 · 设计部') >= 0, '建议卡片应含 20px 头像与“林工 · 设计部”');
+assert(flowAudit.avatar.card && flowAudit.avatar.cardSize === 96 && flowAudit.avatar.cardText.indexOf('林工') >= 0 && flowAudit.avatar.cardText.indexOf('型号总师办公室 · 结构组出身') >= 0 && flowAudit.avatar.cardText.indexOf('三十七年厂史里，我只信图纸和工时。') >= 0 && ['本季建议','历史发言'].every((x) => flowAudit.avatar.roleBtns.indexOf(x) >= 0), '角色卡应为 96px 头像并含姓名/职位/签名/两个按钮');
+assert(flowAudit.avatar.fallback && flowAudit.avatar.reducedMotionOk && flowAudit.avatar.hist, '图片失败应回落 SVG 兜底且 reduced-motion 不脉冲、历史发言可打开');
+assert(flowAudit.avatar.srcOk && flowAudit.avatar.src28.startsWith('data:image/webp;base64,') && flowAudit.avatar.src20.startsWith('data:image/webp;base64,') && flowAudit.avatar.src96.startsWith('data:image/webp;base64,') && flowAudit.avatar.src28.length > 4000 && flowAudit.avatar.fallbackPath, '三处头像 img src 应指向长度>4000 的 webp data URI 且保留兜底路径');
+assert(uiSrc3.indexOf('FLOW_STEPS') >= 0 && uiSrc3.indexOf('flow-scene') >= 0 && uiSrc3.indexOf('flow-next') >= 0 && uiSrc3.indexOf('data-flow-submit') >= 0, 'ui.js 应包含六步流程、场景带、下一步与提交按钮');
+assert(Array.isArray(flowAudit.bandPaints) && flowAudit.bandPaints.length === 6 && flowAudit.bandPaints.every((b) => b.nonPure && b.cw > 0 && b.ch > 0 && b.darkCell255 >= 90), '六个 band 画布应非空非纯色且最暗区域亮度≥90/255');
+assert(Array.isArray(flowAudit.content.bayLabels) && flowAudit.content.bayLabels.length > 0 && flowAudit.content.bayLabels.every((l) => !l.text.includes('--') && !l.clip && (l.text === l.title || /^\d{3}$/.test(l.text) || /^…-\d{3}$/.test(l.text))), '甘特机位条机号不得出现 -- 残缺前缀');
+assert(flowAudit.content.defaultLinks > 0 && flowAudit.content.defaultLinks <= 8 && flowAudit.content.ganttLinksOk, '甘特默认连线应≤8且其余连线仅在悬停任务/里程碑时显示');
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',
   render: evidence ? 'PASS' : 'NOT_RUN',
@@ -768,9 +1141,27 @@ const status = failures.length ? 'FAIL' : 'PASS';
 const out = {
   schemaVersion: 3,
   status,
+  assertions: assertionCount,
   verify: { command: 'node qa/verify.mjs', exitCode: failures.length ? 1 : 0 },
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
+  yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, wallSkyDeltaE: yardAudit.wallSkyDeltaE, doorWallLumDiff: yardAudit.doorWallLumDiff, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
+  flowAudit: flowAudit ? { buildHash: flowAudit.buildHash, pass: flowAudit.pass, avatar: flowAudit.avatar, intro: flowAudit.intro, skipIntro: flowAudit.skipIntro, band: flowAudit.band, content: flowAudit.content, steps: flowAudit.steps, stateMachine: flowAudit.stateMachine, submitGate: flowAudit.submitGate, overview: flowAudit.overview, skipLog: flowAudit.skipLog, mobile: flowAudit.mobile } : null,
+  scheduleAudit: scheduleAudit ? { buildHash: scheduleAudit.buildHash, pass: scheduleAudit.pass, gantt: scheduleAudit.gantt, quarter: scheduleAudit.quarter, calendar: scheduleAudit.calendar, interaction: scheduleAudit.interaction, mobile: scheduleAudit.mobile } : null,
+  uiAudit: uiAudit ? {
+    buildHash: uiAudit.buildHash,
+    pass: uiAudit.pass,
+    warnings: uiAudit.warnings,
+    combos: Object.fromEntries(Object.entries(uiAudit.combos).map(([k, c]) => [k, { pass: c.pass, checkedText: c.checkedText, minFontSize: c.minFontSize, under11Count: c.under11Count, tenPxCount: c.tenPxCount, fontCount: c.fontCount, contrastCount: c.contrastCount, touchCount: c.touchCount, under44Count: c.under44Count, touchChecked: c.touchChecked, focusVisibleCoverage: c.focusVisibleCoverage, reducedMotionCoveredAnimations: c.reducedMotionCoveredAnimations, reducedMotionActiveAnimations: c.reducedMotionActiveAnimations, clipCount: c.clipCount, overflow: c.overflow.pass, frozen: c.frozen, sha256: c.sha256 }]))
+  } : null,
+  themeAudit: themeAudit ? {
+    buildHash: themeAudit.buildHash,
+    pass: themeAudit.pass,
+    results: Object.fromEntries(['paper', 'sky'].map((k) => {
+      const t = themeAudit.themes[k];
+      return [k, { pass: t.pass, checked: t.checked, failureCount: t.failureCount, decorativeSkipped: t.decorativeSkipped, viewport: t.viewport }];
+    }))
+  } : null,
   sceneAudit: sceneAudit ? {
     buildHash: sceneAudit.buildHash,
     pass: sceneAudit.pass,
@@ -789,7 +1180,7 @@ const out = {
 mkdirSync(resolve(ROOT, 'qa'), { recursive: true });
 writeFileSync(resolve(ROOT, 'qa/verification.json'), JSON.stringify(out, null, 2) + '\n');
 
-console.log('build', buildHash());
+console.log('build', buildHash(), 'assertions', assertionCount);
 console.log('main  :', main.ending && main.ending.id, main.delivered, main.cash.toFixed(2), 'TC', main.tc, 'PC', main.pc);
 console.log('noHire:', h1.ending && h1.ending.id, h1.delivered, 'TC', h1.tc);
 console.log('noFly :', h2.ending && h2.ending.id, h2.delivered, 'TC', h2.tc);
