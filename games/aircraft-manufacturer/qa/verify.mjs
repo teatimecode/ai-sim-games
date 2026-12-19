@@ -26,7 +26,7 @@ let assertionCount = 0;
 const assert = (cond, msg) => { assertionCount += 1; if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -426,7 +426,7 @@ const idxHtml3 = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
 assert(!/https?:\/\//i.test(idxHtml3), 'index.html 不得引入远程资源');
 const vList = Array.from(idxHtml3.matchAll(/\?v=([^"'\s>]+)/g)).map((m) => m[1]);
 const wantVersion = buildHash().slice(0, 8);
-assert(vList.length === 6, 'index.html 应有 6 处 ?v= 版本参数，实际 ' + vList.length);
+assert(vList.length === 7, 'index.html 应有 7 处 ?v= 版本参数，实际 ' + vList.length);
 assert(vList.every((v) => v === wantVersion), 'index.html 的 ?v= 应全部等于构建哈希前 8 位 ' + wantVersion + '，实际 ' + vList.join(','));
 assert(idxHtml3.indexOf('scene/scene-runtime.js') >= 0 && idxHtml3.indexOf('scene/shop-scene.js') >= 0, 'index 应加载场景模块');
 assert(!/three(\.module)?\.js/i.test(idxHtml3), '不得引入 three.js');
@@ -543,6 +543,11 @@ assert(sky390 && sky390.fontCount === 0 && sky390.contrastCount === 0, '2.2/对�
 assert(sky390 && sky390.touchCount === 0, '2.3：sky 手机触控目标应全部 ≥44×44，实际 ' + (sky390 ? sky390.touchCount : 'missing'));
 assert(paper390 && paper390.touchCount === 0, '2.3：paper 手机应通过透明热区达到 ≥44×44');
 assert(paper1440 && paper1440.frozen && paper390 && paper390.frozen, 'ui-audit 应把 paper 标为逐字节冻结基线');
+assert(sky1440 && sky390 && sky1440.minFontSize >= 11 && sky390.minFontSize >= 11 && sky1440.under11Count === 0 && sky390.under11Count === 0, '可用性：sky 最小字号应≥11px 且 <11px 节点数为 0');
+assert(sky1440 && sky390 && sky1440.tenPxCount <= 10 && sky390.tenPxCount <= 10, '可用性：10px 仅限少量附属标注，数量应≤10');
+assert(sky390 && sky390.under44Count === 0 && paper390 && paper390.under44Count === 0, '触控：移动端 <44px 可点元素数必须为 0');
+assert(sky1440 && sky390 && sky1440.focusVisibleCoverage >= 0.99 && sky390.focusVisibleCoverage >= 0.99, '键盘：focus-visible 覆盖率应≥99%');
+assert(sky1440 && sky390 && sky1440.reducedMotionCoveredAnimations >= 3 && sky390.reducedMotionCoveredAnimations >= 3 && sky1440.reducedMotionActiveAnimations === 0 && sky390.reducedMotionActiveAnimations === 0 && sky1440.reducedMotionActiveTransitions === 0 && sky390.reducedMotionActiveTransitions === 0, '动效：reduced-motion 应覆盖全部动画且无持续动画');
 assert(uiAudit.warnings.length === 0, '视觉回归基线告警：' + JSON.stringify(uiAudit.warnings));
 
 /* --- 序章四屏 3D 静帧（scene/prologue-shots.js） --- */
@@ -1147,7 +1152,7 @@ const out = {
     buildHash: uiAudit.buildHash,
     pass: uiAudit.pass,
     warnings: uiAudit.warnings,
-    combos: Object.fromEntries(Object.entries(uiAudit.combos).map(([k, c]) => [k, { pass: c.pass, checkedText: c.checkedText, fontCount: c.fontCount, contrastCount: c.contrastCount, touchCount: c.touchCount, touchChecked: c.touchChecked, clipCount: c.clipCount, overflow: c.overflow.pass, frozen: c.frozen, sha256: c.sha256 }]))
+    combos: Object.fromEntries(Object.entries(uiAudit.combos).map(([k, c]) => [k, { pass: c.pass, checkedText: c.checkedText, minFontSize: c.minFontSize, under11Count: c.under11Count, tenPxCount: c.tenPxCount, fontCount: c.fontCount, contrastCount: c.contrastCount, touchCount: c.touchCount, under44Count: c.under44Count, touchChecked: c.touchChecked, focusVisibleCoverage: c.focusVisibleCoverage, reducedMotionCoveredAnimations: c.reducedMotionCoveredAnimations, reducedMotionActiveAnimations: c.reducedMotionActiveAnimations, clipCount: c.clipCount, overflow: c.overflow.pass, frozen: c.frozen, sha256: c.sha256 }]))
   } : null,
   themeAudit: themeAudit ? {
     buildHash: themeAudit.buildHash,

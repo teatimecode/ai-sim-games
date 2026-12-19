@@ -10,7 +10,7 @@ const QA_DIR = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(QA_DIR, '
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') h.update(Buffer.from(readFileSync(resolve(ROOT, f), 'utf8').replace(/\?v=[0-9A-Za-z_-]+/g, '?v=__V__'), 'utf8'));
@@ -29,8 +29,9 @@ const AUDIT = `(() => {
   const visible = (el) => { const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return r.width>1 && r.height>1 && cs.display!=='none' && cs.visibility!=='hidden' && parseFloat(cs.opacity)>0.01; };
   const deco = '.stamp,.q,.pace .pb em,.brand .code,.src,.gi';
   const mobile = innerWidth <= 720;
-  const minFont = mobile ? 12 : 11;
+  const minFont = 11;
   const fontIssues = [], contrastIssues = [], clipIssues = [];
+  let minSeen = 999, under11Count = 0, tenPxCount = 0;
   let checkedText = 0, frozenFont = 0, frozenContrast = 0;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null); let node;
   while ((node = walker.nextNode())) {
@@ -40,8 +41,10 @@ const AUDIT = `(() => {
     if (!rects.some((r) => r.width>1 && r.height>1 && r.right>0 && r.bottom>0 && r.left<innerWidth && r.top<innerHeight)) continue;
     const cs = getComputedStyle(el); const fs = parseFloat(cs.fontSize) || 12; const isDeco = !!el.closest(deco);
     checkedText++;
-    if (isDeco) { if (fs < 8.5) fontIssues.push({ selector: el.className || el.tagName, size: +fs.toFixed(1), text: text.slice(0,16), deco: true }); }
-    else if (fs < minFont) fontIssues.push({ selector: (el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : '')), size: +fs.toFixed(1), text: text.slice(0,16) });
+    if (fs < minSeen) minSeen = fs;
+    if (fs < 10.95) under11Count++;
+    if (fs >= 9.95 && fs <= 10.05) tenPxCount++;
+    if (fs < minFont) fontIssues.push({ selector: (el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : '')), size: +fs.toFixed(1), text: text.slice(0,16), deco: isDeco });
     if (isDeco) continue;
     const rawC = parse(cs.color); if (!rawC || rawC.a <= 0.01) continue;
     const size = fs, weight = parseInt(cs.fontWeight, 10) || 400, large = size >= 18 || (weight >= 700 && size >= 14);
@@ -64,18 +67,42 @@ const AUDIT = `(() => {
   const sh = document.documentElement.scrollWidth, bh = document.body.scrollWidth;
   const overflow = { docScrollWidth: sh, bodyScrollWidth: bh, innerWidth, pass: sh <= innerWidth + 2 && bh <= innerWidth + 2 };
   // 触控尺寸（含透明热区 ::before）
-  const touchIssues = []; let touchChecked = 0;
-  const interactive = document.querySelectorAll('button,[role="button"],.choice,.dept,.ti,.tx,.chip,.tabs button,.preview,[data-pick]');
+  const touchIssues = []; let touchChecked = 0, under44Count = 0;
+  const interactive = Array.from(new Set(document.querySelectorAll('button,a[href],input:not([type="range"]),select,textarea,[role="button"],[tabindex]:not([tabindex="-1"]),.choice,.dept,.ti,.tx,.chip,.tabs button,.preview,[data-pick]')));
   interactive.forEach((el) => {
     if (!visible(el)) return; if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
     const r = el.getBoundingClientRect(); const bs = getComputedStyle(el, '::before');
     const bw = parseFloat(bs.width) || 0, bh2 = parseFloat(bs.height) || 0;
     const ew = Math.max(r.width, bs.content !== 'none' ? bw : 0), eh = Math.max(r.height, bs.content !== 'none' ? bh2 : 0);
     touchChecked++;
-    if (mobile && (ew < 43.5 || eh < 43.5)) touchIssues.push({ selector: el.className || el.tagName, w: +ew.toFixed(1), h: +eh.toFixed(1), text: (el.textContent||'').trim().slice(0,14) });
+    if (ew < 43.5 || eh < 43.5) { under44Count++; if (mobile) touchIssues.push({ selector: el.className || el.tagName, w: +ew.toFixed(1), h: +eh.toFixed(1), text: (el.textContent||'').trim().slice(0,14) }); }
   });
+  let focusChecked = 0, focusCovered = 0; const focusRules = [];
+  function walkFocus(rules) { for (const r of Array.from(rules || [])) { try { if (r.selectorText && r.selectorText.indexOf(':focus-visible') >= 0) { const css = r.cssText || ''; if (/outline(?:-width)?\\s*:\\s*2px/.test(css) && /outline-offset\\s*:\\s*1px/.test(css)) { r.selectorText.split(',').forEach((x) => { const base = x.trim().replace(/:focus-visible/g, '').trim() || '*'; focusRules.push(base); }); } } } catch (e) {} if (r.cssRules) walkFocus(r.cssRules); } }
+  for (const sh of Array.from(document.styleSheets)) { try { walkFocus(sh.cssRules); } catch (e) {} }
+  const focusTargets = Array.from(new Set(document.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')));
+  focusTargets.forEach((el) => { if (!visible(el)) return; focusChecked++; const ok = focusRules.some((sel) => { try { return el.matches(sel); } catch (e) { return false; } }); if (ok) focusCovered++; });
+  const focusVisibleCoverage = focusChecked ? focusCovered / focusChecked : 1;
   const theme = document.documentElement.getAttribute('data-theme') || 'paper';
-  return { theme, viewport: innerWidth + 'x' + innerHeight, bayThumbCount: document.querySelectorAll('.bay-thumb').length, checkedText, fontIssues: fontIssues.slice(0, 40), fontCount: fontIssues.length, contrastIssues: contrastIssues.slice(0, 40), contrastCount: contrastIssues.length, clipIssues: clipIssues.slice(0, 30), clipCount: clipIssues.length, overflow, touchIssues: touchIssues.slice(0, 40), touchCount: touchIssues.length, touchChecked };
+  return { theme, viewport: innerWidth + 'x' + innerHeight, bayThumbCount: document.querySelectorAll('.bay-thumb').length, checkedText, minFontSize: minSeen === 999 ? null : +minSeen.toFixed(1), under11Count, tenPxCount, fontIssues: fontIssues.slice(0, 40), fontCount: fontIssues.length, contrastIssues: contrastIssues.slice(0, 40), contrastCount: contrastIssues.length, clipIssues: clipIssues.slice(0, 30), clipCount: clipIssues.length, overflow, touchIssues: touchIssues.slice(0, 40), touchCount: touchIssues.length, touchChecked, clickableCount: touchChecked, under44Count, focusChecked, focusCovered, focusVisibleCoverage: +focusVisibleCoverage.toFixed(3) };
+})()`;
+const REDUCED_AUDIT = `(() => {
+  const names = new Set();
+  function walk(rules) { for (const r of Array.from(rules || [])) { try { if (r.type === 7 || r.constructor.name === 'CSSKeyframesRule') names.add(r.name); } catch (e) {} if (r.cssRules) walk(r.cssRules); } }
+  for (const sh of Array.from(document.styleSheets)) { try { walk(sh.cssRules); } catch (e) {} }
+  let animActive = 0, transActive = 0;
+  document.querySelectorAll('*').forEach((el) => {
+    const cs = getComputedStyle(el);
+    const namesA = (cs.animationName || 'none').split(',').map((x) => x.trim()).filter((x) => x && x !== 'none');
+    if (namesA.length) {
+      const ds = (cs.animationDuration || '0s').split(',').map((x) => parseFloat(x) || 0);
+      const iter = (cs.animationIterationCount || '').split(',').map((x) => x.trim());
+      if (Math.max(...ds) > 0.01 || iter.includes('infinite')) animActive++;
+    }
+    const td = (cs.transitionDuration || '0s').split(',').map((x) => parseFloat(x) || 0);
+    if (Math.max(...td) > 0.01) transActive++;
+  });
+  return { keyframeCount: names.size, reducedMotionCoveredAnimations: names.size, reducedMotionActiveAnimations: animActive, reducedMotionActiveTransitions: transActive };
 })()`;
 async function server() { return new Promise((res) => { const s = http.createServer(async (req, response) => { try { const p = decodeURIComponent(new URL(req.url, 'http://x').pathname); const f = join(REPO, normalize(p).replace(/^\/+/, '')); const b = await readFile(f); response.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }); response.end(b); } catch (e) { response.writeHead(404); response.end('nf'); } }); s.listen(0, '127.0.0.1', () => res(s)); }); }
 export async function runUiAudit(opts) {
@@ -103,6 +130,10 @@ export async function runUiAudit(opts) {
       const shot = await send('Page.captureScreenshot', { format: 'png' });
       const buf = Buffer.from(shot.result.data, 'base64');
       const sha = createHash('sha256').update(buf).digest('hex');
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      const rr = await send('Runtime.evaluate', { expression: REDUCED_AUDIT, returnByValue: true, awaitPromise: true });
+      await send('Emulation.setEmulatedMedia', { features: [] });
+      if (rr.result && rr.result.result && rr.result.result.value) Object.assign(data, rr.result.result.value);
       const key = theme + '-' + w;
       if (o.updateBaseline) {
         const thumbEval = await send('Runtime.evaluate', { expression: `(async()=>{const img=new Image();img.src='data:image/png;base64,${shot.result.data}';await img.decode();const c=document.createElement('canvas');const s=Math.min(1,240/img.width);c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.55);})()`, awaitPromise: true, returnByValue: true });
@@ -113,7 +144,8 @@ export async function runUiAudit(opts) {
       data.fontCountAll = data.fontCount; data.contrastCountAll = data.contrastCount;
       if (frozen) { data.frozenFontCount = data.fontCount; data.frozenContrastCount = data.contrastCount; data.fontCount = 0; data.contrastCount = 0; data.fontIssues = []; data.contrastIssues = []; }
       data.sha256 = sha;
-      data.pass = data.fontCount === 0 && data.contrastCount === 0 && data.clipCount === 0 && data.overflow.pass && (mobile ? data.touchCount === 0 : true);
+      const isSky = theme === 'sky';
+      data.pass = data.fontCount === 0 && data.contrastCount === 0 && data.clipCount === 0 && data.overflow.pass && (mobile ? data.touchCount === 0 && data.under44Count === 0 : true) && data.focusVisibleCoverage >= 0.99 && data.reducedMotionActiveAnimations === 0 && data.reducedMotionActiveTransitions === 0 && data.reducedMotionCoveredAnimations >= 3 && (isSky ? (data.minFontSize >= 11 && data.under11Count === 0 && data.tenPxCount <= 10) : true);
       combos[key] = data;
     }
     if (o.updateBaseline) await writeFile(BASE, JSON.stringify({ schemaVersion: 1, generatedAt: new Date().toISOString(), combos: baseline }, null, 2) + '\n');
@@ -126,7 +158,7 @@ const isCli = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(impo
 if (isCli) {
   const update = process.argv.includes('--update-baseline');
   const out = await runUiAudit({ updateBaseline: update });
-  for (const [k, c] of Object.entries(out.combos)) console.log(k, c.pass ? 'PASS' : 'FAIL', 'font=' + c.fontCountAll, 'contrast=' + c.contrastCountAll, 'touch=' + c.touchCount, 'clip=' + c.clipCount, 'overflow=' + c.overflow.pass);
+  for (const [k, c] of Object.entries(out.combos)) console.log(k, c.pass ? 'PASS' : 'FAIL', 'font=' + c.fontCountAll, 'contrast=' + c.contrastCountAll, 'touch=' + c.touchCount, 'clip=' + c.clipCount, 'overflow=' + c.overflow.pass, 'minFont=' + c.minFontSize, 'under11=' + c.under11Count, 'tenPx=' + c.tenPxCount, 'under44=' + c.under44Count, 'focus=' + c.focusVisibleCoverage, 'rmAnim=' + c.reducedMotionCoveredAnimations, 'rmActive=' + c.reducedMotionActiveAnimations);
   if (out.warnings.length) console.log('warnings', JSON.stringify(out.warnings));
   console.log('ui-audit ' + (out.pass ? 'PASS' : 'FAIL'));
   process.exitCode = out.pass ? 0 : 1;

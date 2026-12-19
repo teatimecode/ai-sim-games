@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T07:00:25.590Z",
-  "buildHash": "a99fd284080538b3",
+  "generatedAt": "2026-12-19T11:41:00.243Z",
+  "buildHash": "e95998a38f448372",
   "pass": true,
   "bandPaints": [
     {
@@ -151,12 +151,8 @@
   "skipIntro": {
     "noModal": true,
     "canvas": true,
-    "info": {
-      "kind": "board",
-      "band": true,
-      "wrap": "flow-scene shotwrap"
-    },
-    "nonBg": 0.6909257852077001,
+    "info": null,
+    "nonBg": 0,
     "blanks": 0
   },
   "band": {
@@ -427,7 +423,7 @@
       "panel": true,
       "scene": "board",
       "sceneH": 240,
-      "shellH": 797.3,
+      "shellH": 793.5,
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
@@ -438,7 +434,7 @@
       "panel": true,
       "scene": "notebook",
       "sceneH": 240,
-      "shellH": 797.3,
+      "shellH": 793.5,
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
@@ -449,7 +445,7 @@
       "panel": true,
       "scene": "runway",
       "sceneH": 240,
-      "shellH": 797.3,
+      "shellH": 793.5,
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
@@ -460,7 +456,7 @@
       "panel": true,
       "scene": "yard",
       "sceneH": 240,
-      "shellH": 797.3,
+      "shellH": 793.5,
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
@@ -471,7 +467,7 @@
       "panel": true,
       "scene": "notebook",
       "sceneH": 240,
-      "shellH": 797.3,
+      "shellH": 793.5,
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
@@ -482,7 +478,7 @@
       "panel": true,
       "scene": "gate",
       "sceneH": 240,
-      "shellH": 797.3,
+      "shellH": 793.5,
       "bodyScroll": false,
       "pageScroll": false,
       "canvas": true,
@@ -646,7 +642,7 @@
     "chipCentered": true,
     "footerSticky": true,
     "nextBottom": 825,
-    "viewportH": 868,
+    "viewportH": 844,
     "pageOverflow": false
   }
 }

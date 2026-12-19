@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T06:59:52.784Z",
-  "buildHash": "a99fd284080538b3",
+  "generatedAt": "2026-12-19T11:40:31.139Z",
+  "buildHash": "e95998a38f448372",
   "pass": true,
   "gantt": {
     "tickCount": 18,
@@ -24,8 +24,8 @@
     "actualCount": 1,
     "pulseStop": 1,
     "quarterMinWidth": 58.67,
-    "scrollH": 1641,
-    "clientH": 711,
+    "scrollH": 1846,
+    "clientH": 708,
     "taskModelCount": 41,
     "taskRowCount": 41,
     "loadBarCount": 41,
