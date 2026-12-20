@@ -113,15 +113,17 @@ export async function runUiAudit(opts) {
     let target = null; for (let i = 0; i < 60 && !target; i++) { await sleep(200); try { const l = await (await fetch('http://127.0.0.1:' + dp + '/json/list')).json(); target = l.find((t) => t.type === 'page' && t.webSocketDebuggerUrl); } catch (e) {} }
     if (!target) throw new Error('chromium target not found');
     ws = new WebSocket(target.webSocketDebuggerUrl); let id = 0; const pending = new Map();
-    ws.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
+    const net4xx = [];
+    ws.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } if (m.method === 'Network.responseReceived') { const rr = m.params && m.params.response; if (rr && rr.status >= 400 && rr.status < 500) net4xx.push({ status: rr.status, url: rr.url }); } };
     await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); });
     const send = (method, params) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
-    await send('Runtime.enable'); await send('Page.enable');
+    await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable');
     const baseline = o.updateBaseline ? {} : (existsSync(BASE) ? JSON.parse(readFileSync(BASE, 'utf8')) : null);
     const combos = {}; const warnings = [];
     for (const theme of ['paper', 'sky']) for (const [w, h] of [[1440, 900], [390, 844]]) {
       const mobile = w < 600;
       await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+      net4xx.length = 0;
       await send('Page.navigate', { url: 'http://127.0.0.1:' + wp + '/games/aircraft-manufacturer/index.html?skipIntro=1&theme=' + theme });
       await sleep(1100);
       const er = await send('Runtime.evaluate', { expression: AUDIT, returnByValue: true, awaitPromise: true });
@@ -140,12 +142,13 @@ export async function runUiAudit(opts) {
         baseline[key] = { theme, width: w, height: h, sha256: sha, thumbnail: thumbEval.result.result.value };
       } else if (baseline && baseline[key] && baseline[key].sha256 !== sha) warnings.push({ key, expected: baseline[key].sha256.slice(0, 12), actual: sha.slice(0, 12) });
       const frozen = theme === 'paper';
+      data.fourXxCount = net4xx.length; data.fourXx = net4xx.slice(0, 5);
       data.frozen = frozen;
       data.fontCountAll = data.fontCount; data.contrastCountAll = data.contrastCount;
       if (frozen) { data.frozenFontCount = data.fontCount; data.frozenContrastCount = data.contrastCount; data.fontCount = 0; data.contrastCount = 0; data.fontIssues = []; data.contrastIssues = []; }
       data.sha256 = sha;
       const isSky = theme === 'sky';
-      data.pass = data.fontCount === 0 && data.contrastCount === 0 && data.clipCount === 0 && data.overflow.pass && (mobile ? data.touchCount === 0 && data.under44Count === 0 : true) && data.focusVisibleCoverage >= 0.99 && data.reducedMotionActiveAnimations === 0 && data.reducedMotionActiveTransitions === 0 && data.reducedMotionCoveredAnimations >= 3 && (isSky ? (data.minFontSize >= 11 && data.under11Count === 0 && data.tenPxCount <= 10) : true);
+      data.pass = data.fontCount === 0 && data.contrastCount === 0 && data.clipCount === 0 && data.overflow.pass && data.fourXxCount === 0 && (mobile ? data.touchCount === 0 && data.under44Count === 0 : true) && data.focusVisibleCoverage >= 0.99 && data.reducedMotionActiveAnimations === 0 && data.reducedMotionActiveTransitions === 0 && data.reducedMotionCoveredAnimations >= 3 && (isSky ? (data.minFontSize >= 11 && data.under11Count === 0 && data.tenPxCount <= 10) : true);
       combos[key] = data;
     }
     if (o.updateBaseline) await writeFile(BASE, JSON.stringify({ schemaVersion: 1, generatedAt: new Date().toISOString(), combos: baseline }, null, 2) + '\n');
@@ -158,7 +161,7 @@ const isCli = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(impo
 if (isCli) {
   const update = process.argv.includes('--update-baseline');
   const out = await runUiAudit({ updateBaseline: update });
-  for (const [k, c] of Object.entries(out.combos)) console.log(k, c.pass ? 'PASS' : 'FAIL', 'font=' + c.fontCountAll, 'contrast=' + c.contrastCountAll, 'touch=' + c.touchCount, 'clip=' + c.clipCount, 'overflow=' + c.overflow.pass, 'minFont=' + c.minFontSize, 'under11=' + c.under11Count, 'tenPx=' + c.tenPxCount, 'under44=' + c.under44Count, 'focus=' + c.focusVisibleCoverage, 'rmAnim=' + c.reducedMotionCoveredAnimations, 'rmActive=' + c.reducedMotionActiveAnimations);
+  for (const [k, c] of Object.entries(out.combos)) console.log(k, c.pass ? 'PASS' : 'FAIL', 'font=' + c.fontCountAll, 'contrast=' + c.contrastCountAll, 'touch=' + c.touchCount, 'clip=' + c.clipCount, 'overflow=' + c.overflow.pass, 'minFont=' + c.minFontSize, 'under11=' + c.under11Count, 'tenPx=' + c.tenPxCount, 'under44=' + c.under44Count, 'focus=' + c.focusVisibleCoverage, 'rmAnim=' + c.reducedMotionCoveredAnimations, 'rmActive=' + c.reducedMotionActiveAnimations + ' 4xx=' + c.fourXxCount);
   if (out.warnings.length) console.log('warnings', JSON.stringify(out.warnings));
   console.log('ui-audit ' + (out.pass ? 'PASS' : 'FAIL'));
   process.exitCode = out.pass ? 0 : 1;

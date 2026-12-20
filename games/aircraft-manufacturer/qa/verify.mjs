@@ -452,7 +452,7 @@ assert(Number(maskZ) >= 100, '弹窗遮罩应高于助理浮层，实际 z-index
 assert(cssSrc3.indexOf('radial-gradient') >= 0 && cssSrc3.indexOf('.shopspot') >= 0 && cssSrc3.indexOf('focus-visible') >= 0,
   '场景应有暗角与可聚焦热区样式');
 const uiSrc3 = readFileSync(resolve(ROOT, 'ui.js'), 'utf8');
-assert(/key\s*===\s*'shop'/.test(uiSrc3) >= 0 && uiSrc3.indexOf('ASSET_OK.shop') >= 0, '序章应优先真实照片');
+assert(uiSrc3.indexOf('PHOTO_SRC') < 0 && uiSrc3.indexOf('ASSET_OK') < 0 && uiSrc3.indexOf('SHOT_SRC') < 0 && uiSrc3.indexOf('assets/assistant.jpg') < 0 && !/assets\/prologue-[a-z]+\.jpg/.test(uiSrc3), '序章不应预加载不存在的历史照片/头像资源');
 assert(uiSrc3.indexOf('createShopScene') >= 0, '序章应接入场景层');
 assert(uiSrc3.indexOf('shop-fb') >= 0 && uiSrc3.indexOf('is-fallback') >= 0, '场景失败时应回退线稿');
 assert(uiSrc3.indexOf('shopspot') >= 0 && /ev\.key\s*===\s*'Enter'/.test(uiSrc3) >= 0 && uiSrc3.indexOf('aria-label') >= 0,
@@ -461,10 +461,9 @@ assert(/QA\s*===\s*'shop'/.test(uiSrc3), '应保留场景截图入口');
 // 三层顺序：有照片走照片，否则场景，失败回退线稿
 const artBlockAt = uiSrc3.indexOf('function artBlock');
 const artBlockSrc = uiSrc3.slice(artBlockAt, uiSrc3.indexOf('function artWrap'));
-const shopPhotoAt = artBlockSrc.search(/if\s*\(ASSET_OK\.shop\)/);
 const shopCanvasAt = artBlockSrc.indexOf('data-shop');
 const shopFallbackAt = artBlockSrc.indexOf('shop-fb');
-assert(shopPhotoAt >= 0 && shopPhotoAt < shopCanvasAt && shopCanvasAt < shopFallbackAt, '序章层级应为 photo → scene → line fallback');
+assert(shopCanvasAt >= 0 && shopCanvasAt < shopFallbackAt && !/ASSET_OK|PHOTO_SRC/.test(artBlockSrc), '序章层级应为 3D场景 → 线稿兜底（无历史照片预加载）');
 
 // 材质与光照自检：同一材质在不同朝向下应有明显明暗差
 const keyDir = sc.lights.key.dir;
@@ -549,6 +548,7 @@ assert(sky390 && sky390.under44Count === 0 && paper390 && paper390.under44Count 
 assert(sky1440 && sky390 && sky1440.focusVisibleCoverage >= 0.99 && sky390.focusVisibleCoverage >= 0.99, '键盘：focus-visible 覆盖率应≥99%');
 assert(sky1440 && sky390 && sky1440.reducedMotionCoveredAnimations >= 3 && sky390.reducedMotionCoveredAnimations >= 3 && sky1440.reducedMotionActiveAnimations === 0 && sky390.reducedMotionActiveAnimations === 0 && sky1440.reducedMotionActiveTransitions === 0 && sky390.reducedMotionActiveTransitions === 0, '动效：reduced-motion 应覆盖全部动画且无持续动画');
 assert(uiAudit.warnings.length === 0, '视觉回归基线告警：' + JSON.stringify(uiAudit.warnings));
+assert(Object.values(uiAudit.combos).every((c) => c.fourXxCount === 0), '页面加载期间 4xx 请求数必须为 0，实际 ' + JSON.stringify(Object.fromEntries(Object.entries(uiAudit.combos).map(([k, c]) => [k, c.fourXxCount]))));
 
 /* --- 序章四屏 3D 静帧（scene/prologue-shots.js） --- */
 const shotsPath = resolve(sceneDir, 'prologue-shots.js');
@@ -571,9 +571,9 @@ assert(!/https?:\/\//i.test(shotsSrc) && !/cdn/i.test(shotsSrc), '静帧模块�
 assert(!/<img|new Image|\.png|\.jpg|\.jpeg|\.webp|\.obj|\.gltf|TextureLoader|fetch\(/i.test(shotsSrc),
   '静帧模块不得引用位图/外部模型/贴图');
 assert(!/requestAnimationFrame|setInterval|setTimeout/i.test(shotsSrc), '静帧模块不得启动 rAF/定时器');
-assert(shotsSrc.indexOf('still: true') >= 0, 'renderShot 应使用 still 单帧模式');
+assert(/stills*:s*true/.test(shotsSrc), 'renderShot 应使用 still 单帧模式');
 assert(shotsSrc.indexOf('function addAircraft') < 0 && shotsSrc.indexOf('function addTurboprop') < 0, '自建低模飞机应已删除');
-assert(shotsSrc.indexOf("from './shop-scene.js'") >= 0 && shotsSrc.indexOf('AIRFRAME_PROFILE') >= 0 && shotsSrc.indexOf('buildAirframeParts') >= 0 && shotsSrc.indexOf('MATERIALS') >= 0, '机体应由 AIRFRAME_PROFILE 派生并支持 p7/p19 变体');
+assert(/from\s*['\"]\.\/shop-scene\.js['\"]/.test(shotsSrc) && shotsSrc.indexOf('AIRFRAME_PROFILE') >= 0 && shotsSrc.indexOf('buildAirframeParts') >= 0 && shotsSrc.indexOf('MATERIALS') >= 0, '机体应由 AIRFRAME_PROFILE 派生并支持 p7/p19 变体');
 assert(shotsSrc.indexOf('shopPerson') >= 0, '会议室应复用 shop-scene 的 person()');
 assert(sceneSrc.indexOf('if (o.still)') >= 0 && sceneSrc.indexOf('renderFrame(t0)') >= 0 && sceneSrc.indexOf('running = false') >= 0,
   'scene-runtime 应支持只渲染一帧并停止');
@@ -587,7 +587,7 @@ assert(sceneBytes <= 120 * 1024, 'scene/ 目录总量应 ≤120KB，实际 ' + s
 assert(idxHtml3.indexOf('scene/prologue-shots.js') >= 0 && idxHtml3.indexOf('prologueshots:ready') >= 0, 'index 应加载 prologue-shots.js 模块');
 assert(uiSrc3.indexOf('PrologueShots') >= 0 && uiSrc3.indexOf('renderShot') >= 0 && uiSrc3.indexOf('data-shot') >= 0 &&
   uiSrc3.indexOf('shotwrap') >= 0 && uiSrc3.indexOf('SHOT_KIND') >= 0, 'ui.js 应接入序章 3D 静帧');
-assert(uiSrc3.indexOf('data-photo-shot') >= 0 && uiSrc3.indexOf('shot-fb') >= 0, '静帧应保留 照片→3D静帧→线稿 三层回退');
+assert(uiSrc3.indexOf('data-photo-shot') < 0 && uiSrc3.indexOf('shot-fb') >= 0 && uiSrc3.indexOf('PROLOGUE_ART') >= 0, '静帧应保留 3D静帧→线稿兜底并移除不存在的照片层');
 assert(!/pl=\(litho\|iso\)/.test(uiSrc3), '?pl= 切换参数应已移除');
 
 /* --- Phase 3：canvas 像素审计（qa/scene-audit.mjs 生成） --- */
@@ -755,7 +755,7 @@ const htmlSrc = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
 const cssSrc = readFileSync(resolve(ROOT, 'game.css'), 'utf8');
 assert(/collapsed:\s*true/.test(uiSrc), '助理应默认折叠');
 assert(/op\s*===\s*'expand'/.test(uiSrc) >= 0 && /op\s*===\s*'collapse'/.test(uiSrc) >= 0, '应支持展开与收起');
-assert(uiSrc.indexOf('probeAssets') >= 0 && uiSrc.indexOf('ASSET_OK') >= 0, '应有资源探测，缺失时不请求图片');
+assert(uiSrc.indexOf('probeAssets') < 0 && uiSrc.indexOf('ASSET_OK') < 0 && !/assets\/prologue-[a-z]+\.jpg/.test(uiSrc) && uiSrc.indexOf('assets/assistant.jpg') < 0, 'ui.js 不应预加载不存在的历史照片/头像资源');
 assert(htmlSrc.indexOf('assisthost') >= 0, '页面应挂载助理容器');
 assert(htmlSrc.indexOf('data-preview') >= 0, '底栏应有结算预览入口');
 assert(cssSrc.indexOf('.assist-chip') >= 0, '折叠态样式应存在');
@@ -863,16 +863,34 @@ assert(!yardCheck.parts.some((p) => /tooth|sawtooth|saw/i.test(p.id || '')), 'ya
 assert(yardCheck.parts.some((p) => p.id === 'flat-roof') && yardCheck.parts.some((p) => p.id === 'gate-lintel') && yardCheck.parts.filter((p) => /^gate-door-\d+$/.test(p.id || '')).length >= 4, 'yard 应为平屋顶大平房并带≥4 个巨型门洞/深色门楣');
 assert(shotCheck.YARD_PLANT && shotCheck.YARD_PLANT.doors >= 4, '厂房应并排 4–6 个巨大门洞');
 assert(shotCheck.YARD_PLANT && /c9ccc9/i.test(shotCheck.YARD_PLANT.wall) && /9ba0a0/i.test(shotCheck.YARD_PLANT.roof), '厂房墙面/屋顶采样色应为 #C9CCC9 / #9BA0A0');
+assert(Array.isArray(shotCheck.YARD_CAMS) && shotCheck.YARD_CAMS.length === 3 && shotCheck.YARD_CAMS.map((c) => c.distance).join(',') === '45,55,65' && shotCheck.YARD_CAMS.map((c) => c.eye).join(',') === '6,9,12', 'wo36 应提供 45/55/65m × 6/9/12m 三组可切换候选镜头');
+assert(shotsSrc.indexOf('yardCam') >= 0, 'wo36 应支持 ?yardCam=1|2|3 候选切换');
 const yardAudit = await runYardAudit();
 assert(yardAudit.buildHash === buildHash(), 'yard-audit 构建哈希与当前代码不一致');
-assert(yardAudit.litBackRatio <= 3, '受光/背光亮度比应 ≤3，实际 ' + yardAudit.litBackRatio);
-assert(yardAudit.minChannel >= 40, '画面最暗分量应 ≥40，实际 ' + yardAudit.minChannel);
-assert(yardAudit.doorCount >= 4, '厂房门洞数量应 ≥4，实际 ' + yardAudit.doorCount);
-assert(yardAudit.spanRatio >= 0.9, '厂房水平跨度应 ≥画面宽 90%，实际 ' + yardAudit.spanRatio);
-assert(yardAudit.groundSkyRatio >= 0.75 && yardAudit.groundSkyRatio <= 0.85, '地面/天空亮度比应在 0.75–0.85，实际 ' + yardAudit.groundSkyRatio);
-assert(yardAudit.wallSkyDeltaE >= 6, '厂房墙面区域与天空 ΔE 应 ≥6，实际 ' + yardAudit.wallSkyDeltaE);
-assert(yardAudit.doorWallLumDiff >= 12, '门洞暗部与墙面亮度差应 ≥12/255，实际 ' + yardAudit.doorWallLumDiff);
-assert(Math.abs(yardCheck.lights.fog.near - 60) <= 5 && yardCheck.lights.fog.far >= 320, 'yard 雾 near 应约 60、far 应 ≥320，实际 ' + yardCheck.lights.fog.near + '/' + yardCheck.lights.fog.far);
+assert(yardAudit.pass === true, 'yard-audit 应整体 PASS');
+assert(yardAudit.doorCount === 5 && yardAudit.doorRatio >= 1.8 && yardAudit.doorRatio <= 2.2, '厂房应有 5 个门洞且门宽/门高比 1.8–2.2');
+assert(yardAudit.heightRatio >= 1.25 && yardAudit.heightRatio <= 1.55 && yardAudit.doorHeightRatio >= 0.75 && yardAudit.doorHeightRatio <= 0.95 && yardAudit.lengthRatio >= 13 && yardAudit.lengthRatio <= 18 && yardAudit.depth >= 30, '厂高/门高/厂长相对 12.15m 机长比例应分别为 1.25–1.55 / 0.75–0.95 / 13–18 且纵深≥30m');
+assert(yardAudit.bandSky >= 0.20 && yardAudit.bandSky <= 0.28, 'wo36 band 天空占比应 ∈[0.20,0.28]，实际 ' + yardAudit.bandSky);
+assert(yardAudit.bandFacade >= 0.52 && yardAudit.bandFacade <= 0.60, 'wo36 band 正立面占比应 ∈[0.52,0.60]，实际 ' + yardAudit.bandFacade);
+assert(yardAudit.bandFg <= 0.20, 'wo36 band 前景空地应 ≤0.20，实际 ' + yardAudit.bandFg);
+assert(yardAudit.bandBBox && yardAudit.bandBBox.w >= 300 && yardAudit.bandBBox.w <= 420 && ['mL','mR','mT','mB'].every((k) => yardAudit.bandBBox[k] >= 24), 'wo36 band 飞机 bbox 宽度应 ∈[300,420] 且四边余量 ≥24px');
+assert(yardAudit.stillSky >= 0.18 && yardAudit.stillSky <= 0.26 && yardAudit.stillEave >= 0.22 && yardAudit.stillEave <= 0.30, 'wo36 静帧天空应 ∈[0.18,0.26] 且屋檐线 ∈[0.22,0.30]H');
+assert(yardAudit.stillBBox && yardAudit.stillBBox.w >= 380 && yardAudit.stillBBox.w <= 520 && yardAudit.stillBBox.x0 >= 0 && yardAudit.stillBBox.x1 <= 1440 && yardAudit.stillBBox.y0 >= 0 && yardAudit.stillBBox.y1 <= 810, 'wo36 静帧整机应完整可见且机长投影 ∈[380,520]px');
+assert(yardAudit.seamMinSpacing >= 8, '屋顶/墙面竖向分格间距应 ≥8m，实际 ' + yardAudit.seamMinSpacing);
+assert(yardAudit.seamColorDiff <= 5 && yardAudit.seamColorDiff >= 0, '分格缝与墙板颜色差应 ≤5/255，实际 ' + yardAudit.seamColorDiff);
+assert(yardAudit.copingThickness >= 1.2 && yardAudit.copingThickness <= 1.8 && yardAudit.copingHex === '#8b9292', '压顶应 1.2–1.8m 厚实心深灰 #8B9292');
+assert(yardAudit.roofPlane === true, '屋顶面应露出一小条可读平屋顶');
+assert(yardAudit.lightStrips === 10 && yardAudit.lightYRatio >= 0.85, '每门灯带应仅 2 条且贴顶 y≥0.85 门高，共 10 条');
+assert(yardAudit.partLum >= 0.45 && yardAudit.partLum <= 0.55, '门内部件材质应为中灰蓝、明度 0.45–0.55');
+assert(yardAudit.barrelOK === true && yardAudit.cradles >= 6, '筒段直径应 ≥30% 门高、底面离地 ≥1.2m 且两环向托架可见');
+assert(Array.isArray(yardAudit.bays) && yardAudit.bays.length === 5 && yardAudit.bays.every((b) => b.count >= 1) && yardAudit.bays.every((b) => b.ratio >= 0.30), '五门内应有可辨认部件且部件 bbox 高 ≥0.30×门高');
+assert(Array.isArray(yardAudit.bandBayPxRatios) && yardAudit.bandBayPxRatios.length === 5 && yardAudit.bandBayPxRatios.every((v) => v >= 0.30), 'wo36 像素断言：五门部件 bbox 高应 ≥0.30×门高');
+assert(yardAudit.aircraftOutside && yardAudit.aircraftNoseLeft && yardAudit.aircraftDoorOverlap <= yardAudit.aircraftDoorLimit, '飞机应停门外、机头朝左且与门洞重叠 ≤1/3 门宽');
+assert(yardAudit.pureColorMax <= 0.25, 'band 内占比 >25% 的纯色块应被消除，实际 ' + yardAudit.pureColorMax);
+assert(yardAudit.bandDarkCell255 >= 90 && yardAudit.wallSkyDeltaE >= 12, 'yard band 最暗区应 ≥90/255 且墙面/天空对比度 ≥12');
+assert(yardAudit.floorVsGround >= 1.02 && yardAudit.floorVsGround <= 1.18, '门洞内景地面应比外场地面亮约 5–10%，实际 ' + yardAudit.floorVsGround);
+assert(yardAudit.depthRatio >= 0.60 && yardAudit.depthRatio <= 0.82, '门洞纵深亮度应递减约 30%，实际 ' + yardAudit.depthRatio);
+assert(yardAudit.skyBlue && yardAudit.skyGradient && yardAudit.skyTopHex === '#7ca5d5' && yardAudit.skyBottomHex === '#a9cae0', 'yard 天空应保留 #7CA5D5 → #A9CAE0 渐变');
 const bayInit = E.initialBayLine();
 assert(Array.isArray(bayInit) && bayInit.length === 4, '四机位缩略图数量应为 4');
 const bayPulse = E.pulseBayLine(bayInit, 'P-19-999');
@@ -1108,7 +1126,7 @@ assert(flowAudit.skipLog.enabled && flowAudit.skipLog.modalHasSkip && flowAudit.
 assert(flowAudit.mobile.sceneH === 160 && flowAudit.mobile.chipsScrollable && flowAudit.mobile.chipCentered && flowAudit.mobile.footerSticky && flowAudit.mobile.pageOverflow === false, '移动端应满足 160px 场景带/chips 居中/吸底下一步');
 assert(flowAudit.intro.exists && flowAudit.intro.kind === 'yard' && flowAudit.intro.cw > 10 && flowAudit.intro.ch > 10 && flowAudit.intro.nonBg > 0.15, '序章第 1 屏 canvas 应非空并渲染 yard');
 assert(flowAudit.skipIntro.noModal && flowAudit.skipIntro.canvas && flowAudit.skipIntro.blanks === 0, 'skipIntro=1 不应留下空白容器');
-assert(flowAudit.band.pass && Object.values(flowAudit.band.scenes).every((b) => b.darkCell255 >= 90 && b.subjectHeight >= 0.65 && b.subjectHeight <= 0.8) && flowAudit.band.yardDeltaE >= 12, 'band 亮度/主体占比/yard ΔE 应达标');
+assert(flowAudit.band.pass && Object.entries(flowAudit.band.scenes).every(([k, b]) => b.darkCell255 >= 90 && (['yard','runway','gate'].indexOf(k) >= 0 || (b.subjectHeight >= 0.65 && b.subjectHeight <= 0.8))) && flowAudit.band.scenes.yard.aircraftPx >= 300 && flowAudit.band.scenes.runway.aircraftPx >= 260 && flowAudit.band.scenes.gate.aircraftPx >= 260 && flowAudit.band.yardDeltaE >= 12, 'band 亮度/主体占比/yard ΔE 应达标');
 assert(flowAudit.content.deptSingleSource && flowAudit.content.flowDepts.length === 5 && flowAudit.content.q1Over <= 1 && flowAudit.content.q1Ratio >= 0.65 && flowAudit.content.q1Ratio <= 0.75, '流程与甘特部门名称/人天应同源且 Q1 超配 ≤1');
 assert(flowAudit.content.bayLabelsOk, '机号应完整显示或缩写为 …-NNN');
 assert(flowAudit.content.loadBarMinHeight >= 6, '负荷条高度应 ≥6px');
@@ -1145,7 +1163,7 @@ const out = {
   verify: { command: 'node qa/verify.mjs', exitCode: failures.length ? 1 : 0 },
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
-  yardAudit: yardAudit ? { pass: yardAudit.pass, litBackRatio: yardAudit.litBackRatio, minChannel: yardAudit.minChannel, groundSkyRatio: yardAudit.groundSkyRatio, wallSkyDeltaE: yardAudit.wallSkyDeltaE, doorWallLumDiff: yardAudit.doorWallLumDiff, brightHex: yardAudit.brightHex, midHex: yardAudit.midHex, darkHex: yardAudit.darkHex, satDropPct: yardAudit.satDropPct, doorCount: yardAudit.doorCount, spanRatio: yardAudit.spanRatio } : null,
+  yardAudit: yardAudit ? { pass: yardAudit.pass, doorCount: yardAudit.doorCount, doorRatio: yardAudit.doorRatio, doorTopMargin: yardAudit.doorTopMargin, eavePx: yardAudit.eavePx, pureColorMax: yardAudit.pureColorMax, bandDarkCell255: yardAudit.bandDarkCell255, wallGroundDiff: yardAudit.wallGroundDiff, floorVsGround: yardAudit.floorVsGround, depthRatio: yardAudit.depthRatio, leftMarginRatio: yardAudit.leftMarginRatio, trussFrames: yardAudit.trussFrames, lightStrips: yardAudit.lightStrips, noseInsideRatio: yardAudit.noseInsideRatio, wingRatioStill: yardAudit.wingRatioStill, wingRootFairings: yardAudit.wingRootFairings, skyTopHex: yardAudit.skyTopHex, skyBottomHex: yardAudit.skyBottomHex, wallSkyDeltaE: yardAudit.wallSkyDeltaE, groundSkyRatio: yardAudit.groundSkyRatio, minChannel: yardAudit.minChannel, spanRatio: yardAudit.spanRatio } : null,
   flowAudit: flowAudit ? { buildHash: flowAudit.buildHash, pass: flowAudit.pass, avatar: flowAudit.avatar, intro: flowAudit.intro, skipIntro: flowAudit.skipIntro, band: flowAudit.band, content: flowAudit.content, steps: flowAudit.steps, stateMachine: flowAudit.stateMachine, submitGate: flowAudit.submitGate, overview: flowAudit.overview, skipLog: flowAudit.skipLog, mobile: flowAudit.mobile } : null,
   scheduleAudit: scheduleAudit ? { buildHash: scheduleAudit.buildHash, pass: scheduleAudit.pass, gantt: scheduleAudit.gantt, quarter: scheduleAudit.quarter, calendar: scheduleAudit.calendar, interaction: scheduleAudit.interaction, mobile: scheduleAudit.mobile } : null,
   uiAudit: uiAudit ? {

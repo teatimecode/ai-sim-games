@@ -1,34 +1,191 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-12-19T11:40:27.687Z",
-  "buildHash": "e95998a38f448372",
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T09:34:56.516Z",
+  "buildHash": "e73c5a6ce91bbea7",
   "pass": true,
   "doorCount": 5,
-  "spanRatio": 1,
-  "wall": "#C9CCC9",
-  "roof": "#9BA0A0",
-  "plantHeight": 28.82,
-  "doorHeight": 24.5,
-  "doorWidth": 52.4,
-  "wallPx": [
-    690,
-    275
+  "doorWidth": 22,
+  "doorHeight": 10.4,
+  "plantHeight": 17,
+  "plantLength": 190,
+  "depth": 60,
+  "roofThickness": 1.6,
+  "heightRatio": 1.399,
+  "doorHeightRatio": 0.856,
+  "lengthRatio": 15.638,
+  "doorRatio": 2.115,
+  "seamMinSpacing": 9.5,
+  "seamColorDiff": 3,
+  "copingThickness": 1.6,
+  "copingHex": "#8b9292",
+  "roofPlane": true,
+  "lightStrips": 10,
+  "lightYRatio": 0.947,
+  "partLum": 0.452,
+  "barrelOK": true,
+  "cradles": 10,
+  "bays": [
+    {
+      "bay": 1,
+      "count": 15,
+      "dx": -58.4,
+      "z": -116.4,
+      "y0": 1.2,
+      "y1": 5,
+      "h": 3.8,
+      "ratio": 0.365
+    },
+    {
+      "bay": 2,
+      "count": 3,
+      "dx": -30,
+      "z": -116.5,
+      "y0": 1.2,
+      "y1": 5,
+      "h": 3.8,
+      "ratio": 0.365
+    },
+    {
+      "bay": 3,
+      "count": 4,
+      "dx": 0,
+      "z": -117.3,
+      "y0": 0.45,
+      "y1": 5,
+      "h": 4.55,
+      "ratio": 0.437
+    },
+    {
+      "bay": 4,
+      "count": 3,
+      "dx": 28.8,
+      "z": -116.5,
+      "y0": 0,
+      "y1": 4.45,
+      "h": 4.45,
+      "ratio": 0.428
+    },
+    {
+      "bay": 5,
+      "count": 6,
+      "dx": 60.9,
+      "z": -116.5,
+      "y0": 0.35,
+      "y1": 4.6,
+      "h": 4.25,
+      "ratio": 0.409
+    }
   ],
-  "doorPx": [
-    581,
-    276
+  "partsCount": 561,
+  "shapes": {
+    "cyl": 42,
+    "box": 483
+  },
+  "aircraftMinZ": -107.72,
+  "aircraftOutside": true,
+  "aircraftNoseLeft": true,
+  "aircraftCenterX": -2,
+  "aircraftDoorOverlap": 0,
+  "aircraftDoorLimit": 7.33,
+  "skyTopHex": "#7ca5d5",
+  "skyBottomHex": "#a9cae0",
+  "doorPlaneZ": -110,
+  "depthMatRatio": 0.704,
+  "bandSky": 0.251,
+  "bandFacade": 0.549,
+  "bandFg": 0.2,
+  "roofTopY": 60.3,
+  "baseY": 192,
+  "bandBBox": {
+    "x0": 362.4,
+    "x1": 727.2,
+    "y0": 66.7,
+    "y1": 215.1,
+    "w": 364.9,
+    "h": 148.4,
+    "mL": 362.4,
+    "mR": 588.8,
+    "mT": 66.7,
+    "mB": 24.9
+  },
+  "bandBayPxRatios": [
+    0.322,
+    0.321,
+    0.379,
+    0.378,
+    0.36
   ],
-  "minChannel": 42,
-  "groundSkyRatio": 0.803,
-  "brightHex": "#527a81",
-  "midHex": "#2c5f6b",
-  "darkHex": "#2a4651",
-  "litBackRatio": 2.08,
-  "satMid": 0.589,
-  "wallHex": "#5d7484",
-  "doorHex": "#495d6b",
-  "skyHex": "#81a9d6",
-  "doorWallLumDiff": 22.5,
-  "wallSkyDeltaE": 25.72,
-  "satDropPct": 13.9
+  "cameraPos": [
+    6,
+    6,
+    -65
+  ],
+  "cameraY": 6,
+  "bandDarkCell255": 104.8,
+  "bandMean": 0.545,
+  "pureColorMax": 0.054,
+  "minChannel": 61,
+  "topRowRgb": [
+    124,
+    165,
+    213
+  ],
+  "lowSkyRgb": [
+    130,
+    170,
+    215
+  ],
+  "wallRgb": [
+    222.77777777777777,
+    241.06172839506172,
+    242.87654320987653
+  ],
+  "groundRgb": [
+    115,
+    123.53846153846153,
+    121
+  ],
+  "floorFront": [
+    123.52,
+    136,
+    137
+  ],
+  "floorDeep": [
+    61,
+    70.32,
+    76.56
+  ],
+  "doorBack": [
+    61,
+    116.88,
+    132.88
+  ],
+  "floorVsGround": 1.098,
+  "depthRatio": 0.704,
+  "stillSky": 0.25,
+  "stillEave": 0.25,
+  "stillRoofY": 202.6,
+  "stillBaseY": 372.1,
+  "stillBBox": {
+    "x0": 361.9,
+    "x1": 802.4,
+    "y0": 211.9,
+    "y1": 397.7,
+    "w": 440.6,
+    "h": 185.8,
+    "mL": 361.9,
+    "mR": 637.6,
+    "mT": 211.9,
+    "mB": 412.3
+  },
+  "stillBayPxRatios": [
+    0.314,
+    0.314,
+    0.369,
+    0.365,
+    0.349
+  ],
+  "wallSkyDeltaE": 77.56,
+  "skyBlue": true,
+  "skyGradient": true
 }

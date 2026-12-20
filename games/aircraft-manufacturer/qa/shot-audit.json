@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T14:58:42.667Z",
-  "buildHash": "7b9c79c9303f94dc",
+  "generatedAt": "2026-12-19T12:37:47.943Z",
+  "buildHash": "ed33337451b3e90e",
   "thresholds": {
     "nonBgMin": 0.35,
     "meanMin": 0.265,
@@ -15,45 +15,47 @@
       "yard": {
         "width": 638,
         "height": 238,
-        "meanLum": 0.3025902226072042,
+        "meanLum": 0.3301298908268805,
         "nearBlackRatio": 0,
-        "nonBgRatio": 0.7338584336555939,
+        "nonBgRatio": 0.563598166539343,
         "warmRatio": 0,
         "margins": {
-          "left": 0.28118543319497535,
-          "right": 0.5314880916696177,
-          "bottom": 0.06478964383352875,
-          "top": 0.6851089692606119
+          "left": 0.14223652227117106,
+          "right": 0.7380815314438178,
+          "bottom": 0.4234056678431466,
+          "top": 0.48952100824305794
         },
         "subjects": [
           {
             "name": "aircraft",
             "margins": {
-              "left": 0.28118543319497535,
-              "right": 0.5314880916696177,
-              "bottom": 0.06478964383352875,
-              "top": 0.6851089692606119
+              "left": 0.14223652227117106,
+              "right": 0.7380815314438178,
+              "bottom": 0.4234056678431466,
+              "top": 0.48952100824305794
             },
-            "minMargin": 0.06478964383352875,
+            "minMargin": 0.14223652227117106,
             "pass": true
           }
         ],
+        "darkCellLum": 0.21839073319328148,
+        "colorProbes": {},
         "airframe": {
-          "kind": "p7",
-          "fuselageLength": 11.89,
+          "kind": "p19",
+          "fuselageLength": 12.15,
           "maxDiameter": 1.55,
           "lengthDiameterRatio": 7.84,
           "wingspan": 13.1,
-          "wingspanLengthRatio": 1.1018,
+          "wingspanLengthRatio": 1.0782,
           "wingTipSymmetry": 0,
           "tailZoneMinX": -5.75,
-          "tailZoneMaxX": -3.967,
+          "tailZoneMaxX": -3.927,
           "hstabMinX": -5.65,
           "hstabMaxX": -4.35,
           "hstabInTail15": true,
           "pass": true
         },
-        "minMargin": 0.06478964383352875,
+        "minMargin": 0.14223652227117106,
         "pass": true
       },
       "notebook": {
@@ -104,6 +106,8 @@
             "pass": true
           }
         ],
+        "darkCellLum": 0.17159647525163307,
+        "colorProbes": {},
         "airframe": null,
         "minMargin": 0.0599231511143129,
         "pass": true
@@ -200,6 +204,8 @@
             "pass": true
           }
         ],
+        "darkCellLum": 0.12809386885200966,
+        "colorProbes": {},
         "airframe": null,
         "minMargin": 0.209452871776327,
         "pass": true
@@ -230,6 +236,8 @@
             "pass": true
           }
         ],
+        "darkCellLum": 0.2563686352854321,
+        "colorProbes": {},
         "airframe": {
           "kind": "p19",
           "fuselageLength": 12.15,
@@ -253,45 +261,47 @@
       "yard": {
         "width": 348,
         "height": 132,
-        "meanLum": 0.30263445689131396,
+        "meanLum": 0.3306365443992835,
         "nearBlackRatio": 0,
-        "nonBgRatio": 0.7253352490421456,
+        "nonBgRatio": 0.5633272378962034,
         "warmRatio": 0,
         "margins": {
-          "left": 0.2775078528957283,
-          "right": 0.5320173046621681,
-          "bottom": 0.06478964383352875,
-          "top": 0.6851089692606119
+          "left": 0.13622365746731374,
+          "right": 0.7420829236148953,
+          "bottom": 0.4234056678431466,
+          "top": 0.48952100824305794
         },
         "subjects": [
           {
             "name": "aircraft",
             "margins": {
-              "left": 0.2775078528957283,
-              "right": 0.5320173046621681,
-              "bottom": 0.06478964383352875,
-              "top": 0.6851089692606119
+              "left": 0.13622365746731374,
+              "right": 0.7420829236148953,
+              "bottom": 0.4234056678431466,
+              "top": 0.48952100824305794
             },
-            "minMargin": 0.06478964383352875,
+            "minMargin": 0.13622365746731374,
             "pass": true
           }
         ],
+        "darkCellLum": 0.21868582156932037,
+        "colorProbes": {},
         "airframe": {
-          "kind": "p7",
-          "fuselageLength": 11.89,
+          "kind": "p19",
+          "fuselageLength": 12.15,
           "maxDiameter": 1.55,
           "lengthDiameterRatio": 7.84,
           "wingspan": 13.1,
-          "wingspanLengthRatio": 1.1018,
+          "wingspanLengthRatio": 1.0782,
           "wingTipSymmetry": 0,
           "tailZoneMinX": -5.75,
-          "tailZoneMaxX": -3.967,
+          "tailZoneMaxX": -3.927,
           "hstabMinX": -5.65,
           "hstabMaxX": -4.35,
           "hstabInTail15": true,
           "pass": true
         },
-        "minMargin": 0.06478964383352875,
+        "minMargin": 0.13622365746731374,
         "pass": true
       },
       "notebook": {
@@ -342,6 +352,8 @@
             "pass": true
           }
         ],
+        "darkCellLum": 0.17331607310428698,
+        "colorProbes": {},
         "airframe": null,
         "minMargin": 0.0599231511143129,
         "pass": true
@@ -438,6 +450,8 @@
             "pass": true
           }
         ],
+        "darkCellLum": 0.13098630196488276,
+        "colorProbes": {},
         "airframe": null,
         "minMargin": 0.209452871776327,
         "pass": true
@@ -468,6 +482,8 @@
             "pass": true
           }
         ],
+        "darkCellLum": 0.2578296098237352,
+        "colorProbes": {},
         "airframe": {
           "kind": "p19",
           "fuselageLength": 12.15,
