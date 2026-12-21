@@ -29,7 +29,7 @@ const m=mask();if(m)obs.observe(m,{attributes:true,attributeFilter:['class'],chi
 document.addEventListener('keydown',function(ev){
  const modal=document.querySelector('#mask .modal');const open=isOpen();
  if(open&&modal){
-  if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeModal();return;}
+  if(ev.key==='Escape'){const pro=modal.querySelector('#proBack');if(pro&&window.__game&&typeof window.__game.prologueBack==='function'){ev.preventDefault();ev.stopPropagation();window.__game.prologueBack();return;}ev.preventDefault();ev.stopPropagation();closeModal();return;}
   if(ev.key==='Tab'){
    const f=focusables(modal);
    if(!f.length){ev.preventDefault();return;}

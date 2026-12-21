@@ -412,6 +412,7 @@ if(shopFallbackTimer){clearTimeout(shopFallbackTimer);shopFallbackTimer=0;}
 if (document.querySelector('[data-shop]')) mountShop();
 });
 window.addEventListener('prologueshots:ready', function () {
+const cov=$('#cover'); if (cov && !cov.classList.contains('hidden')) mountCoverBg();
 const mask=$('#mask'); const m=mask && !mask.classList.contains('hidden') ? mask.querySelector('[data-shot]') : null;
 if (m) mountShot(m);
 else { const w=activeShotWrap(); if (w && w.offsetParent!==null) mountShot(w); }
@@ -427,143 +428,12 @@ return '<div class="proart">' + svg + '</div>';
 function artWrap(inner,vb){
 return '<svg viewBox="' + (vb || '0 0 1000 360') + '"preserveAspectRatio="xMidYMid meet"style="width:100%;height:100%;display:block">' + inner + '</svg>';
 }
-const PROLOGUE_ART={
-yard:artWrap(
-'<defs>' +
-'<linearGradient id="gSkyY"x1="0"y1="0"x2="0"y2="1"><stop offset="0"stop-color="#F3EEE2"/><stop offset="1"stop-color="#E3DBC9"/></linearGradient>' +
-'<linearGradient id="gGndY"x1="0"y1="0"x2="0"y2="1"><stop offset="0"stop-color="#D9D2C0"/><stop offset="1"stop-color="#C9C1AC"/></linearGradient>' +
-'<radialGradient id="gDoorY"cx="0.5"cy="0.5"r="0.5"><stop offset="0"stop-color="#F0D9A8"stop-opacity=".85"/><stop offset="1"stop-color="#F0D9A8"stop-opacity="0"/></radialGradient>' +
-'</defs>' +
-'<rect x="0"y="0"width="1000"height="360"fill="url(#gSkyY)"/>' +
-'<rect x="0"y="200"width="1000"height="30"fill="#F5F1E6"opacity=".65"/>' +
-'<rect x="0"y="214"width="1000"height="146"fill="url(#gGndY)"/>' +
-'<g stroke="#8D887C"stroke-width=".8"opacity=".35"><path d="M0 244 L1000 244"/><path d="M0 262 L1000 262"/><path d="M0 286 L1000 286"/><path d="M0 316 L1000 316"/></g>' +
-'<ellipse cx="196"cy="216"rx="150"ry="9"fill="#9C9482"opacity=".33"/>' +
-'<ellipse cx="425"cy="217"rx="120"ry="8"fill="#9C9482"opacity=".3"/>' +
-'<rect x="92"y="142"width="208"height="72"fill="#E7E0CE"stroke="#16222B"stroke-width="1.2"/>' +
-'<path d="M92 142 L196 110 L300 142"fill="#DED6C3"stroke="#16222B"stroke-width="1.2"/>' +
-'<rect x="120"y="168"width="48"height="46"fill="#F2E6C8"stroke="#16222B"stroke-width="1"/>' +
-'<ellipse cx="144"cy="191"rx="30"ry="26"fill="url(#gDoorY)"/>' +
-'<rect x="196"y="168"width="48"height="46"fill="#CFC7B4"stroke="#16222B"stroke-width="1"/>' +
-'<g stroke="#8D887C"stroke-width=".7"opacity=".5"><path d="M200 178 L240 178"/><path d="M200 190 L240 190"/><path d="M200 202 L240 202"/></g>' +
-'<rect x="330"y="158"width="190"height="56"fill="#E4DCCA"stroke="#16222B"stroke-width="1.2"/>' +
-'<path d="M330 158 L425 130 L520 158"fill="#D8D0BC"stroke="#16222B"stroke-width="1.2"/>' +
-'<rect x="370"y="178"width="58"height="36"fill="#CDC5B1"stroke="#16222B"stroke-width="1"/>' +
-'<rect x="470"y="188"width="30"height="26"fill="#F2E6C8"stroke="#16222B"stroke-width="1"/>' +
-'<rect x="560"y="116"width="24"height="98"fill="#DDD5C2"stroke="#16222B"stroke-width="1.2"/>' +
-'<g stroke="#8D887C"stroke-width=".8"opacity=".55"><path d="M560 132 L584 132"/><path d="M560 150 L584 150"/><path d="M560 168 L584 168"/></g>' +
-'<path d="M700 214 L700 70"stroke="#16222B"stroke-width="2.2"/>' +
-'<path d="M596 88 L706 62 L762 88"stroke="#16222B"stroke-width="1.6"fill="none"/>' +
-'<path d="M762 88 L762 130"stroke="#B0701C"stroke-width="1.4"/>' +
-'<path d="M706 62 L706 100"stroke="#1E6F78"stroke-width="1.4"/>' +
-'<g stroke="#8D887C"stroke-width=".9"opacity=".45"><path d="M790 214 L790 190 L832 190 L832 214"/><path d="M850 214 L850 176 L886 176 L886 214"/><path d="M902 214 L902 196 L952 196 L952 214"/></g>' +
-'<g stroke="#FFFFFF"stroke-width="2"opacity=".5"><path d="M0 226 L1000 226"/><path d="M120 250 L420 250"/><path d="M600 274 L900 274"/></g>' +
-'<text x="40"y="336"font-size="11"fill="#8D887C"font-family="monospace"letter-spacing="3">EARLY MORNING·RIVERSIDE WORKS</text>', '0 26 1000 322'),
-shop:artWrap(
-'<defs>' +
-'<linearGradient id="gHallS"x1="0"y1="0"x2="0"y2="1"><stop offset="0"stop-color="#DCD5C4"/><stop offset="1"stop-color="#CFC8B7"/></linearGradient>' +
-'<linearGradient id="gBarrelS"x1="0"y1="0"x2="1"y2="0"><stop offset="0"stop-color="#E9E2D0"/><stop offset=".45"stop-color="#F6F1E4"/><stop offset="1"stop-color="#CFC7B3"/></linearGradient>' +
-'<linearGradient id="gLampS"x1="0"y1="0"x2="0"y2="1"><stop offset="0"stop-color="#F2DFB2"stop-opacity=".55"/><stop offset="1"stop-color="#F2DFB2"stop-opacity="0"/></linearGradient>' +
-'</defs>' +
-'<rect x="0"y="0"width="1000"height="360"fill="url(#gHallS)"/>' +
-'<path d="M470 60 L470 300 L560 300 L560 60 Z"fill="url(#gLampS)"/>' +
-'<path d="M150 60 L150 300 L230 300 L230 60 Z"fill="url(#gLampS)"/>' +
-'<g stroke="#8D887C"stroke-width=".9"opacity=".55"><path d="M0 58 L1000 58"/><path d="M0 96 L1000 96"/><path d="M60 58 L100 96 L140 58 L180 96 L220 58 L260 96 L300 58 L340 96 L380 58 L420 96"/><path d="M460 58 L500 96 L540 58 L580 96 L620 58 L660 96 L700 58 L740 96 L780 58 L820 96 L860 58 L900 96 L940 58"/></g>' +
-'<path d="M120 62 L120 132 L860 132 L860 62"stroke="#16222B"stroke-width="1.6"fill="none"/>' +
-'<rect x="466"y="132"width="54"height="26"fill="#D8D0BD"stroke="#16222B"stroke-width="1.2"/>' +
-'<path d="M493 158 L493 198"stroke="#16222B"stroke-width="1.2"/>' +
-'<path d="M462 198 L524 198"stroke="#16222B"stroke-width="2"/>' +
-'<ellipse cx="430"cy="302"rx="130"ry="12"fill="#9C9482"opacity=".3"/>' +
-'<path d="M180 300 L180 208 L360 208 L360 300"stroke="#16222B"stroke-width="1.6"fill="none"/>' +
-'<path d="M620 300 L620 208 L800 208 L800 300"stroke="#16222B"stroke-width="1.6"fill="none"/>' +
-'<path d="M360 232 L620 232"stroke="#8D887C"stroke-width="1"opacity=".6"/>' +
-'<path d="M360 268 L620 268"stroke="#8D887C"stroke-width="1"opacity=".6"/>' +
-'<ellipse cx="470"cy="246"rx="46"ry="58"fill="url(#gBarrelS)"stroke="#16222B"stroke-width="1.6"/>' +
-'<path d="M516 202 L604 210 L604 282 L516 290"fill="#EDE6D4"stroke="#16222B"stroke-width="1.4"/>' +
-'<ellipse cx="604"cy="246"rx="24"ry="36"fill="#DCD4C1"stroke="#16222B"stroke-width="1.4"/>' +
-'<g stroke="#8D887C"stroke-width=".7"opacity=".75"><path d="M470 190 L470 302"/><path d="M496 196 L496 296"/><path d="M530 200 L530 292"/><path d="M560 204 L560 288"/><path d="M590 208 L590 284"/></g>' +
-'<g stroke="#8D887C"stroke-width=".55"opacity=".55"><path d="M452 200 L452 292"/><path d="M440 204 L440 288"/><path d="M428 208 L428 284"/></g>' +
-'<ellipse cx="300"cy="292"rx="16"ry="4"fill="#9C9482"opacity=".45"/>' +
-'<ellipse cx="676"cy="294"rx="14"ry="4"fill="#9C9482"opacity=".45"/>' +
-'<g fill="#16222B"fill-opacity=".62"><circle cx="300"cy="262"r="7"/><path d="M292 270 h16 v24 h-16 z"/><circle cx="676"cy="266"r="7"/><path d="M668 274 h16 v22 h-16 z"/><circle cx="714"cy="272"r="6"/><path d="M707 279 h14 v19 h-14 z"/></g>' +
-'<path d="M0 300 L1000 300"stroke="#16222B"stroke-width="1.6"/>' +
-'<g stroke="#8D887C"stroke-width=".8"opacity=".4"><path d="M0 318 L1000 318"/><path d="M60 334 L240 334"/><path d="M700 334 L880 334"/></g>' +
-'<text x="40"y="350"font-size="11"fill="#8D887C"font-family="monospace"letter-spacing="3">BAY 01·FUSELAGE SECTION ON JIG</text>', '0 30 1000 330'),
-desk:artWrap(
-'<defs>' +
-'<linearGradient id="gDeskD"x1="0"y1="0"x2="0"y2="1"><stop offset="0"stop-color="#DCD3BF"/><stop offset="1"stop-color="#C8BFA9"/></linearGradient>' +
-'<radialGradient id="gLampD"cx="0.18"cy="0.25"r="0.85"><stop offset="0"stop-color="#FBF0D4"stop-opacity=".9"/><stop offset="1"stop-color="#FBF0D4"stop-opacity="0"/></radialGradient>' +
-'</defs>' +
-'<rect x="0"y="0"width="1000"height="360"fill="url(#gDeskD)"/>' +
-'<rect x="0"y="0"width="1000"height="360"fill="url(#gLampD)"/>' +
-'<path d="M0 236 L1000 236"stroke="#A89E88"stroke-width="1.4"/>' +
-'<path d="M60 236 L60 340 L940 340 L940 236"fill="#BFB5A0"stroke="#8D887C"stroke-width="1"/>' +
-'<rect x="180"y="150"width="420"height="196"fill="#F7F2E4"stroke="#16222B"stroke-width="1.6"/>' +
-'<path d="M180 150 L560 150 L610 176 L230 176 Z"fill="#EFE7D4"stroke="#16222B"stroke-width="1.2"/>' +
-'<path d="M560 150 L610 176 L610 300 L560 346 Z"fill="#E7DECB"stroke="#16222B"stroke-width="1"/>' +
-'<g stroke="#B0701C"stroke-width=".8"opacity=".55">' +
-'<path d="M210 196 L520 196"/><path d="M210 210 L470 210"/><path d="M210 224 L540 224"/><path d="M210 238 L430 238"/><path d="M210 252 L500 252"/>' +
-'<path d="M210 274 L380 274"/><path d="M210 288 L520 288"/><path d="M210 302 L450 302"/>' +
-'</g>' +
-'<g stroke="#16222B"stroke-width=".9"opacity=".45"><path d="M232 262 L420 262 L420 316 L232 316 Z"/><path d="M310 262 L310 316"/></g>' +
-'<path d="M660 240 L900 240 L900 254 L660 254 Z"fill="#E2D8C2"stroke="#16222B"stroke-width="1.2"/>' +
-'<g stroke="#16222B"stroke-width=".7"opacity=".5"><path d="M680 244 L680 250"/><path d="M700 244 L700 250"/><path d="M720 244 L720 250"/><path d="M740 244 L740 250"/><path d="M760 244 L760 250"/><path d="M780 244 L780 250"/></g>' +
-'<path d="M652 300 L870 300 L878 312 L660 312 Z"fill="#D8CEB8"stroke="#16222B"stroke-width="1"/>' +
-'<ellipse cx="404"cy="352"rx="220"ry="7"fill="#9C9482"opacity=".28"/>' +
-'<text x="40"y="60"font-size="11"fill="#8D887C"font-family="monospace"letter-spacing="3">DESK DRAWER·OLD NOTEBOOK</text>', '0 30 1000 330'),
-board:artWrap(
-'<defs>' +
-'<linearGradient id="gRoomB"x1="0"y1="0"x2="0"y2="1"><stop offset="0"stop-color="#EFE9DB"/><stop offset="1"stop-color="#DCD5C4"/></linearGradient>' +
-'<linearGradient id="gWinB"x1="0"y1="0"x2="0"y2="1"><stop offset="0"stop-color="#F8F5EC"/><stop offset="1"stop-color="#E4DED0"/></linearGradient>' +
-'</defs>' +
-'<rect x="0"y="0"width="1000"height="360"fill="url(#gRoomB)"/>' +
-'<rect x="636"y="80"width="248"height="120"fill="url(#gWinB)"stroke="#16222B"stroke-width="1.4"/>' +
-'<g stroke="#8D887C"stroke-width="1"opacity=".7"><path d="M760 80 L760 200"/><path d="M636 140 L884 140"/></g>' +
-'<path d="M636 200 L884 200 L920 300 L600 300 Z"fill="#F6F1E4"opacity=".45"/>' +
-'<rect x="110"y="84"width="430"height="152"fill="#F8F5EC"stroke="#16222B"stroke-width="1.6"/>' +
-'<path d="M140 198 L510 198"stroke="#16222B"stroke-width="1.4"/>' +
-'<g stroke="#B0701C"stroke-width="1.6"><path d="M168 198 L168 180"/><path d="M240 198 L240 172"/><path d="M312 198 L312 176"/><path d="M384 198 L384 168"/><path d="M456 198 L456 174"/></g>' +
-'<g stroke="#8D887C"stroke-width=".9"opacity=".75"><path d="M140 116 L330 116"/><path d="M140 132 L280 132"/><path d="M140 148 L364 148"/><path d="M140 164 L240 164"/></g>' +
-'<g stroke="#1E6F78"stroke-width="1"><path d="M470 116 L500 116"/><path d="M470 132 L500 132"/><path d="M470 148 L500 148"/></g>' +
-'<ellipse cx="490"cy="302"rx="290"ry="10"fill="#9C9482"opacity=".25"/>' +
-'<path d="M120 300 L206 238 L782 238 L868 300 Z"fill="#D6CCB6"stroke="#16222B"stroke-width="1.4"/>' +
-'<g stroke="#8D887C"stroke-width=".8"opacity=".5"><path d="M258 250 L740 250"/><path d="M214 276 L782 276"/></g>' +
-'<g stroke="#16222B"stroke-width="1.2"fill="none"><path d="M300 238 L300 206 L342 206 L342 238"/><path d="M440 238 L440 202 L482 202 L482 238"/><path d="M580 238 L580 206 L622 206 L622 238"/></g>' +
-'<g fill="#16222B"fill-opacity=".5"><rect x="252"y="248"width="26"height="3"/><rect x="352"y="256"width="34"height="3"/><rect x="470"y="252"width="20"height="3"/></g>' +
-'<path d="M64 60 L64 300"stroke="#8D887C"stroke-width="1"opacity=".5"/>' +
-'<text x="40"y="336"font-size="11"fill="#8D887C"font-family="monospace"letter-spacing="3">BOARD ROOM·18 QUARTERS</text>', '0 30 1000 330'),
-runway:artWrap(
-'<defs>' +
-'<linearGradient id="gDawnR"x1="0"y1="0"x2="0"y2="1"><stop offset="0"stop-color="#DAD5C8"/><stop offset=".62"stop-color="#E8DCC4"/><stop offset="1"stop-color="#F0E2C6"/></linearGradient>' +
-'<linearGradient id="gRwyR"x1="0"y1="0"x2="0"y2="1"><stop offset="0"stop-color="#C9C2B0"/><stop offset="1"stop-color="#B3AB98"/></linearGradient>' +
-'</defs>' +
-'<rect x="0"y="0"width="1000"height="360"fill="url(#gDawnR)"/>' +
-'<rect x="0"y="150"width="1000"height="50"fill="#FBF5E6"opacity=".55"/>' +
-'<rect x="0"y="196"width="1000"height="164"fill="url(#gRwyR)"/>' +
-'<g stroke="#F7F2E6"stroke-width=".8"opacity=".35"><path d="M0 240 L1000 240"/><path d="M0 262 L1000 262"/><path d="M0 292 L1000 292"/><path d="M0 328 L1000 328"/></g>' +
-'<path d="M300 196 L110 360"stroke="#F6F1E2"stroke-width="3"/>' +
-'<path d="M700 196 L890 360"stroke="#F6F1E2"stroke-width="3"/>' +
-'<g stroke="#F6F1E2"stroke-width="2.6"><path d="M500 302 L500 322"/><path d="M500 256 L500 278"/><path d="M500 216 L500 234"/></g>' +
-'<g fill="#B0701C"><circle cx="352"cy="244"r="2.4"/><circle cx="330"cy="286"r="2.8"/><circle cx="646"cy="244"r="2.4"/><circle cx="672"cy="290"r="2.8"/></g>' +
-'<path d="M792 196 L792 118 L832 118 L832 196"fill="#D9D2C0"stroke="#16222B"stroke-width="1.2"/>' +
-'<path d="M778 118 L846 118 L846 102 L778 102 Z"fill="#E4DCCA"stroke="#16222B"stroke-width="1.2"/>' +
-'<g stroke="#8D887C"stroke-width=".8"opacity=".6"><path d="M784 110 L840 110"/></g>' +
-'<ellipse cx="500"cy="214"rx="90"ry="6"fill="#9C9482"opacity=".22"/>' +
-'<g transform="translate(486,178) rotate(-8)">' +
-'<path d="M-52 0 L44 -5 L64 0 L44 5 L-52 0 Z"fill="#2C3742"fill-opacity=".85"/>' +
-'<path d="M-6 -2 L-26 -24 L-14 -24 L8 -2 Z"fill="#2C3742"fill-opacity=".7"/>' +
-'<path d="M-6 2 L-26 24 L-14 24 L8 2 Z"fill="#2C3742"fill-opacity=".7"/>' +
-'<path d="M46 -2 L58 -16 L62 -16 L56 -2 Z"fill="#2C3742"fill-opacity=".7"/>' +
-'<path d="M-30 7 L20 7"stroke="#C9A15C"stroke-width="1"opacity=".6"/>' +
-'</g>' +
-'<g stroke="#B0701C"stroke-width="1.2"opacity=".55"><path d="M404 192 L456 188"/><path d="M576 186 L624 192"/></g>' +
-'<text x="40"y="340"font-size="11"fill="#8D887C"font-family="monospace"letter-spacing="3">FIRST FLIGHT·42 MINUTES</text>', '0 40 1000 320')
-};
+const PROLOGUE_ART=window.PROLOGUE_ART||{};
 let prologuePick = { seat: 'main', route: 'clean' };
 function prologueDiagram(kind){
 if (kind === 'market') {
-return '<div class="pdia"aria-label="三档座级对比"><div class="pdia-t">全球窄体与支线座级分布</div><div class="pdia-bars">' +
-[[42, 46, '支线涡桨'], [96, 78, '缝隙支线'], [130, 100, '干线主流']].map((x) => '<div class="pdia-col"><i style="height:' + x[1] + '%"></i><b>' + x[0] + '</b><em>' + x[2] + '</em></div>').join('') + '</div></div>';
+const rows=[['支线涡桨',42,'28.000%',0.55],['缝隙支线',96,'64.000%',0.78],['干线主流',130,'86.667%',1]];
+return '<div class="pdia pdia-market" aria-label="全球窄体与支线座级分布"><div class="pdia-t">全球窄体与支线座级分布</div><div class="pdia-chart"><div class="pdia-axis"><span></span><div class="pdia-ticks"><b style="left:0">0</b><b style="left:33.333%">50</b><b style="left:66.667%">100</b><b style="left:100%">150</b></div><span></span></div><div class="pdia-plot"><div class="pdia-grid" aria-hidden="true"><i style="left:0"></i><i style="left:33.333%"></i><i style="left:66.667%"></i><i style="left:100%"></i></div>' + rows.map((x)=>'<div class="pdia-row"><span class="pdia-lab">'+x[0]+'</span><div class="pdia-track"><i class="pdia-fill" style="width:'+x[2]+';opacity:'+x[3]+'"></i><b class="pdia-val" style="left:calc('+x[2]+' + 6px)">'+x[1]+' 座</b></div><span></span></div>').join('') + '</div></div></div>';
 }
 if (kind === 'team') {
 return '<div class="pdia"aria-label="五个部门"><div class="pdia-t">五个部门·产能不能互借</div><div class="pdia-team">' +
@@ -609,6 +479,98 @@ opts:[
 { k: 'derivative', h: '改型衍生', d: '研发0.5亿/季，三项工作变轻，但客户觉得"还是那家做涡桨的"（信誉−5）。' }
 ]}
 ];
+let coverApi=null,coverTimer=0,coverAboutOpen=false;
+function disposeCoverBg(){if(coverApi){try{coverApi.dispose();}catch(e){}coverApi=null;}}
+function coverFallback(){const c=$('#cover');if(!c)return;c.classList.add('is-fallback');const cv=$('#coverCanvas');if(cv)cv.style.display='none';}
+function mountCoverBg(){
+const c=$('#cover'),cv=$('#coverCanvas');
+if(!c||c.classList.contains('hidden')||!cv)return;
+const PS=window.PrologueShots;
+if(!PS||typeof PS.renderShot!=='function'){
+if(!coverTimer)coverTimer=setTimeout(function(){coverTimer=0;const cc=$('#cover');if(cc&&!cc.classList.contains('hidden')&&!window.PrologueShots)coverFallback();},2500);
+return;
+}
+if(PS.hasWebGL&&!PS.hasWebGL()){coverFallback();return;}
+disposeCoverBg();
+let api=null;try{api=PS.renderShot(cv,'gate');}catch(e){api=null;}
+if(!api){coverFallback();return;}
+coverApi=api;c.classList.remove('is-fallback');cv.style.display='block';
+}
+function hideMask(){unmountShop();unmountShot();const mk=$('#mask');if(mk){mk.classList.add('hidden');mk.innerHTML='';}}
+function refreshCover(){
+const sv=readSave(),btn=$('#coverContinue'),hint=$('#coverContinueHint');
+if(btn){btn.disabled=!sv;btn.classList.toggle('has-save',!!sv);if(hint)hint.textContent=sv?(sv.phase==='prologue'?'序章进度':(sv.S&&sv.S.turn?'第 '+sv.S.turn+' 季':'继续进度')):'暂无存档';}
+}
+function closeCoverAbout(){const m=$('#coverAboutModal');if(m)m.classList.add('hidden');coverAboutOpen=false;const b=$('#coverAboutBtn');if(b)setTimeout(function(){try{b.focus({preventScroll:true});}catch(e){}},0);}
+function openCoverAbout(){const m=$('#coverAboutModal');if(!m)return;m.classList.remove('hidden');coverAboutOpen=true;const ok=$('#coverAboutOk');if(ok)setTimeout(function(){try{ok.focus({preventScroll:true});}catch(e){}},0);}
+function showCover(){
+const c=$('#cover');if(!c)return;
+hideMask();
+c.classList.remove('hidden');c.classList.remove('is-fallback');
+refreshCover();
+setTimeout(mountCoverBg,0);
+const btn=$('#coverNew');if(btn)setTimeout(function(){try{btn.focus({preventScroll:true});}catch(e){}},0);
+}
+function hideCover(){const c=$('#cover');if(c)c.classList.add('hidden');closeCoverAbout();disposeCoverBg();if(coverTimer){clearTimeout(coverTimer);coverTimer=0;}}
+function enterMainSkip(){
+hideMask();
+if(typeof S==='undefined'||!S)S=E.newGame({seed:(S&&S.seed)||15,seat:'main',route:'clean'});
+E.setFinance(S,'gov');S.tutOn=true;
+view=document.documentElement.getAttribute('data-theme')==='sky'?'flow':'work';
+render();
+setTimeout(function(){const w=activeShotWrap();if(w&&w.offsetParent!==null)mountShot(w);},0);
+}
+function startNewGameFromCover(){
+hideCover();clearSave();prologuePick={seat:'main',route:'clean'};prologueIndex=0;
+if(SKIP_INTRO){S=E.newGame({seed:S.seed,seat:'main',route:'clean'});enterMainSkip();return;}
+showPrologue(0);
+}
+function resumeFromCover(){
+const sv=readSave();if(!sv)return;
+hideCover();
+if(sv.phase==='prologue'){
+if(SKIP_INTRO){S=E.newGame({seed:S.seed,seat:'main',route:'clean'});enterMainSkip();return;}
+prologuePick=Object.assign({seat:'main',route:'clean'},sv.prologuePick||{});
+const st=Number(sv.prologueStep!=null?sv.prologueStep:(sv.index||0))||0;
+showPrologue(Math.max(0,Math.min(PROLOGUE.length-1,st)));
+}else{
+S=sv.S;if(sv.prologuePick)prologuePick=sv.prologuePick;if(sv.guided!=null)guided=!!sv.guided;if(sv.tab)tab=sv.tab;
+hideMask();render();
+setTimeout(function(){const w=activeShotWrap();if(w&&w.offsetParent!==null)mountShot(w);},0);
+}
+}
+function wireCover(){
+const cov=$('#cover');if(!cov)return;
+const nb=$('#coverNew'),cb=$('#coverContinue'),ab=$('#coverAboutBtn');
+if(nb)nb.onclick=startNewGameFromCover;
+if(cb)cb.onclick=resumeFromCover;
+if(ab)ab.onclick=openCoverAbout;
+const ac=$('#coverAboutClose'),ao=$('#coverAboutOk'),am=$('#coverAboutModal');
+if(ac)ac.onclick=closeCoverAbout;if(ao)ao.onclick=closeCoverAbout;
+if(am)am.addEventListener('click',function(ev){if(ev.target===am)closeCoverAbout();});
+document.addEventListener('keydown',function(ev){
+const c=$('#cover');if(!c||c.classList.contains('hidden'))return;
+if(coverAboutOpen){
+if(ev.key==='Escape'){ev.preventDefault();closeCoverAbout();}
+return;
+}
+if(ev.key==='Enter'||ev.key===' '){
+const ae=document.activeElement;
+if(ae&&ae.id==='coverAboutBtn'){ev.preventDefault();openCoverAbout();return;}
+if(ae&&ae.id==='coverContinue'&&!ae.disabled){ev.preventDefault();resumeFromCover();return;}
+ev.preventDefault();startNewGameFromCover();return;
+}
+if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
+ev.preventDefault();
+const list=[nb,cb,ab].filter(function(x){return x&&!x.disabled;});
+if(!list.length)return;
+let i=list.indexOf(document.activeElement);if(i<0)i=ev.key==='ArrowDown'?-1:0;
+const ni=(i+(ev.key==='ArrowDown'?1:-1)+list.length)%list.length;
+try{list[ni].focus({preventScroll:true});}catch(e){list[ni].focus();}
+}
+});
+}
+
 function showRestartConfirm(onYes){
 openModal('<header><span class="t">确认重开</span><span class="m">不可撤销</span></header>' +
 '<div class="body"><p>当前进度将被清除，重新从序章开始。</p></div>' +
@@ -635,17 +597,20 @@ $('#resumeRestart').onclick = function () { showRestartConfirm(function () { cle
 function showPrologue(i){
 prologueIndex=i;
 const p=PROLOGUE[i];
+prologuePick=prologuePick||{seat:'main',route:'clean'};
+saveGame('prologue',{index:i,prologueStep:i,prologuePick:prologuePick});
 const body=p.choice
 ? `<p>${p.b || ''}</p>` + p.opts.map((o) => `<div class="choice" data-pick="${p.choice}" data-val="${o.k}"><h4>${o.h}</h4><p>${o.d}</p></div>`).join('')
 :p.b;
 const art = p.art ? artBlock(p.art) : '';
 openModal(`
       <header class="signhead"><span class="t">${esc(p.t)}</span><span class="m">序章 ${i + 1} / ${PROLOGUE.length}</span></header>
-      <div class="steps">${PROLOGUE.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="steps">${PROLOGUE.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'cur' : ''}"></i>`).join('')}</div>
 ${art}
       ${p.diagram ? prologueDiagram(p.diagram) : ''}
       <div class="body">${body}</div>
       <footer>${p.choice ? '<span style="font-size:9.5px;color:var(--ink-meta);align-self:center;margin-right:auto">选完继续</span>' : ''}
+        <button class="btn ghost pro-back" id="proBack" type="button">返回封面</button>
         <button class="btn" id="proNext">${i < PROLOGUE.length - 1 ? '继续' : '开始立项'}</button></footer>`);
 if (p.art === 'shop') setTimeout(mountShop, 0);
 const next = $('#proNext');
@@ -654,14 +619,23 @@ if(next)next.onclick=()=>{
 if(i<PROLOGUE.length-1)showPrologue(i+1);
 else finishPrologue();
 };
+const back = $('#proBack');
+if(back) back.onclick = ()=>askReturnCover();
+}
+function askReturnCover(){
+saveGame('prologue',{index:prologueIndex,prologueStep:prologueIndex,prologuePick:prologuePick});
+openModal('<header><span class="t">离开序章？</span><span class="m">序章</span></header><div class="body"><p>进度已保存，下次可以继续。</p></div><footer><button class="btn ghost" id="proStay" type="button">留在序章</button><button class="btn" id="proLeaveToCover" type="button">回封面</button></footer>');
+const stay=$('#proStay'),leave=$('#proLeaveToCover');
+if(stay)stay.onclick=function(){closeModal();showPrologue(prologueIndex);};
+if(leave)leave.onclick=function(){hideMask();showCover();};
 }
 function finishPrologue(){
 S=E.newGame({seed:S.seed,seat:prologuePick.seat,route:prologuePick.route});
 S.tutOn=true;beatShown=0;ASSIST_UI.seen=[];ASSIST_UI.log=[];ASSIST_UI.hidden=false;ASSIST_UI.collapsed=true;
 closeModal();
 saveGame('game');
+if(document.documentElement.getAttribute('data-theme')==='sky')view='flow';
 render();
-showOnboard(0);
 }
 function showOnboard(i){
 const step=ONBOARD[i];
@@ -1717,5 +1691,13 @@ const fb=(S.feedback||[]).filter((x)=>x.turn===r.turn);
             <button type="button" class="btn sm" data-ls-choice="stop">停线等件</button>
 </div>
 </div>
-      </div>`,true);const modal=document.querySelector('#mask .modal');if(!modal)return;modal.querySelectorAll('[data-ls-days]').forEach(function(b){b.onclick=function(){lineStopDays=Number(b.dataset.lsDays)||1;modal.querySelectorAll('[data-ls-days]').forEach(function(x){x.classList.toggle('on',x===b);});};});modal.querySelectorAll('[data-ls-choice]').forEach(function(b){b.onclick=function(){const base=(view==='flow')?flowOpts():{};commitWith(Object.assign({},base,{lineStop:{choice:b.dataset.lsChoice,days:b.dataset.lsChoice==='stop'?lineStopDays:1}}));};});}function commitWith(opts){if(S.ending)return;if(!Array.isArray(S.bays))S.bays=E.initialBayLine(S);const prev=S.delivered;const r=E.commit(S,opts);if(S.flow)delete S.flow;r.gained=S.delivered-prev;saveGame('game');if(S.stopTurn===r.turn)sfx('alarm');else if(r.gained>0)sfx('deliver');else sfx('ok');bayPulse=!!(r.pulse&&r.pulse.advanced);if(r.bayExited&&r.bayExited.length)pendingDelivery=r.bayExited[0];render();showSettlement(r);}function commit(){if(S.ending)return;if(!S.finance){askFinance();return;}if(!Array.isArray(S.bays))S.bays=E.initialBayLine(S);if(!S.autoMode){const prep=E.prepareQuarterBays(S);if(prep&&prep.issues&&prep.issues.length){sfx('warn');showLineStopDialog(prep.issues);return;}}commitWith();}function restart(){clearSave();S=E.newGame();tab='tech';dept='design';seen={};S.tutOn=true;beatShown=0;ASSIST_UI.seen=[];ASSIST_UI.log=[];ASSIST_UI.hidden=false;ASSIST_UI.collapsed=true;saveGame('game');render();showOnboard(0);}document.addEventListener('click',(ev)=>{const t=ev.target.closest('[data-act],[data-buy],[data-work],[data-unwork],[data-dept],[data-hire],[data-offer],[data-tab],[data-open],[data-bay],[data-close],[data-assist],[data-codex],[data-story],[data-pick],[data-guide],[data-run],[data-visit],[data-audio],[data-route],[data-assist-op],[data-preview],[data-view],[data-schedule-mode],[data-schedule-scope],[data-sched-quarter],[data-sched-shift],[data-toggle-aircraft],[data-sched-dept],[data-sched-task],[data-flow-step],[data-flow-fin],[data-flow-budget],[data-flow-mark],[data-flow-skip],[data-flow-next],[data-flow-prev],[data-flow-auto],[data-flow-line],[data-flow-submit],[data-flow-alloc],[data-flow-counter]');if(!t)return;if(t.dataset.pick){prologuePick[t.dataset.pick]=t.dataset.val;const idx=PROLOGUE.findIndex((x)=>x.choice===t.dataset.pick);saveGame('prologue',{index:Math.min(PROLOGUE.length-1,idx+1),prologuePick:prologuePick});if(idx+1>=PROLOGUE.length){finishPrologue();return;}closeModal();showPrologue(idx+1);return;}if(t.dataset.open==='codex')return showCodex();if(t.dataset.assist==='forecast')return showForecast();if(t.dataset.assist==='auto'){E.autoAssign(S);render();return toast('已按关键路径自动派工，你可以继续调整。');}if(t.dataset.codex)return showCodex(t.dataset.codex);if(t.dataset.story){E.setStory(S,t.dataset.story);closeModal();render();return;}if(t.dataset.assistOp!==undefined){assistHandle(t.dataset.assistOp);return;}if(t.dataset.route){RS.route=t.dataset.route;return showRocket();}if(t.dataset.toggle==='guide'){guided=!guided;S.tutOn=guided;render();return;}if(t.dataset.tut==='off'){S.tutOn=false;render();return;}if(t.dataset.go){tab=t.dataset.go;sfx('tab');render();return;}if(t.dataset.preview){const est=estimate();const rd=S.rdRate||0.6;const interest=(S.flags.govPaid||S.flags.bankPaid)?(S.finance==='gov'?0.06:0.036):0;const out=rd+interest+(S.pending.enginesCost||0)+(S.pending.expand?2.4:0)+(S.pending.visits.length*0.4)+(S.pending.overtime?0.12:0)+Object.keys(S.pending.hires).reduce((a,k)=>a+S.pending.hires[k]*0.8,0);const price=4.2*0.85;openModal('<header><span class="t">本季结算预览</span><span class="m">仅估算，以提交为准</span></header>'+'<div class="body"><div class="replist">'+'<div><span>预计交付</span><span class="mono">'+est+' 架</span></div>'+'<div><span>预计收款（交付 50%+尾款）</span><span class="mono pos">+'+(est*price*0.5).toFixed(2)+' 亿</span></div>'+'<div><span>预计支出（研发/利息/采购/扩线/招聘）</span><span class="mono neg">−'+out.toFixed(2)+' 亿</span></div>'+'<div><span>期末现金（估算）</span><span class="mono">'+(S.cash+est*price*0.5-out).toFixed(2)+' 亿</span></div>'+'</div>'+(function(){const d=E.previewDelta(S,8);if(!d.length)return'<p class="dnote">与「本季什么都不做」相比，预测结果没有差异。</p>';return'<h3>与「本季不做决策」相比</h3><div class="rev">'+d.map((x)=>'<div class="revrow"><span class="rk">'+esc(x.label)+'</span><b class="mono">'+esc(String(x.from))+' → '+esc(String(x.to))+'</b><i class="src">forecast</i></div>').join('')+'</div><p class="dnote">按当前假设估算，不是保证。forecast 只读推演，不改变存档。</p>';})()+'<div>'+'</div><p style="font-size:9.5px;color:var(--ink-meta);margin-top:6px">不含本季新签单定金与事件影响。</p></div>'+'<footer><button class="btn" data-close>关闭</button></footer>');return;}if(t.dataset.run==='must'){const g=E.suggest(S)[0];if(g){try{g.run(S);}catch(e){}}render();toast('已执行必做项，其余可以自己调。');return;}if(t.dataset.run==='all'){let n=0;E.suggest(S).forEach((g)=>{try{if(g.run(S))n+=1;}catch(e){}});render();toast(n?'已执行 '+n+' 条建议，你可以继续调整。':'没有可执行的动作。');return;}if(t.dataset.open==='legend')return showLegend();if(t.dataset.open==='help')return showHelp();if(t.dataset.open==='restart')return showRestartConfirm();if(t.dataset.schedDept){schedDept=schedDept===t.dataset.schedDept?null:t.dataset.schedDept;render();return;}if(t.dataset.schedTask){if(t.dataset.bay!==undefined)return showBay(+t.dataset.bay);view='work';tab='biz';render();return;}if(t.dataset.flowStep!==undefined){const f=flowState();const idx=Math.max(0,Math.min(5,+t.dataset.flowStep||0));f.current=idx;if(f.steps[idx].status==='todo')f.steps[idx].status='doing';sfx('tab');render();return;}if(t.dataset.flowFin){E.setFinance(S,t.dataset.flowFin);render();return;}if(t.dataset.flowBudget){flowState().budgetCap=Number(t.dataset.flowBudget);render();return;}if(t.dataset.flowMark){flowState().steps[flowState().current].status='done';render();return;}if(t.dataset.flowSkip){flowState().steps[flowState().current].status='skipped';render();return;}if(t.dataset.flowNext!==undefined){const f=flowState();if(f.current<5){f.current+=1;if(f.steps[f.current].status==='todo')f.steps[f.current].status='doing';}render();return;}if(t.dataset.flowPrev!==undefined){const f=flowState();if(f.current>0)f.current-=1;render();return;}if(t.dataset.flowAlloc){const r=E.adjustSchedTask(S,t.dataset.flowAlloc,Number(t.dataset.delta||0));if(!r.ok)toast(r.reason,'warn');render();return;}if(t.dataset.flowCounter){const f=flowState();f.counter=f.counter||{};f.counter[t.dataset.flowCounter]=true;toast('已向客户还价，等待回复');render();return;}if(t.dataset.flowAuto){E.resetSchedAdjust(S);E.autoAssign(S);toast('已按统一人天恢复均衡分配');render();return;}if(t.dataset.flowLine){flowState().lineStop={choice:t.dataset.flowLine,days:1};render();return;}if(t.dataset.flowSubmit!==undefined){if(!t.disabled)flowSubmit();return;}if(t.dataset.bay!==undefined)return showBay(+t.dataset.bay);if(t.dataset.tab){tab=t.dataset.tab;sfx('tab');return render();}if(t.dataset.view){view=t.dataset.view;if(view==='schedule'){schedQuarter=S.turn||1;calQuarter=S.turn||1;}sfx('tab');return render();}if(t.dataset.scheduleMode){schedMode=t.dataset.scheduleMode;sfx('tab');return render();}if(t.dataset.scheduleScope){schedScope=t.dataset.scheduleScope;if(schedScope==='quarter')schedQuarter=S.turn||1;sfx('tab');return render();}if(t.dataset.schedShift!==undefined){const sh=Number(t.dataset.schedShift);if(sh)schedQuarter=Math.max(1,Math.min(18,(schedQuarter||S.turn||1)+sh));render();return;}if(t.dataset.schedQuarter){calQuarter=Math.max(1,Math.min(18,Number(t.dataset.schedQuarter)||1));if(schedScope==='quarter')schedQuarter=calQuarter;render();return;}if(t.dataset.toggleAircraft){const aid=t.dataset.toggleAircraft;schedCollapsed[aid]=!schedCollapsed[aid];render();return;}if(t.dataset.dept){dept=t.dataset.dept;return render();}if(t.dataset.buy){const res=E.buyEngines(S,+t.dataset.buy);if(!res.ok)toast(res.reason,'warn');else toast('已锁定 '+t.dataset.buy+' 台，'+(S.turn+3)+' 季后到货。');return render();}if(t.dataset.visit){const r=E.visitAirline(S,t.dataset.visit);if(!r.ok)toast(r.reason,'warn');else toast('已安排拜访，提交后扣 0.4 亿。');return render();}if(t.dataset.audio==='toggle'){AUD.muted=!AUD.muted;render();return;}if(t.dataset.mat){const h=(S.maturityHistory||[]).filter(function(x){return String(x.turn)===t.dataset.mat;})[0];if(!h)return;const names={base:'基础回升',overtime:'加班',config:'配置负荷',quality:'质量侵蚀',delivery:'交付沉淀',process:'工艺改进'};const rows=Object.keys(h.parts).filter(function(k){return h.parts[k];}).map(function(k){return'<div class="revrow"><span class="rk">'+names[k]+'</span><b class="mono">'+(h.parts[k]>0?'+':'')+h.parts[k]+'</b><i class="src">parts.'+k+'</i></div>';}).join('');openModal('<header><span class="t">第 '+h.turn+' 季 · 成熟度 '+h.value+'</span><span class="m">'+(h.delta>0?'+':'')+h.delta+'</span></header>'+'<div class="body"><div class="rev">'+(rows||'<div class="revrow"><span class="rk">无变化</span></div>')+'</div>'+'<p style="font-size:10px;color:var(--ink-meta)">每条都来自当季的实际决策，不是估算。</p></div>'+'<footer><button class="btn" data-close>关闭</button></footer>');return;}if(t.dataset.act==='process'){const r=E.requestProcess(S);if(!r.ok){sfx('warn');toast(r.reason,'warn');}else{sfx('click');toast('工艺改进已排入本季，提交后扣 1.2 亿。');}return render();}if(t.dataset.act==='ot'){E.toggleOvertime(S);return render();}if(t.dataset.act==='expand'){const res=E.requestExpand(S);if(!res.ok)toast(res.reason,'warn');else toast('扩线已下单，2 季后第二条总装位投产。');return render();}if(t.dataset.act==='release'){const res=E.requestRelease(S);if(!res.ok)toast(res.reason,'warn');else toast('3 个机位转给远洋租机，提交后到账。');return render();}if(t.dataset.work){const res=E.assignWork(S,t.dataset.work);if(!res.ok)toast(res.reason,'warn');return render();}if(t.dataset.unwork){E.unassignWork(S,t.dataset.unwork);return render();}if(t.dataset.hire){const res=E.requestHire(S,t.dataset.hire);if(!res.ok)toast(res.reason,'warn');else toast('已排入本季增聘，提交后到岗。');return render();}if(t.dataset.offer){const accept=t.dataset.accept==='1';const res=E.decideOffer(S,t.dataset.offer,accept);if(!res.ok)toast(res.reason,'warn');if(view==='flow'&&S.flow&&S.flow.current===2&&E.openOffers(S).length===0)S.flow.steps[2].status='done';return render();}if(t.hasAttribute('data-close'))closeModal();});document.addEventListener('click',(ev)=>{const cb=ev.target.closest('.commit');if(cb){if(cb.dataset.again==='1')restart();else commit();}});document.addEventListener('mouseover',(ev)=>{const sk=ev.target.closest('[data-sched-tip]');if(sk){tip(sk,schedTips[sk.dataset.schedTip]||'');return;}const k=ev.target.closest('[data-tip]');if(!k)return;const key=k.dataset.tip;const pdp=E.pdpLiability(S);const map={cash:`<b>现金 ${money(S.cash)}</b><br>来源：融资、客户定金、预付货款、交付款、尾款；支出：研发与部门开支 0.6 亿/季、增聘、发动机预付、扩线、利息。<br>降到 −3 亿以下会被董事会接管。`,pdp:`<b>客户预付 ${money(pdp)}</b><br>这是未来交付位提前收的钱，对应 ${E.totalBacklog(S)} 架还没交出去的飞机。<br>净现金 = 现金 − 预付 = ${money(S.cash - pdp)}。`,backlog:`<b>在手 ${E.totalBacklog(S)} 架</b><br>签约数量，不等于能交付的数量。拿到 PC 之前，产能再高也交 0。`,delivered:`<b>已交付 ${S.delivered} / ${C.target}</b><br>第 ${C.maxTurn} 季结束时 ≥${C.target} 架且现金为正才算通关。`};tip(k,map[key]||'');});document.addEventListener('input',(ev)=>{const el=ev.target.closest('[data-audio="vol"]');if(el){AUD.vol=Number(el.value) / 100;if(!AUD.muted)tone(660,0.06,'sine',0.05);}});document.addEventListener('mouseout',(ev)=>{if(ev.target.closest('[data-tip],[data-sched-tip]'))hideTip();});document.addEventListener('click',function(ev){const p=ev.target.closest('[data-lin-profile]');if(p){ev.preventDefault();showLinCard();return;}const a=ev.target.closest('[data-role-act]');if(!a)return;const act=a.dataset.roleAct;if(act==='suggest'){ASSIST_UI.hidden=false;ASSIST_UI.collapsed=false;closeModal();render();}else if(act==='history'){showAssistLog();}});
-window.__game={closeModal:()=>closeModal(),get state(){return S;},engine:E,commit:()=>commit(),pick:(n)=>{tab=n;render();},dept:(d)=>{dept=d;render();},work:(id)=>{const r=E.assignWork(S,id);render();return r;},hire:(d)=>{const r=E.requestHire(S,d);render();return r;},finance:(k)=>{E.setFinance(S,k);render();},accept:(id)=>{const r=E.decideOffer(S,id,true);render();return r;},buy:(n)=>{const r=E.buyEngines(S,n);render();return r;},act:(a)=>{const r=a==='expand'?E.requestExpand(S):a==='release'?E.requestRelease(S):a==='ot'?E.toggleOvertime(S):null;render();return r;},restart,settleNext:()=>{const b=document.getElementById('settleNext');if(b)b.click();},showDelivery:(id,n)=>showDelivery({id:id||'P-19-004'},n||S.delivered||1),bayLine:()=>bayList().map((x)=>Object.assign({},x)),render:()=>render(),openSchedule:(mode,scope,q)=>{view='schedule';schedMode=mode||'gantt';schedScope=scope||'all';if(q!=null){schedQuarter=q;calQuarter=q;}else{schedQuarter=S.turn||1;calQuarter=S.turn||1;}render();},newGame:(seed)=>{S=E.newGame({seed:seed||15});E.setFinance(S,'gov');view='work';schedQuarter=null;calQuarter=null;render();return S.turn;},scheduleModel:()=>E.scheduleModel(S),openFlow:(step)=>{view='flow';const f=flowState();if(step!=null){f.current=Math.max(0,Math.min(5,step));if(f.steps[f.current].status==='todo')f.steps[f.current].status='doing';}render();return f.current;},flowState:()=>flowState(),shotAudit:()=>shotApi&&shotApi.auditShot?shotApi.auditShot():null,shotInfo:()=>{const w=activeShotWrap();return shotApi&&w?{kind:w.getAttribute('data-shot'),band:w.getAttribute('data-shot-mode')==='band',wrap:w.className}:null;},prepareBays:()=>{const p=E.prepareQuarterBays(S);if(p.issues.length)showLineStopDialog(p.issues);return{issues:p.issues.length};},setAuto:(v)=>{S.autoMode=!!v;render();return S.autoMode;},eventLog:()=>(S.eventLog||[]).slice(),openBay:(i)=>showBay(i)};function remountForTheme(){if(document.querySelector('[data-shot]'))mountShot();if(document.querySelector('[data-shop]'))mountShop();}if(typeof MutationObserver==='function'){new MutationObserver(remountForTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}if(typeof MutationObserver==='function'){let scheduled=false;new MutationObserver(function(){if(scheduled)return;scheduled=true;setTimeout(function(){scheduled=false;scheduleTypeFloor();},40);}).observe(document.body,{childList:true,subtree:true});}const SKIP_INTRO=/(?:^|[?&])skipIntro=1(?:&|$)/.test(location.search);const QA=(location.search.match(/[?&]qa=([a-z]+)/)||[])[1];if(QA)ASSIST_UI.collapsed=false;render();if(QA==='preview'){const b=document.querySelector('[data-preview]');if(b)b.click();}if(QA==='shop'){showPrologue(1);return;}if(QA==='pc'||QA==='review'){S=E.newGame({seed:20260419,seat:'main',route:'clean'});for(let t=1;t<=16&&!S.ending;t+=1){if(t===1)E.setFinance(S,'gov');if(t===2)E.buyEngines(S,24);if(t===3)S.offers.forEach((o)=>{if(o.open&&o.id==='alt')E.decideOffer(S,o.id,true);});if(t===4){E.requestExpand(S);E.requestHire(S,'design');E.requestHire(S,'mfg');}if(t===5){E.requestHire(S,'test');E.requestHire(S,'cert');}if(t===6)E.buyEngines(S,48);if(t===7)E.requestHire(S,'flight');if(t===8)S.offers.forEach((o)=>{if(o.open&&o.id==='blb')E.decideOffer(S,o.id,true);});if(t===10)S.offers.forEach((o)=>{if(o.open&&o.id==='ocn')E.decideOffer(S,o.id,true);});if(t===11)E.buyEngines(S,48);E.autoAssign(S);E.commit(S);}S.maturity=44;S.feedback=[{turn:S.turn-1,cust:'高原航空',score:72,text:'首架运行三个月，客舱与系统投诉低于预期。'}];ASSIST_UI.hidden=true;tab='line';render();if(QA==='review'){const clone=E.clone(S);const rep=E.commit(clone);showSettlement(rep);}}if(!SKIP_INTRO&&!QA){const sv=readSave();if(sv){showResume(sv);return;}}if(SKIP_INTRO){const mk=$('#mask');if(mk){mk.classList.add('hidden');mk.innerHTML='';}E.setFinance(S,'gov');S.tutOn=true;render();setTimeout(function(){const w=activeShotWrap();if(w&&w.offsetParent!==null)mountShot(w);},0);}else{showPrologue(0);}})();
+      </div>`,true);const modal=document.querySelector('#mask .modal');if(!modal)return;modal.querySelectorAll('[data-ls-days]').forEach(function(b){b.onclick=function(){lineStopDays=Number(b.dataset.lsDays)||1;modal.querySelectorAll('[data-ls-days]').forEach(function(x){x.classList.toggle('on',x===b);});};});modal.querySelectorAll('[data-ls-choice]').forEach(function(b){b.onclick=function(){const base=(view==='flow')?flowOpts():{};commitWith(Object.assign({},base,{lineStop:{choice:b.dataset.lsChoice,days:b.dataset.lsChoice==='stop'?lineStopDays:1}}));};});}function commitWith(opts){if(S.ending)return;if(!Array.isArray(S.bays))S.bays=E.initialBayLine(S);const prev=S.delivered;const r=E.commit(S,opts);if(S.flow)delete S.flow;r.gained=S.delivered-prev;saveGame('game');if(S.stopTurn===r.turn)sfx('alarm');else if(r.gained>0)sfx('deliver');else sfx('ok');bayPulse=!!(r.pulse&&r.pulse.advanced);if(r.bayExited&&r.bayExited.length)pendingDelivery=r.bayExited[0];render();showSettlement(r);}function commit(){if(S.ending)return;if(!S.finance){askFinance();return;}if(!Array.isArray(S.bays))S.bays=E.initialBayLine(S);if(!S.autoMode){const prep=E.prepareQuarterBays(S);if(prep&&prep.issues&&prep.issues.length){sfx('warn');showLineStopDialog(prep.issues);return;}}commitWith();}function restart(){clearSave();S=E.newGame();tab='tech';dept='design';seen={};S.tutOn=true;beatShown=0;ASSIST_UI.seen=[];ASSIST_UI.log=[];ASSIST_UI.hidden=false;ASSIST_UI.collapsed=true;saveGame('game');render();showOnboard(0);}document.addEventListener('click',(ev)=>{const t=ev.target.closest('[data-act],[data-buy],[data-work],[data-unwork],[data-dept],[data-hire],[data-offer],[data-tab],[data-open],[data-bay],[data-close],[data-assist],[data-codex],[data-story],[data-pick],[data-guide],[data-run],[data-visit],[data-audio],[data-route],[data-assist-op],[data-preview],[data-view],[data-schedule-mode],[data-schedule-scope],[data-sched-quarter],[data-sched-shift],[data-toggle-aircraft],[data-sched-dept],[data-sched-task],[data-flow-step],[data-flow-fin],[data-flow-budget],[data-flow-mark],[data-flow-skip],[data-flow-next],[data-flow-prev],[data-flow-auto],[data-flow-line],[data-flow-submit],[data-flow-alloc],[data-flow-counter]');if(!t)return;if(t.dataset.pick){prologuePick[t.dataset.pick]=t.dataset.val;const idx=PROLOGUE.findIndex((x)=>x.choice===t.dataset.pick);const nextIdx=Math.min(PROLOGUE.length-1,idx+1);saveGame('prologue',{index:nextIdx,prologueStep:nextIdx,prologuePick:prologuePick});if(idx+1>=PROLOGUE.length){finishPrologue();return;}closeModal();showPrologue(idx+1);return;}if(t.dataset.open==='codex')return showCodex();if(t.dataset.assist==='forecast')return showForecast();if(t.dataset.assist==='auto'){E.autoAssign(S);render();return toast('已按关键路径自动派工，你可以继续调整。');}if(t.dataset.codex)return showCodex(t.dataset.codex);if(t.dataset.story){E.setStory(S,t.dataset.story);closeModal();render();return;}if(t.dataset.assistOp!==undefined){assistHandle(t.dataset.assistOp);return;}if(t.dataset.route){RS.route=t.dataset.route;return showRocket();}if(t.dataset.toggle==='guide'){guided=!guided;S.tutOn=guided;render();return;}if(t.dataset.tut==='off'){S.tutOn=false;render();return;}if(t.dataset.go){tab=t.dataset.go;sfx('tab');render();return;}if(t.dataset.preview){const est=estimate();const rd=S.rdRate||0.6;const interest=(S.flags.govPaid||S.flags.bankPaid)?(S.finance==='gov'?0.06:0.036):0;const out=rd+interest+(S.pending.enginesCost||0)+(S.pending.expand?2.4:0)+(S.pending.visits.length*0.4)+(S.pending.overtime?0.12:0)+Object.keys(S.pending.hires).reduce((a,k)=>a+S.pending.hires[k]*0.8,0);const price=4.2*0.85;openModal('<header><span class="t">本季结算预览</span><span class="m">仅估算，以提交为准</span></header>'+'<div class="body"><div class="replist">'+'<div><span>预计交付</span><span class="mono">'+est+' 架</span></div>'+'<div><span>预计收款（交付 50%+尾款）</span><span class="mono pos">+'+(est*price*0.5).toFixed(2)+' 亿</span></div>'+'<div><span>预计支出（研发/利息/采购/扩线/招聘）</span><span class="mono neg">−'+out.toFixed(2)+' 亿</span></div>'+'<div><span>期末现金（估算）</span><span class="mono">'+(S.cash+est*price*0.5-out).toFixed(2)+' 亿</span></div>'+'</div>'+(function(){const d=E.previewDelta(S,8);if(!d.length)return'<p class="dnote">与「本季什么都不做」相比，预测结果没有差异。</p>';return'<h3>与「本季不做决策」相比</h3><div class="rev">'+d.map((x)=>'<div class="revrow"><span class="rk">'+esc(x.label)+'</span><b class="mono">'+esc(String(x.from))+' → '+esc(String(x.to))+'</b><i class="src">forecast</i></div>').join('')+'</div><p class="dnote">按当前假设估算，不是保证。forecast 只读推演，不改变存档。</p>';})()+'<div>'+'</div><p style="font-size:9.5px;color:var(--ink-meta);margin-top:6px">不含本季新签单定金与事件影响。</p></div>'+'<footer><button class="btn" data-close>关闭</button></footer>');return;}if(t.dataset.run==='must'){const g=E.suggest(S)[0];if(g){try{g.run(S);}catch(e){}}render();toast('已执行必做项，其余可以自己调。');return;}if(t.dataset.run==='all'){let n=0;E.suggest(S).forEach((g)=>{try{if(g.run(S))n+=1;}catch(e){}});render();toast(n?'已执行 '+n+' 条建议，你可以继续调整。':'没有可执行的动作。');return;}if(t.dataset.open==='legend')return showLegend();if(t.dataset.open==='help')return showHelp();if(t.dataset.open==='restart')return showRestartConfirm();if(t.dataset.schedDept){schedDept=schedDept===t.dataset.schedDept?null:t.dataset.schedDept;render();return;}if(t.dataset.schedTask){if(t.dataset.bay!==undefined)return showBay(+t.dataset.bay);view='work';tab='biz';render();return;}if(t.dataset.flowStep!==undefined){const f=flowState();const idx=Math.max(0,Math.min(5,+t.dataset.flowStep||0));f.current=idx;if(f.steps[idx].status==='todo')f.steps[idx].status='doing';sfx('tab');render();return;}if(t.dataset.flowFin){E.setFinance(S,t.dataset.flowFin);render();return;}if(t.dataset.flowBudget){flowState().budgetCap=Number(t.dataset.flowBudget);render();return;}if(t.dataset.flowMark){flowState().steps[flowState().current].status='done';render();return;}if(t.dataset.flowSkip){flowState().steps[flowState().current].status='skipped';render();return;}if(t.dataset.flowNext!==undefined){const f=flowState();if(f.current<5){f.current+=1;if(f.steps[f.current].status==='todo')f.steps[f.current].status='doing';}render();return;}if(t.dataset.flowPrev!==undefined){const f=flowState();if(f.current>0)f.current-=1;render();return;}if(t.dataset.flowAlloc){const r=E.adjustSchedTask(S,t.dataset.flowAlloc,Number(t.dataset.delta||0));if(!r.ok)toast(r.reason,'warn');render();return;}if(t.dataset.flowCounter){const f=flowState();f.counter=f.counter||{};f.counter[t.dataset.flowCounter]=true;toast('已向客户还价，等待回复');render();return;}if(t.dataset.flowAuto){E.resetSchedAdjust(S);E.autoAssign(S);toast('已按统一人天恢复均衡分配');render();return;}if(t.dataset.flowLine){flowState().lineStop={choice:t.dataset.flowLine,days:1};render();return;}if(t.dataset.flowSubmit!==undefined){if(!t.disabled)flowSubmit();return;}if(t.dataset.bay!==undefined)return showBay(+t.dataset.bay);if(t.dataset.tab){tab=t.dataset.tab;sfx('tab');return render();}if(t.dataset.view){view=t.dataset.view;if(view==='schedule'){schedQuarter=S.turn||1;calQuarter=S.turn||1;}sfx('tab');return render();}if(t.dataset.scheduleMode){schedMode=t.dataset.scheduleMode;sfx('tab');return render();}if(t.dataset.scheduleScope){schedScope=t.dataset.scheduleScope;if(schedScope==='quarter')schedQuarter=S.turn||1;sfx('tab');return render();}if(t.dataset.schedShift!==undefined){const sh=Number(t.dataset.schedShift);if(sh)schedQuarter=Math.max(1,Math.min(18,(schedQuarter||S.turn||1)+sh));render();return;}if(t.dataset.schedQuarter){calQuarter=Math.max(1,Math.min(18,Number(t.dataset.schedQuarter)||1));if(schedScope==='quarter')schedQuarter=calQuarter;render();return;}if(t.dataset.toggleAircraft){const aid=t.dataset.toggleAircraft;schedCollapsed[aid]=!schedCollapsed[aid];render();return;}if(t.dataset.dept){dept=t.dataset.dept;return render();}if(t.dataset.buy){const res=E.buyEngines(S,+t.dataset.buy);if(!res.ok)toast(res.reason,'warn');else toast('已锁定 '+t.dataset.buy+' 台，'+(S.turn+3)+' 季后到货。');return render();}if(t.dataset.visit){const r=E.visitAirline(S,t.dataset.visit);if(!r.ok)toast(r.reason,'warn');else toast('已安排拜访，提交后扣 0.4 亿。');return render();}if(t.dataset.audio==='toggle'){AUD.muted=!AUD.muted;render();return;}if(t.dataset.mat){const h=(S.maturityHistory||[]).filter(function(x){return String(x.turn)===t.dataset.mat;})[0];if(!h)return;const names={base:'基础回升',overtime:'加班',config:'配置负荷',quality:'质量侵蚀',delivery:'交付沉淀',process:'工艺改进'};const rows=Object.keys(h.parts).filter(function(k){return h.parts[k];}).map(function(k){return'<div class="revrow"><span class="rk">'+names[k]+'</span><b class="mono">'+(h.parts[k]>0?'+':'')+h.parts[k]+'</b><i class="src">parts.'+k+'</i></div>';}).join('');openModal('<header><span class="t">第 '+h.turn+' 季 · 成熟度 '+h.value+'</span><span class="m">'+(h.delta>0?'+':'')+h.delta+'</span></header>'+'<div class="body"><div class="rev">'+(rows||'<div class="revrow"><span class="rk">无变化</span></div>')+'</div>'+'<p style="font-size:10px;color:var(--ink-meta)">每条都来自当季的实际决策，不是估算。</p></div>'+'<footer><button class="btn" data-close>关闭</button></footer>');return;}if(t.dataset.act==='process'){const r=E.requestProcess(S);if(!r.ok){sfx('warn');toast(r.reason,'warn');}else{sfx('click');toast('工艺改进已排入本季，提交后扣 1.2 亿。');}return render();}if(t.dataset.act==='ot'){E.toggleOvertime(S);return render();}if(t.dataset.act==='expand'){const res=E.requestExpand(S);if(!res.ok)toast(res.reason,'warn');else toast('扩线已下单，2 季后第二条总装位投产。');return render();}if(t.dataset.act==='release'){const res=E.requestRelease(S);if(!res.ok)toast(res.reason,'warn');else toast('3 个机位转给远洋租机，提交后到账。');return render();}if(t.dataset.work){const res=E.assignWork(S,t.dataset.work);if(!res.ok)toast(res.reason,'warn');return render();}if(t.dataset.unwork){E.unassignWork(S,t.dataset.unwork);return render();}if(t.dataset.hire){const res=E.requestHire(S,t.dataset.hire);if(!res.ok)toast(res.reason,'warn');else toast('已排入本季增聘，提交后到岗。');return render();}if(t.dataset.offer){const accept=t.dataset.accept==='1';const res=E.decideOffer(S,t.dataset.offer,accept);if(!res.ok)toast(res.reason,'warn');if(view==='flow'&&S.flow&&S.flow.current===2&&E.openOffers(S).length===0)S.flow.steps[2].status='done';return render();}if(t.hasAttribute('data-close'))closeModal();});document.addEventListener('click',(ev)=>{const cb=ev.target.closest('.commit');if(cb){if(cb.dataset.again==='1')restart();else commit();}});document.addEventListener('mouseover',(ev)=>{const sk=ev.target.closest('[data-sched-tip]');if(sk){tip(sk,schedTips[sk.dataset.schedTip]||'');return;}const k=ev.target.closest('[data-tip]');if(!k)return;const key=k.dataset.tip;const pdp=E.pdpLiability(S);const map={cash:`<b>现金 ${money(S.cash)}</b><br>来源：融资、客户定金、预付货款、交付款、尾款；支出：研发与部门开支 0.6 亿/季、增聘、发动机预付、扩线、利息。<br>降到 −3 亿以下会被董事会接管。`,pdp:`<b>客户预付 ${money(pdp)}</b><br>这是未来交付位提前收的钱，对应 ${E.totalBacklog(S)} 架还没交出去的飞机。<br>净现金 = 现金 − 预付 = ${money(S.cash - pdp)}。`,backlog:`<b>在手 ${E.totalBacklog(S)} 架</b><br>签约数量，不等于能交付的数量。拿到 PC 之前，产能再高也交 0。`,delivered:`<b>已交付 ${S.delivered} / ${C.target}</b><br>第 ${C.maxTurn} 季结束时 ≥${C.target} 架且现金为正才算通关。`};tip(k,map[key]||'');});document.addEventListener('input',(ev)=>{const el=ev.target.closest('[data-audio="vol"]');if(el){AUD.vol=Number(el.value) / 100;if(!AUD.muted)tone(660,0.06,'sine',0.05);}});document.addEventListener('mouseout',(ev)=>{if(ev.target.closest('[data-tip],[data-sched-tip]'))hideTip();});document.addEventListener('click',function(ev){const p=ev.target.closest('[data-lin-profile]');if(p){ev.preventDefault();showLinCard();return;}const a=ev.target.closest('[data-role-act]');if(!a)return;const act=a.dataset.roleAct;if(act==='suggest'){ASSIST_UI.hidden=false;ASSIST_UI.collapsed=false;closeModal();render();}else if(act==='history'){showAssistLog();}});
+window.__game={closeModal:()=>closeModal(),prologueBack:()=>askReturnCover(),showCover,get state(){return S;},engine:E,commit:()=>commit(),pick:(n)=>{tab=n;render();},dept:(d)=>{dept=d;render();},work:(id)=>{const r=E.assignWork(S,id);render();return r;},hire:(d)=>{const r=E.requestHire(S,d);render();return r;},finance:(k)=>{E.setFinance(S,k);render();},accept:(id)=>{const r=E.decideOffer(S,id,true);render();return r;},buy:(n)=>{const r=E.buyEngines(S,n);render();return r;},act:(a)=>{const r=a==='expand'?E.requestExpand(S):a==='release'?E.requestRelease(S):a==='ot'?E.toggleOvertime(S):null;render();return r;},restart,settleNext:()=>{const b=document.getElementById('settleNext');if(b)b.click();},showDelivery:(id,n)=>showDelivery({id:id||'P-19-004'},n||S.delivered||1),bayLine:()=>bayList().map((x)=>Object.assign({},x)),render:()=>render(),openSchedule:(mode,scope,q)=>{view='schedule';schedMode=mode||'gantt';schedScope=scope||'all';if(q!=null){schedQuarter=q;calQuarter=q;}else{schedQuarter=S.turn||1;calQuarter=S.turn||1;}render();},newGame:(seed)=>{S=E.newGame({seed:seed||15});E.setFinance(S,'gov');view='work';schedQuarter=null;calQuarter=null;render();return S.turn;},scheduleModel:()=>E.scheduleModel(S),openFlow:(step)=>{view='flow';const f=flowState();if(step!=null){f.current=Math.max(0,Math.min(5,step));if(f.steps[f.current].status==='todo')f.steps[f.current].status='doing';}render();return f.current;},flowState:()=>flowState(),shotAudit:()=>shotApi&&shotApi.auditShot?shotApi.auditShot():null,shotInfo:()=>{const w=activeShotWrap();return shotApi&&w?{kind:w.getAttribute('data-shot'),band:w.getAttribute('data-shot-mode')==='band',wrap:w.className}:null;},prepareBays:()=>{const p=E.prepareQuarterBays(S);if(p.issues.length)showLineStopDialog(p.issues);return{issues:p.issues.length};},setAuto:(v)=>{S.autoMode=!!v;render();return S.autoMode;},eventLog:()=>(S.eventLog||[]).slice(),openBay:(i)=>showBay(i)};function remountForTheme(){if(document.querySelector('[data-shot]'))mountShot();if(document.querySelector('[data-shop]'))mountShop();}if(typeof MutationObserver==='function'){new MutationObserver(remountForTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}if(typeof MutationObserver==='function'){let scheduled=false;new MutationObserver(function(){if(scheduled)return;scheduled=true;setTimeout(function(){scheduled=false;scheduleTypeFloor();},40);}).observe(document.body,{childList:true,subtree:true});}const SKIP_INTRO=/(?:^|[?&])skipIntro=1(?:&|$)/.test(location.search);const SKIP_COVER=/(?:^|[?&])skipCover=1(?:&|$)/.test(location.search);const QA=(location.search.match(/[?&]qa=([a-z]+)/)||[])[1];if(QA)ASSIST_UI.collapsed=false;wireCover();render();if(QA==='preview'){const b=document.querySelector('[data-preview]');if(b)b.click();}if(QA==='shop'){showPrologue(1);return;}if(QA==='pc'||QA==='review'){S=E.newGame({seed:20260419,seat:'main',route:'clean'});for(let t=1;t<=16&&!S.ending;t+=1){if(t===1)E.setFinance(S,'gov');if(t===2)E.buyEngines(S,24);if(t===3)S.offers.forEach((o)=>{if(o.open&&o.id==='alt')E.decideOffer(S,o.id,true);});if(t===4){E.requestExpand(S);E.requestHire(S,'design');E.requestHire(S,'mfg');}if(t===5){E.requestHire(S,'test');E.requestHire(S,'cert');}if(t===6)E.buyEngines(S,48);if(t===7)E.requestHire(S,'flight');if(t===8)S.offers.forEach((o)=>{if(o.open&&o.id==='blb')E.decideOffer(S,o.id,true);});if(t===10)S.offers.forEach((o)=>{if(o.open&&o.id==='ocn')E.decideOffer(S,o.id,true);});if(t===11)E.buyEngines(S,48);E.autoAssign(S);E.commit(S);}S.maturity=44;S.feedback=[{turn:S.turn-1,cust:'高原航空',score:72,text:'首架运行三个月，客舱与系统投诉低于预期。'}];ASSIST_UI.hidden=true;tab='line';render();if(QA==='review'){const clone=E.clone(S);const rep=E.commit(clone);showSettlement(rep);}}if(!QA){
+if(!SKIP_COVER){showCover();}
+else if(SKIP_INTRO){enterMainSkip();}
+else{const sv=readSave();if(sv){showResume(sv);return;}showPrologue(0);}
+}else{
+if(!SKIP_INTRO){const sv=readSave();if(sv){showResume(sv);return;}}
+if(SKIP_INTRO){enterMainSkip();}else{showPrologue(0);}
+}
+})();

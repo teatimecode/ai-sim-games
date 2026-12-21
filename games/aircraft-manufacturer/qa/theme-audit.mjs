@@ -24,7 +24,7 @@ const TYPES = {
 };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'lineart.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -289,7 +289,7 @@ export async function runThemeAudit(opts) {
     const themes = {};
     for (const theme of ['paper', 'sky']) {
       await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-      await send('Page.navigate', { url: 'http://127.0.0.1:' + webPort + '/games/aircraft-manufacturer/index.html?skipIntro=1&theme=' + theme });
+      await send('Page.navigate', { url: 'http://127.0.0.1:' + webPort + '/games/aircraft-manufacturer/index.html?skipCover=1&skipIntro=1&theme=' + theme });
       await sleep(900);
       const evalRes = await send('Runtime.evaluate', { expression: AUDIT_IN_PAGE, returnByValue: true, awaitPromise: true });
       if (evalRes.result && evalRes.result.exceptionDetails) {

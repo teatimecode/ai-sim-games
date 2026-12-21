@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-21T06:30:26.111Z",
+  "buildHash": "80dce4840b0185c0",
+  "pass": true,
+  "cover": {
+    "exists": true,
+    "visible": true,
+    "hasTitle": true,
+    "hasEn": true,
+    "hasSub": true,
+    "buttons": [
+      "开始新游戏",
+      "继续暂无存档",
+      "关于本作"
+    ],
+    "buttonCount": 3,
+    "continueDisabled": true,
+    "continueText": "继续暂无存档",
+    "hint": "暂无存档",
+    "footL": true,
+    "footR": true,
+    "maskHidden": true,
+    "canvas": true,
+    "fallback": true,
+    "bgGradient": true,
+    "animName": "coverPush",
+    "animDur": "8s",
+    "aboutHidden": true,
+    "about": {
+      "open": true,
+      "lead": true,
+      "keys": true,
+      "shortcutsOk": true,
+      "escCloses": true
+    },
+    "keyboard": {
+      "down": "coverAboutBtn",
+      "up": "coverNew",
+      "enterStarts": true
+    }
+  },
+  "prologue": {
+    "coverHidden": true,
+    "modal": true,
+    "head": "北辰航空·三十七年序章 1 / 8",
+    "back": true,
+    "next": true,
+    "steps": [
+      {
+        "h": 2,
+        "bg": "rgb(176, 112, 28)",
+        "cls": "cur"
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      }
+    ],
+    "saveStep": 0,
+    "phase": "prologue",
+    "step2": {
+      "head": "一款还在卖、但已经在退场的飞机序章 2 / 8",
+      "saveStep": 1
+    },
+    "confirm": {
+      "open": true,
+      "title": true,
+      "body": true,
+      "stay": "留在序章",
+      "leave": "回封面",
+      "saveStep": 1
+    },
+    "backCover": {
+      "visible": true,
+      "continueDisabled": false,
+      "hint": "序章进度",
+      "save": 1
+    },
+    "resume": {
+      "head": "一款还在卖、但已经在退场的飞机序章 2 / 8",
+      "coverHidden": true
+    },
+    "chart": {
+      "charts": 1,
+      "labels": [
+        "支线涡桨",
+        "缝隙支线",
+        "干线主流"
+      ],
+      "values": [
+        "42 座",
+        "96 座",
+        "130 座"
+      ],
+      "ticks": [
+        "0",
+        "50",
+        "100",
+        "150"
+      ],
+      "widths": [
+        131,
+        299.5,
+        405.6
+      ],
+      "heights": [
+        14,
+        14,
+        14
+      ],
+      "radius": 2,
+      "opacities": [
+        0.55,
+        0.78,
+        1
+      ],
+      "maxErr": 0,
+      "head": "这个行业只有三个位置序章 3 / 8"
+    },
+    "resumeChart": {
+      "head": "这个行业只有三个位置序章 3 / 8"
+    }
+  },
+  "steps": {
+    "list": [
+      {
+        "h": 2,
+        "bg": "rgb(176, 112, 28)",
+        "cls": "cur"
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      },
+      {
+        "h": 2,
+        "bg": "rgba(11, 47, 80, 0.18)",
+        "cls": ""
+      }
+    ],
+    "count": 8,
+    "maxHeight": 2,
+    "allNotBlack": true,
+    "bgDistinct": true
+  },
+  "chart": {
+    "charts": 1,
+    "labels": [
+      "支线涡桨",
+      "缝隙支线",
+      "干线主流"
+    ],
+    "values": [
+      "42 座",
+      "96 座",
+      "130 座"
+    ],
+    "ticks": [
+      "0",
+      "50",
+      "100",
+      "150"
+    ],
+    "widths": [
+      131,
+      299.5,
+      405.6
+    ],
+    "heights": [
+      14,
+      14,
+      14
+    ],
+    "radius": 2,
+    "opacities": [
+      0.55,
+      0.78,
+      1
+    ],
+    "maxErr": 0,
+    "head": "这个行业只有三个位置序章 3 / 8",
+    "labelsOk": true,
+    "valuesOk": true,
+    "ticksOk": true,
+    "barHeight": 14,
+    "maxRatioError": 0
+  },
+  "fallback": {
+    "isFallback": true,
+    "canvasDisplay": "none",
+    "fallbackDisplay": "block",
+    "gradient": true,
+    "lineArt": true,
+    "visible": true
+  },
+  "entry": {
+    "skipIntroCover": {
+      "coverVisible": true,
+      "maskHidden": true
+    },
+    "skipIntroDirect": {
+      "coverHidden": true,
+      "noModal": true,
+      "maskHidden": true,
+      "appVisible": true
+    },
+    "skipCoverDirect": {
+      "coverHidden": true,
+      "noModal": true,
+      "maskHidden": true
+    },
+    "reducedMotionStatic": true,
+    "reducedMotion": {
+      "coverVisible": true,
+      "animName": "none",
+      "animDur": "0s",
+      "transform": "none"
+    }
+  }
+}
