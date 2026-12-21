@@ -1,8 +1,32 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T06:30:26.111Z",
-  "buildHash": "80dce4840b0185c0",
+  "generatedAt": "2026-12-21T10:30:40.024Z",
+  "buildHash": "389a7b5d7c052ce6",
   "pass": true,
+  "background": {
+    "ok": true,
+    "w": 1440,
+    "h": 900,
+    "mean": 0.662,
+    "p10": 0.288,
+    "floating": 0,
+    "shade": {
+      "exists": true,
+      "layers": 1,
+      "bgImage": "linear-gradient(45deg, rgba(6, 26, 44, 0.55) 0%, rgba(6, 26, 44, 0) 62%)",
+      "singleGradient": true,
+      "from": true,
+      "toZero": true,
+      "stop62": true
+    },
+    "titleContrast": 10.21,
+    "titleColor": "rgb(255, 253, 247)",
+    "titleBgRgb": [
+      0.198,
+      0.258,
+      0.306
+    ]
+  },
   "cover": {
     "exists": true,
     "visible": true,
@@ -39,6 +63,21 @@
       "up": "coverNew",
       "enterStarts": true
     }
+  },
+  "mobile": {
+    "leftText": "Polarix Aerospace · v0.9",
+    "rightText": "第 1/18 季",
+    "visibleShort": true,
+    "visibleLong": false,
+    "gap": 118.7,
+    "noOverlap": true,
+    "singleRow": true,
+    "fontL": 11,
+    "fontR": 11,
+    "titleNowrap": true,
+    "btnWidth": 350,
+    "btnTextOk": true,
+    "coverWidth": 390
   },
   "prologue": {
     "coverHidden": true,
@@ -106,11 +145,14 @@
       "visible": true,
       "continueDisabled": false,
       "hint": "序章进度",
+      "appFilter": "none",
+      "prologueClass": false,
       "save": 1
     },
     "resume": {
       "head": "一款还在卖、但已经在退场的飞机序章 2 / 8",
-      "coverHidden": true
+      "coverHidden": true,
+      "appFilter": "blur(6px) saturate(0.85)"
     },
     "chart": {
       "charts": 1,
@@ -151,6 +193,78 @@
     },
     "resumeChart": {
       "head": "这个行业只有三个位置序章 3 / 8"
+    },
+    "team": {
+      "head": "你的五个部门序章 6 / 8",
+      "count": 5,
+      "icons": [
+        {
+          "label": "设计部",
+          "tag": "svg",
+          "vb": "0 0 24 24",
+          "w": 24,
+          "h": 24,
+          "stroke": "rgb(176, 112, 28)",
+          "sw": "1.5px",
+          "paths": 2,
+          "color": "rgb(176, 112, 28)"
+        },
+        {
+          "label": "制造工程",
+          "tag": "svg",
+          "vb": "0 0 24 24",
+          "w": 24,
+          "h": 24,
+          "stroke": "rgb(176, 112, 28)",
+          "sw": "1.5px",
+          "paths": 3,
+          "color": "rgb(176, 112, 28)"
+        },
+        {
+          "label": "试验部",
+          "tag": "svg",
+          "vb": "0 0 24 24",
+          "w": 24,
+          "h": 24,
+          "stroke": "rgb(176, 112, 28)",
+          "sw": "1.5px",
+          "paths": 2,
+          "color": "rgb(176, 112, 28)"
+        },
+        {
+          "label": "试飞部",
+          "tag": "svg",
+          "vb": "0 0 24 24",
+          "w": 24,
+          "h": 24,
+          "stroke": "rgb(176, 112, 28)",
+          "sw": "1.5px",
+          "paths": 3,
+          "color": "rgb(176, 112, 28)"
+        },
+        {
+          "label": "适航部",
+          "tag": "svg",
+          "vb": "0 0 24 24",
+          "w": 24,
+          "h": 24,
+          "stroke": "rgb(176, 112, 28)",
+          "sw": "1.5px",
+          "paths": 4,
+          "color": "rgb(176, 112, 28)"
+        }
+      ]
+    },
+    "afterBack": {
+      "coverVisible": true,
+      "appFilter": "none",
+      "prologueClass": false
+    },
+    "filterState": {
+      "appFilter": "blur(6px) saturate(0.85)",
+      "maskBg": "rgba(223, 233, 242, 0.72)",
+      "modalBg": "rgb(248, 245, 236)",
+      "prologueClass": true
     }
   },
   "steps": {
@@ -243,6 +357,67 @@
     "barHeight": 14,
     "maxRatioError": 0
   },
+  "team": {
+    "head": "你的五个部门序章 6 / 8",
+    "count": 5,
+    "icons": [
+      {
+        "label": "设计部",
+        "tag": "svg",
+        "vb": "0 0 24 24",
+        "w": 24,
+        "h": 24,
+        "stroke": "rgb(176, 112, 28)",
+        "sw": "1.5px",
+        "paths": 2,
+        "color": "rgb(176, 112, 28)"
+      },
+      {
+        "label": "制造工程",
+        "tag": "svg",
+        "vb": "0 0 24 24",
+        "w": 24,
+        "h": 24,
+        "stroke": "rgb(176, 112, 28)",
+        "sw": "1.5px",
+        "paths": 3,
+        "color": "rgb(176, 112, 28)"
+      },
+      {
+        "label": "试验部",
+        "tag": "svg",
+        "vb": "0 0 24 24",
+        "w": 24,
+        "h": 24,
+        "stroke": "rgb(176, 112, 28)",
+        "sw": "1.5px",
+        "paths": 2,
+        "color": "rgb(176, 112, 28)"
+      },
+      {
+        "label": "试飞部",
+        "tag": "svg",
+        "vb": "0 0 24 24",
+        "w": 24,
+        "h": 24,
+        "stroke": "rgb(176, 112, 28)",
+        "sw": "1.5px",
+        "paths": 3,
+        "color": "rgb(176, 112, 28)"
+      },
+      {
+        "label": "适航部",
+        "tag": "svg",
+        "vb": "0 0 24 24",
+        "w": 24,
+        "h": 24,
+        "stroke": "rgb(176, 112, 28)",
+        "sw": "1.5px",
+        "paths": 4,
+        "color": "rgb(176, 112, 28)"
+      }
+    ]
+  },
   "fallback": {
     "isFallback": true,
     "canvasDisplay": "none",
@@ -260,7 +435,8 @@
       "coverHidden": true,
       "noModal": true,
       "maskHidden": true,
-      "appVisible": true
+      "appVisible": true,
+      "appFilter": "none"
     },
     "skipCoverDirect": {
       "coverHidden": true,

@@ -436,8 +436,15 @@ const rows=[['支线涡桨',42,'28.000%',0.55],['缝隙支线',96,'64.000%',0.78
 return '<div class="pdia pdia-market" aria-label="全球窄体与支线座级分布"><div class="pdia-t">全球窄体与支线座级分布</div><div class="pdia-chart"><div class="pdia-axis"><span></span><div class="pdia-ticks"><b style="left:0">0</b><b style="left:33.333%">50</b><b style="left:66.667%">100</b><b style="left:100%">150</b></div><span></span></div><div class="pdia-plot"><div class="pdia-grid" aria-hidden="true"><i style="left:0"></i><i style="left:33.333%"></i><i style="left:66.667%"></i><i style="left:100%"></i></div>' + rows.map((x)=>'<div class="pdia-row"><span class="pdia-lab">'+x[0]+'</span><div class="pdia-track"><i class="pdia-fill" style="width:'+x[2]+';opacity:'+x[3]+'"></i><b class="pdia-val" style="left:calc('+x[2]+' + 6px)">'+x[1]+' 座</b></div><span></span></div>').join('') + '</div></div></div>';
 }
 if (kind === 'team') {
+const icons=[
+['design','设计部','<rect x="3.5" y="4.5" width="11" height="15" rx="1"/><path d="M6.5 8.5h5M6.5 11.5h4"/><path d="M13.5 11l6.5 8h-7z"/>'],
+['mfg','制造工程','<path d="M4 19V9l4-3 4 3v3"/><path d="M12 12h7l2 4-2 3h-7z"/><circle cx="7" cy="19" r="1.5"/><path d="M10 19h10"/>'],
+['test','试验部','<rect x="3" y="15" width="18" height="4" rx="1"/><path d="M6 15V6M18 15V9"/><path d="M6 11h2l2-4 2 8 2-6 2 2h4"/>'],
+['flight','试飞部','<path d="M3 20L10 7h4l7 13"/><path d="M7.5 15h9"/><path d="M12 8.5l5 1.5-2.5 3.5-2.5-1z"/>'],
+['cert','适航部','<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 10h7M9 13h5"/><circle cx="15.5" cy="16.5" r="2.2"/><path d="M15.5 18.7v2.3"/>']
+];
 return '<div class="pdia"aria-label="五个部门"><div class="pdia-t">五个部门·产能不能互借</div><div class="pdia-team">' +
-['设计部', '制造工程', '试验部', '试飞部', '适航部'].map((n, i) => '<span class="pdia-person"><svg viewBox="0 0 42 58"aria-hidden="true"><circle cx="21"cy="13"r="8"/><path d="M6 56c1-15 7-22 15-22s14 7 15 22z"/></svg><em>' + n + '</em></span>').join('') + '</div></div>';
+icons.map((x)=>'<span class="pdia-person" data-dept-icon="'+x[0]+'"><svg class="pdia-ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg><em>'+x[1]+'</em></span>').join('') + '</div></div>';
 }
 if (kind === 'seat') {
 return '<div class="pdia"aria-label="两机型并排"><div class="pdia-t">96座级vs 130座级</div><div class="pdia-planes">' +
@@ -492,11 +499,11 @@ return;
 }
 if(PS.hasWebGL&&!PS.hasWebGL()){coverFallback();return;}
 disposeCoverBg();
-let api=null;try{api=PS.renderShot(cv,'gate');}catch(e){api=null;}
+let api=null;const rootTheme=document.documentElement.getAttribute('data-theme');try{document.documentElement.setAttribute('data-theme','sky');}catch(e){}try{api=PS.renderShot(cv,'yard');}catch(e){api=null;}finally{if(rootTheme===null)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',rootTheme);}
 if(!api){coverFallback();return;}
 coverApi=api;c.classList.remove('is-fallback');cv.style.display='block';
 }
-function hideMask(){unmountShop();unmountShot();const mk=$('#mask');if(mk){mk.classList.add('hidden');mk.innerHTML='';}}
+function hideMask(){document.body.classList.remove('prologue-mode');unmountShop();unmountShot();const mk=$('#mask');if(mk){mk.classList.add('hidden');mk.innerHTML='';}}
 function refreshCover(){
 const sv=readSave(),btn=$('#coverContinue'),hint=$('#coverContinueHint');
 if(btn){btn.disabled=!sv;btn.classList.toggle('has-save',!!sv);if(hint)hint.textContent=sv?(sv.phase==='prologue'?'序章进度':(sv.S&&sv.S.turn?'第 '+sv.S.turn+' 季':'继续进度')):'暂无存档';}
@@ -595,6 +602,7 @@ render();
 $('#resumeRestart').onclick = function () { showRestartConfirm(function () { clearSave(); showPrologue(0); }); };
 }
 function showPrologue(i){
+document.body.classList.add('prologue-mode');
 prologueIndex=i;
 const p=PROLOGUE[i];
 prologuePick=prologuePick||{seat:'main',route:'clean'};
@@ -634,6 +642,7 @@ S=E.newGame({seed:S.seed,seat:prologuePick.seat,route:prologuePick.route});
 S.tutOn=true;beatShown=0;ASSIST_UI.seen=[];ASSIST_UI.log=[];ASSIST_UI.hidden=false;ASSIST_UI.collapsed=true;
 closeModal();
 saveGame('game');
+document.body.classList.remove('prologue-mode');
 if(document.documentElement.getAttribute('data-theme')==='sky')view='flow';
 render();
 }

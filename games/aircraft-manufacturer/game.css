@@ -1,5 +1,6 @@
 /* 《适航》界面样式 —— 工程图纸 + 交付账本 / 未来工业主题 */
 :root{
+  --cover-veil-from:rgba(6,26,44,.55); --cover-veil-to:rgba(6,26,44,0); --prologue-veil:rgba(223,233,242,.72); 
   --wo38-c0:#F5F2E9; --wo38-c1:#0B2F50; --wo38-c2:#E2DCCE; --wo38-c3:#B5C9D8; --wo38-c4:rgba(6,19,32,.86); --wo38-c5:rgba(6,19,32,.58); --wo38-c6:rgba(6,19,32,.24); --wo38-c7:rgba(6,19,32,.42); --wo38-c8:rgba(5,15,25,.78); --wo38-c9:rgba(5,15,25,0); --wo38-c10:rgba(5,15,25,.25); --wo38-c11:#FFFDF7; --wo38-c12:rgba(0,0,0,.42); --wo38-c13:rgba(245,242,233,.86); --wo38-c14:rgba(245,242,233,.9); --wo38-c15:rgba(245,242,233,.38); --wo38-c16:rgba(8,25,42,.48); --wo38-c17:rgba(232,178,58,.24); --wo38-c18:#102030; --wo38-c19:#F0C565; --wo38-c20:rgba(245,242,233,.68); --wo38-c21:rgba(16,32,48,.72); --wo38-c22:rgba(245,242,233,.74); --wo38-c23:rgba(4,14,24,.6); --wo38-c24:#0E2638; --wo38-c25:#F0ECE0; --wo38-c26:rgba(245,242,233,.22); --wo38-c27:rgba(0,0,0,.5); --wo38-c28:rgba(245,242,233,.16); --wo38-c29:rgba(245,242,233,.7); --wo38-c30:rgba(245,242,233,.88); --wo38-c31:rgba(245,242,233,.12); --wo38-c32:rgba(245,242,233,.8); --wo38-c33:rgba(245,242,233,.3); --wo38-c34:rgba(245,242,233,.08); --wo38-c35:#fff; --wo38-c36:rgba(245,242,233,.4); --wo38-c37:rgba(245,242,233,.1); --wo38-c38:rgba(11,47,80,.18); --wo38-c39:rgba(10,87,184,.55); --wo38-c40:rgba(11,47,80,.1); --wo38-c41:rgba(11,47,80,.06);
   /* 语义变量：paper 主题（默认，保留原纸感配色） */
   --bg:#D8D2C4; --panel:#F8F5EC; --panel2:#FBF8F0; --line:rgba(22,34,43,.18);
@@ -49,6 +50,7 @@
 }
 /* sky：白天车间 · 天空蓝白（仅变量差异，无组件级覆盖） */
 html[data-theme="sky"]{
+  --cover-veil-from:rgba(6,26,44,.55); --cover-veil-to:rgba(6,26,44,0); --prologue-veil:rgba(223,233,242,.72); 
   --wo38-c0:#F5F2E9; --wo38-c1:#0B2F50; --wo38-c2:#E2DCCE; --wo38-c3:#B5C9D8; --wo38-c4:rgba(6,19,32,.86); --wo38-c5:rgba(6,19,32,.58); --wo38-c6:rgba(6,19,32,.24); --wo38-c7:rgba(6,19,32,.42); --wo38-c8:rgba(5,15,25,.78); --wo38-c9:rgba(5,15,25,0); --wo38-c10:rgba(5,15,25,.25); --wo38-c11:#FFFDF7; --wo38-c12:rgba(0,0,0,.42); --wo38-c13:rgba(245,242,233,.86); --wo38-c14:rgba(245,242,233,.9); --wo38-c15:rgba(245,242,233,.38); --wo38-c16:rgba(8,25,42,.48); --wo38-c17:rgba(232,178,58,.24); --wo38-c18:#102030; --wo38-c19:#F0C565; --wo38-c20:rgba(245,242,233,.68); --wo38-c21:rgba(16,32,48,.72); --wo38-c22:rgba(245,242,233,.74); --wo38-c23:rgba(4,14,24,.6); --wo38-c24:#0E2638; --wo38-c25:#F0ECE0; --wo38-c26:rgba(245,242,233,.22); --wo38-c27:rgba(0,0,0,.5); --wo38-c28:rgba(245,242,233,.16); --wo38-c29:rgba(245,242,233,.7); --wo38-c30:rgba(245,242,233,.88); --wo38-c31:rgba(245,242,233,.12); --wo38-c32:rgba(245,242,233,.8); --wo38-c33:rgba(245,242,233,.3); --wo38-c34:rgba(245,242,233,.08); --wo38-c35:#fff; --wo38-c36:rgba(245,242,233,.4); --wo38-c37:rgba(245,242,233,.1); --wo38-c38:rgba(11,47,80,.18); --wo38-c39:rgba(10,87,184,.55); --wo38-c40:rgba(11,47,80,.1); --wo38-c41:rgba(11,47,80,.06);
   --bg:#DFE9F2; --bg-hi:#EEF5FB; --bg-lo:#CFDCE8;
   --panel:rgba(255,255,255,.92); --panel2:#FFFFFF; --line:rgba(11,47,80,.18);
@@ -1154,7 +1156,7 @@ html[data-theme="sky"] .flow-scene .shotcanvas{animation:sceneFade .22s ease-out
 .cover-fallback svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
 .cover.is-fallback .cover-canvas{display:none!important;}
 .cover.is-fallback .cover-fallback{display:block;}
-.cover-shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,var(--wo38-c4) 0%,var(--wo38-c5) 42%,var(--wo38-c6) 72%,var(--wo38-c7) 100%),linear-gradient(0deg,var(--wo38-c8) 0%,var(--wo38-c9) 38%,var(--wo38-c10) 100%);}
+.cover-shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(45deg,var(--cover-veil-from) 0%,var(--cover-veil-to) 62%);}
 .cover-content{position:absolute;z-index:3;left:clamp(26px,7vw,104px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:34px;width:min(380px,calc(100% - 52px));}
 .cover-brand h1{margin:0;font-size:clamp(64px,9.5vw,132px);font-weight:700;letter-spacing:.08em;line-height:1;color:var(--wo38-c11);text-shadow:0 5px 34px var(--wo38-c12);}
 .cover-en{margin:8px 0 0;font-family:var(--mono);font-size:clamp(11px,1.1vw,14px);letter-spacing:.44em;color:var(--wo38-c13);font-weight:400;}
@@ -1220,3 +1222,24 @@ html[data-theme="sky"] .flow-scene .shotcanvas{animation:sceneFade .22s ease-out
 @media (prefers-reduced-motion: reduce){
   .cover-canvas{animation:none!important;transform:none!important;}
 }
+
+/* wo39 cover/prologue polish */
+.cover-foot{position:absolute;z-index:3;left:clamp(26px,7vw,104px);right:clamp(20px,4vw,52px);bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--white);opacity:.74;pointer-events:none;}
+.cover-foot .cover-foot-left,.cover-foot .cover-foot-right{position:static;left:auto;right:auto;bottom:auto;font-size:inherit;color:inherit;letter-spacing:inherit;white-space:nowrap;opacity:1;}
+.cover-foot-right .foot-short{display:none;}
+.cover-btn{white-space:nowrap;overflow:visible;text-overflow:clip;}
+@media (max-width:480px){
+ .cover-content{left:20px;right:20px;width:auto;}
+ .cover-brand h1{white-space:nowrap;}
+ .cover-btns{width:calc(100vw - 40px);max-width:100%;}
+ .cover-foot{left:20px;right:20px;bottom:16px;gap:12px;font-size:11px;letter-spacing:.03em;}
+ .cover-foot .cover-foot-left,.cover-foot .cover-foot-right{font-size:11px;letter-spacing:.03em;}
+ .cover-foot-right .foot-long{display:none;}
+ .cover-foot-right .foot-short{display:inline;}
+}
+body.prologue-mode .app{filter:blur(6px) saturate(.85);pointer-events:none;user-select:none;}
+body.prologue-mode .mask{background:var(--prologue-veil);backdrop-filter:none;}
+body.prologue-mode .modal{background:var(--panel);}
+.pdia-person{color:var(--accent);}
+.pdia-person svg.pdia-ic{width:24px;height:24px;display:block;flex:0 0 24px;fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round;}
+.cover-canvas{filter:brightness(1.34) saturate(1.06);}
