@@ -607,10 +607,10 @@ if (!existsSync(auditPath)) {
   assert(sceneAudit.buildHash === buildHash(), 'scene-audit 构建哈希与当前代码不一致（需重跑 qa/scene-audit.mjs）');
   assert(sceneAudit.pass === true, 'scene-audit 未通过');
   const st = sceneAudit.stats || {};
-  assert(st.meanBrightness >= 0.30 && st.meanBrightness <= 0.45, '场景平均亮度应在 0.30–0.45，实际 ' + (st.meanBrightness || 0).toFixed(3));
-  assert(st.nearBlackRatio <= 0.25, '近黑像素占比应 ≤25%，实际 ' + (st.nearBlackRatio || 0).toFixed(3));
+  assert(st.meanBrightness >= 0.55 && st.meanBrightness <= 0.78, '场景平均亮度应在 0.55–0.78（日间序章），实际 ' + (st.meanBrightness || 0).toFixed(3));
+  assert(st.nearBlackRatio <= 0.05, '近黑像素占比应 ≤5%，实际 ' + (st.nearBlackRatio || 0).toFixed(3));
   assert(st.topSideDiff >= 0.10, '机体上表面与侧面亮度差应 ≥0.10，实际 ' + (st.topSideDiff || 0).toFixed(3));
-  assert(st.groundDiff >= 0.06, '地面与机体亮度差应 ≥0.06，实际 ' + (st.groundDiff || 0).toFixed(3));
+  assert(st.groundDiff >= 0.03, '地面与机体亮度差应 ≥0.03，实际 ' + (st.groundDiff || 0).toFixed(3));
 }
 
 /* --- Phase 2.6：成熟度历史 --- */
@@ -764,10 +764,10 @@ assert(cssSrc.indexOf('.assist-chip') >= 0, '折叠态样式应存在');
 const linSrc = readFileSync(resolve(ROOT, 'lin.js'), 'utf8');
 const avatarAsset = await import('../assets/lin-avatar.js');
 assert(typeof avatarAsset.LIN_AVATAR === 'string' && avatarAsset.LIN_AVATAR.startsWith('data:image/webp;base64,') && avatarAsset.LIN_AVATAR.length > 4000 && avatarAsset.LIN_AVATAR_SIZE === 96, 'LIN_AVATAR 应为长度>4000 的 webp data URI，尺寸常量 96');
-assert(linSrc.indexOf("from './assets/lin-avatar.js'") >= 0 && linSrc.indexOf('LIN_AVATAR') >= 0 && linSrc.indexOf('lin-avatar-fallback') >= 0 && linSrc.indexOf('林') >= 0 && linSrc.indexOf('onerror="this.remove()"') >= 0, '头像应 import LIN_AVATAR 并保留失败移除 SVG 兜底');
+assert(linSrc.indexOf("from './assets/lin-avatar.js'") >= 0 && linSrc.indexOf('LIN_AVATAR') >= 0 && linSrc.indexOf('lin-avatar-fallback') >= 0 && linSrc.indexOf('林') >= 0 && /function fail\(/.test(linSrc) && /onerror="window\.LinAvatar/.test(linSrc) && linSrc.indexOf('insertAdjacentHTML') >= 0, '头像应 import LIN_AVATAR，并在 onerror 后插入 SVG 兜底');
 assert(linSrc.indexOf('data-lin-profile') >= 0 && linSrc.indexOf('data-role-act="suggest"') >= 0 && linSrc.indexOf('data-role-act="history"') >= 0 && linSrc.indexOf('型号总师办公室 · 结构组出身') >= 0 && linSrc.indexOf('三十七年厂史里，我只信图纸和工时') >= 0, '角色卡应包含头像入口、职位、签名与两个按钮');
 assert(cssSrc.indexOf('.lin-avatar-28') >= 0 && cssSrc.indexOf('.lin-avatar-20') >= 0 && cssSrc.indexOf('.lin-avatar-96') >= 0 && cssSrc.indexOf('border:2px solid var(--white)') >= 0 && cssSrc.indexOf('outline:1px solid var(--line)') >= 0 && cssSrc.indexOf('prefers-reduced-motion') >= 0 && cssSrc.indexOf('.lin-dot{animation') >= 0, '头像样式应含 28/20/96、白色描边外圈与 reduced-motion 关闭脉冲');
-assert(uiSrc.indexOf('LinAvatar') >= 0 && uiSrc.indexOf('data-lin-profile') >= 0 && uiSrc.indexOf('data-role-act') >= 0 && /isSkyTheme\(\)&&window\.LinAvatar/.test(uiSrc), 'UI 应仅在 sky 主题接入新头像与角色卡，保持 paper 不变');
+assert(uiSrc.indexOf('LinAvatar') >= 0 && uiSrc.indexOf('data-lin-profile') >= 0 && uiSrc.indexOf('data-role-act') >= 0 && /isSkyTheme\(\)&&window\.LinAvatar/.test(uiSrc) && uiSrc.indexOf("window.LinAvatar.html(20,'chipavatar')") >= 0 && uiSrc.indexOf('chipAvatarHtml') >= 0 && uiSrc.indexOf('withDayTheme') >= 0, 'UI 应接入 LinAvatar chip、withDayTheme 日间调色与角色卡');
 
 /* --- 助理引导 --- */
 assert(E.ASSIST && E.ASSIST.steps.length >= 8, '助理脚本应有 8 步以上，实际 ' + (E.ASSIST.steps || []).length);
@@ -1118,6 +1118,10 @@ assert(coverAudit.mobile && coverAudit.mobile.noOverlap && coverAudit.mobile.sin
 assert(coverAudit.prologue && coverAudit.prologue.filterState && coverAudit.prologue.filterState.appFilter.includes('blur(6px)') && coverAudit.prologue.filterState.appFilter.includes('saturate(0.85)') && /rgba\(223,\s*233,\s*242,\s*0\.72\)/.test(coverAudit.prologue.filterState.maskBg) && coverAudit.prologue.filterState.prologueClass && coverAudit.prologue.backCover && coverAudit.prologue.backCover.appFilter === 'none' && !coverAudit.prologue.backCover.prologueClass && coverAudit.prologue.afterBack && coverAudit.prologue.afterBack.appFilter === 'none' && !coverAudit.prologue.afterBack.prologueClass, 'wo39 序章态主界面应 blur(6px) saturate(.85) 且蓝白遮罩 .72，退出后 filter 恢复 none');
 assert(coverAudit.team && coverAudit.team.count === 5 && ['设计部','制造工程','试验部','试飞部','适航部'].every((n) => coverAudit.team.icons.some((i) => i.label === n)) && coverAudit.team.icons.every((i) => i.tag === 'svg' && i.vb === '0 0 24 24' && i.w === 24 && i.h === 24 && i.sw === '1.5px' && i.paths > 0 && i.stroke === i.color && i.stroke !== 'rgb(0, 0, 0)'), 'wo39 序章第6屏五部门图标应为24px 1.5px 主题色内联SVG且路径非空');
 assert(uiSrc3.indexOf("PS.renderShot(cv,'yard')") >= 0 && uiSrc3.indexOf('prologue-mode') >= 0 && uiSrc3.indexOf('pdia-ic') >= 0, 'wo39 封面/序章相关 UI 代码应使用 yard 静帧、prologue-mode 与内联部门图标');
+assert(coverAudit.coverTheme && coverAudit.coverTheme.defaultPrimaryHex === '#0a57b8' && coverAudit.coverTheme.skyPrimaryHex === '#0a57b8' && coverAudit.coverTheme.defaultInkHex === '#0a1e2e' && coverAudit.coverTheme.skyInkHex === '#0a1e2e', 'wo42 封面纸卡应固定蓝白：#0A57B8 / #0A1E2E，不随 data-theme 变化');
+assert(coverAudit.avatarChip && coverAudit.avatarChip.exists && coverAudit.avatarChip.img && coverAudit.avatarChip.imgClass.includes('lin-avatar-img') && coverAudit.avatarChip.naturalWidth === 96 && !coverAudit.avatarChip.svg && coverAudit.avatarChip.visible && Math.abs(coverAudit.avatarChip.w - 28) <= 1 && Math.abs(coverAudit.avatarChip.h - 28) <= 1, 'wo42 默认主题左下 chip 应使用真头像 img.lin-avatar-img(naturalWidth=96)、28px 且无 SVG 剪影');
+assert(Array.isArray(coverAudit.prologueScreens) && coverAudit.prologueScreens.length === 8 && coverAudit.prologueScreens.every((x) => x.mean >= 0.55 && x.p10 >= 0.25 && x.nearBlack < 0.005), 'wo42 序章 8 屏静帧应统一日间调色：均值≥0.55、p10≥0.25、nearBlack<0.005');
+assert(uiSrc3.indexOf('withDayTheme') >= 0 && uiSrc3.indexOf('function withDayTheme') >= 0 && uiSrc3.indexOf('day=!!(modal&&modal.querySelector(\'.signhead\'))') >= 0, 'wo42 序章静帧应通过临时 day 主题并在 finally 恢复的方式渲染');
 const scheduleAudit = await runScheduleAudit();
 assert(scheduleAudit.buildHash === buildHash(), 'schedule-audit 构建哈希与当前代码不一致');
 assert(scheduleAudit.pass === true, 'schedule-audit 未通过');
@@ -1168,7 +1172,7 @@ assert(flowAudit.avatar.chip && flowAudit.avatar.chipSize === 28 && flowAudit.av
 assert(flowAudit.avatar.who && flowAudit.avatar.whoSize === 20 && flowAudit.avatar.whoTxt.indexOf('林工 · 设计部') >= 0, '建议卡片应含 20px 头像与“林工 · 设计部”');
 assert(flowAudit.avatar.card && flowAudit.avatar.cardSize === 96 && flowAudit.avatar.cardText.indexOf('林工') >= 0 && flowAudit.avatar.cardText.indexOf('型号总师办公室 · 结构组出身') >= 0 && flowAudit.avatar.cardText.indexOf('三十七年厂史里，我只信图纸和工时。') >= 0 && ['本季建议','历史发言'].every((x) => flowAudit.avatar.roleBtns.indexOf(x) >= 0), '角色卡应为 96px 头像并含姓名/职位/签名/两个按钮');
 assert(flowAudit.avatar.fallback && flowAudit.avatar.reducedMotionOk && flowAudit.avatar.hist, '图片失败应回落 SVG 兜底且 reduced-motion 不脉冲、历史发言可打开');
-assert(flowAudit.avatar.srcOk && flowAudit.avatar.src28.startsWith('data:image/webp;base64,') && flowAudit.avatar.src20.startsWith('data:image/webp;base64,') && flowAudit.avatar.src96.startsWith('data:image/webp;base64,') && flowAudit.avatar.src28.length > 4000 && flowAudit.avatar.fallbackPath, '三处头像 img src 应指向长度>4000 的 webp data URI 且保留兜底路径');
+assert(flowAudit.avatar.srcOk && flowAudit.avatar.src28.startsWith('data:image/webp;base64,') && flowAudit.avatar.src20.startsWith('data:image/webp;base64,') && flowAudit.avatar.src96.startsWith('data:image/webp;base64,') && flowAudit.avatar.src28.length > 4000 && flowAudit.avatar.fallbackPath && flowAudit.avatar.noSvgNormal, '三处头像 img src 应指向长度>4000 的 webp data URI 且保留兜底路径');
 assert(uiSrc3.indexOf('FLOW_STEPS') >= 0 && uiSrc3.indexOf('flow-scene') >= 0 && uiSrc3.indexOf('flow-next') >= 0 && uiSrc3.indexOf('data-flow-submit') >= 0, 'ui.js 应包含六步流程、场景带、下一步与提交按钮');
 assert(Array.isArray(flowAudit.bandPaints) && flowAudit.bandPaints.length === 6 && flowAudit.bandPaints.every((b) => b.nonPure && b.cw > 0 && b.ch > 0 && b.darkCell255 >= 90), '六个 band 画布应非空非纯色且最暗区域亮度≥90/255');
 assert(Array.isArray(flowAudit.content.bayLabels) && flowAudit.content.bayLabels.length > 0 && flowAudit.content.bayLabels.every((l) => !l.text.includes('--') && !l.clip && (l.text === l.title || /^\d{3}$/.test(l.text) || /^…-\d{3}$/.test(l.text))), '甘特机位条机号不得出现 -- 残缺前缀');

@@ -10,9 +10,10 @@ return '<svg class="lin-avatar-fallback" viewBox="0 0 96 96" aria-hidden="true">
 '<text x="48" y="78" text-anchor="middle" font-size="27" font-weight="700" fill="var(--sign-ink)">林</text>'+
 '</svg>';
 }
+function fail(img){const wrap=img&&img.parentNode;if(!wrap)return;if(!wrap.querySelector('.lin-avatar-fallback'))wrap.insertAdjacentHTML('afterbegin',fallbackSvg());img.remove();}
 function html(size,extra,interactive){
 const cls='lin-avatar lin-avatar-'+size+(extra?' '+extra:'');
-const inner=fallbackSvg()+'<img class="lin-avatar-img" src="'+SRC+'" width="'+LIN_AVATAR_SIZE+'" height="'+LIN_AVATAR_SIZE+'" alt="" draggable="false" onerror="this.remove()">';
+const inner='<img class="lin-avatar-img" src="'+SRC+'" width="'+LIN_AVATAR_SIZE+'" height="'+LIN_AVATAR_SIZE+'" alt="" draggable="false" onerror="window.LinAvatar&&window.LinAvatar.fail(this)">';
 return interactive?
 '<button type="button" class="'+cls+'" data-lin-profile="1" title="林工角色卡" aria-label="查看林工角色卡">'+inner+'</button>':
 '<span class="'+cls+'">'+inner+'</span>';
@@ -33,6 +34,6 @@ return '<div class="lin-card" data-lin-card="1"><div class="lin-card-head">'+htm
 '<p class="lin-card-sign">“三十七年厂史里，我只信图纸和工时。”</p>'+
 '<div class="lin-card-actions"><button type="button" class="btn sm" data-role-act="suggest">本季建议</button><button type="button" class="btn sm ghost" data-role-act="history">历史发言</button></div></div>';
 }
-window.LinAvatar={src:SRC,size:LIN_AVATAR_SIZE,fallbackSvg:fallbackSvg,html:html,chip:chip,expanded:expanded,roleCard:roleCard};
-if(document.documentElement.getAttribute('data-theme')==='sky'){const m=document.getElementById('mask');if((!m||m.classList.contains('hidden'))&&window.__game&&typeof window.__game.render==='function')window.__game.render();}
+window.LinAvatar={src:SRC,size:LIN_AVATAR_SIZE,fallbackSvg:fallbackSvg,fail:fail,html:html,chip:chip,expanded:expanded,roleCard:roleCard};
+if(window.__game&&typeof window.__game.render==='function'){const chip=document.querySelector('.assist-chip .chipavatar img.lin-avatar-img');if(document.documentElement.getAttribute('data-theme')==='sky'||!chip){try{window.__game.render();}catch(e){}}}
 })();

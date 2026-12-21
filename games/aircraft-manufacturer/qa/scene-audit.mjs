@@ -133,14 +133,14 @@ async function main() {
     const groundDiff = (ground != null && top != null && side != null)
       ? Math.abs(ground - (top + side) / 2) : null;
     const thresholds = {
-      meanRange: [0.30, 0.45],
-      meanInRange: raw.mean >= 0.30 && raw.mean <= 0.45,
-      nearBlackMax: 0.25,
-      nearBlackOk: raw.nearBlack <= 0.25,
+      meanRange: [0.55, 0.78],
+      meanInRange: raw.mean >= 0.55 && raw.mean <= 0.78,
+      nearBlackMax: 0.05,
+      nearBlackOk: raw.nearBlack <= 0.05,
       topSideDiffMin: 0.10,
       topSideOk: topSideDiff != null && topSideDiff >= 0.10,
-      groundDiffMin: 0.06,
-      groundOk: groundDiff != null && groundDiff >= 0.06
+      groundDiffMin: 0.03,
+      groundOk: groundDiff != null && groundDiff >= 0.03
     };
     const pass = thresholds.meanInRange && thresholds.nearBlackOk && thresholds.topSideOk && thresholds.groundOk;
     const out = {
