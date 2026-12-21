@@ -1100,7 +1100,7 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "e974904fda834d254f29263e09c2507e0e72fee8265a4c3c334d00ad8932dae5"
+        "sha256": "6f889ea8a551df77b6a3cbd4a0e2ec7caef0324b212ae0f5a8825b2a168a1b30"
       },
       "sky-390": {
         "pass": true,
@@ -1147,8 +1147,8 @@
     "buildHash": "1912f356186da33f",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.4075061782124201,
-      "nearBlackRatio": 0.00042326362710474455,
+      "meanBrightness": 0.40751454247745483,
+      "nearBlackRatio": 0.00042987712127825616,
       "probes": {
         "fuselageTop": {
           "lum": 0.9748491716686674,
@@ -1166,7 +1166,7 @@
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.8501178391356543,
+          "lum": 0.8499921248499401,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }
