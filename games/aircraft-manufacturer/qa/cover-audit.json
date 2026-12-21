@@ -1,31 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T10:30:40.024Z",
-  "buildHash": "389a7b5d7c052ce6",
+  "generatedAt": "2026-12-21T10:46:24.623Z",
+  "buildHash": "1912f356186da33f",
   "pass": true,
   "background": {
     "ok": true,
     "w": 1440,
     "h": 900,
-    "mean": 0.662,
-    "p10": 0.288,
+    "mean": 0.645,
+    "p10": 0.282,
     "floating": 0,
-    "shade": {
-      "exists": true,
-      "layers": 1,
-      "bgImage": "linear-gradient(45deg, rgba(6, 26, 44, 0.55) 0%, rgba(6, 26, 44, 0) 62%)",
-      "singleGradient": true,
-      "from": true,
-      "toZero": true,
-      "stop62": true
-    },
-    "titleContrast": 10.21,
-    "titleColor": "rgb(255, 253, 247)",
-    "titleBgRgb": [
-      0.198,
-      0.258,
-      0.306
-    ]
+    "overlayAlpha": 0.04
   },
   "cover": {
     "exists": true,
@@ -54,7 +39,6 @@
     "about": {
       "open": true,
       "lead": true,
-      "keys": true,
       "shortcutsOk": true,
       "escCloses": true
     },
@@ -62,6 +46,259 @@
       "down": "coverAboutBtn",
       "up": "coverNew",
       "enterStarts": true
+    }
+  },
+  "card": {
+    "w": 420,
+    "h": 365.9,
+    "x": 72,
+    "y": 63,
+    "bg": "rgba(255, 255, 255, 0.92)",
+    "bt": "1px",
+    "bs": "solid",
+    "bc": "rgba(22, 34, 43, 0.18)",
+    "radius": "12px",
+    "pt": "28px",
+    "pr": "26px",
+    "pb": "28px",
+    "pl": "26px",
+    "backdrop": "blur(2px)",
+    "shadow": "rgba(6, 26, 44, 0.16) 0px 10px 40px 0px, rgba(6, 26, 44, 0.06) 0px 0px 160px 40px",
+    "overlayBg": "rgba(6, 26, 44, 0.04)",
+    "overlayImg": "none",
+    "h1": {
+      "fs": 72,
+      "lh": "72px",
+      "ls": "-1.44px",
+      "color": "rgb(22, 34, 43)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fw": "700",
+      "bt": "0px",
+      "bs": "none",
+      "bc": "rgb(22, 34, 43)",
+      "h": 72,
+      "w": 366,
+      "opacity": "1"
+    },
+    "en": {
+      "fs": 13,
+      "lh": "16.9px",
+      "ls": "3.64px",
+      "color": "rgba(10, 30, 46, 0.84)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fw": "400",
+      "bt": "0px",
+      "bs": "none",
+      "bc": "rgba(10, 30, 46, 0.84)",
+      "h": 16.9,
+      "w": 366,
+      "opacity": "1"
+    },
+    "sub": {
+      "fs": 15,
+      "lh": "21px",
+      "ls": "0.9px",
+      "color": "rgba(10, 30, 46, 0.82)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fw": "400",
+      "bt": "0px",
+      "bs": "none",
+      "bc": "rgba(10, 30, 46, 0.82)",
+      "h": 21,
+      "w": 366,
+      "opacity": "1"
+    },
+    "buttons": [
+      {
+        "id": "coverNew",
+        "text": "开始新游戏",
+        "disabled": false,
+        "fs": 13,
+        "lh": "normal",
+        "ls": "1.82px",
+        "color": "rgb(255, 255, 255)",
+        "bg": "color(srgb 0.436549 0.310745 0.13451)",
+        "fw": "700",
+        "bt": "1px",
+        "bs": "solid",
+        "bc": "color(srgb 0.436549 0.310745 0.13451)",
+        "h": 44,
+        "w": 366,
+        "opacity": "1"
+      },
+      {
+        "id": "coverContinue",
+        "text": "继续暂无存档",
+        "disabled": true,
+        "fs": 13,
+        "lh": "normal",
+        "ls": "0.78px",
+        "color": "rgba(10, 30, 46, 0.58)",
+        "bg": "rgb(255, 255, 255)",
+        "fw": "500",
+        "bt": "1px",
+        "bs": "dashed",
+        "bc": "rgba(11, 47, 80, 0.22)",
+        "h": 44,
+        "w": 366,
+        "opacity": "1"
+      },
+      {
+        "id": "coverAboutBtn",
+        "text": "关于本作",
+        "disabled": false,
+        "fs": 13,
+        "lh": "normal",
+        "ls": "0.78px",
+        "color": "rgb(22, 34, 43)",
+        "bg": "rgb(255, 255, 255)",
+        "fw": "500",
+        "bt": "1px",
+        "bs": "solid",
+        "bc": "rgba(11, 47, 80, 0.28)",
+        "h": 44,
+        "w": 366,
+        "opacity": "1"
+      }
+    ],
+    "hint": {
+      "fs": 11,
+      "lh": "normal",
+      "ls": "0.55px",
+      "color": "rgba(10, 30, 46, 0.58)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fw": "400",
+      "bt": "0px",
+      "bs": "none",
+      "bc": "rgba(10, 30, 46, 0.58)",
+      "h": 16,
+      "w": 46.2,
+      "opacity": "1"
+    }
+  },
+  "cardBgRgb": [
+    0.954,
+    0.966,
+    0.97
+  ],
+  "contrast": {
+    "normal": [
+      {
+        "name": "h1",
+        "color": "rgb(22, 34, 43)",
+        "bg": [
+          0.9540996872337277,
+          0.9659606210425883,
+          0.9696494262550193
+        ],
+        "ratio": 14.94
+      },
+      {
+        "name": "AIRWORTHINESS",
+        "color": "rgba(10, 30, 46, 0.84)",
+        "bg": [
+          0.9540996872337277,
+          0.9659606210425883,
+          0.9696494262550193
+        ],
+        "ratio": 9.79
+      },
+      {
+        "name": "subtitle",
+        "color": "rgba(10, 30, 46, 0.82)",
+        "bg": [
+          0.9540996872337277,
+          0.9659606210425883,
+          0.9696494262550193
+        ],
+        "ratio": 9.15
+      },
+      {
+        "name": "primary",
+        "color": "rgb(255, 255, 255)",
+        "bg": "color(srgb 0.436549 0.310745 0.13451)",
+        "ratio": 7.42
+      },
+      {
+        "name": "secondary",
+        "color": "rgb(22, 34, 43)",
+        "bg": "rgb(255, 255, 255)",
+        "ratio": 16.18
+      }
+    ],
+    "disabled": [
+      {
+        "name": "disabled-main",
+        "color": "rgba(10, 30, 46, 0.58)",
+        "bg": "rgb(255, 255, 255)",
+        "ratio": 4.24
+      },
+      {
+        "name": "disabled-hint",
+        "color": "rgba(10, 30, 46, 0.58)",
+        "bg": "rgb(255, 255, 255)",
+        "ratio": 4.24
+      }
+    ],
+    "minNormal": 7.42,
+    "minDisabled": 4.24
+  },
+  "geometry": {
+    "ok": true,
+    "cam": {
+      "pos": [
+        -15,
+        9.2,
+        -58
+      ],
+      "target": [
+        -15,
+        5,
+        -110
+      ],
+      "fov": 60
+    },
+    "coverCam": {
+      "distance": 52,
+      "eye": 9.2,
+      "targetY": 5,
+      "fov": 60
+    },
+    "roofPct": 27,
+    "basePct": 58.2,
+    "groundPct": 41.8,
+    "plane": {
+      "x0": 666.2,
+      "x1": 1330.6,
+      "y0": 298.6,
+      "y1": 583.3,
+      "w": 664.3,
+      "h": 284.7,
+      "x0pct": 46.3,
+      "x1pct": 92.4,
+      "y0pct": 33.2,
+      "y1pct": 64.8,
+      "inFrame": true,
+      "mL": 666.2,
+      "mR": 109.4,
+      "mT": 298.6,
+      "mB": 316.7
+    },
+    "card": {
+      "x": 72,
+      "y": 63,
+      "w": 420,
+      "h": 365.9
+    },
+    "planeCardOverlap": false,
+    "guideCrossCard": false,
+    "viewW": 1440,
+    "viewH": 900,
+    "canvasRect": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900
     }
   },
   "mobile": {
@@ -75,9 +312,73 @@
     "fontL": 11,
     "fontR": 11,
     "titleNowrap": true,
-    "btnWidth": 350,
+    "cardW": 358,
+    "cardTop": 96,
+    "btnHeights": [
+      44,
+      44,
+      44
+    ],
     "btnTextOk": true,
     "coverWidth": 390
+  },
+  "geometryMobile": {
+    "ok": true,
+    "cam": {
+      "pos": [
+        -15,
+        9.2,
+        -58
+      ],
+      "target": [
+        -15,
+        5,
+        -110
+      ],
+      "fov": 60
+    },
+    "coverCam": {
+      "distance": 52,
+      "eye": 9.2,
+      "targetY": 5,
+      "fov": 60
+    },
+    "roofPct": 46.8,
+    "basePct": 89.8,
+    "groundPct": 10.2,
+    "plane": {
+      "x0": 125.4,
+      "x1": 985.9,
+      "y0": 466.4,
+      "y1": 834.8,
+      "w": 860.5,
+      "h": 368.5,
+      "x0pct": 32.1,
+      "x1pct": 252.8,
+      "y0pct": 55.3,
+      "y1pct": 98.9,
+      "inFrame": false,
+      "mL": 125.4,
+      "mR": -595.9,
+      "mT": 466.4,
+      "mB": 9.2
+    },
+    "card": {
+      "x": 16,
+      "y": 96,
+      "w": 358,
+      "h": 365.9
+    },
+    "planeCardOverlap": false,
+    "guideCrossCard": false,
+    "viewW": 390,
+    "viewH": 844,
+    "canvasRect": {
+      "x": -74.1,
+      "y": 80,
+      "w": 538.2,
+      "h": 1164.7
+    }
   },
   "prologue": {
     "coverHidden": true,

@@ -1,5 +1,6 @@
 /* 《适航》界面样式 —— 工程图纸 + 交付账本 / 未来工业主题 */
 :root{
+  --cover-card-bg:rgba(255,255,255,.92); --cover-card-shadow:0 10px 40px rgba(6,26,44,.16),0 0 160px 40px rgba(6,26,44,.06); --cover-overlay:rgba(6,26,44,.04); --cover-en-ink:rgba(10,30,46,.84); --cover-sub-ink:rgba(10,30,46,.82); --cover-btn-bg:#FFFFFF; --cover-btn-border:rgba(11,47,80,.28); --cover-btn-dis-border:rgba(11,47,80,.22); --cover-btn-dis-ink:rgba(10,30,46,.58); --cover-primary-bg:color-mix(in srgb,var(--accent) 58%,var(--ink)); 
   --cover-veil-from:rgba(6,26,44,.55); --cover-veil-to:rgba(6,26,44,0); --prologue-veil:rgba(223,233,242,.72); 
   --wo38-c0:#F5F2E9; --wo38-c1:#0B2F50; --wo38-c2:#E2DCCE; --wo38-c3:#B5C9D8; --wo38-c4:rgba(6,19,32,.86); --wo38-c5:rgba(6,19,32,.58); --wo38-c6:rgba(6,19,32,.24); --wo38-c7:rgba(6,19,32,.42); --wo38-c8:rgba(5,15,25,.78); --wo38-c9:rgba(5,15,25,0); --wo38-c10:rgba(5,15,25,.25); --wo38-c11:#FFFDF7; --wo38-c12:rgba(0,0,0,.42); --wo38-c13:rgba(245,242,233,.86); --wo38-c14:rgba(245,242,233,.9); --wo38-c15:rgba(245,242,233,.38); --wo38-c16:rgba(8,25,42,.48); --wo38-c17:rgba(232,178,58,.24); --wo38-c18:#102030; --wo38-c19:#F0C565; --wo38-c20:rgba(245,242,233,.68); --wo38-c21:rgba(16,32,48,.72); --wo38-c22:rgba(245,242,233,.74); --wo38-c23:rgba(4,14,24,.6); --wo38-c24:#0E2638; --wo38-c25:#F0ECE0; --wo38-c26:rgba(245,242,233,.22); --wo38-c27:rgba(0,0,0,.5); --wo38-c28:rgba(245,242,233,.16); --wo38-c29:rgba(245,242,233,.7); --wo38-c30:rgba(245,242,233,.88); --wo38-c31:rgba(245,242,233,.12); --wo38-c32:rgba(245,242,233,.8); --wo38-c33:rgba(245,242,233,.3); --wo38-c34:rgba(245,242,233,.08); --wo38-c35:#fff; --wo38-c36:rgba(245,242,233,.4); --wo38-c37:rgba(245,242,233,.1); --wo38-c38:rgba(11,47,80,.18); --wo38-c39:rgba(10,87,184,.55); --wo38-c40:rgba(11,47,80,.1); --wo38-c41:rgba(11,47,80,.06);
   /* 语义变量：paper 主题（默认，保留原纸感配色） */
@@ -50,6 +51,7 @@
 }
 /* sky：白天车间 · 天空蓝白（仅变量差异，无组件级覆盖） */
 html[data-theme="sky"]{
+  --cover-card-bg:rgba(255,255,255,.92); --cover-card-shadow:0 10px 40px rgba(6,26,44,.16),0 0 160px 40px rgba(6,26,44,.06); --cover-overlay:rgba(6,26,44,.04); --cover-en-ink:rgba(10,30,46,.84); --cover-sub-ink:rgba(10,30,46,.82); --cover-btn-bg:#FFFFFF; --cover-btn-border:rgba(11,47,80,.28); --cover-btn-dis-border:rgba(11,47,80,.22); --cover-btn-dis-ink:rgba(10,30,46,.58); --cover-primary-bg:color-mix(in srgb,var(--accent) 58%,var(--ink)); 
   --cover-veil-from:rgba(6,26,44,.55); --cover-veil-to:rgba(6,26,44,0); --prologue-veil:rgba(223,233,242,.72); 
   --wo38-c0:#F5F2E9; --wo38-c1:#0B2F50; --wo38-c2:#E2DCCE; --wo38-c3:#B5C9D8; --wo38-c4:rgba(6,19,32,.86); --wo38-c5:rgba(6,19,32,.58); --wo38-c6:rgba(6,19,32,.24); --wo38-c7:rgba(6,19,32,.42); --wo38-c8:rgba(5,15,25,.78); --wo38-c9:rgba(5,15,25,0); --wo38-c10:rgba(5,15,25,.25); --wo38-c11:#FFFDF7; --wo38-c12:rgba(0,0,0,.42); --wo38-c13:rgba(245,242,233,.86); --wo38-c14:rgba(245,242,233,.9); --wo38-c15:rgba(245,242,233,.38); --wo38-c16:rgba(8,25,42,.48); --wo38-c17:rgba(232,178,58,.24); --wo38-c18:#102030; --wo38-c19:#F0C565; --wo38-c20:rgba(245,242,233,.68); --wo38-c21:rgba(16,32,48,.72); --wo38-c22:rgba(245,242,233,.74); --wo38-c23:rgba(4,14,24,.6); --wo38-c24:#0E2638; --wo38-c25:#F0ECE0; --wo38-c26:rgba(245,242,233,.22); --wo38-c27:rgba(0,0,0,.5); --wo38-c28:rgba(245,242,233,.16); --wo38-c29:rgba(245,242,233,.7); --wo38-c30:rgba(245,242,233,.88); --wo38-c31:rgba(245,242,233,.12); --wo38-c32:rgba(245,242,233,.8); --wo38-c33:rgba(245,242,233,.3); --wo38-c34:rgba(245,242,233,.08); --wo38-c35:#fff; --wo38-c36:rgba(245,242,233,.4); --wo38-c37:rgba(245,242,233,.1); --wo38-c38:rgba(11,47,80,.18); --wo38-c39:rgba(10,87,184,.55); --wo38-c40:rgba(11,47,80,.1); --wo38-c41:rgba(11,47,80,.06);
   --bg:#DFE9F2; --bg-hi:#EEF5FB; --bg-lo:#CFDCE8;
@@ -1242,4 +1244,35 @@ body.prologue-mode .mask{background:var(--prologue-veil);backdrop-filter:none;}
 body.prologue-mode .modal{background:var(--panel);}
 .pdia-person{color:var(--accent);}
 .pdia-person svg.pdia-ic{width:24px;height:24px;display:block;flex:0 0 24px;fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round;}
-.cover-canvas{filter:brightness(1.34) saturate(1.06);}
+.cover-canvas{filter:brightness(1.40) saturate(1.06);}
+
+/* wo40 paper-card cover */
+.cover{background:linear-gradient(180deg,var(--bg-hi),var(--bg-lo));}
+.cover-content.cover-card{left:clamp(18px,5vw,84px);top:clamp(52px,7vh,84px);transform:none;width:420px;max-width:calc(100% - 32px);padding:28px 26px;gap:22px;background:var(--cover-card-bg);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(2px);box-shadow:var(--cover-card-shadow);color:var(--ink);}
+.cover-brand h1{font-size:72px;line-height:1;letter-spacing:-.02em;color:var(--ink);text-shadow:none;margin:0;white-space:nowrap;}
+.cover-en{font-size:13px;line-height:1.3;letter-spacing:.28em;color:var(--cover-en-ink);margin:10px 0 0;font-family:var(--sans);}
+.cover-sub{font-size:15px;line-height:1.4;letter-spacing:.06em;color:var(--cover-sub-ink);margin:14px 0 0;}
+.cover-btns{width:100%;max-width:none;gap:10px;}
+.cover-btn{height:44px;min-height:44px;width:100%;padding:0 14px;border:1px solid var(--cover-btn-border);border-radius:2px;background:var(--cover-btn-bg);color:var(--ink);backdrop-filter:none;opacity:1;font-size:13px;letter-spacing:.06em;font-weight:500;}
+.cover-btn.primary{background:var(--cover-primary-bg);border-color:var(--cover-primary-bg);color:var(--white);font-weight:700;}
+.cover-btn.primary:hover:not(:disabled){background:var(--cover-primary-bg);border-color:var(--cover-primary-bg);filter:brightness(1.04);}
+.cover-btn:not(.primary){background:var(--cover-btn-bg);border:1px solid var(--cover-btn-border);color:var(--ink);}
+.cover-btn:not(.primary):hover:not(:disabled){background:var(--cover-btn-bg);border-color:var(--accent);color:var(--ink);}
+.cover-btn:disabled{background:var(--cover-btn-bg);border:1px dashed var(--cover-btn-dis-border);color:var(--cover-btn-dis-ink);opacity:1;justify-content:space-between;cursor:not-allowed;}
+.cover-btn small{font-size:11px;margin-left:8px;color:var(--cover-sub-ink);}
+.cover-btn:disabled small{color:var(--cover-btn-dis-ink);}
+.cover-btn.primary small{color:var(--cover-sub-ink);}
+.cover-shade{background:var(--cover-overlay);}
+.cover-canvas{filter:brightness(1.40) saturate(1.06);}
+@media (max-width:480px){
+ .cover-content.cover-card{left:16px;right:16px;top:96px;width:calc(100vw - 32px);max-width:none;padding:28px 26px;gap:22px;}
+ .cover-brand h1{font-size:72px;line-height:1;}
+ .cover-btns{width:100%;}
+ .cover-btn{height:44px;min-height:44px;}
+ .cover-foot{left:20px;right:20px;bottom:16px;gap:12px;font-size:11px;letter-spacing:.03em;}
+ .cover-foot .cover-foot-left,.cover-foot .cover-foot-right{font-size:11px;letter-spacing:.03em;}
+ .cover-foot-right .foot-long{display:none;}
+ .cover-foot-right .foot-short{display:inline;}
+ .cover-bg{transform-origin:50% 0;transform:translateY(80px) scale(1.38);}
+ .cover{background:linear-gradient(180deg,var(--accent-sky),var(--bg-hi));}
+}
