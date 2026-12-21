@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T10:53:14.413Z",
-  "buildHash": "1912f356186da33f",
+  "generatedAt": "2026-12-21T11:30:59.739Z",
+  "buildHash": "3de6c631dd99e16b",
   "pass": true,
   "combos": {
     "paper-1440": {
@@ -43,7 +43,7 @@
       "contrastCountAll": 109,
       "frozenFontCount": 160,
       "frozenContrastCount": 109,
-      "sha256": "0b320f3a00bb56eb825764bb44e39dd0423ac4b910777305c33007b89ffb55c5",
+      "sha256": "ec8492c1fc02f26dccfa2773b4dfdfd436d62e8072cdd6c5323dae4d3e6e904c",
       "pass": true
     },
     "paper-390": {
@@ -85,14 +85,14 @@
       "contrastCountAll": 37,
       "frozenFontCount": 49,
       "frozenContrastCount": 37,
-      "sha256": "d50dfeb82e339fd92f86c211e985d811bfa16b7e53336b9c33429086019f8804",
+      "sha256": "26e25c62519f604416dd4917afc8d4f2cd5fdacdacfcbf3acb078f9186b9b4f0",
       "pass": true
     },
     "sky-1440": {
       "theme": "sky",
       "viewport": "1440x900",
       "bayThumbCount": 4,
-      "checkedText": 70,
+      "checkedText": 69,
       "minFontSize": 11,
       "under11Count": 0,
       "tenPxCount": 0,
@@ -125,14 +125,14 @@
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "6f889ea8a551df77b6a3cbd4a0e2ec7caef0324b212ae0f5a8825b2a168a1b30",
+      "sha256": "f7789a792d20bcd6e30d057a918f87ec21ed0047fb21a9e0467ebe0aba3fc472",
       "pass": true
     },
     "sky-390": {
       "theme": "sky",
       "viewport": "390x844",
       "bayThumbCount": 4,
-      "checkedText": 64,
+      "checkedText": 63,
       "minFontSize": 11,
       "under11Count": 0,
       "tenPxCount": 0,
@@ -165,7 +165,7 @@
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "48a05d1ba8518a5c9ea4679c3eae4aaefb39d935074a87485306c0dcb7ae2bce",
+      "sha256": "aaa7a246970cc798e9cafe3c9a17c0e5c6b2edf6ec642cabadf52eb9a01dd06e",
       "pass": true
     }
   },
