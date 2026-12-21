@@ -450,8 +450,12 @@ return '<div class="pdia"aria-label="五个部门"><div class="pdia-t">五个部
 icons.map((x)=>'<span class="pdia-person" data-dept-icon="'+x[0]+'"><svg class="pdia-ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg><em>'+x[1]+'</em></span>').join('') + '</div></div>';
 }
 if (kind === 'seat') {
+const planes=[
+{seat:'96',label:'96座',market:'缝隙市场',w:'84.75%',body:'M20 36 C42 28 66 27 92 28 L110 23 L126 26 L120 31 L214 32 L226 37 L196 42 L118 43 L132 49 L114 50 L92 43 C66 44 44 43 20 39 Z',eng1:'M74 38 L86 34 L96 38 L86 43 Z',eng2:'M104 39 L116 35 L126 39 L116 44 Z',wing:'M118 33 L102 47 L122 48 L138 37 Z'},
+{seat:'130',label:'130座',market:'主流市场',w:'100%',body:'M20 36 C44 27 72 26 104 27 L128 18 L144 22 L136 30 L216 31 L226 37 L198 42 L118 43 L134 49 L114 50 L94 43 C66 45 42 43 20 39 Z',eng1:'M62 38 L76 33 L88 38 L76 44 Z',eng2:'M132 39 L148 33 L164 39 L148 45 Z',wing:'M112 33 L94 48 L116 49 L136 37 Z'}
+];
 return '<div class="pdia"aria-label="两机型并排"><div class="pdia-t">96座级vs 130座级</div><div class="pdia-planes">' +
-[['96座', '缝隙市场', 72], ['130座', '主流市场', 100]].map((x) => '<div class="pdia-plane"><svg viewBox="0 0 240 64"style="width:' + x[2] + '%"aria-hidden="true"><path d="M12 34c22-9 70-13 126-12l52-12 14 4-34 14 34 2 14 8-44 6-38 12-22-1 14-12c-38 1-82 3-116 3z"/><path d="M128 22l8-12 12 3-6 11z"/></svg><b>' + x[0] + '</b><em>' + x[1] + '</em></div>').join('') + '</div></div>';
+planes.map((p)=>'<div class="pdia-plane" data-seat="'+p.seat+'"><svg viewBox="0 0 240 64" style="width:'+p.w+'" aria-hidden="true"><path class="plane-body" d="'+p.body+'"/><path class="plane-engine" d="'+p.eng1+'"/><path class="plane-engine" d="'+p.eng2+'"/><path class="plane-wing" d="'+p.wing+'"/></svg><b>'+p.label+'</b><em>'+p.market+'</em></div>').join('') + '</div></div>';
 }
 if (kind === 'route') {
 return '<div class="pdia"aria-label="两种研制路线"><div class="pdia-t">全新设计vs改型衍生</div><div class="pdia-route"><div><b>全新设计</b><em>研发0.7亿/季·品牌溢价</em></div><div><b>改型衍生</b><em>研发0.5亿/季·三项工作变轻</em></div></div></div>';
