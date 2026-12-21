@@ -14,6 +14,7 @@ import { runUiAudit } from './audit-ui.mjs';
 import { runYardAudit } from './yard-audit.mjs';
 import { runScheduleAudit } from './schedule-audit.mjs';
 import { runFlowAudit } from './flow-audit.mjs';
+import { runCoverAudit } from './cover-audit.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,7 +27,7 @@ let assertionCount = 0;
 const assert = (cond, msg) => { assertionCount += 1; if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'lineart.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -426,7 +427,7 @@ const idxHtml3 = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
 assert(!/https?:\/\//i.test(idxHtml3), 'index.html 不得引入远程资源');
 const vList = Array.from(idxHtml3.matchAll(/\?v=([^"'\s>]+)/g)).map((m) => m[1]);
 const wantVersion = buildHash().slice(0, 8);
-assert(vList.length === 7, 'index.html 应有 7 处 ?v= 版本参数，实际 ' + vList.length);
+assert(vList.length === 8, 'index.html 应有 8 处 ?v= 版本参数，实际 ' + vList.length);
 assert(vList.every((v) => v === wantVersion), 'index.html 的 ?v= 应全部等于构建哈希前 8 位 ' + wantVersion + '，实际 ' + vList.join(','));
 assert(idxHtml3.indexOf('scene/scene-runtime.js') >= 0 && idxHtml3.indexOf('scene/shop-scene.js') >= 0, 'index 应加载场景模块');
 assert(!/three(\.module)?\.js/i.test(idxHtml3), '不得引入 three.js');
@@ -1091,6 +1092,32 @@ assert(q1Sched.overloadedTasks.length === q1Sched.tasks.filter((t) => t.active &
 assert(q1Sched.deptLoad.find((d) => d.dept === '设计部').available === 40 && q1Sched.deptLoad.find((d) => d.dept === '设计部').allocated === 28, '第 1 季设计部可用 40 / 已分配 28 应可复现');
 assert(q1Sched.tasks.filter((t) => ['结构符合性文件', '系统符合性归档'].includes(t.name)).every((t) => t.planStartQuarter >= 8), 'TC 相关符合性任务应排在 Q8 之后');
 
+const coverAudit = await runCoverAudit();
+assert(coverAudit.buildHash === buildHash(), 'cover-audit 构建哈希与当前代码不一致');
+assert(coverAudit.cover.exists && coverAudit.cover.visible && coverAudit.cover.hasTitle && coverAudit.cover.buttonCount === 3 && coverAudit.cover.buttons.some((t) => t.includes('开始新游戏')) && coverAudit.cover.buttons.some((t) => t.includes('继续')) && coverAudit.cover.buttons.some((t) => t.includes('关于本作')), 'wo38 无参数首屏应有封面节点、适航标题与三个按钮');
+assert(coverAudit.cover.continueDisabled && /暂无存档/.test(coverAudit.cover.hint) && /暂无存档/.test(coverAudit.cover.continueText), 'wo38 无存档时封面「继续」应 disabled 并显示暂无存档');
+assert(coverAudit.cover.footL && coverAudit.cover.footR && coverAudit.cover.about.open && coverAudit.cover.about.shortcutsOk && coverAudit.cover.about.escCloses, 'wo38 封面页脚与关于本作快捷键弹层应正确');
+assert(coverAudit.cover.keyboard.down === 'coverAboutBtn' && coverAudit.cover.keyboard.up === 'coverNew' && coverAudit.cover.keyboard.enterStarts, 'wo38 封面 ↑↓ 焦点与 Enter/空格开始交互应正确');
+assert(coverAudit.prologue.coverHidden && coverAudit.prologue.modal && coverAudit.prologue.back && coverAudit.prologue.head.includes('序章 1 / 8') && coverAudit.prologue.saveStep === 0, 'wo38 开始新游戏应进入序章首屏并存在「返回封面」按钮');
+assert(coverAudit.prologue.confirm.open && coverAudit.prologue.confirm.title && coverAudit.prologue.confirm.body && coverAudit.prologue.confirm.stay === '留在序章' && coverAudit.prologue.confirm.leave === '回封面' && coverAudit.prologue.confirm.saveStep === 1, 'wo38 序章 Esc/返回应弹出「离开序章？」确认并保存 prologueStep');
+assert(coverAudit.prologue.backCover.visible && !coverAudit.prologue.backCover.continueDisabled && coverAudit.prologue.resume.head.includes('序章 2 / 8') && coverAudit.prologue.resumeChart.head.includes('序章 3 / 8'), 'wo38 回封面后「继续」应恢复序章上次屏幕');
+assert(coverAudit.steps.count === 8 && coverAudit.steps.maxHeight <= 4 && coverAudit.steps.allNotBlack && coverAudit.steps.bgDistinct, 'wo38 .steps i 计算高度应≤4px且背景不是纯黑方块');
+assert(coverAudit.chart.labelsOk && coverAudit.chart.valuesOk && coverAudit.chart.ticksOk && coverAudit.chart.barHeight === 14 && coverAudit.chart.radius === 2 && coverAudit.chart.maxRatioError <= 0.02, 'wo38 座级分布三条横条宽度比与 42/96/130 误差应≤2%');
+assert(coverAudit.fallback.isFallback && coverAudit.fallback.gradient && coverAudit.fallback.lineArt && coverAudit.fallback.visible, 'wo38 无 WebGL 封面应使用渐变与线稿兜底');
+assert(coverAudit.entry.skipIntroCover.coverVisible && coverAudit.entry.skipIntroDirect.coverHidden && coverAudit.entry.skipIntroDirect.noModal && coverAudit.entry.skipCoverDirect.coverHidden && coverAudit.entry.reducedMotionStatic, 'wo38 skipIntro 保留封面、skipCover 直达主界面、reduced-motion 静止应通过');
+assert(coverAudit.background && coverAudit.background.ok && coverAudit.background.mean >= 0.55 && coverAudit.background.mean <= 0.68 && coverAudit.background.p10 >= 0.28 && coverAudit.background.floating === 0 && coverAudit.background.overlayAlpha <= 0.12, 'wo40 封面背景应日间亮度0.55–0.68、p10≥0.28、无浮空条且整屏遮罩 alpha≤0.12');
+assert(coverAudit.card && Math.abs(coverAudit.card.w - 420) <= 1 && /rgba\(255,\s*255,\s*255,\s*0\.92\)/.test(coverAudit.card.bg) && coverAudit.card.bt === '1px' && coverAudit.card.bs === 'solid' && coverAudit.card.radius === '12px' && coverAudit.card.pt === '28px' && coverAudit.card.pl === '26px' && /blur\(2px\)/.test(coverAudit.card.backdrop) && /0px 10px 40px/.test(coverAudit.card.shadow) && /160px/.test(coverAudit.card.shadow), 'wo40 封面纸卡应为420px/白.92/1px线/圆角12/内边距28×26/blur2/160px外扩阴影');
+assert(coverAudit.card && coverAudit.card.h1.fs === 72 && coverAudit.card.h1.lh === '72px' && coverAudit.card.h1.fw === '700' && coverAudit.card.en.fs === 13 && coverAudit.card.sub.fs === 15 && coverAudit.card.buttons.every((b) => Math.abs(b.h - 44) <= 0.5), 'wo40 纸卡标题72px、英文13px、副标题15px、按钮44px高');
+assert(coverAudit.contrast && coverAudit.contrast.minNormal >= 7 && coverAudit.contrast.minDisabled >= 3, 'wo40 卡内普通文字对比应≥7:1、禁用态≥3:1，实际 ' + (coverAudit.contrast && coverAudit.contrast.minNormal) + '/' + (coverAudit.contrast && coverAudit.contrast.minDisabled));
+assert(coverAudit.geometry && coverAudit.geometry.ok && coverAudit.geometry.roofPct >= 26 && coverAudit.geometry.roofPct <= 34, 'wo40 COVER_CAM 厂房立面上沿应落在 26%–34% 高度');
+assert(coverAudit.geometry && coverAudit.geometry.plane.x0pct >= 45 && coverAudit.geometry.plane.x1pct <= 95 && coverAudit.geometry.plane.inFrame && !coverAudit.geometry.planeCardOverlap, 'wo40 COVER_CAM 飞机应完整入画、bbox 在右侧45%–95%且不与纸卡相交');
+assert(coverAudit.geometry && coverAudit.geometry.groundPct <= 45, 'wo40 COVER_CAM 地面（含引导线）占画面高度应≤45%');
+assert(coverAudit.geometry && !coverAudit.geometry.guideCrossCard, 'wo40 黄色引导线不得穿过左侧纸卡矩形');
+assert(coverAudit.geometry && coverAudit.geometry.coverCam && coverAudit.geometry.coverCam.distance === 52 && coverAudit.geometry.coverCam.eye === 9.2 && coverAudit.geometry.coverCam.targetY === 5.0 && coverAudit.geometry.coverCam.fov === 60, 'wo40 封面专用机位应为 COVER_CAM distance52/eye9.2/targetY5/fov60');
+assert(coverAudit.mobile && coverAudit.mobile.noOverlap && coverAudit.mobile.singleRow && coverAudit.mobile.gap >= 12 && coverAudit.mobile.fontL === 11 && coverAudit.mobile.fontR === 11 && coverAudit.mobile.visibleShort && coverAudit.mobile.rightText === '第 1/18 季' && coverAudit.mobile.titleNowrap && Math.abs(coverAudit.mobile.cardW - 358) <= 1.5 && Math.abs(coverAudit.mobile.cardTop - 96) <= 1.5 && coverAudit.mobile.btnHeights.every((h) => Math.abs(h - 44) <= 0.5) && coverAudit.mobile.btnTextOk && coverAudit.geometryMobile && !coverAudit.geometryMobile.planeCardOverlap, 'wo40 390 视口卡片宽358/顶96/按钮44、页脚不重叠且卡片不遮挡飞机');
+assert(coverAudit.prologue && coverAudit.prologue.filterState && coverAudit.prologue.filterState.appFilter.includes('blur(6px)') && coverAudit.prologue.filterState.appFilter.includes('saturate(0.85)') && /rgba\(223,\s*233,\s*242,\s*0\.72\)/.test(coverAudit.prologue.filterState.maskBg) && coverAudit.prologue.filterState.prologueClass && coverAudit.prologue.backCover && coverAudit.prologue.backCover.appFilter === 'none' && !coverAudit.prologue.backCover.prologueClass && coverAudit.prologue.afterBack && coverAudit.prologue.afterBack.appFilter === 'none' && !coverAudit.prologue.afterBack.prologueClass, 'wo39 序章态主界面应 blur(6px) saturate(.85) 且蓝白遮罩 .72，退出后 filter 恢复 none');
+assert(coverAudit.team && coverAudit.team.count === 5 && ['设计部','制造工程','试验部','试飞部','适航部'].every((n) => coverAudit.team.icons.some((i) => i.label === n)) && coverAudit.team.icons.every((i) => i.tag === 'svg' && i.vb === '0 0 24 24' && i.w === 24 && i.h === 24 && i.sw === '1.5px' && i.paths > 0 && i.stroke === i.color && i.stroke !== 'rgb(0, 0, 0)'), 'wo39 序章第6屏五部门图标应为24px 1.5px 主题色内联SVG且路径非空');
+assert(uiSrc3.indexOf("PS.renderShot(cv,'yard')") >= 0 && uiSrc3.indexOf('prologue-mode') >= 0 && uiSrc3.indexOf('pdia-ic') >= 0, 'wo39 封面/序章相关 UI 代码应使用 yard 静帧、prologue-mode 与内联部门图标');
 const scheduleAudit = await runScheduleAudit();
 assert(scheduleAudit.buildHash === buildHash(), 'schedule-audit 构建哈希与当前代码不一致');
 assert(scheduleAudit.pass === true, 'schedule-audit 未通过');
@@ -1164,6 +1191,7 @@ const out = {
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
   yardAudit: yardAudit ? { pass: yardAudit.pass, doorCount: yardAudit.doorCount, doorRatio: yardAudit.doorRatio, doorTopMargin: yardAudit.doorTopMargin, eavePx: yardAudit.eavePx, pureColorMax: yardAudit.pureColorMax, bandDarkCell255: yardAudit.bandDarkCell255, wallGroundDiff: yardAudit.wallGroundDiff, floorVsGround: yardAudit.floorVsGround, depthRatio: yardAudit.depthRatio, leftMarginRatio: yardAudit.leftMarginRatio, trussFrames: yardAudit.trussFrames, lightStrips: yardAudit.lightStrips, noseInsideRatio: yardAudit.noseInsideRatio, wingRatioStill: yardAudit.wingRatioStill, wingRootFairings: yardAudit.wingRootFairings, skyTopHex: yardAudit.skyTopHex, skyBottomHex: yardAudit.skyBottomHex, wallSkyDeltaE: yardAudit.wallSkyDeltaE, groundSkyRatio: yardAudit.groundSkyRatio, minChannel: yardAudit.minChannel, spanRatio: yardAudit.spanRatio } : null,
+  coverAudit: coverAudit ? { buildHash: coverAudit.buildHash, pass: coverAudit.pass, cover: coverAudit.cover, prologue: coverAudit.prologue, steps: coverAudit.steps, chart: coverAudit.chart, fallback: coverAudit.fallback, entry: coverAudit.entry } : null,
   flowAudit: flowAudit ? { buildHash: flowAudit.buildHash, pass: flowAudit.pass, avatar: flowAudit.avatar, intro: flowAudit.intro, skipIntro: flowAudit.skipIntro, band: flowAudit.band, content: flowAudit.content, steps: flowAudit.steps, stateMachine: flowAudit.stateMachine, submitGate: flowAudit.submitGate, overview: flowAudit.overview, skipLog: flowAudit.skipLog, mobile: flowAudit.mobile } : null,
   scheduleAudit: scheduleAudit ? { buildHash: scheduleAudit.buildHash, pass: scheduleAudit.pass, gantt: scheduleAudit.gantt, quarter: scheduleAudit.quarter, calendar: scheduleAudit.calendar, interaction: scheduleAudit.interaction, mobile: scheduleAudit.mobile } : null,
   uiAudit: uiAudit ? {

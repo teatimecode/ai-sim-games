@@ -10,7 +10,7 @@
     if (/[?&]theme=sky(?:&|$)/.test(location.search)) document.documentElement.setAttribute('data-theme', 'sky');
   })();
 </script>
-<link rel="stylesheet" href="game.css?v=e73c5a6c">
+<link rel="stylesheet" href="game.css?v=1912f356">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -28,6 +28,49 @@
     <clipPath id="fusclip"><rect x="-13" y="-85" width="26" height="170" rx="13"/></clipPath>
   </defs>
 </svg>
+
+<div id="cover" class="cover hidden" aria-label="封面">
+  <div class="cover-bg">
+    <canvas id="coverCanvas" class="cover-canvas" aria-hidden="true"></canvas>
+    <div class="cover-fallback" aria-hidden="true">
+      <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice">
+        <g transform="translate(500 310) scale(3.2) rotate(-8)">
+          <g style="color:rgba(244,241,232,.38)"><use href="#planeout"/></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="cover-shade" aria-hidden="true"></div>
+  <div class="cover-content cover-card">
+    <div class="cover-brand">
+      <h1>适航</h1>
+      <p class="cover-en">AIRWORTHINESS</p>
+      <p class="cover-sub">北辰航空 · 三十七年</p>
+    </div>
+    <div class="cover-btns" role="group" aria-label="主菜单">
+      <button class="cover-btn primary" id="coverNew" type="button">开始新游戏</button>
+      <button class="cover-btn" id="coverContinue" type="button" disabled>继续<small id="coverContinueHint">暂无存档</small></button>
+      <button class="cover-btn" id="coverAboutBtn" type="button">关于本作</button>
+    </div>
+  </div>
+  <div class="cover-foot">
+    <div class="cover-foot-left">Polarix Aerospace · v0.9</div>
+    <div class="cover-foot-right"><span class="foot-long">第 1 季 / 18 季 · 未开始</span><span class="foot-short">第 1/18 季</span></div>
+  </div>
+  <div id="coverAboutModal" class="cover-about hidden" role="dialog" aria-modal="true" aria-labelledby="coverAboutTitle">
+    <div class="cover-about-card">
+      <header><h2 id="coverAboutTitle">关于本作</h2><button class="cover-about-close" id="coverAboutClose" type="button" aria-label="关闭">×</button></header>
+      <p class="cover-about-lead">在三十七年的二线飞机制造厂里，用十八个季度把一架新客机从图纸送到交付。</p>
+      <table class="cover-keys"><tbody>
+        <tr><th><span class="cover-kbd">Enter</span></th><td>开始</td></tr>
+        <tr><th><span class="cover-kbd">← →</span></th><td>切换季度步骤</td></tr>
+        <tr><th><span class="cover-kbd">Esc</span></th><td>关闭弹层 / 返回封面</td></tr>
+        <tr><th><span class="cover-kbd">空格</span></th><td>确认</td></tr>
+      </tbody></table>
+      <footer><button class="btn" id="coverAboutOk" type="button">知道了</button></footer>
+    </div>
+  </div>
+</div>
 
 <div class="app">
   <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
@@ -60,18 +103,19 @@
 <div class="assisthost"></div>
 <div class="toastwrap"></div>
 
-<script src="engine.js?v=e73c5a6c"></script>
-<script src="codex.js?v=e73c5a6c"></script>
-<script src="gantt-links.js?v=e73c5a6c"></script>
-<script type="module" src="lin.js?v=e73c5a6c"></script>
-<script src="ui.js?v=e73c5a6c"></script>
-<script src="a11y.js?v=e73c5a6c"></script>
+<script src="engine.js?v=1912f356"></script>
+<script src="codex.js?v=1912f356"></script>
+<script src="gantt-links.js?v=1912f356"></script>
+<script type="module" src="lin.js?v=1912f356"></script>
+<script src="lineart.js?v=1912f356"></script>
+<script src="ui.js?v=1912f356"></script>
+<script src="a11y.js?v=1912f356"></script>
 <script type="module">
   import * as RT from './scene/scene-runtime.js';
   import { SHOP_SCENE } from './scene/shop-scene.js';
-  import { renderShot, hasWebGL } from './scene/prologue-shots.js';
+  import { renderShot, hasWebGL, YARD_CAMS } from './scene/prologue-shots.js';
   window.ShopScene = Object.assign({}, RT, { SHOP_SCENE: SHOP_SCENE });
-  window.PrologueShots = { renderShot: renderShot, hasWebGL: hasWebGL };
+  window.PrologueShots = { renderShot: renderShot, hasWebGL: hasWebGL, YARD_CAMS: YARD_CAMS };
   window.dispatchEvent(new Event('shopscene:ready'));
   window.dispatchEvent(new Event('prologueshots:ready'));
 </script>
