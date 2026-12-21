@@ -2334,30 +2334,67 @@ function ringNodePos(i) {
 
 function fifthsIndex(pc) { return (pc * 7) % 12; }
 
+function ringClasses(pc, opts) {
+  var selected = opts.selected || [];
+  var ghost = opts.ghost || [];
+  var picked = opts.picked || [];
+  var bad = opts.bad || [];
+  var cls = 'ring-node';
+  if (selected.indexOf(pc) !== -1) cls += ' is-sel';
+  if (opts.tonic === pc) cls += ' is-tonic';
+  if (ghost.indexOf(pc) !== -1) cls += ' is-ghost';
+  if (picked.indexOf(pc) !== -1) cls += ' is-picked';
+  if (bad.indexOf(pc) !== -1) cls += ' is-bad';
+  return cls;
+}
+function ringNodeLabel(pc, isSel, isTonic) {
+  return NAMES[pc] + (isSel ? '，已选' : '，未选') + (isTonic ? '，主音' : '');
+}
+function ringDegreeText(pc, opts) {
+  if (!opts.degrees || opts.tonic == null) return '';
+  var degIdx = (pc - opts.tonic + 12) % 12;
+  return opts.degrees[degIdx] || '';
+}
+function updateRing(svg, opts) {
+  if (!svg) return;
+  var selected = opts.selected || [];
+  var picked = opts.picked || [];
+  var nodes = svg.querySelectorAll ? svg.querySelectorAll('g[data-pc]') : [];
+  for (var i = 0; i < nodes.length; i++) {
+    var g = nodes[i];
+    var pc = parseInt(g.getAttribute('data-pc'), 10);
+    if (!isFinite(pc)) continue;
+    var isSel = selected.indexOf(pc) !== -1;
+    var circle = g.querySelector('.ring-node');
+    var lab = g.querySelector('.ring-label');
+    var deg = g.querySelector('.ring-deg');
+    if (circle) circle.setAttribute('class', ringClasses(pc, opts));
+    if (lab) lab.setAttribute('class', 'ring-label' + (isSel || picked.indexOf(pc) !== -1 ? ' is-sel' : ''));
+    if (deg) deg.textContent = ringDegreeText(pc, opts);
+    g.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+    g.setAttribute('aria-label', ringNodeLabel(pc, isSel, opts.tonic === pc));
+  }
+}
+
 function buildRing(opts) {
   var svg = svgEl('svg', { viewBox: '0 0 420 420', role: 'img' });
   svg.appendChild(svgEl('circle', { cx: 210, cy: 210, r: 150, class: 'fifths-ring', fill: 'none', stroke: 'rgba(33,28,24,.2)', 'stroke-dasharray': '3 4' }));
 
   var selected = opts.selected || [];
-  var ghost = opts.ghost || [];
   var picked = opts.picked || [];
-  var bad = opts.bad || [];
-  var degrees = opts.degrees || null;
 
   for (var i = 0; i < 12; i++) {
     var pc = opts.order === 'fifths' ? (i * 7) % 12 : i;
     var p = ringNodePos(i);
     var isSel = selected.indexOf(pc) !== -1;
-    var cls = 'ring-node';
-    if (isSel) cls += ' is-sel';
-    if (opts.tonic === pc) cls += ' is-tonic';
-    if (ghost.indexOf(pc) !== -1) cls += ' is-ghost';
-    if (picked.indexOf(pc) !== -1) cls += ' is-picked';
-    if (bad.indexOf(pc) !== -1) cls += ' is-bad';
 
     var g = svgEl('g', { style: 'cursor:pointer' });
     g.setAttribute('data-pc', String(pc));
-    var circle = svgEl('circle', { cx: p.x, cy: p.y, r: 17, class: cls });
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+    g.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+    g.setAttribute('aria-label', ringNodeLabel(pc, isSel, opts.tonic === pc));
+    var circle = svgEl('circle', { cx: p.x, cy: p.y, r: 17, class: ringClasses(pc, opts) });
     g.appendChild(circle);
 
     var lab = svgEl('text', {
@@ -2366,23 +2403,26 @@ function buildRing(opts) {
     lab.textContent = NAMES[pc];
     g.appendChild(lab);
 
-    if (degrees && opts.tonic != null) {
-      var degIdx = (pc - opts.tonic + 12) % 12;
-      var deg = degrees[degIdx];
-      if (deg) {
-        var t2 = svgEl('text', { x: p.x, y: p.y - 23, class: 'ring-deg' });
-        t2.textContent = deg;
-        g.appendChild(t2);
-      }
-    }
+    var degEl = svgEl('text', { x: p.x, y: p.y - 23, class: 'ring-deg' });
+    degEl.textContent = ringDegreeText(pc, opts);
+    g.appendChild(degEl);
     svg.appendChild(g);
   }
 
   if (opts.onNode) {
-    svg.addEventListener('click', function (ev) {
+    var activate = function (ev) {
       var g = ev.target.closest ? ev.target.closest('g[data-pc]') : null;
       if (!g) return;
+      if (typeof g.focus === 'function') g.focus();
       opts.onNode(parseInt(g.getAttribute('data-pc'), 10));
+    };
+    svg.addEventListener('click', activate);
+    svg.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
+      var g = ev.target.closest ? ev.target.closest('g[data-pc]') : null;
+      if (!g) return;
+      ev.preventDefault();
+      activate(ev);
     });
   }
   return svg;
@@ -4554,6 +4594,7 @@ function enterRoom(id) {
   state.roomId = id;
   state.view = 'room';
   state.district = room.district;
+  if (typeof concreteUi !== 'undefined') concreteUi.roomId = null;
   if (!(state.tour && state.tour.active)) {
     state.evidence[id] = { hints: 0, faults: 0 };
     state._faultFlag = false;
@@ -4951,6 +4992,351 @@ function openHelp(room) {
   $('teachVeil').hidden = false;
 }
 
+/* ================= 15y. 具象化呈现层：场景 → 对白 → 作业 ================= */
+
+var CONCRETE_CAST = {
+  vis: {
+    name: '维斯', age: 20, role: '石作学徒',
+    expressions: { calm: 'assets/cast/vis-calm.webp', frown: 'assets/cast/vis-frown.webp', nod: 'assets/cast/vis-nod.webp' }
+  },
+  lotte: {
+    name: '洛特', age: 23, role: '账房书记',
+    expressions: { calm: 'assets/cast/lotte-calm.webp', frown: 'assets/cast/lotte-frown.webp', nod: 'assets/cast/lotte-nod.webp' }
+  },
+  elaine: {
+    name: '伊莲', age: 21, role: '营造师',
+    expressions: { calm: 'assets/cast/elaine-calm.webp', frown: 'assets/cast/elaine-frown.webp', nod: 'assets/cast/elaine-nod.webp' }
+  },
+  noor: {
+    name: '努尔', age: 22, role: '测音师',
+    expressions: { calm: 'assets/cast/noor-calm.webp', frown: 'assets/cast/noor-frown.webp', nod: 'assets/cast/noor-nod.webp' }
+  },
+  aji: {
+    name: '阿吉', age: 19, role: '街头乐手',
+    expressions: { calm: 'assets/cast/aji-calm.webp', frown: 'assets/cast/aji-frown.webp', nod: 'assets/cast/aji-nod.webp' }
+  }
+};
+
+var CONCRETE_SCENES = {
+  'r-c-major': {
+    key: 'quarry', place: '采石场', cast: 'vis',
+    wip: 'assets/scenes/quarry-wip.webp',
+    done: 'assets/scenes/quarry-done.webp',
+    anchors: [
+      { id: 'ring', label: '五度环', x: 51, y: 55, act: 'ring', note: '五度环在这儿。石头一块一块点，别急。' },
+      { id: 'vis', label: '维斯', x: 17, y: 68, act: 'dialogue', note: '维斯正等着看你怎么认石头。' },
+      { id: 'mission', label: '任务牌', x: 83, y: 70, act: 'mission', note: '任务牌上写着这一关的目标和步骤。' },
+      { id: 'stream', label: '水渠', x: 33, y: 85, act: 'note', note: '水从山脚绕过来，把石粉冲成一条白线。' }
+    ]
+  }
+};
+
+var CONCRETE_DIALOGUE = {
+  'r-c-major': {
+    entry: [
+      { beat: '起', mood: 'calm', text: '你就是新来的记谱学徒？正好，采石场这圈石头还没编号，先帮我把十二块认全。' },
+      { beat: '疑', mood: 'frown', text: '别照着谱上的名字死背。石头只认五度，认错一块，后面整座城都要歪。' },
+      { beat: '解', mood: 'calm', text: '你听相邻的两块，它们贴得最近。大调音阶，就是环上连着走七块。' },
+      { beat: '认', mood: 'nod', text: '七块挑了，再点出主音在哪。剩下的交给耳朵，动手吧。' }
+    ],
+    fail: [
+      { beat: '起', mood: 'calm', text: '呈上来，我看看你挑的七块石头。' },
+      { beat: '疑', mood: 'frown', text: '等等，这几块不对劲。你自己再听一遍相邻的五度。' },
+      { beat: '解', mood: 'calm', text: '记住：大调是环上连续的七块，主音要定在 C 上。' },
+      { beat: '认', mood: 'frown', text: '这次先不收，回去改。石头不会跑，别急。' }
+    ],
+    pass: [
+      { beat: '起', mood: 'calm', text: '七块齐了？让我听一遍。' },
+      { beat: '疑', mood: 'frown', text: '嗯……等等，我再核对一下主音。' },
+      { beat: '解', mood: 'nod', text: '没错，正好是 C 大调那七块，主音也落在 C 上。' },
+      { beat: '认', mood: 'nod', text: '这一页我记下了。采石场的第一道工序，你过关了。' }
+    ]
+  }
+};
+
+var concreteUi = { roomId: null, mode: 'entry', index: 0, attempts: 0 };
+var concretePreloaded = {};
+
+function concreteConfig(room) {
+  return room ? CONCRETE_SCENES[room.id] || null : null;
+}
+
+function preloadConcreteImage(src) {
+  if (!src || typeof Image === 'undefined') return;
+  if (concretePreloaded[src]) return;
+  concretePreloaded[src] = true;
+  var img = new Image();
+  img.src = src;
+}
+
+function concreteSequence(room) {
+  var cfg = CONCRETE_DIALOGUE[room.id];
+  if (!cfg) return null;
+  var mode = concreteUi.roomId === room.id ? concreteUi.mode : 'entry';
+  return cfg[mode] || cfg.entry;
+}
+
+function ensureConcreteUi(room) {
+  var cfg = concreteConfig(room);
+  if (!cfg) return null;
+  var sc = room.kind === 'scale' ? scaleState(room) : null;
+  var attempts = sc ? (sc.attempts || 0) : 0;
+  if (concreteUi.roomId !== room.id) {
+    concreteUi.roomId = room.id;
+    concreteUi.mode = 'entry';
+    concreteUi.index = 0;
+    concreteUi.attempts = attempts;
+  } else if (sc && attempts !== concreteUi.attempts) {
+    concreteUi.attempts = attempts;
+    if (sc.checked && sc.error) {
+      concreteUi.mode = 'fail';
+      concreteUi.index = 1;
+    }
+  }
+  return concreteUi;
+}
+
+function showConcreteSceneNote(sec, text) {
+  if (!sec || !text) return;
+  var note = sec.querySelector('.scene-note');
+  if (!note) return;
+  note.textContent = text;
+  note.classList.add('is-on');
+  if (window.__concreteNoteTimer) clearTimeout(window.__concreteNoteTimer);
+  window.__concreteNoteTimer = setTimeout(function () { note.classList.remove('is-on'); }, 2600);
+}
+
+function concreteAnchorAction(room, anchor, sec) {
+  if (anchor.act === 'dialogue') {
+    advanceConcreteDialogue(room, 1);
+  } else if (anchor.act === 'ring') {
+    var ringNode = document.querySelector('.work-area g[data-pc]') || document.querySelector('.work-area');
+    if (ringNode) {
+      if (typeof ringNode.focus === 'function') ringNode.focus();
+      if (typeof ringNode.scrollIntoView === 'function') ringNode.scrollIntoView({ block: 'center' });
+    }
+  } else if (anchor.act === 'mission') {
+    var mission = document.querySelector('.concrete-work .mission');
+    if (mission) {
+      mission.setAttribute('tabindex', '-1');
+      if (typeof mission.focus === 'function') mission.focus();
+      if (typeof mission.scrollIntoView === 'function') mission.scrollIntoView({ block: 'center' });
+    }
+  }
+  showConcreteSceneNote(sec, anchor.note);
+}
+
+function buildConcreteScene(room, cfg) {
+  var done = !!state.cleared[room.id];
+  var src = done ? cfg.done : cfg.wip;
+  preloadConcreteImage(src);
+  var cast = CONCRETE_CAST[cfg.cast];
+  if (cast) preloadConcreteImage(cast.expressions.calm);
+
+  var sec = document.createElement('section');
+  sec.className = 'scene-layer';
+  sec.id = 'concreteScene';
+  sec.setAttribute('aria-label', '场景');
+  sec.setAttribute('data-scene', done ? 'done' : 'wip');
+
+  var img = document.createElement('img');
+  img.className = 'scene-img';
+  img.alt = cfg.place + (done ? '完工' : '未完工') + '的水彩场景';
+  img.loading = 'eager';
+  img.decoding = 'async';
+  img.addEventListener('error', function () { sec.classList.add('is-fallback'); });
+  img.addEventListener('load', function () { sec.classList.remove('is-fallback'); });
+  img.src = src;
+  sec.appendChild(img);
+
+  var fb = document.createElement('div');
+  fb.className = 'scene-fallback';
+  fb.textContent = cfg.place + ' · ' + (done ? '完工' : '未完工') + '。场景图还没到位，先用纸面版式。';
+  sec.appendChild(fb);
+
+  var cap = document.createElement('div');
+  cap.className = 'scene-caption';
+  cap.textContent = cfg.place + (done ? ' · 完工' : ' · 未完工');
+  sec.appendChild(cap);
+
+  var note = document.createElement('div');
+  note.className = 'scene-note';
+  note.setAttribute('role', 'status');
+  sec.appendChild(note);
+
+  (cfg.anchors || []).forEach(function (anchor) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scene-anchor';
+    b.setAttribute('data-anchor', anchor.id);
+    b.setAttribute('aria-label', '场景锚点：' + anchor.label);
+    b.style.left = anchor.x + '%';
+    b.style.top = anchor.y + '%';
+    b.textContent = anchor.label;
+    b.addEventListener('click', function () { concreteAnchorAction(room, anchor, sec); });
+    sec.appendChild(b);
+  });
+  return sec;
+}
+
+function buildConcreteDialogue(room, cfg) {
+  var cast = CONCRETE_CAST[cfg.cast] || { name: room.char || '维斯', age: 20, role: '石作学徒', expressions: {} };
+  var sec = document.createElement('section');
+  sec.className = 'dialogue-layer';
+  sec.id = 'concreteDialogue';
+  sec.setAttribute('aria-label', '对白');
+
+  var frame = document.createElement('div');
+  frame.className = 'cast-frame';
+  var img = document.createElement('img');
+  img.className = 'cast-img';
+  img.decoding = 'async';
+  img.alt = cast.name + '·平静';
+  img.addEventListener('error', function () { frame.classList.add('is-fallback'); });
+  img.addEventListener('load', function () { frame.classList.remove('is-fallback'); });
+  frame.appendChild(img);
+  var fb = document.createElement('span');
+  fb.className = 'cast-fallback';
+  fb.textContent = cast.name.slice(0, 1);
+  frame.appendChild(fb);
+
+  var main = document.createElement('div');
+  main.className = 'dialogue-main';
+  var head = document.createElement('div');
+  head.className = 'dialogue-head';
+  var nm = document.createElement('span');
+  nm.className = 'dialogue-name';
+  nm.textContent = cast.name;
+  var role = document.createElement('span');
+  role.className = 'dialogue-role';
+  role.textContent = cast.age + ' 岁 · ' + cast.role;
+  head.appendChild(nm);
+  head.appendChild(role);
+
+  var line = document.createElement('p');
+  line.className = 'dialogue-text';
+  line.setAttribute('aria-live', 'polite');
+
+  var controls = document.createElement('div');
+  controls.className = 'dialogue-controls';
+  var beats = document.createElement('ol');
+  beats.className = 'dialogue-beats';
+  ['起', '疑', '解', '认'].forEach(function (beat, idx) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'beat-chip';
+    b.textContent = beat;
+    b.addEventListener('click', function () {
+      var seq = concreteSequence(room);
+      var ui = ensureConcreteUi(room);
+      if (!ui || !seq || idx >= seq.length) return;
+      ui.index = idx;
+      refreshConcreteDialogue(room);
+    });
+    li.appendChild(b);
+    beats.appendChild(li);
+  });
+  var prog = document.createElement('span');
+  prog.className = 'dialogue-progress';
+  var prev = mkBtn('上一句', 'btn btn-mini dialogue-btn', function () { advanceConcreteDialogue(room, -1); });
+  prev.setAttribute('data-dialogue-prev', '1');
+  var next = mkBtn('下一句', 'btn btn-mini dialogue-btn', function () { advanceConcreteDialogue(room, 1); });
+  next.setAttribute('data-dialogue-next', '1');
+  controls.appendChild(beats);
+  controls.appendChild(prog);
+  controls.appendChild(prev);
+  controls.appendChild(next);
+
+  main.appendChild(head);
+  main.appendChild(line);
+  main.appendChild(controls);
+  sec.appendChild(frame);
+  sec.appendChild(main);
+  return sec;
+}
+
+function refreshConcreteDialogue(room) {
+  var sec = document.getElementById('concreteDialogue');
+  if (!sec) return;
+  var cfg = CONCRETE_SCENES[room.id];
+  var cast = cfg ? CONCRETE_CAST[cfg.cast] : null;
+  var seq = concreteSequence(room);
+  if (!cfg || !cast || !seq || !seq.length) return;
+  var idx = Math.max(0, Math.min(concreteUi.index || 0, seq.length - 1));
+  concreteUi.index = idx;
+  var line = seq[idx];
+  var mood = line.mood || 'calm';
+  var src = cast.expressions[mood] || cast.expressions.calm;
+  preloadConcreteImage(src);
+
+  var img = sec.querySelector('.cast-img');
+  if (img) {
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    img.alt = cast.name + '·' + ({ calm: '平静', frown: '皱眉', nod: '点头' }[mood] || '平静');
+  }
+  var frame = sec.querySelector('.cast-frame');
+  if (frame) {
+    frame.setAttribute('data-mood', mood);
+    var fb = frame.querySelector('.cast-fallback');
+    if (fb) fb.textContent = cast.name.slice(0, 1);
+  }
+  var text = sec.querySelector('.dialogue-text');
+  if (text) text.textContent = line.text;
+  var prog = sec.querySelector('.dialogue-progress');
+  if (prog) prog.textContent = (idx + 1) + ' / ' + seq.length;
+  var chips = sec.querySelectorAll('.beat-chip');
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].classList.toggle('is-current', i === idx);
+    chips[i].setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+  }
+  var prev = sec.querySelector('[data-dialogue-prev]');
+  if (prev) prev.disabled = idx <= 0;
+  var next = sec.querySelector('[data-dialogue-next]');
+  if (next) next.disabled = idx >= seq.length - 1;
+  sec.setAttribute('data-mode', concreteUi.mode);
+  sec.setAttribute('data-beat', line.beat);
+  sec.setAttribute('data-mood', mood);
+}
+
+function advanceConcreteDialogue(room, delta) {
+  var seq = concreteSequence(room);
+  if (!seq || !seq.length) return;
+  var ui = ensureConcreteUi(room);
+  if (!ui) return;
+  ui.index = Math.max(0, Math.min((ui.index || 0) + delta, seq.length - 1));
+  refreshConcreteDialogue(room);
+}
+
+function refreshConcreteScene(room) {
+  var sec = document.getElementById('concreteScene');
+  var cfg = concreteConfig(room);
+  if (!sec || !cfg) return;
+  var done = !!state.cleared[room.id];
+  var src = done ? cfg.done : cfg.wip;
+  preloadConcreteImage(src);
+  var img = sec.querySelector('.scene-img');
+  if (img) {
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    img.alt = cfg.place + (done ? '完工' : '未完工') + '的水彩场景';
+  }
+  sec.setAttribute('data-scene', done ? 'done' : 'wip');
+  var cap = sec.querySelector('.scene-caption');
+  if (cap) cap.textContent = cfg.place + (done ? ' · 完工' : ' · 未完工');
+}
+
+function concreteOnVerdict() {
+  if (!state.roomId) return;
+  var room = ROOM_INDEX[state.roomId];
+  var cfg = concreteConfig(room);
+  if (!cfg || !state.cleared[room.id]) return;
+  ensureConcreteUi(room);
+  concreteUi.mode = 'pass';
+  concreteUi.index = 3;
+  refreshConcreteScene(room);
+  refreshConcreteDialogue(room);
+}
+
 function renderRoom() {
   stopFormAnim();
   stopDrone();
@@ -4982,9 +5368,21 @@ function renderRoom() {
   body.className = 'room-body kind-' + room.kind;
   body.innerHTML = '';
   actions.innerHTML = '';
+  var concreteCfg = concreteConfig(room);
+  var workLayer = body;
+  if (concreteCfg) {
+    ensureConcreteUi(room);
+    body.classList.add('is-concrete');
+    body.appendChild(buildConcreteScene(room, concreteCfg));
+    body.appendChild(buildConcreteDialogue(room, concreteCfg));
+    refreshConcreteDialogue(room);
+    workLayer = document.createElement('div');
+    workLayer.className = 'concrete-work';
+    body.appendChild(workLayer);
+  }
   var pdef = predictFor(room);
   if (pdef) {
-    body.appendChild(buildPredictBox(room, pdef));
+    workLayer.appendChild(buildPredictBox(room, pdef));
   }
 
   var p = roomProgress(room);
@@ -4993,7 +5391,7 @@ function renderRoom() {
   if (_fault && !state._faultFlag) noteFault(room);
   state._faultFlag = _fault;
   renderTourBar();
-  body.appendChild(buildMission(room, p));
+  workLayer.appendChild(buildMission(room, p));
   if (state.diff) {
     var cmpWrap = document.createElement('div');
     cmpWrap.className = 'compare-row';
@@ -5001,12 +5399,12 @@ function renderRoom() {
       state.localCompare = !state.localCompare;
       renderRoom();
     }));
-    body.appendChild(cmpWrap);
+    workLayer.appendChild(cmpWrap);
   }
 
   var work = document.createElement('div');
   work.className = 'work-area';
-  body.appendChild(work);
+  workLayer.appendChild(work);
 
   var bar = buildActionBar(actions, p);
 
@@ -5472,14 +5870,51 @@ function renderScaleRoom(room, body, barUi) {
   host.className = 'ring-host';
   body.appendChild(host);
 
-  var badPcs = [];
-  if (s.checked && s.badSel) badPcs = s.badSel;
+  var hint = document.createElement('div');
+  hint.className = 'ring-hint';
+  var ro = document.createElement('div');
+  ro.className = 'ring-readout';
+  ro.hidden = true;
 
-  host.appendChild(buildRing({
+  function ringOpts() {
+    var badPcs = [];
+    if (s.checked && s.badSel) badPcs = s.badSel;
+    return {
+      order: 'fifths',
+      selected: s.sel,
+      tonic: s.tonic,
+      bad: badPcs,
+      degrees: s.sel.length === 7 && s.tonic != null ? degreesOf(room, s) : null
+    };
+  }
+  function markItems() {
+    var items = [];
+    if (s.checked && s.error) items.push({ label: '未通过', message: s.error, cls: 'is-bad' });
+    renderMarkList(items, '还没选石头。');
+  }
+  var svg = null;
+  function refresh() {
+    if (svg) updateRing(svg, ringOpts());
+    if (s.sel.length < 7) hint.textContent = '已选 ' + s.sel.length + ' / 7 块石';
+    else if (s.tonic == null) hint.textContent = '七块已齐。点其中一块，把它定为主音。';
+    else hint.textContent = '主音：' + NAMES[s.tonic] + '。呈交给维斯看。';
+    if (s.sel.length === 7) {
+      var deg = degreesOf(room, s);
+      ro.innerHTML = '阶名：' + (deg ? deg.join(' ') : '—') +
+        '<br>七个台阶：' + stepsOf(s).join(' ');
+      ro.hidden = false;
+    } else {
+      ro.innerHTML = '';
+      ro.hidden = true;
+    }
+    markItems();
+  }
+
+  svg = buildRing({
     order: 'fifths',
     selected: s.sel,
     tonic: s.tonic,
-    bad: badPcs,
+    bad: (s.checked && s.badSel) ? s.badSel : [],
     degrees: s.sel.length === 7 && s.tonic != null ? degreesOf(room, s) : null,
     onNode: function (pc) {
       if (s.sel.indexOf(pc) !== -1) {
@@ -5493,33 +5928,18 @@ function renderScaleRoom(room, body, barUi) {
         s.sel = s.sel.concat([pc]);
       }
       s.checked = false;
-      renderRoom();
+      s.badSel = [];
+      refresh();
       saveState();
     }
-  }));
-
-  var hint = document.createElement('div');
-  hint.className = 'ring-hint';
-  if (s.sel.length < 7) hint.textContent = '已选 ' + s.sel.length + ' / 7 块石';
-  else if (s.tonic == null) hint.textContent = '七块已齐。点其中一块，把它定为主音。';
-  else hint.textContent = '主音：' + NAMES[s.tonic] + '。呈交给维斯看。';
+  });
+  host.appendChild(svg);
   body.appendChild(hint);
-
-  if (s.sel.length === 7) {
-    var ro = document.createElement('div');
-    ro.className = 'ring-readout';
-    var deg = degreesOf(room, s);
-    ro.innerHTML = '阶名：' + (deg ? deg.join(' ') : '—') +
-      '<br>七个台阶：' + stepsOf(s).join(' ');
-    body.appendChild(ro);
-  }
-
-  var items = [];
-  if (s.checked && s.error) items.push({ label: '未通过', message: s.error, cls: 'is-bad' });
-  renderMarkList(items, '还没选石头。');
+  body.appendChild(ro);
+  refresh();
 
   barUi.task(mkBtn('清空重选', 'btn', function () {
-    s.sel = []; s.tonic = null; s.checked = false; renderRoom(); saveState();
+    s.sel = []; s.tonic = null; s.checked = false; s.badSel = []; refresh(); saveState();
   }));
   barUi.listen(mkBtn('试听这组石', 'btn', function () {
     ensureAudio();
@@ -6457,6 +6877,7 @@ function showVerdict(o) {
   if (state.tour && state.tour.active) {
     actions.appendChild(mkBtn(state.tour.done ? '看总结' : '下一关', 'btn', tourAdvance));
   }
+  if (typeof concreteOnVerdict === 'function') concreteOnVerdict();
   $('veil').hidden = false;
 }
 

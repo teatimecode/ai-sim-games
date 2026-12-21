@@ -1,12 +1,12 @@
 {
   "project": "wuduhuan",
   "source": "openmusictheory/openmusictheory.github.io",
-  "builtAt": "2026-11-13",
+  "builtAt": "2026-12-21",
   "runtime": "静态页面，python3 -m http.server 于沙箱预览会话内运行",
   "scope": "6 城区、27 房间；19 个可玩、8 个仅讲解",
   "automated": {
     "command": "node tests/check.js",
-    "result": "passed: 607  failed: 0",
+    "result": "passed: 907  failed: 0",
     "covers": [
       "房间与教程卡完整性（每间都有标题、要点、原文引用与出处）",
       "对位四关回溯求解均有解，示范解法与判定一致",
@@ -32,7 +32,7 @@
       "首胜与对照：每间房都有参考解计划、节奏答案合法、试音只弹一次、失败后才出现对照按钮、触控目标 44px"
     ],
     "log": "qa/test-run.log",
-    "runAt": "2026-11-13T04:16:37Z",
+    "runAt": "2026-12-21T15:41:19Z",
     "exitCode": 0
   },
   "checks": [
@@ -353,6 +353,10 @@
     {
       "tag": "v=8",
       "change": "顶栏校记分母动态化、结局文案六页，当前版本"
+    },
+    {
+      "tag": "v=39",
+      "change": "具象化改造第一刀：水彩场景/对白三层、十二块石头增量更新、素材落盘与预加载，当前版本"
     }
   ],
   "distribution": {
