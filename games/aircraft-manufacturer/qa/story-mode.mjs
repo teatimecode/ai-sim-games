@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STORY_BALANCE, STORY_CARDS, STORY_STAGES, runSimulation, createStory, drawCard, mulberry32 } from '../story.js';
+import { STORY_BALANCE, STORY_CARDS, STORY_STAGES, runSimulation, runOne, createStory, drawCard, mulberry32 } from '../story.js';
 
 const QA_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(QA_DIR, '..');
@@ -18,6 +18,7 @@ const buildHash = () => {
 };
 
 const SEED = 20260420;
+const EARLY_MILD_IDS = ['money', 'hire', 'seat', 'craft'];
 const pref = runSimulation({ games: 1000, strategy: 'preferred', seed: SEED });
 const rand = runSimulation({ games: 1000, strategy: 'random', seed: SEED });
 const allSeasons = [...pref.seasons, ...rand.seasons].sort((a, b) => a - b);
@@ -39,6 +40,58 @@ const minCardPreferred = Math.min(...cardIds.map(id => pref.cardDraws[id] || 0))
 const minCardRandom = Math.min(...cardIds.map(id => rand.cardDraws[id] || 0));
 const runway = STORY_CARDS.find(c => c.id === 'runway');
 const gateOk = !!runway && runway.gate && runway.gate.risk === 2 && runway.gate.season === 8 && STORY_CARDS.every(c => c.options.length === 3 && c.options.every(o => o.label && o.label.length > 0));
+
+// wo47: slot capacity effects are strictly +0.05..+0.30 架/季 and carry the unit in labels/chips.
+const capacityFields = [];
+let capacityOk = true;
+let labelsOk = true;
+let chipsOk = true;
+for (const c of STORY_CARDS) {
+  for (const o of c.options) {
+    const f = o.fx || {};
+    if (f.capBonus != null) {
+      capacityFields.push({ cardId: c.id, option: o.text, value: +f.capBonus.toFixed(2) });
+      if (!(f.capBonus >= 0.05 && f.capBonus <= 0.30) || Math.abs(f.capBonus) > 0.30) capacityOk = false;
+      if (!/产能 \+\d\.\d{2} 架\/季/.test(o.label || '')) labelsOk = false;
+      const capChips = (o.chips || []).filter(ch => /^产能 /.test(ch.text));
+      if (!capChips.length || !capChips.every(ch => /产能 \+\d\.\d{2} 架\/季/.test(ch.text))) chipsOk = false;
+    }
+    if (f.halt && !(o.label || '').includes('停线 1 季')) labelsOk = false;
+    if (!Array.isArray(o.chips) || !o.chips.length) chipsOk = false;
+  }
+}
+const capacityCheck = capacityOk && labelsOk && chipsOk && capacityFields.length > 0 && capacityFields.every(x => x.value >= 0.05 && x.value <= 0.30);
+
+// wo47: first 3 seasons draw only mild cards; uncommon >=4 seasons; blackswan >=8 seasons & risk>=2.
+const earlyGames = 200;
+const earlySamples = [];
+const first3Unique = new Set();
+let earlyBad = 0, rareBad = 0, blackswanBad = 0, first3Bad = 0;
+for (let g = 0; g < earlyGames; g += 1) {
+  const st = runOne(SEED + g * 7919, 'random');
+  const log = st.drawLog || [];
+  const first3 = log.slice(0, 3);
+  if (g < 12) earlySamples.push({ game: g + 1, cards: first3.map(d => ({ season: d.uiSeason, id: d.id, rarity: d.rarity })) });
+  first3.forEach(d => first3Unique.add(d.id));
+  if (first3.length !== 3 || !first3.every(d => EARLY_MILD_IDS.includes(d.id))) first3Bad += 1;
+  for (const d of log) {
+    if (d.uiSeason <= 3 && !EARLY_MILD_IDS.includes(d.id)) earlyBad += 1;
+    if (d.season <= 3 && !EARLY_MILD_IDS.includes(d.id)) earlyBad += 1;
+    if (d.rarity === 'uncommon' && (d.season < 4 || d.uiSeason < 4)) rareBad += 1;
+    if (d.rarity === 'blackswan' && (d.season < 8 || d.uiSeason < 8 || d.risk < 2)) blackswanBad += 1;
+  }
+}
+const earlyMild = {
+  games: earlyGames,
+  whitelist: EARLY_MILD_IDS,
+  first3Unique: [...first3Unique].sort(),
+  samples: earlySamples,
+  first3Bad,
+  earlyBad,
+  rareBad,
+  blackswanBad,
+  pass: first3Bad === 0 && earlyBad === 0 && rareBad === 0 && blackswanBad === 0
+};
 
 let noCardSafe = false;
 let noCardError = '';
@@ -62,6 +115,8 @@ const checks = [
   ['all cards drawn >=20 (both runs)', minCardPreferred >= 20 && minCardRandom >= 20],
   ['card library expands with all listed cards', cardNamesOk && STORY_CARDS.length >= 12 && mainCount === 6 && eventCount >= 6],
   ['blackswan gate risk>=2 && season>=8', gateOk],
+  ['capacity fx abs<=0.30 and labels use 架/季', capacityCheck],
+  ['first 3 seasons on mild whitelist (200 games)', earlyMild.pass],
   ['no-card fallback does not throw', noCardSafe]
 ];
 
@@ -76,8 +131,11 @@ const out = {
     total: STORY_CARDS.length, main: mainCount, event: eventCount,
     names: STORY_CARDS.map(c => c.title),
     minDrawPreferred: minCardPreferred, minDrawRandom: minCardRandom,
-    drawsPreferred: pref.cardDraws, drawsRandom: rand.cardDraws
+    drawsPreferred: pref.cardDraws, drawsRandom: rand.cardDraws,
+    capacityFields, capacityFieldsOk: capacityOk, capacityLabelsOk: labelsOk, capacityChipsOk: chipsOk,
+    haltOptions: STORY_CARDS.flatMap(c => c.options.filter(o => o.fx && o.fx.halt).map(o => ({ cardId: c.id, option: o.text, label: o.label })))
   },
+  earlyMild,
   balance: {
     fixedBase: STORY_BALANCE.fixedBase, revenue: STORY_BALANCE.revenue, material: STORY_BALANCE.material,
     netPerPlane: STORY_BALANCE.net, target: STORY_BALANCE.target, maxSeason: STORY_BALANCE.maxSeason,
@@ -108,5 +166,5 @@ if (!out.pass) {
   console.error('story-mode FAIL', checks.filter(c => !c[1]));
   process.exitCode = 1;
 } else {
-  console.log('story-mode PASS build=' + out.buildHash + ' preferred=' + JSON.stringify({ win: pref.winRate, liq: pref.liquidationRate, median: pref.medianSeasons, max: pref.maxSeasons }) + ' random=' + JSON.stringify({ win: rand.winRate, liq: rand.liquidationRate, endings: rand.endings, median: rand.medianSeasons, max: rand.maxSeasons }) + ' overall=' + JSON.stringify(out.overall));
+  console.log('story-mode PASS build=' + out.buildHash + ' preferred=' + JSON.stringify({ win: pref.winRate, liq: pref.liquidationRate, median: pref.medianSeasons, max: pref.maxSeasons }) + ' random=' + JSON.stringify({ win: rand.winRate, liq: rand.liquidationRate, endings: rand.endings, median: rand.medianSeasons, max: rand.maxSeasons }) + ' overall=' + JSON.stringify(out.overall) + ' early3=' + JSON.stringify(earlyMild.first3Unique) + ' capacityFields=' + capacityFields.length);
 }

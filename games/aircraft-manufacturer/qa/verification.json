@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 718,
+  "assertions": 729,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -36,7 +36,7 @@
     "minChannel": 61
   },
   "coverAudit": {
-    "buildHash": "18bc149ead4f328e",
+    "buildHash": "4bab2aa972aaf725",
     "pass": true,
     "cover": {
       "exists": true,
@@ -418,18 +418,18 @@
       "root": true,
       "rootVisible": true,
       "docScrollWidth": 390,
-      "rootScrollWidth": 350,
+      "rootScrollWidth": 390,
       "innerWidth": 390,
       "innerHeight": 844,
       "noHScroll": true,
-      "cardW": 326,
-      "cardRight": 358,
+      "cardW": 366,
+      "cardRight": 378,
       "cardFull": true,
       "options": 3,
       "optionTexts": [
-        "跟降−0.18 亿 · 产能 −0.35 · 声望 +1",
-        "保价产能 −0.95 · 固定成本 −0.04/季 · 风险 +1",
-        "推新配置−0.22 亿 · 产能 +0.08"
+        "1推广工法写进工艺卡，全班组受益。产能 +0.12 架/季",
+        "2奖励师傅奖金发下去，大家更愿意动脑子。−0.12 亿声望 +1",
+        "3记下来记下经验，降低风险。+0.04 亿固定成本 −0.01 亿/季风险 −1"
       ],
       "optionsFit": true,
       "stageCount": 6,
@@ -441,8 +441,15 @@
         "1.00 架/季",
         "1.45 架/季"
       ],
+      "chipsPerOption": [
+        1,
+        2,
+        3
+      ],
+      "optionNoDot": true,
+      "chipFit": true,
       "hasProgress": true,
-      "statsText": "季数第 1 季无回合上限现金0.70 亿在制0.00已交付0 / 25声望●●●○○",
+      "statsText": "季数第 1 季无回合上限现金0.40 亿在制0.00 架当量已交付0 / 25声望●●●○○",
       "hasNoLimit": true,
       "hasDeliver": true,
       "hasRep": true,
@@ -456,16 +463,16 @@
       "open": true,
       "headBg": "rgb(10, 87, 184)",
       "bodyBg": "rgba(255, 255, 255, 0.92)",
-      "w": 370,
-      "h": 366.3,
-      "left": 10,
-      "right": 380,
-      "top": 18,
-      "bottom": 384.3,
-      "scrollW": 368,
-      "clientW": 368,
-      "scrollH": 364,
-      "clientH": 364,
+      "w": 358,
+      "h": 386.1,
+      "left": 16,
+      "right": 374,
+      "top": 16,
+      "bottom": 402.1,
+      "scrollW": 356,
+      "clientW": 356,
+      "scrollH": 384,
+      "clientH": 384,
       "noOverflow": true,
       "mask": true,
       "contentOk": true,
@@ -485,50 +492,568 @@
       "mode": "story",
       "season2": true,
       "coverHidden": true
+    },
+    "storyDesktop": {
+      "mode": "story",
+      "rootClass": "story-root story",
+      "rootExists": true,
+      "shellW": 1120,
+      "shellCentered": true,
+      "bodyScrollH": 900,
+      "docScrollW": 1440,
+      "innerW": 1440,
+      "panels": [
+        251.5,
+        251.5
+      ],
+      "panelCount": 2,
+      "rowGap": 16,
+      "ratio": 1.35,
+      "cardTop": 358.6,
+      "cardBottom": 840.2,
+      "cardRadius": "14px",
+      "cardShadow": "rgba(6, 26, 44, 0.14) 0px 10px 40px 0px",
+      "options": [
+        {
+          "bottom": 560.3,
+          "w": 336,
+          "chips": 2,
+          "noDot": true,
+          "chipTexts": [
+            "−0.42 亿",
+            "产能 +0.14 架/季"
+          ],
+          "titleFs": "15px",
+          "descFs": "12.5px",
+          "idxW": 22,
+          "idxH": 22,
+          "padT": "13px",
+          "padL": "15px",
+          "radius": "11px",
+          "chipFs": "11px",
+          "chipRadius": "99px",
+          "chipGood": "rgb(15, 122, 106)",
+          "chipBad": "rgb(184, 85, 37)"
+        },
+        {
+          "bottom": 663.3,
+          "w": 336,
+          "chips": 3,
+          "noDot": true,
+          "chipTexts": [
+            "+0.05 亿",
+            "固定成本 −0.01 亿/季",
+            "风险 −1"
+          ],
+          "titleFs": "15px",
+          "descFs": "12.5px",
+          "idxW": 22,
+          "idxH": 22,
+          "padT": "13px",
+          "padL": "15px",
+          "radius": "11px",
+          "chipFs": "11px",
+          "chipRadius": "99px",
+          "chipGood": "rgb(15, 122, 106)",
+          "chipBad": ""
+        },
+        {
+          "bottom": 766.2,
+          "w": 336,
+          "chips": 1,
+          "noDot": true,
+          "chipTexts": [
+            "+0.10 亿"
+          ],
+          "titleFs": "15px",
+          "descFs": "12.5px",
+          "idxW": 22,
+          "idxH": 22,
+          "padT": "13px",
+          "padL": "15px",
+          "radius": "11px",
+          "chipFs": "11px",
+          "chipRadius": "99px",
+          "chipGood": "rgb(15, 122, 106)",
+          "chipBad": ""
+        }
+      ],
+      "optionsMaxBottom": 766.2,
+      "headBg": "rgb(10, 87, 184)",
+      "headColor": "rgb(255, 255, 255)",
+      "headText": "钱怎么花主线 · 本季唯一决定",
+      "kindText": "主线 · 本季唯一决定",
+      "statsFs": [
+        "19px",
+        "19px",
+        "19px",
+        "19px",
+        "19px"
+      ],
+      "labelFs": [
+        "11px",
+        "11px",
+        "11px",
+        "11px",
+        "11px"
+      ],
+      "stages": 6,
+      "stageDot": "12px",
+      "stageNameW": "74px",
+      "stageBarH": "6px",
+      "curShadow": "rgba(10, 87, 184, 0.16) 0px 0px 0px 3px",
+      "stageCaps": [
+        "0.22 架/季",
+        "0.32 架/季",
+        "0.48 架/季",
+        "0.66 架/季",
+        "1.00 架/季",
+        "1.45 架/季"
+      ],
+      "hasProgress": true,
+      "svgViewBox": "0 0 400 120",
+      "zeroDash": "4 4",
+      "lineW": "2px",
+      "gradStops": 2,
+      "hasPolygon": true,
+      "curveFoot": "第 1 季现在",
+      "footText": "牌库 14 张 · 冷却与门槛生效怎么玩？",
+      "brand": "适航 · 剧情模式",
+      "topNoLimit": true,
+      "wipUnit": true
+    },
+    "storyModalDesktop": {
+      "open": true,
+      "w": 560,
+      "h": 433.9,
+      "maskBg": "rgba(214, 228, 240, 0.72)",
+      "backdrop": "blur(6px) saturate(0.9)",
+      "headBg": "rgb(10, 87, 184)",
+      "headColor": "rgb(255, 255, 255)",
+      "headText": "第 1 季结算SEASON",
+      "kvCount": 5,
+      "kv": [
+        {
+          "label": "现金变化",
+          "labelW": "78px",
+          "valFs": "14px",
+          "valFw": "600"
+        },
+        {
+          "label": "本季下线",
+          "labelW": "78px",
+          "valFs": "14px",
+          "valFw": "600"
+        },
+        {
+          "label": "累计交付",
+          "labelW": "78px",
+          "valFs": "14px",
+          "valFw": "600"
+        },
+        {
+          "label": "固定开支",
+          "labelW": "78px",
+          "valFs": "14px",
+          "valFw": "600"
+        },
+        {
+          "label": "阶段变化",
+          "labelW": "78px",
+          "valFs": "14px",
+          "valFw": "600"
+        }
+      ],
+      "linBg": "rgb(238, 245, 251)",
+      "linBorderLeft": "0px",
+      "linRadius": "10px",
+      "avW": 26,
+      "avH": 26,
+      "avRadius": "50%",
+      "nextText": "下一季 →",
+      "lowcash": true,
+      "cashAfter": 0.4
+    },
+    "storyEventHead": {
+      "bg": "rgb(176, 112, 28)",
+      "kind": "事件牌 · 常见",
+      "cardType": "story-card-head event"
+    },
+    "storyEnding": {
+      "open": true,
+      "kicker": "THE SUPPLIER",
+      "kickerFs": "11px",
+      "kickerLs": "3.3px",
+      "title": "一级供应商",
+      "titleFs": "30px",
+      "descFs": "14px",
+      "descMaxW": "420px",
+      "kpiCount": 3,
+      "kpiFs": "18px",
+      "meta": "注资 1 次 · 声望 4",
+      "btnText": "再来一局",
+      "textAlign": "center"
+    },
+    "storyEntry": {
+      "mode": "story",
+      "root": true,
+      "rootClass": "story-root story",
+      "topNoLimit": true,
+      "coverHidden": true,
+      "noPrologueModal": true,
+      "storyOn": true,
+      "appVisible": false
+    },
+    "classicEntry": {
+      "mode": "classic",
+      "appVisible": true,
+      "storyOn": false,
+      "storyRoot": false,
+      "coverHidden": true,
+      "hasWorkbench": true,
+      "hasModal": false
     }
   },
   "storyAudit": {
-    "buildHash": "18bc149ead4f328e",
+    "buildHash": "4bab2aa972aaf725",
     "pass": true,
     "preferred": {
-      "winRate": 0.785,
-      "liquidationRate": 0.215,
-      "medianSeasons": 25,
-      "maxSeasons": 29
+      "winRate": 0.777,
+      "liquidationRate": 0.223,
+      "medianSeasons": 23,
+      "maxSeasons": 27
     },
     "random": {
-      "winRate": 0.357,
-      "liquidationRate": 0.175,
+      "winRate": 0.376,
+      "liquidationRate": 0.198,
       "endings": {
-        "supplier": 357,
-        "liquidation": 175,
-        "pivot": 467,
+        "supplier": 376,
+        "liquidation": 198,
+        "pivot": 425,
         "buyout": 1
       },
-      "medianSeasons": 40,
+      "medianSeasons": 39,
       "maxSeasons": 45
     },
     "overall": {
       "games": 2000,
-      "winRate": 0.571,
-      "liquidationRate": 0.195,
+      "winRate": 0.5765,
+      "liquidationRate": 0.2105,
       "endings": {
-        "supplier": 1142,
-        "liquidation": 390,
-        "pivot": 467,
+        "supplier": 1153,
+        "liquidation": 421,
+        "pivot": 425,
         "buyout": 1
       },
-      "medianSeasons": 26,
-      "p25Seasons": 24,
-      "p75Seasons": 40,
+      "medianSeasons": 24,
+      "p25Seasons": 23,
+      "p75Seasons": 39,
       "p90Seasons": 40,
       "maxSeasons": 45,
-      "bailouts": 5956,
-      "repZeroLiquidations": 390
+      "bailouts": 6285,
+      "repZeroLiquidations": 421
+    },
+    "cards": {
+      "total": 14,
+      "capacityFieldsOk": true,
+      "capacityFields": [
+        {
+          "cardId": "money",
+          "option": "扩产",
+          "value": 0.14
+        },
+        {
+          "cardId": "seat",
+          "option": "主推 130 座",
+          "value": 0.06
+        },
+        {
+          "cardId": "hire",
+          "option": "招 20 人",
+          "value": 0.12
+        },
+        {
+          "cardId": "rush",
+          "option": "三班倒",
+          "value": 0.12
+        },
+        {
+          "cardId": "priceCut",
+          "option": "推新配置",
+          "value": 0.08
+        },
+        {
+          "cardId": "craft",
+          "option": "推广工法",
+          "value": 0.12
+        }
+      ]
+    },
+    "earlyMild": {
+      "games": 200,
+      "whitelist": [
+        "money",
+        "hire",
+        "seat",
+        "craft"
+      ],
+      "first3Unique": [
+        "craft",
+        "hire",
+        "money",
+        "seat"
+      ],
+      "samples": [
+        {
+          "game": 1,
+          "cards": [
+            {
+              "season": 1,
+              "id": "seat",
+              "rarity": "main"
+            },
+            {
+              "season": 2,
+              "id": "hire",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "craft",
+              "rarity": "common"
+            }
+          ]
+        },
+        {
+          "game": 2,
+          "cards": [
+            {
+              "season": 1,
+              "id": "money",
+              "rarity": "main"
+            },
+            {
+              "season": 2,
+              "id": "seat",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "craft",
+              "rarity": "common"
+            }
+          ]
+        },
+        {
+          "game": 3,
+          "cards": [
+            {
+              "season": 1,
+              "id": "money",
+              "rarity": "main"
+            },
+            {
+              "season": 2,
+              "id": "hire",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "craft",
+              "rarity": "common"
+            }
+          ]
+        },
+        {
+          "game": 4,
+          "cards": [
+            {
+              "season": 1,
+              "id": "craft",
+              "rarity": "common"
+            },
+            {
+              "season": 2,
+              "id": "hire",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "money",
+              "rarity": "main"
+            }
+          ]
+        },
+        {
+          "game": 5,
+          "cards": [
+            {
+              "season": 1,
+              "id": "money",
+              "rarity": "main"
+            },
+            {
+              "season": 2,
+              "id": "hire",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "seat",
+              "rarity": "main"
+            }
+          ]
+        },
+        {
+          "game": 6,
+          "cards": [
+            {
+              "season": 1,
+              "id": "seat",
+              "rarity": "main"
+            },
+            {
+              "season": 2,
+              "id": "craft",
+              "rarity": "common"
+            },
+            {
+              "season": 3,
+              "id": "hire",
+              "rarity": "main"
+            }
+          ]
+        },
+        {
+          "game": 7,
+          "cards": [
+            {
+              "season": 1,
+              "id": "craft",
+              "rarity": "common"
+            },
+            {
+              "season": 2,
+              "id": "seat",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "money",
+              "rarity": "main"
+            }
+          ]
+        },
+        {
+          "game": 8,
+          "cards": [
+            {
+              "season": 1,
+              "id": "craft",
+              "rarity": "common"
+            },
+            {
+              "season": 2,
+              "id": "money",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "hire",
+              "rarity": "main"
+            }
+          ]
+        },
+        {
+          "game": 9,
+          "cards": [
+            {
+              "season": 1,
+              "id": "seat",
+              "rarity": "main"
+            },
+            {
+              "season": 2,
+              "id": "money",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "craft",
+              "rarity": "common"
+            }
+          ]
+        },
+        {
+          "game": 10,
+          "cards": [
+            {
+              "season": 1,
+              "id": "craft",
+              "rarity": "common"
+            },
+            {
+              "season": 2,
+              "id": "money",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "hire",
+              "rarity": "main"
+            }
+          ]
+        },
+        {
+          "game": 11,
+          "cards": [
+            {
+              "season": 1,
+              "id": "seat",
+              "rarity": "main"
+            },
+            {
+              "season": 2,
+              "id": "money",
+              "rarity": "main"
+            },
+            {
+              "season": 3,
+              "id": "craft",
+              "rarity": "common"
+            }
+          ]
+        },
+        {
+          "game": 12,
+          "cards": [
+            {
+              "season": 1,
+              "id": "hire",
+              "rarity": "main"
+            },
+            {
+              "season": 2,
+              "id": "craft",
+              "rarity": "common"
+            },
+            {
+              "season": 3,
+              "id": "seat",
+              "rarity": "main"
+            }
+          ]
+        }
+      ],
+      "first3Bad": 0,
+      "earlyBad": 0,
+      "rareBad": 0,
+      "blackswanBad": 0,
+      "pass": true
     }
   },
   "flowAudit": {
-    "buildHash": "18bc149ead4f328e",
+    "buildHash": "4bab2aa972aaf725",
     "pass": true,
     "avatar": {
       "src28": "data:image/webp;base64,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",
@@ -1072,7 +1597,7 @@
     }
   },
   "scheduleAudit": {
-    "buildHash": "18bc149ead4f328e",
+    "buildHash": "4bab2aa972aaf725",
     "pass": true,
     "gantt": {
       "tickCount": 18,
@@ -1179,7 +1704,7 @@
     }
   },
   "uiAudit": {
-    "buildHash": "18bc149ead4f328e",
+    "buildHash": "4bab2aa972aaf725",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -1262,7 +1787,7 @@
     }
   },
   "themeAudit": {
-    "buildHash": "18bc149ead4f328e",
+    "buildHash": "4bab2aa972aaf725",
     "pass": true,
     "results": {
       "paper": {
@@ -1282,10 +1807,10 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "18bc149ead4f328e",
+    "buildHash": "4bab2aa972aaf725",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.660606133240398,
+      "meanBrightness": 0.6632494349249177,
       "nearBlackRatio": 0.00007274843590862796,
       "probes": {
         "fuselageTop": {
@@ -1304,7 +1829,7 @@
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.9382801600640254,
+          "lum": 0.9382172388955582,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }

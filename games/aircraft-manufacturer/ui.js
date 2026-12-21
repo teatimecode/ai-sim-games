@@ -552,9 +552,12 @@ render();
 setTimeout(function(){const w=activeShotWrap();if(w&&w.offsetParent!==null)mountShot(w);},0);
 }
 function startNewGameFromCover(){
-gameMode=selectedMode||gameMode||'story';
+const activeModeEl=document.querySelector('.cover-mode.is-on[data-mode]');
+gameMode=(activeModeEl&&activeModeEl.dataset.mode)||selectedMode||gameMode||'story';
+selectedMode=gameMode;syncModeUI();
 hideCover();clearSave();prologuePick={seat:'main',route:'clean'};prologueIndex=0;
-if(SKIP_INTRO){if(gameMode==='story'){finishStoryFromPrologue();return;}S=E.newGame({seed:S.seed,seat:'main',route:'clean'});enterMainSkip();return;}
+if(gameMode==='story'){finishStoryFromPrologue();return;}
+if(SKIP_INTRO){S=E.newGame({seed:S.seed,seat:'main',route:'clean'});enterMainSkip();return;}
 showPrologue(0);
 }
 function resumeFromCover(){

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T14:35:27.646Z",
-  "buildHash": "18bc149ead4f328e",
+  "generatedAt": "2026-12-21T15:06:38.041Z",
+  "buildHash": "4bab2aa972aaf725",
   "pass": true,
   "background": {
     "ok": true,
@@ -50,10 +50,10 @@
     },
     {
       "index": 2,
-      "mean": 0.776,
-      "p10": 0.346,
+      "mean": 0.777,
+      "p10": 0.347,
       "nearBlack": 0,
-      "blockRatio": 0.0052,
+      "blockRatio": 0.005,
       "w": 640,
       "h": 408
     },
@@ -1016,18 +1016,18 @@
     "root": true,
     "rootVisible": true,
     "docScrollWidth": 390,
-    "rootScrollWidth": 350,
+    "rootScrollWidth": 390,
     "innerWidth": 390,
     "innerHeight": 844,
     "noHScroll": true,
-    "cardW": 326,
-    "cardRight": 358,
+    "cardW": 366,
+    "cardRight": 378,
     "cardFull": true,
     "options": 3,
     "optionTexts": [
-      "跟降−0.18 亿 · 产能 −0.35 · 声望 +1",
-      "保价产能 −0.95 · 固定成本 −0.04/季 · 风险 +1",
-      "推新配置−0.22 亿 · 产能 +0.08"
+      "1推广工法写进工艺卡，全班组受益。产能 +0.12 架/季",
+      "2奖励师傅奖金发下去，大家更愿意动脑子。−0.12 亿声望 +1",
+      "3记下来记下经验，降低风险。+0.04 亿固定成本 −0.01 亿/季风险 −1"
     ],
     "optionsFit": true,
     "stageCount": 6,
@@ -1039,8 +1039,15 @@
       "1.00 架/季",
       "1.45 架/季"
     ],
+    "chipsPerOption": [
+      1,
+      2,
+      3
+    ],
+    "optionNoDot": true,
+    "chipFit": true,
     "hasProgress": true,
-    "statsText": "季数第 1 季无回合上限现金0.70 亿在制0.00已交付0 / 25声望●●●○○",
+    "statsText": "季数第 1 季无回合上限现金0.40 亿在制0.00 架当量已交付0 / 25声望●●●○○",
     "hasNoLimit": true,
     "hasDeliver": true,
     "hasRep": true,
@@ -1054,16 +1061,16 @@
     "open": true,
     "headBg": "rgb(10, 87, 184)",
     "bodyBg": "rgba(255, 255, 255, 0.92)",
-    "w": 370,
-    "h": 366.3,
-    "left": 10,
-    "right": 380,
-    "top": 18,
-    "bottom": 384.3,
-    "scrollW": 368,
-    "clientW": 368,
-    "scrollH": 364,
-    "clientH": 364,
+    "w": 358,
+    "h": 386.1,
+    "left": 16,
+    "right": 374,
+    "top": 16,
+    "bottom": 402.1,
+    "scrollW": 356,
+    "clientW": 356,
+    "scrollH": 384,
+    "clientH": 384,
     "noOverflow": true,
     "mask": true,
     "contentOk": true,
@@ -1074,7 +1081,7 @@
     "hasCashDelta": true
   },
   "storyNext": {
-    "seasonText": "季数第 2 季无回合上限现金0.32 亿在制0.00已交付0 / 25声望●●●●○",
+    "seasonText": "季数第 2 季无回合上限现金0.20 亿在制0.34 架当量已交付0 / 25声望●●●○○",
     "cardBack": true,
     "saveMode": "story",
     "saveSeason": 1
@@ -1089,5 +1096,231 @@
     "mode": "story",
     "season2": true,
     "coverHidden": true
+  },
+  "storyDesktop": {
+    "mode": "story",
+    "rootClass": "story-root story",
+    "rootExists": true,
+    "shellW": 1120,
+    "shellCentered": true,
+    "bodyScrollH": 900,
+    "docScrollW": 1440,
+    "innerW": 1440,
+    "panels": [
+      251.5,
+      251.5
+    ],
+    "panelCount": 2,
+    "rowGap": 16,
+    "ratio": 1.35,
+    "cardTop": 358.6,
+    "cardBottom": 840.2,
+    "cardRadius": "14px",
+    "cardShadow": "rgba(6, 26, 44, 0.14) 0px 10px 40px 0px",
+    "options": [
+      {
+        "bottom": 560.3,
+        "w": 336,
+        "chips": 2,
+        "noDot": true,
+        "chipTexts": [
+          "−0.42 亿",
+          "产能 +0.14 架/季"
+        ],
+        "titleFs": "15px",
+        "descFs": "12.5px",
+        "idxW": 22,
+        "idxH": 22,
+        "padT": "13px",
+        "padL": "15px",
+        "radius": "11px",
+        "chipFs": "11px",
+        "chipRadius": "99px",
+        "chipGood": "rgb(15, 122, 106)",
+        "chipBad": "rgb(184, 85, 37)"
+      },
+      {
+        "bottom": 663.3,
+        "w": 336,
+        "chips": 3,
+        "noDot": true,
+        "chipTexts": [
+          "+0.05 亿",
+          "固定成本 −0.01 亿/季",
+          "风险 −1"
+        ],
+        "titleFs": "15px",
+        "descFs": "12.5px",
+        "idxW": 22,
+        "idxH": 22,
+        "padT": "13px",
+        "padL": "15px",
+        "radius": "11px",
+        "chipFs": "11px",
+        "chipRadius": "99px",
+        "chipGood": "rgb(15, 122, 106)",
+        "chipBad": ""
+      },
+      {
+        "bottom": 766.2,
+        "w": 336,
+        "chips": 1,
+        "noDot": true,
+        "chipTexts": [
+          "+0.10 亿"
+        ],
+        "titleFs": "15px",
+        "descFs": "12.5px",
+        "idxW": 22,
+        "idxH": 22,
+        "padT": "13px",
+        "padL": "15px",
+        "radius": "11px",
+        "chipFs": "11px",
+        "chipRadius": "99px",
+        "chipGood": "rgb(15, 122, 106)",
+        "chipBad": ""
+      }
+    ],
+    "optionsMaxBottom": 766.2,
+    "headBg": "rgb(10, 87, 184)",
+    "headColor": "rgb(255, 255, 255)",
+    "headText": "钱怎么花主线 · 本季唯一决定",
+    "kindText": "主线 · 本季唯一决定",
+    "statsFs": [
+      "19px",
+      "19px",
+      "19px",
+      "19px",
+      "19px"
+    ],
+    "labelFs": [
+      "11px",
+      "11px",
+      "11px",
+      "11px",
+      "11px"
+    ],
+    "stages": 6,
+    "stageDot": "12px",
+    "stageNameW": "74px",
+    "stageBarH": "6px",
+    "curShadow": "rgba(10, 87, 184, 0.16) 0px 0px 0px 3px",
+    "stageCaps": [
+      "0.22 架/季",
+      "0.32 架/季",
+      "0.48 架/季",
+      "0.66 架/季",
+      "1.00 架/季",
+      "1.45 架/季"
+    ],
+    "hasProgress": true,
+    "svgViewBox": "0 0 400 120",
+    "zeroDash": "4 4",
+    "lineW": "2px",
+    "gradStops": 2,
+    "hasPolygon": true,
+    "curveFoot": "第 1 季现在",
+    "footText": "牌库 14 张 · 冷却与门槛生效怎么玩？",
+    "brand": "适航 · 剧情模式",
+    "topNoLimit": true,
+    "wipUnit": true
+  },
+  "storyModalDesktop": {
+    "open": true,
+    "w": 560,
+    "h": 433.9,
+    "maskBg": "rgba(214, 228, 240, 0.72)",
+    "backdrop": "blur(6px) saturate(0.9)",
+    "headBg": "rgb(10, 87, 184)",
+    "headColor": "rgb(255, 255, 255)",
+    "headText": "第 1 季结算SEASON",
+    "kvCount": 5,
+    "kv": [
+      {
+        "label": "现金变化",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      },
+      {
+        "label": "本季下线",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      },
+      {
+        "label": "累计交付",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      },
+      {
+        "label": "固定开支",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      },
+      {
+        "label": "阶段变化",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      }
+    ],
+    "linBg": "rgb(238, 245, 251)",
+    "linBorderLeft": "0px",
+    "linRadius": "10px",
+    "avW": 26,
+    "avH": 26,
+    "avRadius": "50%",
+    "nextText": "下一季 →",
+    "lowcash": true,
+    "cashAfter": 0.4
+  },
+  "storyEventHead": {
+    "bg": "rgb(176, 112, 28)",
+    "kind": "事件牌 · 常见",
+    "cardType": "story-card-head event"
+  },
+  "storyEnding": {
+    "open": true,
+    "kicker": "THE SUPPLIER",
+    "kickerFs": "11px",
+    "kickerLs": "3.3px",
+    "title": "一级供应商",
+    "titleFs": "30px",
+    "descFs": "14px",
+    "descMaxW": "420px",
+    "kpiCount": 3,
+    "kpiFs": "18px",
+    "meta": "注资 1 次 · 声望 4",
+    "btnText": "再来一局",
+    "textAlign": "center"
+  },
+  "storyEntry": {
+    "mode": "story",
+    "root": true,
+    "rootClass": "story-root story",
+    "topNoLimit": true,
+    "coverHidden": true,
+    "noPrologueModal": true,
+    "storyOn": true,
+    "appVisible": false
+  },
+  "classicEntryStart": {
+    "mode": "classic",
+    "modal": true,
+    "head": "北辰航空·三十七年序章 1 / 8",
+    "storyRoot": false
+  },
+  "classicEntry": {
+    "mode": "classic",
+    "appVisible": true,
+    "storyOn": false,
+    "storyRoot": false,
+    "coverHidden": true,
+    "hasWorkbench": true,
+    "hasModal": false
   }
 }
