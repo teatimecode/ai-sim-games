@@ -27,7 +27,7 @@ let assertionCount = 0;
 const assert = (cond, msg) => { assertionCount += 1; if (!cond) failures.push(msg); };
 
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'lineart.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'lineart.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js', 'story.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') {
@@ -427,7 +427,7 @@ const idxHtml3 = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
 assert(!/https?:\/\//i.test(idxHtml3), 'index.html 不得引入远程资源');
 const vList = Array.from(idxHtml3.matchAll(/\?v=([^"'\s>]+)/g)).map((m) => m[1]);
 const wantVersion = buildHash().slice(0, 8);
-assert(vList.length === 8, 'index.html 应有 8 处 ?v= 版本参数，实际 ' + vList.length);
+assert(vList.length === 9, 'index.html 应有 9 处 ?v= 版本参数，实际 ' + vList.length);
 assert(vList.every((v) => v === wantVersion), 'index.html 的 ?v= 应全部等于构建哈希前 8 位 ' + wantVersion + '，实际 ' + vList.join(','));
 assert(idxHtml3.indexOf('scene/scene-runtime.js') >= 0 && idxHtml3.indexOf('scene/shop-scene.js') >= 0, 'index 应加载场景模块');
 assert(!/three(\.module)?\.js/i.test(idxHtml3), '不得引入 three.js');
@@ -1128,6 +1128,43 @@ assert(coverAudit.coverTheme && coverAudit.coverTheme.defaultAccent === '#0A57B8
 assert(ps6 && ps6.lineart && ps6.lineart.items.length === 5 && ps6.lineart.items.every((x) => x.fillAlpha <= 0.12 && x.pathFillAlphas.every((a) => a <= 0.12) && x.strokeWidth > 0 && x.paths >= 2 && x.vector === 'non-scaling-stroke') && ps6.blockRatio <= 0.02, 'wo44 第6屏五部门图标应极淡填充(alpha≤0.12)、stroke-width>0、路径≥2、non-scaling-stroke且色块占比≤2%');
 assert(ps7 && ps7.lineart && ps7.lineart.items.length === 2 && ps7.lineart.items.every((x) => x.fillAlpha <= 0.12 && x.pathFillAlphas.every((a) => a <= 0.12) && x.strokeWidth > 0 && x.paths >= 2 && x.vector === 'non-scaling-stroke') && ps7.lineart.planes.length === 2 && ps7.lineart.planeRatio >= 1.15 && ps7.lineart.planeRatio <= 1.21 && ps7.lineart.planes[1].w > ps7.lineart.planes[0].w && ps7.lineart.planes[0].d !== ps7.lineart.planes[1].d && ps7.blockRatio <= 0.02, 'wo44 第7屏两架线稿应极淡填充、描边、路径≥2，右机比左机长约18%，且色块占比≤2%');
 assert(cssSrc3.indexOf('color-mix(in srgb,var(--accent) 10%,transparent)') >= 0 && cssSrc3.indexOf('stroke-width:1.6px') >= 0 && cssSrc3.indexOf('vector-effect:non-scaling-stroke') >= 0, 'wo44 叙事线稿 CSS 应使用极淡 fill、1.6px 描边与 non-scaling-stroke');
+/* --- wo46：双模式入口、剧情模式模拟与 390 界面 --- */
+assert(coverAudit.modeUi && coverAudit.modeUi.count === 2 && coverAudit.modeUi.defaultMode === 'story' && coverAudit.modeUi.storySelected && !coverAudit.modeUi.classicSelected && coverAudit.modeUi.aboveStart && coverAudit.modeUi.labelsOk, 'wo46 封面应在开始新游戏上方提供剧情模式（推荐）/经典模式，默认选中剧情');
+assert(coverAudit.modeClassic && coverAudit.modeClassic.mode === 'classic' && coverAudit.modeClassic.selected.length === 1 && coverAudit.modeClassic.selected[0] === 'classic' && coverAudit.entry.skipIntroDirect && coverAudit.entry.skipIntroDirect.mode === 'classic', 'wo46 ?mode=classic 与既有 QA 入口应默认进入经典模式');
+assert(coverAudit.storyMobile && coverAudit.storyMobile.ready && coverAudit.storyMobile.mode === 'story' && coverAudit.storyMobile.rootVisible && coverAudit.storyMobile.noHScroll && coverAudit.storyMobile.cardFull && coverAudit.storyMobile.options === 3 && coverAudit.storyMobile.optionsFit, 'wo46 390 剧情模式应单列、无横向滚动、牌面三选项文字不截断');
+assert(coverAudit.storyMobile && coverAudit.storyMobile.stageCount === 6 && coverAudit.storyMobile.stageCaps.every((x) => /架\/季/.test(x)) && coverAudit.storyMobile.hasProgress && coverAudit.storyMobile.hasNoLimit && coverAudit.storyMobile.hasDeliver && coverAudit.storyMobile.hasRep && coverAudit.storyMobile.hasCurve && coverAudit.storyMobile.lineOk, 'wo46 剧情模式应显示六段阶段轨道/无回合上限/交付与声望/现金曲线');
+assert(coverAudit.storyModal && coverAudit.storyModal.open && coverAudit.storyModal.headBg === 'rgb(10, 87, 184)' && /rgb\(255,\s*255,\s*255\)|rgba\(255,\s*255,\s*255/.test(coverAudit.storyModal.bodyBg) && coverAudit.storyModal.noOverflow && coverAudit.storyModal.contentOk && coverAudit.storyModal.next && coverAudit.storyModal.hasCashDelta, 'wo46 结算弹层应蓝头白底、含现金变化/下线/累计/固定开支/阶段变化/林工且不溢出');
+assert(coverAudit.storyModal && coverAudit.storyModal.saveMode === 'story' && coverAudit.storyModal.savePhase === 'story' && coverAudit.storyNext && coverAudit.storyNext.saveMode === 'story' && coverAudit.storyCover && coverAudit.storyCover.continueEnabled && /剧情模式/.test(coverAudit.storyCover.hint) && coverAudit.storyResume && coverAudit.storyResume.mounted && coverAudit.storyResume.mode === 'story' && coverAudit.storyResume.season2 && coverAudit.storyResume.coverHidden, 'wo46 存档应记 mode=story，继续游戏应从封面进入剧情模式并恢复季数');
+const storyPath = resolve(ROOT, 'qa/story-mode.json');
+const ensureStoryAudit = () => {
+  let need = !existsSync(storyPath);
+  if (!need) { try { const j = JSON.parse(readFileSync(storyPath, 'utf8')); need = j.buildHash !== buildHash() || j.pass !== true; } catch (e) { need = true; } }
+  if (need) execFileSync(process.execPath, [resolve(ROOT, 'qa/story-mode.mjs')], { stdio: 'inherit' });
+};
+ensureStoryAudit();
+let storyAudit = null;
+if (!existsSync(storyPath)) {
+  failures.push('缺少 qa/story-mode.json');
+} else {
+  storyAudit = JSON.parse(readFileSync(storyPath, 'utf8'));
+  assert(storyAudit.buildHash === buildHash(), 'story-mode 构建哈希与当前代码不一致');
+  assert(storyAudit.pass === true, 'story-mode 未通过');
+  assert(storyAudit.preferred && storyAudit.preferred.winRate >= 0.60 && storyAudit.preferred.winRate <= 0.80, 'wo46 偏好策略通关率应在 60%–80%，实际 ' + (storyAudit.preferred && storyAudit.preferred.winRate));
+  assert(storyAudit.random && storyAudit.random.winRate >= 0.30 && storyAudit.random.winRate <= 0.50, 'wo46 随机点击通关率应在 30%–50%，实际 ' + (storyAudit.random && storyAudit.random.winRate));
+  assert(storyAudit.preferred && storyAudit.random && storyAudit.overall && storyAudit.overall.liquidationRate >= 0.10 && storyAudit.overall.liquidationRate <= 0.25 && storyAudit.preferred.liquidationRate >= 0.10 && storyAudit.preferred.liquidationRate <= 0.25 && storyAudit.random.liquidationRate >= 0.10 && storyAudit.random.liquidationRate <= 0.25, 'wo46 破产（清算）率应在 10%–25%，实际 ' + (storyAudit.overall && storyAudit.overall.liquidationRate));
+  assert(storyAudit.overall && storyAudit.overall.medianSeasons >= 20 && storyAudit.overall.medianSeasons <= 30 && storyAudit.preferred && storyAudit.preferred.medianSeasons >= 20 && storyAudit.preferred.medianSeasons <= 30, 'wo46 单局季数中位数应在 20–30 季，实际整体 ' + (storyAudit.overall && storyAudit.overall.medianSeasons));
+  assert(storyAudit.preferred && storyAudit.random && storyAudit.overall && storyAudit.preferred.maxSeasons <= 45 && storyAudit.random.maxSeasons <= 45 && storyAudit.overall.maxSeasons <= 45, 'wo46 单局最长不应超过 45 季');
+  assert(storyAudit.overall && storyAudit.overall.endings && storyAudit.overall.endings.supplier >= 1 && storyAudit.overall.endings.liquidation >= 1 && storyAudit.overall.endings.pivot >= 1 && storyAudit.overall.endings.buyout >= 1, 'wo46 四种结局必须各至少命中 1 次');
+  assert(storyAudit.overall && storyAudit.overall.bailouts >= 50, 'wo46 董事会注资路径应至少 50 次，实际 ' + (storyAudit.overall && storyAudit.overall.bailouts));
+  assert(storyAudit.overall && storyAudit.overall.repZeroLiquidations >= 1, 'wo46 声望归零→清算路径应至少 1 次');
+  const cardIds = storyAudit.cards ? storyAudit.cards.names || [] : [];
+  assert(storyAudit.cards && storyAudit.cards.total >= 12 && storyAudit.cards.main === 6 && storyAudit.cards.event >= 6 && storyAudit.cards.minDrawPreferred >= 20 && storyAudit.cards.minDrawRandom >= 20, 'wo46 每张牌在 1000 局里至少抽到 20 次（偏好最低 ' + (storyAudit.cards && storyAudit.cards.minDrawPreferred) + '，随机最低 ' + (storyAudit.cards && storyAudit.cards.minDrawRandom) + '）');
+  assert(storyAudit.cards && storyAudit.cards.names && ['钱怎么花','报哪个座级','加人还是省钱','怎么补钱','适航当局来查','客户要提前交付','航司找上门要 4 架','关键件缺货','市里批产业基金','竞争对手来挖人','试飞冲出跑道','对手降价','工位师傅摸出门道','工会要求涨薪'].every((n) => storyAudit.cards.names.includes(n)), 'wo46 牌库应包含需求列出的全部主线与事件牌名');
+  assert(storyAudit.noCardFallback && storyAudit.noCardFallback.safe === true, 'wo46 无牌可抽时不得抛错');
+  const bw = storyAudit.balance && storyAudit.balance.cardWeights || [];
+  const runwayW = bw.find((c) => c.id === 'runway');
+  assert(runwayW && runwayW.gate && runwayW.gate.risk === 2 && runwayW.gate.season === 8, 'wo46 试飞冲出跑道应为黑天鹅且需 risk≥2 且 season≥8 才进池');
+}
 const scheduleAudit = await runScheduleAudit();
 assert(scheduleAudit.buildHash === buildHash(), 'schedule-audit 构建哈希与当前代码不一致');
 assert(scheduleAudit.pass === true, 'schedule-audit 未通过');
@@ -1183,6 +1220,9 @@ assert(uiSrc3.indexOf('FLOW_STEPS') >= 0 && uiSrc3.indexOf('flow-scene') >= 0 &&
 assert(Array.isArray(flowAudit.bandPaints) && flowAudit.bandPaints.length === 6 && flowAudit.bandPaints.every((b) => b.nonPure && b.cw > 0 && b.ch > 0 && b.darkCell255 >= 90), '六个 band 画布应非空非纯色且最暗区域亮度≥90/255');
 assert(Array.isArray(flowAudit.content.bayLabels) && flowAudit.content.bayLabels.length > 0 && flowAudit.content.bayLabels.every((l) => !l.text.includes('--') && !l.clip && (l.text === l.title || /^\d{3}$/.test(l.text) || /^…-\d{3}$/.test(l.text))), '甘特机位条机号不得出现 -- 残缺前缀');
 assert(flowAudit.content.defaultLinks > 0 && flowAudit.content.defaultLinks <= 8 && flowAudit.content.ganttLinksOk, '甘特默认连线应≤8且其余连线仅在悬停任务/里程碑时显示');
+assert(coverAudit.pass === true, 'cover-audit 整体断言未通过');
+assert(flowAudit.pass === true, 'flow-audit 六个经典步骤回归未通过');
+assert(themeAudit.themes.paper && themeAudit.themes.paper.pass, 'wo46 经典模式 ?theme=paper 像素基线应保持通过');
 const checks = {
   launch: evidence ? 'PASS' : 'NOT_RUN',
   render: evidence ? 'PASS' : 'NOT_RUN',
@@ -1201,7 +1241,8 @@ const out = {
   completeRun: { id: 'main-path', cleanContext: true, terminal: 'win', restart: 'turn-1-initial', evidence: 'qa/evidence/run.json' },
   checks,
   yardAudit: yardAudit ? { pass: yardAudit.pass, doorCount: yardAudit.doorCount, doorRatio: yardAudit.doorRatio, doorTopMargin: yardAudit.doorTopMargin, eavePx: yardAudit.eavePx, pureColorMax: yardAudit.pureColorMax, bandDarkCell255: yardAudit.bandDarkCell255, wallGroundDiff: yardAudit.wallGroundDiff, floorVsGround: yardAudit.floorVsGround, depthRatio: yardAudit.depthRatio, leftMarginRatio: yardAudit.leftMarginRatio, trussFrames: yardAudit.trussFrames, lightStrips: yardAudit.lightStrips, noseInsideRatio: yardAudit.noseInsideRatio, wingRatioStill: yardAudit.wingRatioStill, wingRootFairings: yardAudit.wingRootFairings, skyTopHex: yardAudit.skyTopHex, skyBottomHex: yardAudit.skyBottomHex, wallSkyDeltaE: yardAudit.wallSkyDeltaE, groundSkyRatio: yardAudit.groundSkyRatio, minChannel: yardAudit.minChannel, spanRatio: yardAudit.spanRatio } : null,
-  coverAudit: coverAudit ? { buildHash: coverAudit.buildHash, pass: coverAudit.pass, cover: coverAudit.cover, prologue: coverAudit.prologue, steps: coverAudit.steps, chart: coverAudit.chart, fallback: coverAudit.fallback, entry: coverAudit.entry } : null,
+  coverAudit: coverAudit ? { buildHash: coverAudit.buildHash, pass: coverAudit.pass, cover: coverAudit.cover, prologue: coverAudit.prologue, steps: coverAudit.steps, chart: coverAudit.chart, fallback: coverAudit.fallback, entry: coverAudit.entry, modeUi: coverAudit.modeUi, storyMobile: coverAudit.storyMobile, storyModal: coverAudit.storyModal, storyCover: coverAudit.storyCover, storyResume: coverAudit.storyResume } : null,
+  storyAudit: storyAudit ? { buildHash: storyAudit.buildHash, pass: storyAudit.pass, preferred: storyAudit.preferred && { winRate: storyAudit.preferred.winRate, liquidationRate: storyAudit.preferred.liquidationRate, medianSeasons: storyAudit.preferred.medianSeasons, maxSeasons: storyAudit.preferred.maxSeasons }, random: storyAudit.random && { winRate: storyAudit.random.winRate, liquidationRate: storyAudit.random.liquidationRate, endings: storyAudit.random.endings, medianSeasons: storyAudit.random.medianSeasons, maxSeasons: storyAudit.random.maxSeasons }, overall: storyAudit.overall } : null,
   flowAudit: flowAudit ? { buildHash: flowAudit.buildHash, pass: flowAudit.pass, avatar: flowAudit.avatar, intro: flowAudit.intro, skipIntro: flowAudit.skipIntro, band: flowAudit.band, content: flowAudit.content, steps: flowAudit.steps, stateMachine: flowAudit.stateMachine, submitGate: flowAudit.submitGate, overview: flowAudit.overview, skipLog: flowAudit.skipLog, mobile: flowAudit.mobile } : null,
   scheduleAudit: scheduleAudit ? { buildHash: scheduleAudit.buildHash, pass: scheduleAudit.pass, gantt: scheduleAudit.gantt, quarter: scheduleAudit.quarter, calendar: scheduleAudit.calendar, interaction: scheduleAudit.interaction, mobile: scheduleAudit.mobile } : null,
   uiAudit: uiAudit ? {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T12:01:50.933Z",
-  "buildHash": "a979971ef1a830d5",
+  "generatedAt": "2026-12-21T14:36:00.435Z",
+  "buildHash": "18bc149ead4f328e",
   "pass": true,
   "bandPaints": [
     {
@@ -152,12 +152,8 @@
   "skipIntro": {
     "noModal": true,
     "canvas": true,
-    "info": {
-      "kind": "board",
-      "band": true,
-      "wrap": "flow-scene shotwrap"
-    },
-    "nonBg": 0.6909257852077001,
+    "info": null,
+    "nonBg": 0,
     "blanks": 0
   },
   "band": {

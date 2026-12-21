@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T12:01:15.821Z",
-  "buildHash": "a979971ef1a830d5",
+  "generatedAt": "2026-12-21T14:35:27.646Z",
+  "buildHash": "18bc149ead4f328e",
   "pass": true,
   "background": {
     "ok": true,
@@ -50,7 +50,7 @@
     },
     {
       "index": 2,
-      "mean": 0.775,
+      "mean": 0.776,
       "p10": 0.346,
       "nearBlack": 0,
       "blockRatio": 0.0052,
@@ -283,7 +283,7 @@
   },
   "card": {
     "w": 420,
-    "h": 365.9,
+    "h": 415.9,
     "x": 72,
     "y": 63,
     "bg": "rgba(255, 255, 255, 0.92)",
@@ -410,9 +410,9 @@
     }
   },
   "cardBgRgb": [
-    0.954,
-    0.966,
-    0.97
+    0.952,
+    0.963,
+    0.967
   ],
   "contrast": {
     "normal": [
@@ -420,19 +420,19 @@
         "name": "h1",
         "color": "rgb(10, 30, 46)",
         "bg": "card",
-        "ratio": 15.66
+        "ratio": 15.58
       },
       {
         "name": "AIRWORTHINESS",
         "color": "rgba(10, 30, 46, 0.84)",
         "bg": "card",
-        "ratio": 9.79
+        "ratio": 9.75
       },
       {
         "name": "subtitle",
         "color": "rgba(10, 30, 46, 0.82)",
         "bg": "card",
-        "ratio": 9.15
+        "ratio": 9.12
       },
       {
         "name": "secondary",
@@ -461,7 +461,7 @@
       "bg": "rgb(10, 87, 184)",
       "ratio": 6.84
     },
-    "minNormal": 9.15,
+    "minNormal": 9.12,
     "minDisabled": 4.24,
     "primaryRatio": 6.84
   },
@@ -510,7 +510,7 @@
       "x": 72,
       "y": 63,
       "w": 420,
-      "h": 365.9
+      "h": 415.9
     },
     "planeCardOverlap": false,
     "guideCrossCard": false,
@@ -589,7 +589,7 @@
       "x": 16,
       "y": 96,
       "w": 358,
-      "h": 365.9
+      "h": 355.1
     },
     "planeCardOverlap": false,
     "guideCrossCard": false,
@@ -959,7 +959,8 @@
       "noModal": true,
       "maskHidden": true,
       "appVisible": true,
-      "appFilter": "none"
+      "appFilter": "none",
+      "mode": "classic"
     },
     "skipCoverDirect": {
       "coverHidden": true,
@@ -973,5 +974,120 @@
       "animDur": "0s",
       "transform": "none"
     }
+  },
+  "modeUi": {
+    "count": 2,
+    "modes": [
+      {
+        "mode": "story",
+        "text": "剧情模式推荐",
+        "aria": "剧情模式（推荐）",
+        "checked": "true",
+        "on": true,
+        "top": 247.9
+      },
+      {
+        "mode": "classic",
+        "text": "经典模式",
+        "aria": "经典模式",
+        "checked": "false",
+        "on": false,
+        "top": 247.9
+      }
+    ],
+    "defaultMode": "story",
+    "storySelected": true,
+    "classicSelected": false,
+    "aboveStart": true,
+    "labelsOk": true
+  },
+  "modeClassic": {
+    "mode": "classic",
+    "selected": [
+      "classic"
+    ],
+    "checked": [
+      "classic"
+    ]
+  },
+  "storyMobile": {
+    "ready": true,
+    "mode": "story",
+    "root": true,
+    "rootVisible": true,
+    "docScrollWidth": 390,
+    "rootScrollWidth": 350,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "noHScroll": true,
+    "cardW": 326,
+    "cardRight": 358,
+    "cardFull": true,
+    "options": 3,
+    "optionTexts": [
+      "跟降−0.18 亿 · 产能 −0.35 · 声望 +1",
+      "保价产能 −0.95 · 固定成本 −0.04/季 · 风险 +1",
+      "推新配置−0.22 亿 · 产能 +0.08"
+    ],
+    "optionsFit": true,
+    "stageCount": 6,
+    "stageCaps": [
+      "0.22 架/季",
+      "0.32 架/季",
+      "0.48 架/季",
+      "0.66 架/季",
+      "1.00 架/季",
+      "1.45 架/季"
+    ],
+    "hasProgress": true,
+    "statsText": "季数第 1 季无回合上限现金0.70 亿在制0.00已交付0 / 25声望●●●○○",
+    "hasNoLimit": true,
+    "hasDeliver": true,
+    "hasRep": true,
+    "cardType": "story-card-head event",
+    "kind": "事件牌 · 常见",
+    "hasCurve": true,
+    "zeroDashed": "4px, 4px",
+    "lineOk": true
+  },
+  "storyModal": {
+    "open": true,
+    "headBg": "rgb(10, 87, 184)",
+    "bodyBg": "rgba(255, 255, 255, 0.92)",
+    "w": 370,
+    "h": 366.3,
+    "left": 10,
+    "right": 380,
+    "top": 18,
+    "bottom": 384.3,
+    "scrollW": 368,
+    "clientW": 368,
+    "scrollH": 364,
+    "clientH": 364,
+    "noOverflow": true,
+    "mask": true,
+    "contentOk": true,
+    "next": true,
+    "saveMode": "story",
+    "savePhase": "story",
+    "saveSeason": 1,
+    "hasCashDelta": true
+  },
+  "storyNext": {
+    "seasonText": "季数第 2 季无回合上限现金0.32 亿在制0.00已交付0 / 25声望●●●●○",
+    "cardBack": true,
+    "saveMode": "story",
+    "saveSeason": 1
+  },
+  "storyCover": {
+    "continueEnabled": true,
+    "hint": "剧情模式 · 第 2 季",
+    "mode": "story"
+  },
+  "storyResume": {
+    "mounted": true,
+    "mode": "story",
+    "season2": true,
+    "coverHidden": true
   }
 }
