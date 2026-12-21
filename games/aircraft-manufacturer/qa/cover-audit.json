@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T11:32:19.320Z",
-  "buildHash": "3de6c631dd99e16b",
+  "generatedAt": "2026-12-21T12:01:15.821Z",
+  "buildHash": "a979971ef1a830d5",
   "pass": true,
   "background": {
     "ok": true,
@@ -13,12 +13,17 @@
     "overlayAlpha": 0.04
   },
   "coverTheme": {
+    "defaultAccent": "#0A57B8",
+    "skyAccent": "#0A57B8",
+    "paperAccent": "#B0701C",
     "defaultPrimaryBg": "rgb(10, 87, 184)",
     "defaultInk": "rgb(10, 30, 46)",
     "defaultPrimaryHex": "#0a57b8",
     "defaultInkHex": "#0a1e2e",
     "skyPrimaryHex": "#0a57b8",
-    "skyInkHex": "#0a1e2e"
+    "skyInkHex": "#0a1e2e",
+    "paperPrimaryHex": "#0a57b8",
+    "paperInkHex": "#0a1e2e"
   },
   "avatarChip": {
     "exists": true,
@@ -36,67 +41,208 @@
   "prologueScreens": [
     {
       "index": 1,
-      "mean": 0.745,
-      "p10": 0.414,
+      "mean": 0.771,
+      "p10": 0.426,
       "nearBlack": 0,
+      "blockRatio": 0.0012,
       "w": 640,
-      "h": 407
+      "h": 429
     },
     {
       "index": 2,
-      "mean": 0.739,
-      "p10": 0.323,
+      "mean": 0.775,
+      "p10": 0.346,
       "nearBlack": 0,
+      "blockRatio": 0.0052,
       "w": 640,
-      "h": 407
+      "h": 408
     },
     {
       "index": 3,
-      "mean": 0.917,
-      "p10": 0.81,
+      "mean": 0.937,
+      "p10": 0.805,
       "nearBlack": 0,
+      "blockRatio": 0.0523,
       "w": 640,
-      "h": 335
+      "h": 363
     },
     {
       "index": 4,
-      "mean": 0.781,
+      "mean": 0.795,
       "p10": 0.257,
       "nearBlack": 0,
+      "blockRatio": 0.0026,
       "w": 640,
-      "h": 407
+      "h": 408
     },
     {
       "index": 5,
-      "mean": 0.677,
-      "p10": 0.253,
+      "mean": 0.704,
+      "p10": 0.282,
       "nearBlack": 0,
+      "blockRatio": 0.0028,
       "w": 640,
-      "h": 387
+      "h": 408
     },
     {
       "index": 6,
-      "mean": 0.934,
-      "p10": 0.961,
+      "mean": 0.966,
+      "p10": 0.992,
       "nearBlack": 0,
+      "blockRatio": 0.0117,
       "w": 640,
-      "h": 253
+      "h": 261,
+      "lineart": {
+        "screen": 6,
+        "items": [
+          {
+            "fill": "color(srgb 0.0392157 0.341177 0.721569 / 0.1)",
+            "fillAlpha": 0.1,
+            "pathFillAlphas": [
+              0.1,
+              0.1
+            ],
+            "stroke": "rgb(10, 87, 184)",
+            "strokeWidth": 1.6,
+            "linejoin": "round",
+            "vector": "non-scaling-stroke",
+            "paths": 2,
+            "w": 24
+          },
+          {
+            "fill": "color(srgb 0.0392157 0.341177 0.721569 / 0.1)",
+            "fillAlpha": 0.1,
+            "pathFillAlphas": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "stroke": "rgb(10, 87, 184)",
+            "strokeWidth": 1.6,
+            "linejoin": "round",
+            "vector": "non-scaling-stroke",
+            "paths": 3,
+            "w": 24
+          },
+          {
+            "fill": "color(srgb 0.0392157 0.341177 0.721569 / 0.1)",
+            "fillAlpha": 0.1,
+            "pathFillAlphas": [
+              0.1,
+              0.1
+            ],
+            "stroke": "rgb(10, 87, 184)",
+            "strokeWidth": 1.6,
+            "linejoin": "round",
+            "vector": "non-scaling-stroke",
+            "paths": 2,
+            "w": 24
+          },
+          {
+            "fill": "color(srgb 0.0392157 0.341177 0.721569 / 0.1)",
+            "fillAlpha": 0.1,
+            "pathFillAlphas": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "stroke": "rgb(10, 87, 184)",
+            "strokeWidth": 1.6,
+            "linejoin": "round",
+            "vector": "non-scaling-stroke",
+            "paths": 3,
+            "w": 24
+          },
+          {
+            "fill": "color(srgb 0.0392157 0.341177 0.721569 / 0.1)",
+            "fillAlpha": 0.1,
+            "pathFillAlphas": [
+              0.1,
+              0.1,
+              0.1,
+              0.1
+            ],
+            "stroke": "rgb(10, 87, 184)",
+            "strokeWidth": 1.6,
+            "linejoin": "round",
+            "vector": "non-scaling-stroke",
+            "paths": 4,
+            "w": 24
+          }
+        ],
+        "planes": [],
+        "planeRatio": null
+      }
     },
     {
       "index": 7,
-      "mean": 0.943,
-      "p10": 0.961,
+      "mean": 0.972,
+      "p10": 0.996,
       "nearBlack": 0,
+      "blockRatio": 0.0081,
       "w": 640,
-      "h": 389
+      "h": 401,
+      "lineart": {
+        "screen": 7,
+        "items": [
+          {
+            "fill": "color(srgb 0.0392157 0.341177 0.721569 / 0.1)",
+            "fillAlpha": 0.1,
+            "pathFillAlphas": [
+              0.1,
+              0.1,
+              0.1,
+              0.1
+            ],
+            "stroke": "rgb(10, 87, 184)",
+            "strokeWidth": 1.6,
+            "linejoin": "round",
+            "vector": "non-scaling-stroke",
+            "paths": 4,
+            "w": 244.9
+          },
+          {
+            "fill": "color(srgb 0.0392157 0.341177 0.721569 / 0.1)",
+            "fillAlpha": 0.1,
+            "pathFillAlphas": [
+              0.1,
+              0.1,
+              0.1,
+              0.1
+            ],
+            "stroke": "rgb(10, 87, 184)",
+            "strokeWidth": 1.6,
+            "linejoin": "round",
+            "vector": "non-scaling-stroke",
+            "paths": 4,
+            "w": 289
+          }
+        ],
+        "planes": [
+          {
+            "seat": "96",
+            "w": 244.9,
+            "paths": 4,
+            "d": "M20 36 C42 28 66 27 92 28 L110 23 L126 26 L120 31 L214 32 L226 37 L196 42 L118 43 L132 49 L114 50 L92 43 C66 44 44 43 20 39 Z"
+          },
+          {
+            "seat": "130",
+            "w": 289,
+            "paths": 4,
+            "d": "M20 36 C44 27 72 26 104 27 L128 18 L144 22 L136 30 L216 31 L226 37 L198 42 L118 43 L134 49 L114 50 L94 43 C66 45 42 43 20 39 Z"
+          }
+        ],
+        "planeRatio": 1.18
+      }
     },
     {
       "index": 8,
-      "mean": 0.947,
-      "p10": 0.947,
+      "mean": 0.969,
+      "p10": 0.97,
       "nearBlack": 0,
+      "blockRatio": 0.0062,
       "w": 640,
-      "h": 349
+      "h": 359
     }
   ],
   "cover": {
@@ -424,18 +570,18 @@
     "groundPct": 10.2,
     "plane": {
       "x0": 125.4,
-      "x1": 985.9,
+      "x1": 985.6,
       "y0": 466.4,
       "y1": 834.8,
-      "w": 860.5,
+      "w": 860.3,
       "h": 368.5,
       "x0pct": 32.1,
-      "x1pct": 252.8,
+      "x1pct": 252.7,
       "y0pct": 55.3,
       "y1pct": 98.9,
       "inFrame": false,
       "mL": 125.4,
-      "mR": -595.9,
+      "mR": -595.6,
       "mT": 466.4,
       "mB": 9.2
     },
@@ -465,7 +611,7 @@
     "steps": [
       {
         "h": 2,
-        "bg": "rgb(176, 112, 28)",
+        "bg": "rgb(10, 87, 184)",
         "cls": "cur"
       },
       {
@@ -581,10 +727,10 @@
           "vb": "0 0 24 24",
           "w": 24,
           "h": 24,
-          "stroke": "rgb(176, 112, 28)",
-          "sw": "1.5px",
+          "stroke": "rgb(10, 87, 184)",
+          "sw": "1.6px",
           "paths": 2,
-          "color": "rgb(176, 112, 28)"
+          "color": "rgb(10, 87, 184)"
         },
         {
           "label": "制造工程",
@@ -592,10 +738,10 @@
           "vb": "0 0 24 24",
           "w": 24,
           "h": 24,
-          "stroke": "rgb(176, 112, 28)",
-          "sw": "1.5px",
+          "stroke": "rgb(10, 87, 184)",
+          "sw": "1.6px",
           "paths": 3,
-          "color": "rgb(176, 112, 28)"
+          "color": "rgb(10, 87, 184)"
         },
         {
           "label": "试验部",
@@ -603,10 +749,10 @@
           "vb": "0 0 24 24",
           "w": 24,
           "h": 24,
-          "stroke": "rgb(176, 112, 28)",
-          "sw": "1.5px",
+          "stroke": "rgb(10, 87, 184)",
+          "sw": "1.6px",
           "paths": 2,
-          "color": "rgb(176, 112, 28)"
+          "color": "rgb(10, 87, 184)"
         },
         {
           "label": "试飞部",
@@ -614,10 +760,10 @@
           "vb": "0 0 24 24",
           "w": 24,
           "h": 24,
-          "stroke": "rgb(176, 112, 28)",
-          "sw": "1.5px",
+          "stroke": "rgb(10, 87, 184)",
+          "sw": "1.6px",
           "paths": 3,
-          "color": "rgb(176, 112, 28)"
+          "color": "rgb(10, 87, 184)"
         },
         {
           "label": "适航部",
@@ -625,10 +771,10 @@
           "vb": "0 0 24 24",
           "w": 24,
           "h": 24,
-          "stroke": "rgb(176, 112, 28)",
-          "sw": "1.5px",
+          "stroke": "rgb(10, 87, 184)",
+          "sw": "1.6px",
           "paths": 4,
-          "color": "rgb(176, 112, 28)"
+          "color": "rgb(10, 87, 184)"
         }
       ]
     },
@@ -640,7 +786,7 @@
     "filterState": {
       "appFilter": "blur(6px) saturate(0.85)",
       "maskBg": "rgba(223, 233, 242, 0.72)",
-      "modalBg": "rgb(248, 245, 236)",
+      "modalBg": "rgba(255, 255, 255, 0.92)",
       "prologueClass": true
     }
   },
@@ -648,7 +794,7 @@
     "list": [
       {
         "h": 2,
-        "bg": "rgb(176, 112, 28)",
+        "bg": "rgb(10, 87, 184)",
         "cls": "cur"
       },
       {
@@ -744,10 +890,10 @@
         "vb": "0 0 24 24",
         "w": 24,
         "h": 24,
-        "stroke": "rgb(176, 112, 28)",
-        "sw": "1.5px",
+        "stroke": "rgb(10, 87, 184)",
+        "sw": "1.6px",
         "paths": 2,
-        "color": "rgb(176, 112, 28)"
+        "color": "rgb(10, 87, 184)"
       },
       {
         "label": "制造工程",
@@ -755,10 +901,10 @@
         "vb": "0 0 24 24",
         "w": 24,
         "h": 24,
-        "stroke": "rgb(176, 112, 28)",
-        "sw": "1.5px",
+        "stroke": "rgb(10, 87, 184)",
+        "sw": "1.6px",
         "paths": 3,
-        "color": "rgb(176, 112, 28)"
+        "color": "rgb(10, 87, 184)"
       },
       {
         "label": "试验部",
@@ -766,10 +912,10 @@
         "vb": "0 0 24 24",
         "w": 24,
         "h": 24,
-        "stroke": "rgb(176, 112, 28)",
-        "sw": "1.5px",
+        "stroke": "rgb(10, 87, 184)",
+        "sw": "1.6px",
         "paths": 2,
-        "color": "rgb(176, 112, 28)"
+        "color": "rgb(10, 87, 184)"
       },
       {
         "label": "试飞部",
@@ -777,10 +923,10 @@
         "vb": "0 0 24 24",
         "w": 24,
         "h": 24,
-        "stroke": "rgb(176, 112, 28)",
-        "sw": "1.5px",
+        "stroke": "rgb(10, 87, 184)",
+        "sw": "1.6px",
         "paths": 3,
-        "color": "rgb(176, 112, 28)"
+        "color": "rgb(10, 87, 184)"
       },
       {
         "label": "适航部",
@@ -788,10 +934,10 @@
         "vb": "0 0 24 24",
         "w": 24,
         "h": 24,
-        "stroke": "rgb(176, 112, 28)",
-        "sw": "1.5px",
+        "stroke": "rgb(10, 87, 184)",
+        "sw": "1.6px",
         "paths": 4,
-        "color": "rgb(176, 112, 28)"
+        "color": "rgb(10, 87, 184)"
       }
     ]
   },
