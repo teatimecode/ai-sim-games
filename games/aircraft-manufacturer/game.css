@@ -1346,7 +1346,7 @@ body.story-on .cover,body.story-on .app{display:none !important;}
 .story-curve .story-dot{fill:var(--accent);stroke:none;}
 .story-curve-foot{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--ink-2);margin-top:2px;}
 .story-card-wrap{min-width:0;}
-.story-card{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--story-shadow);overflow:hidden;}
+.story-card,.story-card--main,.story-card--event{display:block;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--story-shadow);overflow:hidden;grid-template-columns:none;}
 .story-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--accent);color:var(--white);}
 .story-card-head.event{background:var(--story-event);}
 .story-card-kicker{font-size:15px;font-weight:700;line-height:1.3;}

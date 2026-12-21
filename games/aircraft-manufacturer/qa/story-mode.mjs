@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STORY_BALANCE, STORY_CARDS, STORY_STAGES, runSimulation, runOne, createStory, drawCard, mulberry32 } from '../story.js';
+import { STORY_BALANCE, STORY_CARDS, STORY_STAGES, runSimulation, runOne, createStory, drawCard, settle, mulberry32 } from '../story.js';
 
 const QA_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(QA_DIR, '..');
@@ -93,6 +93,30 @@ const earlyMild = {
   pass: first3Bad === 0 && earlyBad === 0 && rareBad === 0 && blackswanBad === 0
 };
 
+// wo48: first-season options must not trigger a board bailout at startCash=1.10.
+const firstSeasonChecks = [];
+let firstSeasonSafe = true;
+for (const id of EARLY_MILD_IDS) {
+  const card = STORY_CARDS.find(c => c.id === id);
+  if (!card) { firstSeasonSafe = false; continue; }
+  for (let i = 0; i < card.options.length; i += 1) {
+    const st = createStory({ seed: SEED });
+    const out = settle(st, card, i, mulberry32(SEED + i));
+    const bad = !!out.settlement.bailout || out.state.bailouts !== 0;
+    if (bad) firstSeasonSafe = false;
+    firstSeasonChecks.push({ cardId: id, option: card.options[i].text, bailout: !!out.settlement.bailout, bailouts: out.state.bailouts, cashAfter: +out.state.cash.toFixed(2) });
+  }
+}
+const seedFirstState = createStory({ seed: SEED });
+const seedFirstCard = drawCard(seedFirstState, mulberry32(SEED));
+const seedFirstOptions = seedFirstCard.options.map((o, i) => {
+  const st = createStory({ seed: SEED });
+  const out = settle(st, seedFirstCard, i, mulberry32(SEED + i));
+  return { option: o.text, bailout: !!out.settlement.bailout, bailouts: out.state.bailouts, cashAfter: +out.state.cash.toFixed(2) };
+});
+const seedFirstSafe = seedFirstOptions.every(x => !x.bailout && x.bailouts === 0);
+const firstSeason = { startCash: STORY_BALANCE.startCash, whitelistOptionsChecked: firstSeasonChecks.length, allNoBailout: firstSeasonSafe, seedCard: { id: seedFirstCard.id, title: seedFirstCard.title, options: seedFirstOptions, allNoBailout: seedFirstSafe }, checks: firstSeasonChecks };
+
 let noCardSafe = false;
 let noCardError = '';
 try {
@@ -116,6 +140,7 @@ const checks = [
   ['card library expands with all listed cards', cardNamesOk && STORY_CARDS.length >= 12 && mainCount === 6 && eventCount >= 6],
   ['blackswan gate risk>=2 && season>=8', gateOk],
   ['capacity fx abs<=0.30 and labels use 架/季', capacityCheck],
+  ['first season options no bailout (startCash 1.00-1.20)', STORY_BALANCE.startCash >= 1.00 && STORY_BALANCE.startCash <= 1.20 && firstSeasonSafe && seedFirstSafe],
   ['first 3 seasons on mild whitelist (200 games)', earlyMild.pass],
   ['no-card fallback does not throw', noCardSafe]
 ];
@@ -136,6 +161,7 @@ const out = {
     haltOptions: STORY_CARDS.flatMap(c => c.options.filter(o => o.fx && o.fx.halt).map(o => ({ cardId: c.id, option: o.text, label: o.label })))
   },
   earlyMild,
+  firstSeason,
   balance: {
     fixedBase: STORY_BALANCE.fixedBase, revenue: STORY_BALANCE.revenue, material: STORY_BALANCE.material,
     netPerPlane: STORY_BALANCE.net, target: STORY_BALANCE.target, maxSeason: STORY_BALANCE.maxSeason,
@@ -166,5 +192,5 @@ if (!out.pass) {
   console.error('story-mode FAIL', checks.filter(c => !c[1]));
   process.exitCode = 1;
 } else {
-  console.log('story-mode PASS build=' + out.buildHash + ' preferred=' + JSON.stringify({ win: pref.winRate, liq: pref.liquidationRate, median: pref.medianSeasons, max: pref.maxSeasons }) + ' random=' + JSON.stringify({ win: rand.winRate, liq: rand.liquidationRate, endings: rand.endings, median: rand.medianSeasons, max: rand.maxSeasons }) + ' overall=' + JSON.stringify(out.overall) + ' early3=' + JSON.stringify(earlyMild.first3Unique) + ' capacityFields=' + capacityFields.length);
+  console.log('story-mode PASS build=' + out.buildHash + ' preferred=' + JSON.stringify({ win: pref.winRate, liq: pref.liquidationRate, median: pref.medianSeasons, max: pref.maxSeasons }) + ' random=' + JSON.stringify({ win: rand.winRate, liq: rand.liquidationRate, endings: rand.endings, median: rand.medianSeasons, max: rand.maxSeasons }) + ' overall=' + JSON.stringify(out.overall) + ' early3=' + JSON.stringify(earlyMild.first3Unique) + ' capacityFields=' + capacityFields.length + ' firstSeasonNoBailout=' + seedFirstSafe);
 }

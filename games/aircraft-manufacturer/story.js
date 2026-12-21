@@ -1,14 +1,14 @@
 /* 剧情模式：独立数值、牌库与开放结局（不与经典 balance 共用） */
 export const STORY_BALANCE = {
   fixedBase: 0.20,
-  revenue: 0.72,
+  revenue: 0.67,
   material: 0.46,
-  net: 0.26,
+  net: 0.21,
   target: 25,
   maxSeason: 45,
   bailoutCash: 0.6,
   bailoutRep: 1,
-  startCash: 0.4,
+  startCash: 1.1,
   startRep: 3,
   startRisk: 0,
   stages: [
@@ -437,8 +437,10 @@ export function mountStory(opts) {
         '<span class="story-chips">' + chips + '</span>' +
         '</span></button>';
     }).join('');
-    return '<section class="story-card-wrap"><article class="story-card ' + card.type + '" data-card-id="' + card.id + '">' +
-      '<header class="story-card-head ' + card.type + '"><span class="story-card-kicker">' + esc(card.title) + '</span><span class="story-kind">' + esc(kind) + '</span></header>' +
+    const cardClass = 'story-card story-card--' + card.type;
+    const headClass = card.type === 'event' ? 'story-card-head event' : 'story-card-head';
+    return '<section class="story-card-wrap"><article class="' + cardClass + '" data-card-id="' + card.id + '">' +
+      '<header class="' + headClass + '"><span class="story-card-kicker">' + esc(card.title) + '</span><span class="story-kind">' + esc(kind) + '</span></header>' +
       '<div class="story-card-body">' +
       '<p class="story-card-lead">' + hl(card.text) + '</p>' +
       '<p class="story-card-desc">第 ' + (state.season + 1) + ' 季，选一个决定，本季立即结算固定成本、生产、交付与阶段推进。</p>' +
