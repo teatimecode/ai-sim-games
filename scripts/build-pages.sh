@@ -24,6 +24,9 @@ grep -oE '(src|href)="[^\":]+"' "$GAME/index.html" | sed -E 's/^[a-z]+="//; s/"$
 missing=0
 while IFS= read -r ref; do
   [ -z "$ref" ] && continue
+  case "$ref" in
+    \#*|data:*|http:*|https:*|mailto:*) continue ;;
+  esac
   file="$DEST/${ref%%\?*}"
   if [ ! -f "$file" ]; then
     echo "ERROR: $ref referenced by index.html but missing in dist" >&2
