@@ -1227,8 +1227,12 @@
     "skipIntro": {
       "noModal": true,
       "canvas": true,
-      "info": null,
-      "nonBg": 0,
+      "info": {
+        "kind": "board",
+        "band": true,
+        "wrap": "flow-scene shotwrap"
+      },
+      "nonBg": 0.6909257852077001,
       "blanks": 0
     },
     "band": {
@@ -1890,7 +1894,7 @@
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "f7789a792d20bcd6e30d057a918f87ec21ed0047fb21a9e0467ebe0aba3fc472"
+        "sha256": "0c275322912a6db2eed2a9e89bd934b1aa5f7ad48b656b8bf6710622dc026075"
       },
       "sky-390": {
         "pass": true,
@@ -1937,7 +1941,7 @@
     "buildHash": "d578267be352b560",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.6606794199213661,
+      "meanBrightness": 0.6607010726672737,
       "nearBlackRatio": 0.00007274843590862796,
       "probes": {
         "fuselageTop": {
@@ -1951,18 +1955,18 @@
           "y": 164.64525441137778
         },
         "ground": {
-          "lum": 0.7933686434573828,
+          "lum": 0.7933856582633051,
           "x": 297.4756435352338,
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.938263145258103,
+          "lum": 0.9384862264905959,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }
       },
       "topSideDiff": 0.46327020408163244,
-      "groundDiff": 0.04488721888755487
+      "groundDiff": 0.04490423369347718
     },
     "thresholds": {
       "meanRange": [

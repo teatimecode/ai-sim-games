@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T15:45:43.753Z",
+  "generatedAt": "2026-12-21T15:52:54.153Z",
   "buildHash": "d578267be352b560",
   "pass": true,
   "background": {
@@ -53,7 +53,7 @@
       "mean": 0.776,
       "p10": 0.346,
       "nearBlack": 0,
-      "blockRatio": 0.005,
+      "blockRatio": 0.0051,
       "w": 640,
       "h": 408
     },
