@@ -12,7 +12,7 @@
     if (theme === 'sky') document.documentElement.setAttribute('data-theme', 'sky');
   })();
 </script>
-<link rel="stylesheet" href="game.css?v=a979971e">
+<link rel="stylesheet" href="game.css?v=d578267b">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -50,6 +50,10 @@
       <p class="cover-sub">北辰航空 · 三十七年</p>
     </div>
     <div class="cover-btns" role="group" aria-label="主菜单">
+      <div class="cover-modes" role="radiogroup" aria-label="模式选择">
+        <button class="cover-mode is-on" type="button" role="radio" aria-checked="true" data-mode="story" aria-label="剧情模式（推荐）">剧情模式<small>推荐</small></button>
+        <button class="cover-mode" type="button" role="radio" aria-checked="false" data-mode="classic" aria-label="经典模式">经典模式</button>
+      </div>
       <button class="cover-btn primary" id="coverNew" type="button">开始新游戏</button>
       <button class="cover-btn" id="coverContinue" type="button" disabled>继续<small id="coverContinueHint">暂无存档</small></button>
       <button class="cover-btn" id="coverAboutBtn" type="button">关于本作</button>
@@ -105,13 +109,14 @@
 <div class="assisthost"></div>
 <div class="toastwrap"></div>
 
-<script src="engine.js?v=a979971e"></script>
-<script src="codex.js?v=a979971e"></script>
-<script src="gantt-links.js?v=a979971e"></script>
-<script type="module" src="lin.js?v=a979971e"></script>
-<script src="lineart.js?v=a979971e"></script>
-<script src="ui.js?v=a979971e"></script>
-<script src="a11y.js?v=a979971e"></script>
+<script src="engine.js?v=d578267b"></script>
+<script src="codex.js?v=d578267b"></script>
+<script src="gantt-links.js?v=d578267b"></script>
+<script type="module" src="lin.js?v=d578267b"></script>
+<script type="module" src="story.js?v=d578267b"></script>
+<script src="lineart.js?v=d578267b"></script>
+<script src="ui.js?v=d578267b"></script>
+<script src="a11y.js?v=d578267b"></script>
 <script type="module">
   import * as RT from './scene/scene-runtime.js';
   import { SHOP_SCENE } from './scene/shop-scene.js';

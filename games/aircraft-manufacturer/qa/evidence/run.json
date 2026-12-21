@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "runId": "main-path",
-  "buildHash": "a979971ef1a830d5",
+  "buildHash": "d578267be352b560",
   "environment": "Pacture sandbox Chromium 1440x900 & 390x844 (SwiftShader WebGL), local static server（截图不入库，按需本地生成）",
   "startedAt": "2026-11-27T09:00:00Z",
   "inputTrace": [

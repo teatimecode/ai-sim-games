@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T11:59:46.219Z",
-  "buildHash": "a979971ef1a830d5",
+  "generatedAt": "2026-12-21T15:50:52.715Z",
+  "buildHash": "d578267be352b560",
   "pass": true,
   "combos": {
     "paper-1440": {
@@ -125,7 +125,7 @@
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "f7789a792d20bcd6e30d057a918f87ec21ed0047fb21a9e0467ebe0aba3fc472",
+      "sha256": "0c275322912a6db2eed2a9e89bd934b1aa5f7ad48b656b8bf6710622dc026075",
       "pass": true
     },
     "sky-390": {

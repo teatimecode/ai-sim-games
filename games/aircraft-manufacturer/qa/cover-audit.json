@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T12:01:15.821Z",
-  "buildHash": "a979971ef1a830d5",
+  "generatedAt": "2026-12-21T15:52:54.153Z",
+  "buildHash": "d578267be352b560",
   "pass": true,
   "background": {
     "ok": true,
@@ -50,10 +50,10 @@
     },
     {
       "index": 2,
-      "mean": 0.775,
+      "mean": 0.776,
       "p10": 0.346,
       "nearBlack": 0,
-      "blockRatio": 0.0052,
+      "blockRatio": 0.0051,
       "w": 640,
       "h": 408
     },
@@ -283,7 +283,7 @@
   },
   "card": {
     "w": 420,
-    "h": 365.9,
+    "h": 415.9,
     "x": 72,
     "y": 63,
     "bg": "rgba(255, 255, 255, 0.92)",
@@ -410,9 +410,9 @@
     }
   },
   "cardBgRgb": [
-    0.954,
-    0.966,
-    0.97
+    0.952,
+    0.963,
+    0.967
   ],
   "contrast": {
     "normal": [
@@ -420,19 +420,19 @@
         "name": "h1",
         "color": "rgb(10, 30, 46)",
         "bg": "card",
-        "ratio": 15.66
+        "ratio": 15.58
       },
       {
         "name": "AIRWORTHINESS",
         "color": "rgba(10, 30, 46, 0.84)",
         "bg": "card",
-        "ratio": 9.79
+        "ratio": 9.75
       },
       {
         "name": "subtitle",
         "color": "rgba(10, 30, 46, 0.82)",
         "bg": "card",
-        "ratio": 9.15
+        "ratio": 9.12
       },
       {
         "name": "secondary",
@@ -461,7 +461,7 @@
       "bg": "rgb(10, 87, 184)",
       "ratio": 6.84
     },
-    "minNormal": 9.15,
+    "minNormal": 9.12,
     "minDisabled": 4.24,
     "primaryRatio": 6.84
   },
@@ -510,7 +510,7 @@
       "x": 72,
       "y": 63,
       "w": 420,
-      "h": 365.9
+      "h": 415.9
     },
     "planeCardOverlap": false,
     "guideCrossCard": false,
@@ -589,7 +589,7 @@
       "x": 16,
       "y": 96,
       "w": 358,
-      "h": 365.9
+      "h": 355.1
     },
     "planeCardOverlap": false,
     "guideCrossCard": false,
@@ -959,7 +959,8 @@
       "noModal": true,
       "maskHidden": true,
       "appVisible": true,
-      "appFilter": "none"
+      "appFilter": "none",
+      "mode": "classic"
     },
     "skipCoverDirect": {
       "coverHidden": true,
@@ -973,5 +974,364 @@
       "animDur": "0s",
       "transform": "none"
     }
+  },
+  "modeUi": {
+    "count": 2,
+    "modes": [
+      {
+        "mode": "story",
+        "text": "剧情模式推荐",
+        "aria": "剧情模式（推荐）",
+        "checked": "true",
+        "on": true,
+        "top": 247.9
+      },
+      {
+        "mode": "classic",
+        "text": "经典模式",
+        "aria": "经典模式",
+        "checked": "false",
+        "on": false,
+        "top": 247.9
+      }
+    ],
+    "defaultMode": "story",
+    "storySelected": true,
+    "classicSelected": false,
+    "aboveStart": true,
+    "labelsOk": true
+  },
+  "modeClassic": {
+    "mode": "classic",
+    "selected": [
+      "classic"
+    ],
+    "checked": [
+      "classic"
+    ]
+  },
+  "storyMobile": {
+    "ready": true,
+    "mode": "story",
+    "root": true,
+    "rootVisible": true,
+    "docScrollWidth": 390,
+    "rootScrollWidth": 390,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "noHScroll": true,
+    "cardW": 366,
+    "cardRight": 378,
+    "cardDisplay": "block",
+    "headH": 37.5,
+    "headW": 364,
+    "leadLen": 23,
+    "headDisplay": "flex",
+    "cardFull": true,
+    "options": 3,
+    "optionTexts": [
+      "1只报 96 座先做熟一个座级，口碑更稳。−0.12 亿",
+      "2主推 130 座大座级单价高，装配也更费工。−0.20 亿产能 +0.06 架/季",
+      "3两个都报两套构型并行，产线停一季。+0.10 亿固定成本 −0.01 亿/季风险 +1停线 1 季"
+    ],
+    "optionsFit": true,
+    "stageCount": 6,
+    "stageCaps": [
+      "0.22 架/季",
+      "0.32 架/季",
+      "0.48 架/季",
+      "0.66 架/季",
+      "1.00 架/季",
+      "1.45 架/季"
+    ],
+    "chipsPerOption": [
+      1,
+      2,
+      4
+    ],
+    "optionNoDot": true,
+    "chipFit": true,
+    "hasProgress": true,
+    "statsText": "季数第 1 季无回合上限现金1.10 亿在制0.00 架当量已交付0 / 25声望●●●○○",
+    "hasNoLimit": true,
+    "hasDeliver": true,
+    "hasRep": true,
+    "cardType": "story-card-head",
+    "kind": "主线 · 本季唯一决定",
+    "hasCurve": true,
+    "zeroDashed": "4px, 4px",
+    "lineOk": true
+  },
+  "storyModal": {
+    "open": true,
+    "headBg": "rgb(10, 87, 184)",
+    "bodyBg": "rgba(255, 255, 255, 0.92)",
+    "w": 358,
+    "h": 386.1,
+    "left": 16,
+    "right": 374,
+    "top": 16,
+    "bottom": 402.1,
+    "scrollW": 356,
+    "clientW": 356,
+    "scrollH": 384,
+    "clientH": 384,
+    "noOverflow": true,
+    "mask": true,
+    "contentOk": true,
+    "next": true,
+    "saveMode": "story",
+    "savePhase": "story",
+    "saveSeason": 1,
+    "hasCashDelta": true
+  },
+  "storyNext": {
+    "seasonText": "季数第 2 季无回合上限现金0.78 亿在制0.22 架当量已交付0 / 25声望●●●○○",
+    "cardBack": true,
+    "saveMode": "story",
+    "saveSeason": 1
+  },
+  "storyCover": {
+    "continueEnabled": true,
+    "hint": "剧情模式 · 第 2 季",
+    "mode": "story"
+  },
+  "storyResume": {
+    "mounted": true,
+    "mode": "story",
+    "season2": true,
+    "coverHidden": true
+  },
+  "storyDesktop": {
+    "mode": "story",
+    "rootClass": "story-root story",
+    "rootExists": true,
+    "shellW": 1120,
+    "shellCentered": true,
+    "bodyScrollH": 900,
+    "docScrollW": 1440,
+    "innerW": 1440,
+    "panels": [
+      251.5,
+      251.5
+    ],
+    "panelCount": 2,
+    "rowGap": 16,
+    "ratio": 1.35,
+    "cardW": 1120,
+    "cardTop": 358.6,
+    "cardBottom": 837.9,
+    "cardDisplay": "block",
+    "headH": 41.2,
+    "headW": 1118,
+    "leadLen": 14,
+    "leadVisible": true,
+    "cardRadius": "14px",
+    "cardShadow": "rgba(6, 26, 44, 0.14) 0px 10px 40px 0px",
+    "options": [
+      {
+        "bottom": 572,
+        "w": 1082,
+        "chips": 2,
+        "noDot": true,
+        "chipTexts": [
+          "−0.42 亿",
+          "产能 +0.14 架/季"
+        ],
+        "titleFs": "15px",
+        "descFs": "12.5px",
+        "idxW": 22,
+        "idxH": 22,
+        "padT": "13px",
+        "padL": "15px",
+        "radius": "11px",
+        "chipFs": "11px",
+        "chipRadius": "99px",
+        "chipGood": "rgb(15, 122, 106)",
+        "chipBad": "rgb(184, 85, 37)"
+      },
+      {
+        "bottom": 674.9,
+        "w": 1082,
+        "chips": 3,
+        "noDot": true,
+        "chipTexts": [
+          "+0.05 亿",
+          "固定成本 −0.01 亿/季",
+          "风险 −1"
+        ],
+        "titleFs": "15px",
+        "descFs": "12.5px",
+        "idxW": 22,
+        "idxH": 22,
+        "padT": "13px",
+        "padL": "15px",
+        "radius": "11px",
+        "chipFs": "11px",
+        "chipRadius": "99px",
+        "chipGood": "rgb(15, 122, 106)",
+        "chipBad": ""
+      },
+      {
+        "bottom": 777.9,
+        "w": 1082,
+        "chips": 1,
+        "noDot": true,
+        "chipTexts": [
+          "+0.10 亿"
+        ],
+        "titleFs": "15px",
+        "descFs": "12.5px",
+        "idxW": 22,
+        "idxH": 22,
+        "padT": "13px",
+        "padL": "15px",
+        "radius": "11px",
+        "chipFs": "11px",
+        "chipRadius": "99px",
+        "chipGood": "rgb(15, 122, 106)",
+        "chipBad": ""
+      }
+    ],
+    "optionsMaxBottom": 777.9,
+    "headBg": "rgb(10, 87, 184)",
+    "headColor": "rgb(255, 255, 255)",
+    "headText": "钱怎么花主线 · 本季唯一决定",
+    "kindText": "主线 · 本季唯一决定",
+    "statsFs": [
+      "19px",
+      "19px",
+      "19px",
+      "19px",
+      "19px"
+    ],
+    "labelFs": [
+      "11px",
+      "11px",
+      "11px",
+      "11px",
+      "11px"
+    ],
+    "stages": 6,
+    "stageDot": "12px",
+    "stageNameW": "74px",
+    "stageBarH": "6px",
+    "curShadow": "rgba(10, 87, 184, 0.16) 0px 0px 0px 3px",
+    "stageCaps": [
+      "0.22 架/季",
+      "0.32 架/季",
+      "0.48 架/季",
+      "0.66 架/季",
+      "1.00 架/季",
+      "1.45 架/季"
+    ],
+    "hasProgress": true,
+    "svgViewBox": "0 0 400 120",
+    "zeroDash": "4 4",
+    "lineW": "2px",
+    "gradStops": 2,
+    "hasPolygon": true,
+    "curveFoot": "第 1 季现在",
+    "footText": "牌库 14 张 · 冷却与门槛生效怎么玩？",
+    "brand": "适航 · 剧情模式",
+    "topNoLimit": true,
+    "wipUnit": true
+  },
+  "storyModalDesktop": {
+    "open": true,
+    "w": 560,
+    "h": 388.1,
+    "maskBg": "rgba(214, 228, 240, 0.72)",
+    "backdrop": "blur(6px) saturate(0.9)",
+    "headBg": "rgb(10, 87, 184)",
+    "headColor": "rgb(255, 255, 255)",
+    "headText": "第 1 季结算SEASON",
+    "kvCount": 5,
+    "kv": [
+      {
+        "label": "现金变化",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      },
+      {
+        "label": "本季下线",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      },
+      {
+        "label": "累计交付",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      },
+      {
+        "label": "固定开支",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      },
+      {
+        "label": "阶段变化",
+        "labelW": "78px",
+        "valFs": "14px",
+        "valFw": "600"
+      }
+    ],
+    "linBg": "rgb(238, 245, 251)",
+    "linBorderLeft": "0px",
+    "linRadius": "10px",
+    "avW": 26,
+    "avH": 26,
+    "avRadius": "50%",
+    "nextText": "下一季 →",
+    "lowcash": false,
+    "cashAfter": 1.1
+  },
+  "storyEventHead": {
+    "bg": "rgb(176, 112, 28)",
+    "kind": "事件牌 · 常见",
+    "cardType": "story-card-head event"
+  },
+  "storyEnding": {
+    "open": true,
+    "kicker": "THE SUPPLIER",
+    "kickerFs": "11px",
+    "kickerLs": "3.3px",
+    "title": "一级供应商",
+    "titleFs": "30px",
+    "descFs": "14px",
+    "descMaxW": "420px",
+    "kpiCount": 3,
+    "kpiFs": "18px",
+    "meta": "注资 1 次 · 声望 4",
+    "btnText": "再来一局",
+    "textAlign": "center"
+  },
+  "storyEntry": {
+    "mode": "story",
+    "root": true,
+    "rootClass": "story-root story",
+    "topNoLimit": true,
+    "coverHidden": true,
+    "noPrologueModal": true,
+    "storyOn": true,
+    "appVisible": false
+  },
+  "classicEntryStart": {
+    "mode": "classic",
+    "modal": true,
+    "head": "北辰航空·三十七年序章 1 / 8",
+    "storyRoot": false
+  },
+  "classicEntry": {
+    "mode": "classic",
+    "appVisible": true,
+    "storyOn": false,
+    "storyRoot": false,
+    "coverHidden": true,
+    "hasWorkbench": true,
+    "hasModal": false
   }
 }
