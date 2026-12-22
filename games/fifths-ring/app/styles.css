@@ -1253,3 +1253,113 @@ body{
     background-position:0 31px;
   }
 }
+
+/* ================= 第四轮：三栏内部收尾 ================= */
+@media (min-width:1200px){
+  /* 左栏对白卡：节拍芯片紧跟正文，下方两张小卡填满余高 */
+  body.is-room .room-body.is-concrete .dialogue-main{height:100%;min-height:0}
+  body.is-room .room-body.is-concrete .dialogue-head{flex:0 0 auto}
+  body.is-room .room-body.is-concrete .dialogue-text{flex:0 0 auto;margin:0 0 8px}
+  body.is-room .room-body.is-concrete .dialogue-controls{flex:0 0 auto;margin-top:0}
+  body.is-room .room-body.is-concrete .dialogue-extra{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;
+    margin-top:12px;overflow:hidden;
+  }
+  body.is-room .room-body.is-concrete .mini-card{
+    flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;
+    gap:4px;padding:9px 11px;border:1px solid rgba(138,122,102,.22);border-radius:2px;
+    background:rgba(243,237,224,.55);overflow:hidden;
+  }
+  body.is-room .room-body.is-concrete .mini-card-title{
+    flex:0 0 auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--c-red);
+  }
+  body.is-room .room-body.is-concrete .mini-card-text{
+    flex:0 1 auto;margin:0;font-size:11.5px;line-height:1.55;color:var(--c-ink);
+    overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+  }
+  body.is-room .room-body.is-concrete .mini-card-foot{
+    flex:0 0 auto;font-size:9.5px;line-height:1.35;color:#7a6a58;
+  }
+  body.is-room .room-body.is-concrete .mini-marks .mark-list{
+    flex:1 1 auto;min-height:0;overflow:auto;margin:0;padding:0;gap:4px;
+  }
+  body.is-room .room-body.is-concrete .mini-marks .mark-list li{
+    font-size:11px;line-height:1.45;color:var(--c-ink);border-left:2px solid var(--c-red);
+    padding-left:7px;
+  }
+  body.is-room .room-body.is-concrete .mini-marks .mark-list li.is-good{border-left-color:var(--c-sage);color:#3b342c}
+  body.is-room .room-body.is-concrete .mini-marks .mark-list li.is-empty{color:#7a6a58;border-left-color:rgba(138,122,102,.3)}
+  body.is-room .room-body.is-concrete .mini-marks .mark-list li .code{color:#8f4a39}
+  body.is-room .room-body.is-concrete .mini-marks .mark-list li .cite{color:#7a6a58;display:block;margin-top:1px}
+
+  /* 右栏：进度/城区卡紧接提示卡，下方内容均分，按钮吸底 */
+  body.is-room #viewRoom .margin-col{justify-content:space-between;gap:8px}
+  body.is-room #viewRoom .side-card{
+    flex:0 0 auto;padding:9px 11px;border:1px solid rgba(243,237,224,.13);
+    border-radius:2px;background:rgba(243,237,224,.055);
+  }
+  body.is-room #viewRoom .side-card-label{
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;line-height:1.35;
+    color:#b9a992;margin-bottom:4px;
+  }
+  body.is-room #viewRoom .side-card-value{
+    margin:0;font-size:13px;line-height:1.5;color:#efe7d8;word-break:break-word;
+  }
+  body.is-room #viewRoom .side-dots{display:flex;gap:5px;margin-top:7px;align-items:center}
+  body.is-room #viewRoom .side-dot{
+    display:inline-block;width:8px;height:8px;border-radius:50%;
+    border:1px solid rgba(243,237,224,.28);background:transparent;
+  }
+  body.is-room #viewRoom .side-dot.is-on{background:var(--c-ochre);border-color:var(--c-red)}
+  body.is-room #viewRoom .marks[hidden]{display:none !important}
+  body.is-room #viewRoom .marks{flex:0 0 auto;min-height:0;overflow:hidden}
+  body.is-room #viewRoom .character{flex:0 0 auto}
+  body.is-room #viewRoom .source-note{flex:0 0 auto}
+  body.is-room #viewRoom .btn-teach{flex:0 0 auto}
+}
+
+/* 第四轮微调：小卡内容居中；1366 高度并排；右栏三卡吸收余高 */
+@media (min-width:1200px){
+  body.is-room .room-body.is-concrete .mini-card{justify-content:center;gap:5px}
+  body.is-room #viewRoom .margin-col{justify-content:flex-start;gap:8px}
+  body.is-room #viewRoom .side-card,
+  body.is-room #viewRoom .character{
+    flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;
+  }
+  body.is-room #viewRoom .side-card-label{margin-bottom:3px}
+  body.is-room #viewRoom .side-dots{margin-top:5px}
+  body.is-room #viewRoom .bust,
+  body.is-room #viewRoom .source-note,
+  body.is-room #viewRoom .btn-teach{flex:0 0 auto}
+}
+@media (min-width:1200px) and (max-height:820px){
+  body.is-room .room-body.is-concrete .dialogue-extra{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;
+  }
+  body.is-room .room-body.is-concrete .mini-card{flex:auto;padding:6px 8px;gap:2px}
+  body.is-room .room-body.is-concrete .mini-card-foot{display:none}
+  body.is-room .room-body.is-concrete .mini-card-title{font-size:9px}
+  body.is-room .room-body.is-concrete .mini-card-text{font-size:10.5px;line-height:1.4;-webkit-line-clamp:2}
+  body.is-room .room-body.is-concrete .mini-marks .mark-list li{font-size:10.5px;line-height:1.4}
+}
+
+/* 第四轮再平衡：左栏小卡内容居中不撑开；右栏两进度卡均分余高、角色卡固定 */
+@media (min-width:1200px){
+  body.is-room .room-body.is-concrete .mini-marks .mark-list{flex:0 0 auto;overflow:visible}
+  body.is-room .room-body.is-concrete .mini-marks{overflow:auto}
+  body.is-room #viewRoom .side-card{
+    flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  body.is-room #viewRoom .character{flex:0 0 auto;display:block;min-height:auto;justify-content:flex-start}
+  body.is-room #viewRoom .side-card-foot{
+    font-size:10px;line-height:1.4;color:#c3b39d;
+  }
+  body.is-room #viewRoom .bust{flex:0 0 auto}
+  body.is-room #viewRoom .source-note{flex:0 0 auto}
+  body.is-room #viewRoom .btn-teach{flex:0 0 auto}
+}
+
+/* 第四轮最终：左栏小卡内部均匀分布，跨卡只留 8px 缝 */
+@media (min-width:1200px){
+  body.is-room .room-body.is-concrete .mini-card{justify-content:space-between;gap:4px}
+}

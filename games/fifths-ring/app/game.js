@@ -4352,6 +4352,7 @@ function useHint(room) {
   noteHintUse(room);
   saveState();
   refreshBustCast(room);
+  noteConcreteHeard(room, '提示·第' + h.tier + '档', h.text);
 
   var line = document.getElementById('avatarSay');
   if (line) line.textContent = h.text;
@@ -5137,7 +5138,7 @@ var CONCRETE_DIALOGUE = {
   }
 };
 
-var concreteUi = { roomId: null, mode: 'entry', index: 0, attempts: 0 };
+var concreteUi = { roomId: null, mode: 'entry', index: 0, attempts: 0, heard: {} };
 var concretePreloaded = {};
 
 var CONCRETE_NAME_TO_KEY = { '维斯': 'vis', '洛特': 'lotte', '伊莲': 'elaine', '努尔': 'noor', '阿吉': 'aji' };
@@ -5192,6 +5193,104 @@ function refreshBustCast(room) {
 
 function concreteConfig(room) {
   return room ? CONCRETE_SCENES[room.id] || null : null;
+}
+
+function fillSideDots(host, total, flags) {
+  if (!host) return;
+  host.innerHTML = '';
+  for (var i = 0; i < total; i++) {
+    var dot = document.createElement('span');
+    var on = Array.isArray(flags) ? !!flags[i] : (i < flags);
+    dot.className = 'side-dot' + (on ? ' is-on' : '');
+    host.appendChild(dot);
+  }
+}
+
+function refreshSideMeta(room) {
+  if (!room) return;
+  var progText = document.getElementById('sideProgressText');
+  var progDots = document.getElementById('sideProgressDots');
+  var progFoot = document.getElementById('sideProgressFoot');
+  if (progText) {
+    if (room.kind === 'scale') {
+      var s = scaleState(room);
+      progText.textContent = '已选 ' + s.sel.length + ' / 7 · 主音 ' + (s.tonic != null ? '已定' : '未定');
+      var flags = [];
+      for (var i = 0; i < 7; i++) flags.push(i < s.sel.length);
+      fillSideDots(progDots, 7, flags);
+      if (progFoot) {
+        progFoot.textContent = s.sel.length < 7
+          ? '下一步：在环上继续点石头。'
+          : (s.tonic == null ? '下一步：点一块石头定主音。' : '下一步：点「呈交」看结果。');
+      }
+    } else {
+      var p = roomProgress(room);
+      progText.textContent = p.progress || '—';
+      fillSideDots(progDots, 7, 0);
+      if (progFoot) progFoot.textContent = p.next ? ('下一步：' + p.next) : '';
+    }
+  }
+  var dLabel = document.getElementById('sideDistrictLabel');
+  var dText = document.getElementById('sideDistrictText');
+  var dDots = document.getElementById('sideDistrictDots');
+  var dFoot = document.getElementById('sideDistrictFoot');
+  var d = districtById(room.district) || { name: '' };
+  var playable = playableRoomsOfDistrict(room.district);
+  var clearCount = 0;
+  var dm = { understand: 0, proficient: 0, transfer: 0 };
+  var dFlags = [];
+  playable.forEach(function (r) {
+    if (state.cleared[r.id]) {
+      dFlags.push(true);
+      clearCount++;
+      var m = masteryOf(state, r.id);
+      if (m && dm[m] != null) dm[m]++;
+    } else {
+      dFlags.push(false);
+    }
+  });
+  if (dLabel) dLabel.textContent = d.name + ' ' + clearCount + '/' + playable.length + ' · 本区掌握';
+  if (dText) {
+    var parts = [];
+    if (dm.understand) parts.push('理解 ' + dm.understand);
+    if (dm.proficient) parts.push('熟练 ' + dm.proficient);
+    if (dm.transfer) parts.push('迁移 ' + dm.transfer);
+    dText.textContent = parts.length ? parts.join(' · ') : (clearCount ? '已校 ' + clearCount + ' 间，掌握未记录' : '未记录');
+  }
+  if (dFoot) {
+    var remain = playable.length - clearCount;
+    dFoot.textContent = clearCount
+      ? ('本区已校 ' + clearCount + ' 间 · 剩余 ' + remain + ' 间')
+      : ('本区共 ' + playable.length + ' 间可玩房 · 还剩 ' + remain + ' 间');
+  }
+  fillSideDots(dDots, playable.length, dFlags);
+}
+
+function concreteRecentOf(room) {
+  if (!concreteUi.heard) concreteUi.heard = {};
+  return concreteUi.heard[room.id] || null;
+}
+
+function noteConcreteHeard(room, kind, text) {
+  if (!room || !concreteConfig(room)) return;
+  if (!concreteUi.heard) concreteUi.heard = {};
+  concreteUi.heard[room.id] = { kind: kind, text: text };
+  refreshConcreteExtras(room);
+}
+
+function refreshConcreteExtras(room) {
+  var recent = document.getElementById('concreteRecent');
+  if (recent && room) {
+    var rec = concreteRecentOf(room);
+    if (rec) {
+      recent.textContent = rec.kind + ' · ' + rec.text;
+      recent.classList.add('has-record');
+    } else {
+      recent.textContent = '还没有试听或提示记录。';
+      recent.classList.remove('has-record');
+    }
+  }
+  refreshSideMeta(room);
 }
 
 function preloadConcreteImage(src) {
@@ -5384,6 +5483,46 @@ function buildConcreteDialogue(room, cfg) {
   main.appendChild(head);
   main.appendChild(line);
   main.appendChild(controls);
+
+  var extra = document.createElement('div');
+  extra.className = 'dialogue-extra';
+
+  var markCard = document.createElement('section');
+  markCard.className = 'mini-card mini-marks';
+  var markTitle = document.createElement('div');
+  markTitle.className = 'mini-card-title';
+  markTitle.textContent = '页边标记';
+  var markList = document.createElement('ul');
+  markList.className = 'mark-list';
+  markList.id = 'dialogueMarkList';
+  var markFoot = document.createElement('div');
+  markFoot.className = 'mini-card-foot';
+  markFoot.textContent = '判定后的批注会落在这里。';
+  markCard.appendChild(markTitle);
+  markCard.appendChild(markList);
+  markCard.appendChild(markFoot);
+
+  var heardCard = document.createElement('section');
+  heardCard.className = 'mini-card mini-heard';
+  var heardTitle = document.createElement('div');
+  heardTitle.className = 'mini-card-title';
+  heardTitle.textContent = '最近一次听到的';
+  var heardText = document.createElement('p');
+  heardText.className = 'mini-card-text';
+  heardText.id = 'concreteRecent';
+  heardText.setAttribute('aria-live', 'polite');
+  heardText.textContent = '还没有试听或提示记录。';
+  var heardFoot = document.createElement('div');
+  heardFoot.className = 'mini-card-foot';
+  heardFoot.textContent = '试听或提示后记录在这里。';
+  heardCard.appendChild(heardTitle);
+  heardCard.appendChild(heardText);
+  heardCard.appendChild(heardFoot);
+
+  extra.appendChild(markCard);
+  extra.appendChild(heardCard);
+  main.appendChild(extra);
+
   sec.appendChild(frame);
   sec.appendChild(main);
   return sec;
@@ -5468,6 +5607,7 @@ function concreteOnVerdict() {
   concreteUi.index = 3;
   refreshConcreteScene(room);
   refreshConcreteDialogue(room);
+  refreshConcreteExtras(room);
 }
 
 function renderRoom() {
@@ -5500,6 +5640,8 @@ function renderRoom() {
   body.innerHTML = '';
   actions.innerHTML = '';
   var concreteCfg = concreteConfig(room);
+  var sideMarks = document.querySelector('#viewRoom .margin-col .marks');
+  if (sideMarks) sideMarks.hidden = !!concreteCfg;
   var workLayer = body;
   var actionHost = actions;
   var stage = null;
@@ -5570,6 +5712,8 @@ function renderRoom() {
   }
 
   bar.finish();
+  if (concreteCfg) refreshConcreteExtras(room);
+  else refreshSideMeta(room);
   saveState();
 }
 
@@ -5757,6 +5901,19 @@ function buildPredictBox(room, def) {
   return box;
 }
 
+function syncDialogueMarkList(list) {
+  var mirror = document.getElementById('dialogueMarkList');
+  if (!mirror) return;
+  mirror.innerHTML = list.innerHTML;
+  var moreBtn = mirror.querySelector('.more-rules button');
+  if (moreBtn) {
+    moreBtn.addEventListener('click', function () {
+      state.explainOpen = true;
+      renderRoom();
+    });
+  }
+}
+
 function renderMarkList(items, emptyText) {
   var list = $('markList');
   list.innerHTML = '';
@@ -5782,6 +5939,7 @@ function renderMarkList(items, emptyText) {
     li.className = 'is-good';
     li.textContent = emptyText || '眼下没有违例。';
     list.appendChild(li);
+    syncDialogueMarkList(list);
     return;
   }
   var hiddenCount = Math.max(0, items.length - 1);
@@ -5814,6 +5972,7 @@ function renderMarkList(items, emptyText) {
     }
     list.appendChild(li);
   });
+  syncDialogueMarkList(list);
 }
 
 function mkBtn(label, cls, fn, kbd) {
@@ -6054,6 +6213,7 @@ function renderScaleRoom(room, body, barUi) {
       ro.hidden = true;
     }
     markItems();
+    refreshSideMeta(room);
   }
 
   svg = buildRing({
@@ -6091,15 +6251,19 @@ function renderScaleRoom(room, body, barUi) {
     ensureAudio();
     if (!s.sel.length) {
       flashChar('先点几块石，再试听。空着的时候没有东西可听。');
+      noteConcreteHeard(room, '试听', '还没选石头，没有可听的内容。');
       return;
     }
     var order = s.tonic != null ? orderFrom(s.sel, s.tonic).ordered : s.sel.slice().sort(function (a, b) { return a - b; });
     var played = playSequence(order.map(function (pc) { return 60 + pc; }));
     if (!played) {
       flashChar('这一组石没能发声，检查一下浏览器的声音权限。');
+      noteConcreteHeard(room, '试听', '声音没能起来，检查浏览器音频权限。');
       return;
     }
-    flashChar('正在试听：' + order.map(function (pc) { return NAMES[pc]; }).join(' ') + '，' + played + ' 个音。');
+    var listenLine = '正在试听：' + order.map(function (pc) { return NAMES[pc]; }).join(' ') + '，' + played + ' 个音。';
+    flashChar(listenLine);
+    noteConcreteHeard(room, '试听', listenLine);
     order.forEach(function (pc, i) {
       setTimeout(function () {
         var node = document.querySelector('g[data-pc="' + pc + '"] .ring-node');

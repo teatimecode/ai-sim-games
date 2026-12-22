@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五度环 · 一座由音程承重的城</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=41">
+<link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
 <div class="desk">
@@ -130,6 +130,18 @@
           <button class="btn btn-hint" id="btnHint" type="button">让学徒提示</button>
         </div>
       </div>
+      <section class="side-card side-progress" id="sideProgress" aria-label="本关进度">
+        <div class="side-card-label">本关进度</div>
+        <p class="side-card-value" id="sideProgressText">—</p>
+        <div class="side-dots" id="sideProgressDots" aria-hidden="true"></div>
+        <div class="side-card-foot" id="sideProgressFoot">—</div>
+      </section>
+      <section class="side-card side-district" id="sideDistrict" aria-label="本区进度">
+        <div class="side-card-label" id="sideDistrictLabel">本区进度</div>
+        <p class="side-card-value" id="sideDistrictText">—</p>
+        <div class="side-dots" id="sideDistrictDots" aria-hidden="true"></div>
+        <div class="side-card-foot" id="sideDistrictFoot">—</div>
+      </section>
       <div class="character">
         <div class="char-name" id="charName">—</div>
         <p class="char-line" id="charLine">—</p>
@@ -138,9 +150,9 @@
         <div class="marks-label">页边标记</div>
         <ul class="mark-list" id="markList"></ul>
       </div>
+      <div class="source-note" id="roomSource">—</div>
       <button class="btn btn-teach btn-help" id="btnHelp" type="button">怎么玩</button>
       <button class="btn btn-teach" id="btnTeach" type="button">这一章的讲解</button>
-      <div class="source-note" id="roomSource">—</div>
     </aside>
   </main>
 
@@ -247,6 +259,6 @@
   </footer>
 </div>
 <div class="diploma" id="diplomaHost"></div>
-<script src="game.js?v=41"></script>
+<script src="game.js?v=42"></script>
 </body>
 </html>
