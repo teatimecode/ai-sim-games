@@ -4867,6 +4867,8 @@ function roomProgress(room) {
 
 function buildMission(room, p) {
   var g = guideFor(room);
+  var ccfg = concreteConfig(room);
+  var cm = ccfg && ccfg.mission ? ccfg.mission : null;
   var sec = document.createElement('section');
   sec.className = 'mission';
 
@@ -4879,7 +4881,7 @@ function buildMission(room, p) {
   stag.textContent = room.kind === 'locked' ? '这一页' : '本关任务';
   var stext = document.createElement('span');
   stext.className = 'mission-summary-text';
-  stext.textContent = g.goal;
+  stext.textContent = (cm && cm.summary) ? cm.summary : g.goal;
   var smore = document.createElement('span');
   smore.className = 'mission-summary-more';
   smore.textContent = '展开';
@@ -4899,7 +4901,7 @@ function buildMission(room, p) {
 
   var goal = document.createElement('p');
   goal.className = 'mission-goal';
-  goal.textContent = g.goal;
+  goal.textContent = (cm && cm.detail) ? cm.detail : g.goal;
   detail.appendChild(goal);
 
   if (room.plain) {
@@ -4952,6 +4954,8 @@ function openMissionOverlay(room, p) {
   var veil = document.getElementById('missionVeil');
   if (!veil) return;
   var g = guideFor(room);
+  var ccfg = concreteConfig(room);
+  var cm = ccfg && ccfg.mission ? ccfg.mission : null;
   setSheetCast('missionCast', castForRoomChar(room), 'calm');
   var title = document.getElementById('missionSheetTitle');
   if (title) title.textContent = room.title;
@@ -4961,7 +4965,7 @@ function openMissionOverlay(room, p) {
 
   var goal = document.createElement('p');
   goal.className = 'help-goal';
-  goal.textContent = g.goal;
+  goal.textContent = (cm && cm.detail) ? cm.detail : g.goal;
   body.appendChild(goal);
 
   if (room.plain) {
@@ -5099,49 +5103,149 @@ var CONCRETE_CAST = {
   }
 };
 
-var CONCRETE_SCENES = {
+var CONCRETE_ANCHORS = {
+  quarry: [
+    { id: 'ring', label: '作业区', x: 51, y: 55, act: 'ring', note: '作业区在这儿，一步一步来。' },
+    { id: 'cast', label: '维斯', x: 17, y: 68, act: 'dialogue', note: '维斯正等着看你的活儿。' },
+    { id: 'mission', label: '任务牌', x: 83, y: 70, act: 'mission', note: '任务牌上写着这一关的目标和步骤。' },
+    { id: 'stream', label: '水渠', x: 33, y: 85, act: 'note', note: '水从山脚绕过来，把石粉冲成一条白线。' }
+  ],
+  masonry: [
+    { id: 'ring', label: '石作台', x: 51, y: 55, act: 'ring', note: '石作台在这儿，先把尺寸量准。' },
+    { id: 'cast', label: '角色', x: 17, y: 68, act: 'dialogue', note: '对白里会有下一步的提示。' },
+    { id: 'mission', label: '任务牌', x: 83, y: 70, act: 'mission', note: '任务牌上写着这一关的目标和步骤。' },
+    { id: 'stack', label: '石料堆', x: 33, y: 85, act: 'note', note: '石料码得整齐，边角都量过。' }
+  ]
+};
+
+var CONCRETE_ROOMS = {
   'r-c-major': {
-    key: 'quarry', place: '采石场', cast: 'vis',
-    wip: 'assets/scenes/quarry-wip.webp',
-    done: 'assets/scenes/quarry-done.webp',
-    anchors: [
-      { id: 'ring', label: '五度环', x: 51, y: 55, act: 'ring', note: '五度环在这儿。石头一块一块点，别急。' },
-      { id: 'vis', label: '维斯', x: 17, y: 68, act: 'dialogue', note: '维斯正等着看你怎么认石头。' },
-      { id: 'mission', label: '任务牌', x: 83, y: 70, act: 'mission', note: '任务牌上写着这一关的目标和步骤。' },
-      { id: 'stream', label: '水渠', x: 33, y: 85, act: 'note', note: '水从山脚绕过来，把石粉冲成一条白线。' }
+    district: 'quarry', cast: 'vis',
+    mission: {
+      summary: "在五度环上挑出 C 大调的七块石头，再点出主音。",
+      detail: "这圈十二块石按五度排成一圈，大调音阶就是环上连续的七块。先选出 C、D、E、F、G、A、B，再点其中一块定为主音。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "你就是新来的记谱学徒？正好，采石场这圈石头还没编号，先帮我把十二块认全。" },
+      { beat: '疑', mood: 'frown', text: "别照着音名死背。多挑或少挑一块，整座城的墙都会歪；主音也常常被点错。" },
+      { beat: '解', mood: 'calm', text: "先听相邻两块贴不贴；大调就是环上连着走七块，七块齐了再点 C 当主音。" },
+      { beat: '认', mood: 'nod', text: "七块挑了，主音也落在 C 上。维斯拍掉手上的石粉，这一页我记下了。" }
+    ]
+  },
+  'r-meter': {
+    district: 'quarry', cast: 'vis',
+    mission: {
+      summary: "给两小节 4/4 的桥铺满，四个拍点都要落音。",
+      detail: "每小节十六个最小单位，可以放音符或休止；每一拍的开头必须有落音。铺满两小节、拍点都落音后再呈交。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "今天修桥，两小节 4/4 的桥板等着铺满，一小节十六个最小单位，一格都不能空。" },
+      { beat: '疑', mood: 'frown', text: "最常见的是每小节没铺满，或者拍点 1、2、3、4 上没落音，看着满其实走不稳。" },
+      { beat: '解', mood: 'calm', text: "先点「听骨架」数四拍，再选小节，用四分音符四块刚好铺满，四个拍点都落音。" },
+      { beat: '认', mood: 'nod', text: "两小节都满，四个拍点都响过。维斯把桥板踩实：这桥能过人，记下这一页。" }
+    ]
+  },
+  'r-g-major': {
+    district: 'quarry', cast: 'vis',
+    mission: {
+      summary: "拼出 G 大调的七个音，找出必须升的那一块。",
+      detail: "G 大调的第七级要升成 F♯。选出 G、A、B、C、D、E、F♯ 七块后，再点 G 定为主音；听最后两块是否贴紧。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "今天要给城东那排墙配一组 G 大调的石头，七块里有一块得抬高半格，你先找出来。" },
+      { beat: '疑', mood: 'frown', text: "最容易把 F 忘了升，直接拿 C 大调那七块来用，最后一步就少了半格，墙也歪了。" },
+      { beat: '解', mood: 'calm', text: "先在环上点出 G A B C D E F♯，再点 G 当主音；听最后两块贴不贴。" },
+      { beat: '认', mood: 'nod', text: "七块都对，主音在 G。维斯把锤子一放：升号不是装饰，这一页收工。" }
+    ]
+  },
+  'r-meter2': {
+    district: 'quarry', cast: 'vis',
+    mission: {
+      summary: "给两小节 6/8 的桥铺满，两大组都要落音且不跨组。",
+      detail: "每小节十二个单位分两大组，每组六个单位。每组开头都要有落音，音符不能跨过组界；两小节都满后呈交。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "这回桥面是 6/8：每小节十二格，两大组每组三个八分，别铺成一排平砖。" },
+      { beat: '疑', mood: 'frown', text: "最常见的错是铺成 4+4+4 匀速，或者让一块石头跨过两大组中间，重音就散了。" },
+      { beat: '解', mood: 'calm', text: "先点「听骨架」数 1-2-3、4-5-6；每组用六格长石，或四格加两格拼满。" },
+      { beat: '认', mood: 'nod', text: "两小节都满，两大组都落音，也没有跨界的石头。维斯点头：这桥踩上去稳。" }
+    ]
+  },
+  'r-d-dorian': {
+    district: 'quarry', cast: 'vis',
+    mission: {
+      summary: "不改七块石头，只把主音从 C 挪到 D。",
+      detail: "同一组七块石可以有不同的落脚点。选出 C 大调那七块后，点 D 定为主音，听它变成 d 多利亚。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "还是这七块石头，一块不换；今天把落脚点从 C 挪到 D，听城变不变样。" },
+      { beat: '疑', mood: 'frown', text: "最容易又去多挑一块 F♯，或者顺手把主音留在 C；石头没变，落脚点一变味道才变。" },
+      { beat: '解', mood: 'calm', text: "先选出 C 大调七块，再点 D 当主音；听 D 到 E 全音，E 到 F 半音。" },
+      { beat: '认', mood: 'nod', text: "石头没多没少，主音挪到 D，城就换了口音。维斯把石头归位：这一页也记下了。" }
+    ]
+  },
+  'r-cp1': {
+    district: 'masonry', cast: 'elaine',
+    mission: {
+      summary: "在固定旋律上方补一条一音对一音的线，收尾回到 do。",
+      detail: "首音与固定旋律成纯一度、纯五度或纯八度，末音回到 do；最后两音反向级进收束。十个音全部合上、页边没有违例再呈交。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "今天先画第一条线：固定旋律已经躺在纸上，你要在它上方补十个音，一个音对一个人。" },
+      { beat: '疑', mood: 'frown', text: "最常见是起手落在 mi 或 fa，或收尾没回到 do；头尾一松，中间全白搭。" },
+      { beat: '解', mood: 'calm', text: "先点「试听固定旋律」，再按格点音高：首音 do 或 sol，末两音反向回 do。" },
+      { beat: '认', mood: 'nod', text: "十个音都落好，页边一条红线也没有。伊莲拿尺一量：尺寸合上了，这一页通过。" }
+    ]
+  },
+  'r-cp2': {
+    district: 'masonry', cast: 'vis',
+    mission: {
+      summary: "在 d 小调固定旋律上方补声部，导音只在收尾前出现。",
+      detail: "中途只用调内音，别提前用升七级；最后两格从升七级级进到 do，与固定旋律反向收束。十一个音全部合上再呈交。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "这条固定旋律在 d 小调上走，你要在上方补十一个音，收尾前才准抬高第七级。" },
+      { beat: '疑', mood: 'frown', text: "最常见的错是中途就把升七级拿出来用，听的人以为要收尾，整条线提前泄了气。" },
+      { beat: '解', mood: 'calm', text: "先听固定旋律，前面照着调内音放；最后两格用升七级到 do，和下面反向收束。" },
+      { beat: '认', mood: 'nod', text: "十一个音都站住，升七级只在收尾前露了面。维斯敲了敲石板：这回收得干净。" }
+    ]
+  },
+  'r-cp3': {
+    district: 'masonry', cast: 'elaine',
+    mission: {
+      summary: "在固定旋律下方补声部，第一个音只能是 do。",
+      detail: "写在下方的首音必须是 do；后面逐格按上下距离计算音程，避开不能承重的四度。十二个音全部合上再呈交。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "这次换你在固定旋律下方砌一条线，共十二个音；第一块石只能放 do，不能先抢上面。" },
+      { beat: '疑', mood: 'frown', text: "最容易把首音放在 sol 或 fa，听着顺，下面却顶出四度或像换了调，后面难补。" },
+      { beat: '解', mood: 'calm', text: "先听固定旋律，再把第一格放 do；后面逐格从下面量距离，倒着量，别照名字抄。" },
+      { beat: '认', mood: 'nod', text: "十二个音都落在下面，第一块也是 do。伊莲拉直墨线量过：上下对齐，这一页收下。" }
+    ]
+  },
+  'r-cp4': {
+    district: 'masonry', cast: 'vis',
+    mission: {
+      summary: "一个固定旋律音配两个音，弱拍不协和只能是经过音。",
+      detail: "强拍必须协和；弱拍若不协和，要级进进入、级进离开、方向不变，两侧强拍都协和。十七个音全部合上再呈交。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "今天一个固定旋律音要配两个音，一共十七格；强拍得站稳，弱拍才准走一步经过。" },
+      { beat: '疑', mood: 'frown', text: "最常见的错是把不协和音停在弱拍不动，或者从强拍跳进跳出，靠经过音也救不回来。" },
+      { beat: '解', mood: 'calm', text: "先听固定旋律，每两格一组：强拍选协和音，弱拍若走不协和，前后都级进、方向不变。" },
+      { beat: '认', mood: 'nod', text: "十七格都填满，弱拍的不协和都走过去了。维斯把锤子一收：桥面平，这一页过。" }
     ]
   }
 };
 
-var CONCRETE_DIALOGUE = {
-  'r-c-major': {
-    entry: [
-      { beat: '起', mood: 'calm', text: '你就是新来的记谱学徒？正好，采石场这圈石头还没编号，先帮我把十二块认全。' },
-      { beat: '疑', mood: 'frown', text: '别照着谱上的名字死背。石头只认五度，认错一块，后面整座城都要歪。' },
-      { beat: '解', mood: 'calm', text: '你听相邻的两块，它们贴得最近。大调音阶，就是环上连着走七块。' },
-      { beat: '认', mood: 'nod', text: '七块挑了，再点出主音在哪。剩下的交给耳朵，动手吧。' }
-    ],
-    fail: [
-      { beat: '起', mood: 'calm', text: '呈上来，我看看你挑的七块石头。' },
-      { beat: '疑', mood: 'frown', text: '等等，这几块不对劲。你自己再听一遍相邻的五度。' },
-      { beat: '解', mood: 'calm', text: '记住：大调是环上连续的七块，主音要定在 C 上。' },
-      { beat: '认', mood: 'frown', text: '这次先不收，回去改。石头不会跑，别急。' }
-    ],
-    pass: [
-      { beat: '起', mood: 'calm', text: '七块齐了？让我听一遍。' },
-      { beat: '疑', mood: 'frown', text: '嗯……等等，我再核对一下主音。' },
-      { beat: '解', mood: 'nod', text: '没错，正好是 C 大调那七块，主音也落在 C 上。' },
-      { beat: '认', mood: 'nod', text: '这一页我记下了。采石场的第一道工序，你过关了。' }
-    ]
-  }
-};
-
-var concreteUi = { roomId: null, mode: 'entry', index: 0, attempts: 0, heard: {} };
+var concreteUi = { roomId: null, mode: 'entry', index: 0, attempts: 0, heard: {}, failState: {}, passTimer: null };
 var concretePreloaded = {};
 
 var CONCRETE_NAME_TO_KEY = { '维斯': 'vis', '洛特': 'lotte', '伊莲': 'elaine', '努尔': 'noor', '阿吉': 'aji' };
 
 function castForRoomChar(room) {
+  var cfg = concreteConfig(room);
+  if (cfg && CONCRETE_CAST[cfg.cast]) return CONCRETE_CAST[cfg.cast];
   var key = room && CONCRETE_NAME_TO_KEY[room.char];
   return CONCRETE_CAST[key] || CONCRETE_CAST.vis;
 }
@@ -5190,7 +5294,7 @@ function refreshBustCast(room) {
 }
 
 function concreteConfig(room) {
-  return room ? CONCRETE_SCENES[room.id] || null : null;
+  return room ? CONCRETE_ROOMS[room.id] || null : null;
 }
 
 function fillSideDots(host, total, flags) {
@@ -5300,29 +5404,33 @@ function preloadConcreteImage(src) {
 }
 
 function concreteSequence(room) {
-  var cfg = CONCRETE_DIALOGUE[room.id];
-  if (!cfg) return null;
-  var mode = concreteUi.roomId === room.id ? concreteUi.mode : 'entry';
-  return cfg[mode] || cfg.entry;
+  var cfg = concreteConfig(room);
+  if (!cfg || !Array.isArray(cfg.dialogue)) return null;
+  return cfg.dialogue;
 }
 
 function ensureConcreteUi(room) {
   var cfg = concreteConfig(room);
   if (!cfg) return null;
-  var sc = room.kind === 'scale' ? scaleState(room) : null;
-  var attempts = sc ? (sc.attempts || 0) : 0;
+  if (!concreteUi.failState) concreteUi.failState = {};
+  var failNow = roomHasFailure(room);
   if (concreteUi.roomId !== room.id) {
     concreteUi.roomId = room.id;
     concreteUi.mode = 'entry';
     concreteUi.index = 0;
-    concreteUi.attempts = attempts;
-  } else if (sc && attempts !== concreteUi.attempts) {
-    concreteUi.attempts = attempts;
-    if (sc.checked && sc.error) {
-      concreteUi.mode = 'fail';
-      concreteUi.index = 1;
-    }
+    if (concreteUi.passTimer) { clearTimeout(concreteUi.passTimer); concreteUi.passTimer = null; }
+    concreteUi.failState[room.id] = failNow;
+    return concreteUi;
   }
+  var wasFail = !!concreteUi.failState[room.id];
+  if (failNow && !wasFail) {
+    concreteUi.mode = 'fail';
+    concreteUi.index = 1;
+  } else if (!failNow && wasFail && concreteUi.mode === 'fail') {
+    concreteUi.mode = 'entry';
+    concreteUi.index = 0;
+  }
+  concreteUi.failState[room.id] = failNow;
   return concreteUi;
 }
 
@@ -5356,9 +5464,19 @@ function concreteAnchorAction(room, anchor, sec) {
   showConcreteSceneNote(sec, anchor.note);
 }
 
+function concreteScenePath(cfg, done) {
+  return 'assets/scenes/' + cfg.district + (done ? '-done.webp' : '-wip.webp');
+}
+
+function concretePlaceName(cfg) {
+  var d = districtById(cfg.district);
+  return d && d.name ? d.name : cfg.district;
+}
+
 function buildConcreteScene(room, cfg) {
   var done = !!state.cleared[room.id];
-  var src = done ? cfg.done : cfg.wip;
+  var place = concretePlaceName(cfg);
+  var src = concreteScenePath(cfg, done);
   preloadConcreteImage(src);
   var cast = CONCRETE_CAST[cfg.cast];
   if (cast) preloadConcreteImage(cast.expressions.calm);
@@ -5371,7 +5489,7 @@ function buildConcreteScene(room, cfg) {
 
   var img = document.createElement('img');
   img.className = 'scene-img';
-  img.alt = cfg.place + (done ? '完工' : '未完工') + '的水彩场景';
+  img.alt = place + (done ? '完工' : '未完工') + '的水彩场景';
   img.loading = 'eager';
   img.decoding = 'async';
   img.addEventListener('error', function () { sec.classList.add('is-fallback'); });
@@ -5381,12 +5499,12 @@ function buildConcreteScene(room, cfg) {
 
   var fb = document.createElement('div');
   fb.className = 'scene-fallback';
-  fb.textContent = cfg.place + ' · ' + (done ? '完工' : '未完工') + '。场景图还没到位，先用纸面版式。';
+  fb.textContent = place + ' · ' + (done ? '完工' : '未完工') + '。场景图还没到位，先用纸面版式。';
   sec.appendChild(fb);
 
   var cap = document.createElement('div');
   cap.className = 'scene-caption';
-  cap.textContent = cfg.place + (done ? ' · 完工' : ' · 未完工');
+  cap.textContent = place + (done ? ' · 完工' : ' · 未完工');
   sec.appendChild(cap);
 
   var note = document.createElement('div');
@@ -5394,7 +5512,7 @@ function buildConcreteScene(room, cfg) {
   note.setAttribute('role', 'status');
   sec.appendChild(note);
 
-  (cfg.anchors || []).forEach(function (anchor) {
+  (cfg.anchors || CONCRETE_ANCHORS[cfg.district] || []).forEach(function (anchor) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'scene-anchor';
@@ -5451,7 +5569,8 @@ function buildConcreteDialogue(room, cfg) {
   controls.className = 'dialogue-controls';
   var beats = document.createElement('ol');
   beats.className = 'dialogue-beats';
-  ['起', '疑', '解', '认'].forEach(function (beat, idx) {
+  var beatList = (cfg.dialogue && cfg.dialogue.length) ? cfg.dialogue.map(function (d) { return d.beat; }) : ['起', '疑', '解', '认'];
+  beatList.forEach(function (beat, idx) {
     var li = document.createElement('li');
     var b = document.createElement('button');
     b.type = 'button';
@@ -5529,7 +5648,7 @@ function buildConcreteDialogue(room, cfg) {
 function refreshConcreteDialogue(room) {
   var sec = document.getElementById('concreteDialogue');
   if (!sec) return;
-  var cfg = CONCRETE_SCENES[room.id];
+  var cfg = concreteConfig(room);
   var cast = cfg ? CONCRETE_CAST[cfg.cast] : null;
   var seq = concreteSequence(room);
   if (!cfg || !cast || !seq || !seq.length) return;
@@ -5583,16 +5702,17 @@ function refreshConcreteScene(room) {
   var cfg = concreteConfig(room);
   if (!sec || !cfg) return;
   var done = !!state.cleared[room.id];
-  var src = done ? cfg.done : cfg.wip;
+  var place = concretePlaceName(cfg);
+  var src = concreteScenePath(cfg, done);
   preloadConcreteImage(src);
   var img = sec.querySelector('.scene-img');
   if (img) {
     if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-    img.alt = cfg.place + (done ? '完工' : '未完工') + '的水彩场景';
+    img.alt = place + (done ? '完工' : '未完工') + '的水彩场景';
   }
   sec.setAttribute('data-scene', done ? 'done' : 'wip');
   var cap = sec.querySelector('.scene-caption');
-  if (cap) cap.textContent = cfg.place + (done ? ' · 完工' : ' · 未完工');
+  if (cap) cap.textContent = place + (done ? ' · 完工' : ' · 未完工');
 }
 
 function concreteOnVerdict() {
@@ -5602,10 +5722,16 @@ function concreteOnVerdict() {
   if (!cfg || !state.cleared[room.id]) return;
   ensureConcreteUi(room);
   concreteUi.mode = 'pass';
-  concreteUi.index = 3;
+  concreteUi.index = 2;
+  if (concreteUi.passTimer) { clearTimeout(concreteUi.passTimer); concreteUi.passTimer = null; }
   refreshConcreteScene(room);
   refreshConcreteDialogue(room);
   refreshConcreteExtras(room);
+  concreteUi.passTimer = setTimeout(function () {
+    if (concreteUi.roomId !== room.id || concreteUi.mode !== 'pass') return;
+    concreteUi.index = 3;
+    refreshConcreteDialogue(room);
+  }, 450);
 }
 
 function renderRoom() {
@@ -5623,7 +5749,9 @@ function renderRoom() {
 
   $('roomTitle').textContent = room.title + (room.isVariant ? ' · 变式' : '');
   $('roomMeta').textContent = room.meta;
-  $('charName').textContent = room.char;
+  var concreteCfg = concreteConfig(room);
+  var displayChar = concreteCfg && CONCRETE_CAST[concreteCfg.cast] ? CONCRETE_CAST[concreteCfg.cast].name : room.char;
+  $('charName').textContent = displayChar;
   $('charLine').textContent = charLineFor(room);
   $('roomSource').textContent = room.teach.cite;
 
@@ -5637,7 +5765,6 @@ function renderRoom() {
   body.className = 'room-body kind-' + room.kind;
   body.innerHTML = '';
   actions.innerHTML = '';
-  var concreteCfg = concreteConfig(room);
   var sideMarks = document.querySelector('#viewRoom .margin-col .marks');
   if (sideMarks) sideMarks.hidden = !!concreteCfg;
   var workLayer = body;
@@ -7135,7 +7262,9 @@ function formSubmit(room) {
 
 function openTeach(room) {
   setSheetCast('teachAvatar', teachCastFor(room), 'calm');
-  $('teachWho').textContent = room.char + ' · ' + room.teach.cite;
+  var ccfg = concreteConfig(room);
+  var charName = ccfg && CONCRETE_CAST[ccfg.cast] ? CONCRETE_CAST[ccfg.cast].name : room.char;
+  $('teachWho').textContent = charName + ' · ' + room.teach.cite;
   $('teachTitle').textContent = room.teach.title;
   var body = $('teachBody');
   body.innerHTML = '';
@@ -7171,13 +7300,14 @@ function showVerdict(o) {
   if (passLike && concreteCfg && hero) {
     var heroImg = document.createElement('img');
     heroImg.className = 'verdict-hero-img';
-    heroImg.src = concreteCfg.done;
-    heroImg.alt = concreteCfg.place + '完工的水彩场景';
+    var heroPlace = concretePlaceName(concreteCfg);
+    heroImg.src = concreteScenePath(concreteCfg, true);
+    heroImg.alt = heroPlace + '完工的水彩场景';
     heroImg.addEventListener('error', function () { hero.hidden = true; });
     hero.appendChild(heroImg);
     var heroCap = document.createElement('span');
     heroCap.className = 'verdict-hero-cap';
-    heroCap.textContent = concreteCfg.place + ' · 完工';
+    heroCap.textContent = heroPlace + ' · 完工';
     hero.appendChild(heroCap);
     hero.hidden = false;
   }
@@ -8125,6 +8255,7 @@ if (typeof module !== 'undefined' && module.exports) {
     pendingDistricts: pendingDistricts, droneDetuneCents: droneDetuneCents,
     diplomaMarkup: diplomaMarkup, renderDiploma: renderDiploma, diplomaFacts: diplomaFacts,
     compassDistance: compassDistance, compassNeighbors: compassNeighbors, compassKeyOf: compassKeyOf,
-    AVATAR_DEFAULT: AVATAR_DEFAULT, scaleSubmitHint: scaleSubmitHint, scaleProgressText: scaleProgressText
+    AVATAR_DEFAULT: AVATAR_DEFAULT, scaleSubmitHint: scaleSubmitHint, scaleProgressText: scaleProgressText,
+    CONCRETE_ROOMS: CONCRETE_ROOMS, CONCRETE_CAST: CONCRETE_CAST, CONCRETE_ANCHORS: CONCRETE_ANCHORS
   };
 }

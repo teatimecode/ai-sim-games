@@ -8,14 +8,18 @@
 
 | 文件 | 用途 | 尺寸 | 体积 | 降级策略 |
 |---|---|---|---|---|
-| `app/assets/scenes/quarry-wip.webp` | 采石场 · 未完工，第一间房「十二块石头」进入时背景 | 1600×900 | 288994 B | 加载失败时隐藏图片，回落纸底提示条，场景锚点同步隐藏，作业层照常使用 |
-| `app/assets/scenes/quarry-done.webp` | 采石场 · 完工，第一间房通关后背景 | 1600×900 | 241768 B | 同上 |
-| `app/assets/scenes/masonry-wip.webp` | 石作 · 未完工，后续房间备选场景 | 1600×900 | 239836 B | 未接入房间不加载；接入后沿用同一降级 |
-| `app/assets/scenes/masonry-done.webp` | 石作 · 完工，后续房间备选场景 | 1600×900 | 204102 B | 同上 |
+| `app/assets/scenes/quarry-wip.webp` | 采石场 · 未完工，采石场 5 间房共用背景 | 1600×900 | 288994 B | 加载失败时隐藏图片，回落纸底提示条，场景锚点同步隐藏，作业层照常使用 |
+| `app/assets/scenes/quarry-done.webp` | 采石场 · 完工，采石场房间通关后背景 | 1600×900 | 241768 B | 同上 |
+| `app/assets/scenes/masonry-wip.webp` | 石作 · 未完工，石作 4 间房共用背景 | 1600×900 | 239836 B | 同场景降级 |
+| `app/assets/scenes/masonry-done.webp` | 石作 · 完工，石作房间通关后背景 | 1600×900 | 204102 B | 同上 |
 | `app/assets/scenes/hall-wip.webp` | 议事厅 · 未完工，后续房间备选场景 | 1600×900 | 248830 B | 同上 |
 | `app/assets/scenes/works-wip.webp` | 营造司 · 未完工，后续房间备选场景 | 1600×900 | 241752 B | 同上 |
 | `app/assets/scenes/frontier-wip.webp` | 边区 · 未完工，后续房间备选场景 | 1600×900 | 209604 B | 同上 |
 | `app/assets/scenes/market-wip.webp` | 市集 · 未完工，后续房间备选场景 | 1600×900 | 294014 B | 同上 |
+| `app/assets/scenes/hall-done.webp` | 议事厅 · 完工（后续批次备用） | 1600×900 | 207884 B | 同场景降级：加载失败回落纸底提示条 |
+| `app/assets/scenes/works-done.webp` | 营造司 · 完工（后续批次备用） | 1600×900 | 198592 B | 同场景降级：加载失败回落纸底提示条 |
+| `app/assets/scenes/frontier-done.webp` | 边区 · 完工（后续批次备用） | 1600×900 | 197408 B | 同场景降级：加载失败回落纸底提示条 |
+| `app/assets/scenes/market-done.webp` | 市集 · 完工（后续批次备用） | 1600×900 | 241712 B | 同场景降级：加载失败回落纸底提示条 |
 
 ## 角色（850×1100，单张 ≤200KB）
 
@@ -41,7 +45,7 @@
 
 ## 加载与降级
 
-- 进入 `r-c-major` 首屏时，用 `new Image()` 预加载当前场景（未完工或已通关的完工态）与角色平静头像；切到完工态时再加载 `quarry-done.webp`。
+- 进入任意具象壳房间时，按 `district` 用 `new Image()` 预加载当前场景（`{district}-wip.webp` 或已通关的 `{district}-done.webp`）与角色平静头像；切到通关后加载对应 `-done.webp`。
 - 场景图触发 `error` 时给 `.scene-layer` 加 `is-fallback`，隐藏图片、锚点、题签，显示纸底说明条；对白与作业层继续运行。
 - 头像触发 `error` 时给 `.cast-frame` 加 `is-fallback`，显示角色首字占位；对白文本与操作按钮继续可用。
 - 所有素材无外链依赖，全部从 `app/assets/` 相对路径加载，缺少文件时不会抛出未捕获错误。

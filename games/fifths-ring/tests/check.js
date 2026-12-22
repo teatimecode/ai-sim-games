@@ -1201,6 +1201,44 @@ ok('P5: stale mission progress text removed for concrete room', (function () {
 })());
 ok('P5: ring hint drops duplicate 已选 prefix', src.indexOf("'已选 ' + s.sel.length + ' / 7 块石'") === -1);
 
+/* ---------- 38. 第 1/3 批通用具象壳配置完整性（9 间） ---------- */
+const batch1Ids = ['r-c-major', 'r-meter', 'r-g-major', 'r-meter2', 'r-d-dorian', 'r-cp1', 'r-cp2', 'r-cp3', 'r-cp4'];
+const concreteRooms = m.CONCRETE_ROOMS || {};
+ok('P6: batch1 has exactly 9 room configs', batch1Ids.every((id) => !!concreteRooms[id]) && Object.keys(concreteRooms).length === batch1Ids.length);
+const masonryCasts = new Set();
+batch1Ids.forEach((id) => {
+  const cfg = concreteRooms[id];
+  const room = rooms.find((r) => r.id === id);
+  ok('P6: room exists ' + id, !!room);
+  ok('P6: config district ' + id, !!(cfg && cfg.district && room && cfg.district === room.district));
+  ok('P6: config cast valid ' + id, !!(cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast]));
+  if (cfg && cfg.district === 'quarry') ok('P6: quarry cast is vis ' + id, cfg.cast === 'vis');
+  if (cfg && cfg.district === 'masonry') {
+    masonryCasts.add(cfg.cast);
+    ok('P6: masonry cast vis/elaine ' + id, cfg.cast === 'vis' || cfg.cast === 'elaine');
+  }
+  ok('P6: four dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 4));
+  if (cfg && Array.isArray(cfg.dialogue)) {
+    ok('P6: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认');
+    ok('P6: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod');
+    cfg.dialogue.forEach((d, i) => {
+      ok('P6: dialogue length 15-40 ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 15 && d.text.length <= 40, d.text && String(d.text.length));
+    });
+  }
+  ok('P6: mission summary ' + id, !!(cfg && cfg.mission && typeof cfg.mission.summary === 'string' && cfg.mission.summary.length >= 8));
+  ok('P6: mission detail ' + id, !!(cfg && cfg.mission && typeof cfg.mission.detail === 'string' && cfg.mission.detail.length >= 20));
+  const district = cfg && cfg.district;
+  ok('P6: scene wip/done files ' + id, !!district &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-wip.webp')) &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-done.webp')));
+  const cast = cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast];
+  ok('P6: cast three mood files ' + id, !!(cast && cast.expressions &&
+    ['calm', 'frown', 'nod'].every((k) => fs.existsSync(path.join(__dirname, '..', 'app', cast.expressions[k])))));
+});
+ok('P6: masonry uses both 维斯 and 伊莲', masonryCasts.has('vis') && masonryCasts.has('elaine'));
+ok('P6: shell derives scene path from district', src.indexOf("'assets/scenes/' + cfg.district") !== -1 && src.indexOf("'-done.webp' : '-wip.webp'") !== -1);
+ok('P6: shell fail/pass modes fixed', src.indexOf("concreteUi.mode = 'fail'") !== -1 && src.indexOf('concreteUi.index = 2') !== -1 && src.indexOf('concreteUi.index = 3') !== -1);
+
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));

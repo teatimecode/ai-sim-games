@@ -1,0 +1,1195 @@
+{
+  "batch": "1/3",
+  "generatedAt": "2026-12-22T01:37:40Z",
+  "rooms": [
+    {
+      "id": "r-c-major",
+      "title": "十二块石头",
+      "district": "quarry",
+      "cast": "vis",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "ringCount": 12,
+          "ringAllInView": true,
+          "submitInView": true,
+          "interInView": 3,
+          "interCount": 3,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "ringCount": 12,
+          "ringAllInView": true,
+          "submitInView": true,
+          "interInView": 3,
+          "interCount": 3,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "ringCount": 12,
+          "ringAllInView": true,
+          "submitInView": true,
+          "interInView": 3,
+          "interCount": 3,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneSrc": "assets/scenes/quarry-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true
+        },
+        "early": {
+          "cleared": true,
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "十二块石头 · C 大调"
+        },
+        "passFinal": {
+          "cleared": true,
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "十二块石头 · C 大调"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-meter",
+      "title": "把桥板铺满",
+      "district": "quarry",
+      "cast": "vis",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 13,
+          "interCount": 13,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 13,
+          "interCount": 13,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 13,
+          "interCount": 13,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneSrc": "assets/scenes/quarry-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true
+        },
+        "early": {
+          "cleared": true,
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "把桥板铺满 · 桥通了"
+        },
+        "passFinal": {
+          "cleared": true,
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "把桥板铺满 · 桥通了"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-g-major",
+      "title": "升号从哪来",
+      "district": "quarry",
+      "cast": "vis",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "ringCount": 12,
+          "ringAllInView": true,
+          "submitInView": true,
+          "interInView": 3,
+          "interCount": 3,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "ringCount": 12,
+          "ringAllInView": true,
+          "submitInView": true,
+          "interInView": 3,
+          "interCount": 3,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "ringCount": 12,
+          "ringAllInView": true,
+          "submitInView": true,
+          "interInView": 3,
+          "interCount": 3,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneSrc": "assets/scenes/quarry-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true
+        },
+        "early": {
+          "cleared": true,
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "升号从哪来 · G 大调"
+        },
+        "passFinal": {
+          "cleared": true,
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "升号从哪来 · G 大调"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-meter2",
+      "title": "复拍子的桥",
+      "district": "quarry",
+      "cast": "vis",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 73.7,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 13,
+          "interCount": 13,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 13,
+          "interCount": 13,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 13,
+          "interCount": 13,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneSrc": "assets/scenes/quarry-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true
+        },
+        "early": {
+          "cleared": true,
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "复拍子的桥 · 桥通了"
+        },
+        "passFinal": {
+          "cleared": true,
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "复拍子的桥 · 桥通了"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-d-dorian",
+      "title": "同一组石头，两种城",
+      "district": "quarry",
+      "cast": "vis",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "ringCount": 12,
+          "ringAllInView": true,
+          "submitInView": true,
+          "interInView": 3,
+          "interCount": 3,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "ringCount": 12,
+          "ringAllInView": true,
+          "submitInView": true,
+          "interInView": 3,
+          "interCount": 3,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "ringCount": 12,
+          "ringAllInView": true,
+          "submitInView": true,
+          "interInView": 3,
+          "interCount": 3,
+          "scene": {
+            "src": "assets/scenes/quarry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneSrc": "assets/scenes/quarry-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true
+        },
+        "early": {
+          "cleared": true,
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "同一组石头，两种城 · d 多利亚"
+        },
+        "passFinal": {
+          "cleared": true,
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/quarry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "同一组石头，两种城 · d 多利亚"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-cp1",
+      "title": "一对一开始",
+      "district": "masonry",
+      "cast": "elaine",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 22,
+          "interCount": 22,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 47.7,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 22,
+          "interCount": 22,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 22,
+          "interCount": 22,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneSrc": "assets/scenes/masonry-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true
+        },
+        "early": {
+          "cleared": true,
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/masonry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "一对一开始 · 无瑕"
+        },
+        "passFinal": {
+          "cleared": true,
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/masonry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "一对一开始 · 无瑕"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-cp2",
+      "title": "小调与导音",
+      "district": "masonry",
+      "cast": "vis",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 24,
+          "interCount": 24,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 24,
+          "interCount": 24,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 24,
+          "interCount": 24,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneSrc": "assets/scenes/masonry-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true
+        },
+        "early": {
+          "cleared": true,
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/masonry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "小调与导音 · 无瑕"
+        },
+        "passFinal": {
+          "cleared": true,
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/masonry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "小调与导音 · 无瑕"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-cp3",
+      "title": "写在下方",
+      "district": "masonry",
+      "cast": "elaine",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 24,
+          "interCount": 24,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 24,
+          "interCount": 24,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 24,
+          "interCount": 24,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneSrc": "assets/scenes/masonry-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true
+        },
+        "early": {
+          "cleared": true,
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/masonry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "写在下方 · 无瑕"
+        },
+        "passFinal": {
+          "cleared": true,
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/masonry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "写在下方 · 无瑕"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-cp4",
+      "title": "二对一",
+      "district": "masonry",
+      "cast": "vis",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 30,
+          "interCount": 30,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 47.7,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 30,
+          "interCount": 30,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29,
+          "ringCount": 0,
+          "ringAllInView": null,
+          "submitInView": true,
+          "interInView": 30,
+          "interCount": 30,
+          "scene": {
+            "src": "assets/scenes/masonry-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/vis-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneSrc": "assets/scenes/masonry-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true
+        },
+        "early": {
+          "cleared": true,
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/masonry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "二对一 · 无瑕"
+        },
+        "passFinal": {
+          "cleared": true,
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/masonry-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/vis-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "二对一 · 无瑕"
+        },
+        "evidence": "A"
+      }
+    }
+  ],
+  "failureChecks": [
+    {
+      "id": "r-c-major",
+      "beat": "疑",
+      "mood": "frown",
+      "progress": "2 / 4",
+      "mode": "fail",
+      "evidence": "A"
+    },
+    {
+      "id": "r-meter",
+      "beat": "疑",
+      "mood": "frown",
+      "progress": "2 / 4",
+      "mode": "fail",
+      "evidence": "A"
+    },
+    {
+      "id": "r-cp1",
+      "beat": "疑",
+      "mood": "frown",
+      "progress": "2 / 4",
+      "mode": "fail",
+      "evidence": "A"
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": []
+}
