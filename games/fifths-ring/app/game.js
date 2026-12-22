@@ -4761,14 +4761,12 @@ function roomProgress(room) {
 
   if (room.kind === 'scale') {
     var s = scaleState(room);
-    out.progress = '已选 ' + s.sel.length + ' / 7 块石，' + (s.tonic != null ? '主音 ' + NAMES[s.tonic] : '主音未定');
+    out.progress = '已挑 ' + s.sel.length + ' / 7 块石，' + (s.tonic != null ? '主音 ' + NAMES[s.tonic] : '主音未定');
     if (s.sel.length < 7) out.next = '在环上点石头，把要用的音选进来。';
     else if (s.tonic == null) out.next = '点一块已经亮的石头，把它定为主音。';
     else out.next = '点「呈交」看结果。';
     out.ready = s.sel.length === 7 && s.tonic != null;
-    out.hint = s.sel.length < 7
-      ? ('还差 ' + (7 - s.sel.length) + ' 块石')
-      : (s.tonic == null ? '还没定主音' : '可以提交了');
+    out.hint = scaleSubmitHint(s.sel.length, s.tonic);
     return out;
   }
 
@@ -5214,7 +5212,7 @@ function refreshSideMeta(room) {
   if (progText) {
     if (room.kind === 'scale') {
       var s = scaleState(room);
-      progText.textContent = '已选 ' + s.sel.length + ' / 7 · 主音 ' + (s.tonic != null ? '已定' : '未定');
+      progText.textContent = scaleProgressText(s.sel.length, s.tonic);
       var flags = [];
       for (var i = 0; i < 7; i++) flags.push(i < s.sel.length);
       fillSideDots(progDots, 7, flags);
@@ -5671,7 +5669,15 @@ function renderRoom() {
   if (_fault && !state._faultFlag) noteFault(room);
   state._faultFlag = _fault;
   renderTourBar();
-  workLayer.appendChild(buildMission(room, p));
+  var missionBox = buildMission(room, p);
+  workLayer.appendChild(missionBox);
+  if (concreteCfg) {
+    var missionStatus = missionBox.querySelector('.mission-status');
+    if (missionStatus) {
+      missionStatus.hidden = true;
+      missionStatus.innerHTML = '';
+    }
+  }
   if (state.diff) {
     var cmpWrap = document.createElement('div');
     cmpWrap.className = 'compare-row';
@@ -6169,6 +6175,27 @@ function scaleState(room) {
   return state.scale[room.id];
 }
 
+function scaleSubmitHint(selCount, tonic) {
+  if (selCount < 7) return '还差 ' + (7 - selCount) + ' 块石';
+  if (tonic == null) return '定一块主音';
+  return '可以提交了';
+}
+
+function scaleProgressText(selCount, tonic) {
+  return '已选 ' + selCount + ' / 7 · 主音 ' + (tonic != null ? '已定' : '未定');
+}
+
+function updateScaleSubmitHint(s) {
+  var text = scaleSubmitHint(s.sel.length, s.tonic);
+  var hint = document.querySelector('.submit-hint');
+  if (hint) {
+    hint.textContent = text;
+    hint.classList.remove('is-warn');
+  }
+  var nx = document.querySelector('.ms-next');
+  if (nx) nx.textContent = text;
+}
+
 function renderScaleRoom(room, body, barUi) {
   var s = scaleState(room);
   var host = document.createElement('div');
@@ -6200,7 +6227,7 @@ function renderScaleRoom(room, body, barUi) {
   var svg = null;
   function refresh() {
     if (svg) updateRing(svg, ringOpts());
-    if (s.sel.length < 7) hint.textContent = '已选 ' + s.sel.length + ' / 7 块石';
+    if (s.sel.length < 7) hint.textContent = '已挑 ' + s.sel.length + ' / 7 块石';
     else if (s.tonic == null) hint.textContent = '七块已齐。点其中一块，把它定为主音。';
     else hint.textContent = '主音：' + NAMES[s.tonic] + '。呈交给维斯看。';
     if (s.sel.length === 7) {
@@ -6213,6 +6240,7 @@ function renderScaleRoom(room, body, barUi) {
       ro.hidden = true;
     }
     markItems();
+    updateScaleSubmitHint(s);
     refreshSideMeta(room);
   }
 
@@ -6224,11 +6252,11 @@ function renderScaleRoom(room, body, barUi) {
     degrees: s.sel.length === 7 && s.tonic != null ? degreesOf(room, s) : null,
     onNode: function (pc) {
       if (s.sel.indexOf(pc) !== -1) {
-        if (s.sel.length === 7) {
-          s.tonic = (s.tonic === pc ? null : pc);
+        if (s.sel.length === 7 && s.tonic == null) {
+          s.tonic = pc;
         } else {
           s.sel = s.sel.filter(function (x) { return x !== pc; });
-          if (s.tonic === pc) s.tonic = null;
+          if (s.sel.length < 7 || s.tonic === pc) s.tonic = null;
         }
       } else if (s.sel.length < 7) {
         s.sel = s.sel.concat([pc]);
@@ -8097,6 +8125,6 @@ if (typeof module !== 'undefined' && module.exports) {
     pendingDistricts: pendingDistricts, droneDetuneCents: droneDetuneCents,
     diplomaMarkup: diplomaMarkup, renderDiploma: renderDiploma, diplomaFacts: diplomaFacts,
     compassDistance: compassDistance, compassNeighbors: compassNeighbors, compassKeyOf: compassKeyOf,
-    AVATAR_DEFAULT: AVATAR_DEFAULT
+    AVATAR_DEFAULT: AVATAR_DEFAULT, scaleSubmitHint: scaleSubmitHint, scaleProgressText: scaleProgressText
   };
 }

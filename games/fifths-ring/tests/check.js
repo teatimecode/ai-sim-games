@@ -1183,6 +1183,24 @@ ok('T3: outcome is not colour-only', src.indexOf('REVIEW_OUTCOME_TEXT[r.outcome]
   src.indexOf("li.className = 'timeline-item'") !== -1 &&
   src.indexOf("head.textContent = e.date + ' · ' + e.label") !== -1);
 
+/* ---------- 37. 第五轮：呈交提示与右栏进度同步 ---------- */
+ok('P5: submit hint with 0 selected', m.scaleSubmitHint(0, null) === '还差 7 块石');
+ok('P5: submit hint with 6 selected', m.scaleSubmitHint(6, null) === '还差 1 块石');
+ok('P5: submit hint with 7 selected but no tonic', m.scaleSubmitHint(7, null) === '定一块主音');
+ok('P5: submit hint when ready', m.scaleSubmitHint(7, 0) === '可以提交了');
+ok('P5: progress text 0/7 no tonic', m.scaleProgressText(0, null) === '已选 0 / 7 · 主音 未定');
+ok('P5: progress text 7/7 tonic set', m.scaleProgressText(7, 0) === '已选 7 / 7 · 主音 已定');
+ok('P5: scale refresh calls submit hint sync', (function () {
+  const seg = src.slice(src.indexOf('function renderScaleRoom'), src.indexOf('function degreesOf'));
+  return seg.indexOf('updateScaleSubmitHint(s)') !== -1 && src.indexOf('function updateScaleSubmitHint') !== -1;
+})());
+ok('P5: stale mission progress text removed for concrete room', (function () {
+  return src.indexOf('missionStatus.hidden = true') !== -1 &&
+    src.indexOf("missionStatus.innerHTML = ''") !== -1 &&
+    src.indexOf("已选 ' + s.sel.length + ' / 7 块石，") === -1;
+})());
+ok('P5: ring hint drops duplicate 已选 prefix', src.indexOf("'已选 ' + s.sel.length + ' / 7 块石'") === -1);
+
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));
