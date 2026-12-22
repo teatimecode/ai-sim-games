@@ -497,8 +497,9 @@ export function mountStory(opts) {
   }
   function showSettlement(s) {
     const cardType = s.cardType || 'main';
+    const headClass = cardType === 'event' ? 'story-modal-head event' : 'story-modal-head';
     const wrap = modalShell('story-settlement', '季度结算',
-      '<header class="story-modal-head"><span>第 ' + s.season + ' 季结算</span><em>' + (cardType === 'event' ? 'EVENT' : 'SEASON') + '</em></header>' +
+      '<header class="' + headClass + '"><span>第 ' + s.season + ' 季结算</span><em>' + (cardType === 'event' ? 'EVENT' : 'SEASON') + '</em></header>' +
       '<div class="story-modal-body">' +
       (s.bailout ? '<p class="story-bailout">董事会注资 +0.60 亿，声望 −1，继续经营。</p>' : '') +
       '<div class="story-kv"><span>现金变化</span><b class="' + (s.cashDelta < 0 ? 'neg' : 'pos') + '">' + signed(s.cashDelta) + ' 亿</b></div>' +
