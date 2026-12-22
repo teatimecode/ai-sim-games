@@ -5326,7 +5326,57 @@ var CONCRETE_ROOMS = {
       { beat: '解', mood: 'calm', text: "听叠句回来的地方，在小节线第 4、7、10、13 小节前各切一刀，共四条。" },
       { beat: '认', mood: 'nod', text: "五段 A-B-A-C-A 都切准了。伊莲拿尺一量：尺寸合上了，这一页收工。" }
     ]
+  },
+  'r-normal': {
+    district: 'frontier', cast: 'noor',
+    mission: {
+      summary: "把四个音转成最紧的排列，找出跨度最小的起点。",
+      detail: "正常序要把每个音都当一次起点，算首尾之间的跨度，取最小者；这样才看得出这组音的原形。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "边区这组四个音摆在桌上，先听一遍，再从它们里面挑一个音当起点。" },
+      { beat: '疑', mood: 'frown', text: "最常见的错是随手选第一个音就交，没把四个起点都比过，跨度往往偏大。" },
+      { beat: '解', mood: 'calm', text: "把这四个音轮流当起点，分别读一圈并记下跨度；留跨度最小的那个再呈交。" },
+      { beat: '认', mood: 'nod', text: "跨度量准了，最紧的起点就这一个。努尔点头：准，没有偏。" }
+    ]
+  },
+  'r-common': {
+    district: 'frontier', cast: 'noor',
+    mission: {
+      summary: "找出两组音里同时在两边的那几个音。",
+      detail: "第二组是第一组整体平移后的结果。逐一念出两组，只点同时在两边出现的音；点多了或漏了都不算交集。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "两组音已经移到同一张图上，你要把两边都亮着的石头点出来，别漏也别多。" },
+      { beat: '疑', mood: 'frown', text: "最常见的错是把只在一组里出现的音也算进来，或者漏掉同时出现的那几个，交集就偏了。" },
+      { beat: '解', mood: 'calm', text: "先把第一组四个音念一遍，再听第二组；只在两组都出现的石头上各点一下，点完呈交。" },
+      { beat: '认', mood: 'nod', text: "两边都亮的音正好点齐，一个不多一个不少。努尔说：准，没偏。" }
+    ]
+  },
+  'r-doowop': {
+    district: 'market', cast: 'aji',
+    mission: {
+      summary: "按 I–vi–IV–V 的顺序把循环接上三步。",
+      detail: "四块循环和弦固定为 I–vi–IV–V；每一步只挑循环中的下一块，接三步回到主和弦，循环不断。"
+    },
+    dialogue: [
+      { beat: '起', mood: 'calm', text: "街口要一段循环，四块和弦砖：I、vi、IV、V。今天你接着往下铺三步。" },
+      { beat: '疑', mood: 'frown', text: "最容易跳拍：没按 I-vi-IV-V 走，提前回 I 或跳过下一块，循环就断了。" },
+      { beat: '解', mood: 'calm', text: "先打拍子念 I、vi、IV、V，再点循环里的下一块；一步一块，接三步走完一圈。" },
+      { beat: '认', mood: 'nod', text: "接上了！街上的人跟着拍手。阿吉一打响指：这段循环稳，走起！" }
+    ]
   }
+};
+
+var CONCRETE_LECTURES = {
+  'r-interval': { district: 'quarry', cast: 'vis' },
+  'r-species34': { district: 'masonry', cast: 'vis' },
+  'r-thoroughbass': { district: 'masonry', cast: 'vis' },
+  'r-cadence': { district: 'hall', cast: 'lotte' },
+  'r-applied': { district: 'hall', cast: 'lotte' },
+  'r-schema': { district: 'works', cast: 'elaine' },
+  'r-twelve': { district: 'frontier', cast: 'noor' },
+  'r-containers': { district: 'market', cast: 'aji' }
 };
 
 var concreteUi = { roomId: null, mode: 'entry', index: 0, attempts: 0, heard: {}, failState: {}, passTimer: null };
@@ -5334,8 +5384,12 @@ var concretePreloaded = {};
 
 var CONCRETE_NAME_TO_KEY = { '维斯': 'vis', '洛特': 'lotte', '伊莲': 'elaine', '努尔': 'noor', '阿吉': 'aji' };
 
+function lectureConfig(room) {
+  return room ? CONCRETE_LECTURES[room.id] || null : null;
+}
+
 function castForRoomChar(room) {
-  var cfg = concreteConfig(room);
+  var cfg = concreteConfig(room) || lectureConfig(room);
   if (cfg && CONCRETE_CAST[cfg.cast]) return CONCRETE_CAST[cfg.cast];
   var key = room && CONCRETE_NAME_TO_KEY[room.char];
   return CONCRETE_CAST[key] || CONCRETE_CAST.vis;
@@ -5825,6 +5879,141 @@ function concreteOnVerdict() {
   }, 450);
 }
 
+function lectureWhyText(room) {
+  return '这一章的知识已经写在讲解卡里，可以随时读。玩法本轮没有实现：' +
+    (room.district === 'works' ? '曲式需要时间轴与可听主题，白盒阶段排不进来。' :
+      room.district === 'masonry' ? '第三、第四类对位与四声部需要另一套判据，本轮只做前两类。' :
+        room.district === 'frontier' ? '十二音序列操作需要独立的序列器。' :
+          room.district === 'market' ? '流行曲式容器需要段落时间轴。' :
+            '这一类知识需要谱面量算，本轮只做了环上的音阶。');
+}
+
+function renderLecturePage(room, cfg, body) {
+  var cast = CONCRETE_CAST[cfg.cast] || CONCRETE_CAST.vis;
+  var d = districtById(cfg.district) || { name: cfg.district };
+  var place = d.name || cfg.district;
+  var page = document.createElement('div');
+  page.className = 'lecture-page';
+
+  var visual = document.createElement('div');
+  visual.className = 'lecture-visual';
+  var sceneWrap = document.createElement('div');
+  sceneWrap.className = 'lecture-scene-wrap';
+  var sceneImg = document.createElement('img');
+  sceneImg.className = 'lecture-scene';
+  sceneImg.src = concreteScenePath(cfg, false);
+  sceneImg.alt = place + '未完工的水彩场景';
+  sceneImg.loading = 'eager';
+  sceneImg.decoding = 'async';
+  sceneImg.addEventListener('error', function () { sceneWrap.classList.add('is-fallback'); });
+  sceneImg.addEventListener('load', function () { sceneWrap.classList.remove('is-fallback'); });
+  sceneWrap.appendChild(sceneImg);
+  var sceneFb = document.createElement('div');
+  sceneFb.className = 'lecture-scene-fallback';
+  sceneFb.textContent = '场景图未到位，沿用纸面版式。';
+  sceneWrap.appendChild(sceneFb);
+  var sceneCap = document.createElement('div');
+  sceneCap.className = 'lecture-scene-caption';
+  sceneCap.textContent = place + ' · 未完工';
+  sceneWrap.appendChild(sceneCap);
+  visual.appendChild(sceneWrap);
+
+  var castWrap = document.createElement('div');
+  castWrap.className = 'lecture-cast-wrap';
+  var castImg = document.createElement('img');
+  castImg.className = 'lecture-cast';
+  castImg.src = cast.expressions.calm;
+  castImg.alt = cast.name + '·平静';
+  castImg.decoding = 'async';
+  castImg.addEventListener('error', function () { castWrap.classList.add('is-fallback'); });
+  castImg.addEventListener('load', function () { castWrap.classList.remove('is-fallback'); });
+  castWrap.appendChild(castImg);
+  var castFb = document.createElement('span');
+  castFb.className = 'lecture-cast-fallback';
+  castFb.textContent = cast.name.slice(0, 1);
+  castWrap.appendChild(castFb);
+  visual.appendChild(castWrap);
+
+  var castMeta = document.createElement('div');
+  castMeta.className = 'lecture-cast-meta';
+  var strong = document.createElement('b');
+  strong.textContent = cast.name;
+  var roleSpan = document.createElement('span');
+  roleSpan.textContent = cast.age + ' 岁 · ' + cast.role;
+  castMeta.appendChild(strong);
+  castMeta.appendChild(roleSpan);
+  visual.appendChild(castMeta);
+  page.appendChild(visual);
+
+  var main = document.createElement('div');
+  main.className = 'lecture-main';
+  var head = document.createElement('div');
+  head.className = 'lecture-head';
+  var tag = document.createElement('div');
+  tag.className = 'locked-tag';
+  tag.textContent = '仅讲解 · 未开放';
+  head.appendChild(tag);
+  var h3 = document.createElement('h3');
+  h3.className = 'lecture-title';
+  h3.textContent = room.teach.title;
+  head.appendChild(h3);
+  var line = document.createElement('p');
+  line.className = 'lecture-line';
+  line.textContent = room.line || charLineFor(room);
+  head.appendChild(line);
+  var meta = document.createElement('div');
+  meta.className = 'lecture-meta';
+  meta.textContent = room.meta + ' · ' + cast.name;
+  head.appendChild(meta);
+  main.appendChild(head);
+
+  var content = document.createElement('div');
+  content.className = 'lecture-content';
+  content.id = 'lectureContent';
+  room.teach.body.forEach(function (paraText, idx) {
+    var label = document.createElement('div');
+    label.className = 'lecture-key';
+    label.textContent = '要点 ' + (idx + 1);
+    content.appendChild(label);
+    var para = document.createElement('p');
+    para.textContent = paraText;
+    content.appendChild(para);
+  });
+  var qLabel = document.createElement('div');
+  qLabel.className = 'lecture-key';
+  qLabel.textContent = '教材原文';
+  content.appendChild(qLabel);
+  var quote = document.createElement('blockquote');
+  quote.className = 'lecture-quote';
+  quote.textContent = room.teach.quote;
+  content.appendChild(quote);
+  var cite = document.createElement('div');
+  cite.className = 'lecture-cite';
+  cite.textContent = '原文出处：Open Music Theory · ' + room.teach.cite;
+  content.appendChild(cite);
+  var whyLabel = document.createElement('div');
+  whyLabel.className = 'lecture-key';
+  whyLabel.textContent = '说明';
+  content.appendChild(whyLabel);
+  var why = document.createElement('p');
+  why.className = 'lecture-why';
+  why.textContent = lectureWhyText(room);
+  content.appendChild(why);
+  var ro = document.createElement('p');
+  ro.className = 'lecture-readonly';
+  ro.textContent = '这一章只读，不设判定。';
+  content.appendChild(ro);
+  main.appendChild(content);
+
+  var acts = document.createElement('div');
+  acts.className = 'lecture-actions';
+  acts.appendChild(mkBtn('回环城', 'btn btn-ink', function () { clearRoom(room); }));
+  acts.appendChild(mkBtn('看完整讲解', 'btn btn-quiet', function () { openTeach(room); }));
+  main.appendChild(acts);
+  page.appendChild(main);
+  body.appendChild(page);
+}
+
 function renderRoom() {
   stopFormAnim();
   stopDrone();
@@ -5841,6 +6030,9 @@ function renderRoom() {
   $('roomTitle').textContent = room.title + (room.isVariant ? ' · 变式' : '');
   $('roomMeta').textContent = room.meta;
   var concreteCfg = concreteConfig(room);
+  var lectureCfg = lectureConfig(room);
+  var vr = $('viewRoom');
+  if (vr && vr.classList) vr.classList.toggle('is-lecture', !!lectureCfg);
   var displayChar = concreteCfg && CONCRETE_CAST[concreteCfg.cast] ? CONCRETE_CAST[concreteCfg.cast].name : room.char;
   $('charName').textContent = displayChar;
   $('charLine').textContent = charLineFor(room);
@@ -5856,6 +6048,13 @@ function renderRoom() {
   body.className = 'room-body kind-' + room.kind;
   body.innerHTML = '';
   actions.innerHTML = '';
+  if (lectureCfg) {
+    body.classList.add('is-lecture');
+    actions.hidden = true;
+    renderLecturePage(room, lectureCfg, body);
+    saveState();
+    return;
+  }
   var sideMarks = document.querySelector('#viewRoom .margin-col .marks');
   if (sideMarks) sideMarks.hidden = !!concreteCfg;
   var workLayer = body;
@@ -8347,6 +8546,6 @@ if (typeof module !== 'undefined' && module.exports) {
     diplomaMarkup: diplomaMarkup, renderDiploma: renderDiploma, diplomaFacts: diplomaFacts,
     compassDistance: compassDistance, compassNeighbors: compassNeighbors, compassKeyOf: compassKeyOf,
     AVATAR_DEFAULT: AVATAR_DEFAULT, scaleSubmitHint: scaleSubmitHint, scaleProgressText: scaleProgressText,
-    CONCRETE_ROOMS: CONCRETE_ROOMS, CONCRETE_CAST: CONCRETE_CAST, CONCRETE_ANCHORS: CONCRETE_ANCHORS
+    CONCRETE_ROOMS: CONCRETE_ROOMS, CONCRETE_CAST: CONCRETE_CAST, CONCRETE_ANCHORS: CONCRETE_ANCHORS, CONCRETE_LECTURES: CONCRETE_LECTURES
   };
 }

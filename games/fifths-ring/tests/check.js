@@ -1241,7 +1241,7 @@ ok('P6: shell fail/pass modes fixed', src.indexOf("concreteUi.mode = 'fail'") !=
 
 /* ---------- 39. 第 2/3 批通用具象壳配置完整性（7 间） ---------- */
 const batch2Ids = ['r-func', 'r-debt', 'r-compass1', 'r-compass2', 'r-theme', 'r-sonata', 'r-rondo'];
-ok('P7: batch2 has 7 room configs', batch2Ids.every((id) => !!concreteRooms[id]) && Object.keys(concreteRooms).length === 16);
+ok('P7: batch2 has 7 room configs', batch2Ids.every((id) => !!concreteRooms[id]) && Object.keys(concreteRooms).length >= 16);
 batch2Ids.forEach((id) => {
   const cfg = concreteRooms[id];
   const room = rooms.find((r) => r.id === id);
@@ -1267,6 +1267,54 @@ batch2Ids.forEach((id) => {
   const cast = cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast];
   ok('P7: cast three mood files ' + id, !!(cast && cast.expressions &&
     ['calm', 'frown', 'nod'].every((k) => fs.existsSync(path.join(__dirname, '..', 'app', cast.expressions[k])))));
+});
+
+/* ---------- 40. 第 3/3 批：剩余 3 间主线 + 8 间讲解 + 全部 27 间映射 ---------- */
+const batch3Ids = ['r-normal', 'r-common', 'r-doowop'];
+ok('P8: all 19 playable room configs exist', Object.keys(concreteRooms).length === 19 && batch3Ids.every((id) => !!concreteRooms[id]));
+batch3Ids.forEach((id) => {
+  const cfg = concreteRooms[id];
+  const room = rooms.find((r) => r.id === id);
+  ok('P8: room exists ' + id, !!room);
+  ok('P8: config district ' + id, !!(cfg && room && cfg.district === room.district));
+  ok('P8: config cast valid ' + id, !!(cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast]));
+  if (cfg && cfg.district === 'frontier') ok('P8: frontier cast is noor ' + id, cfg.cast === 'noor');
+  if (cfg && cfg.district === 'market') ok('P8: market cast is aji ' + id, cfg.cast === 'aji');
+  ok('P8: four dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 4));
+  if (cfg && Array.isArray(cfg.dialogue)) {
+    ok('P8: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认');
+    ok('P8: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod');
+    cfg.dialogue.forEach((d, i) => {
+      ok('P8: dialogue length 15-40 ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 15 && d.text.length <= 40, d.text && String(d.text.length));
+    });
+  }
+  ok('P8: mission summary ' + id, !!(cfg && cfg.mission && cfg.mission.summary && cfg.mission.summary.length >= 8));
+  ok('P8: mission detail ' + id, !!(cfg && cfg.mission && cfg.mission.detail && cfg.mission.detail.length >= 20));
+  const district = cfg && cfg.district;
+  ok('P8: scene wip/done files ' + id, !!district &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-wip.webp')) &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-done.webp')));
+});
+const lockedIds = rooms.filter((r) => r.kind === 'locked').map((r) => r.id);
+const lectures = m.CONCRETE_LECTURES || {};
+ok('P8: 8 lecture room configs exist', Object.keys(lectures).length === 8 && lockedIds.every((id) => !!lectures[id]));
+const expectedLectureCast = { quarry: 'vis', masonry: 'vis', hall: 'lotte', works: 'elaine', frontier: 'noor', market: 'aji' };
+lockedIds.forEach((id) => {
+  const cfg = lectures[id];
+  const room = rooms.find((r) => r.id === id);
+  ok('P8: lecture room exists ' + id, !!room && room.kind === 'locked');
+  ok('P8: lecture config district ' + id, !!(cfg && room && cfg.district === room.district));
+  ok('P8: lecture cast matches district ' + id, !!(cfg && cfg.cast === expectedLectureCast[cfg.district]));
+  ok('P8: lecture has teach title/body/quote/cite ' + id, !!(room && room.teach && room.teach.title && room.teach.body && room.teach.body.length && room.teach.quote && room.teach.cite));
+});
+const allMapped = rooms.every((r) => !!(m.CONCRETE_ROOMS[r.id] || lectures[r.id]));
+ok('P8: all 27 rooms mapped by config', allMapped && rooms.length === 27);
+rooms.forEach((room) => {
+  const cfg = m.CONCRETE_ROOMS[room.id] || lectures[room.id];
+  const cast = cfg && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast];
+  ok('P8: room has district/cast ' + room.id, !!(cfg && cfg.district && cfg.cast));
+  ok('P8: scene file exists ' + room.id, !!(cfg && fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', cfg.district + '-wip.webp'))));
+  ok('P8: avatar file exists ' + room.id, !!(cast && cast.expressions && cast.expressions.calm && fs.existsSync(path.join(__dirname, '..', 'app', cast.expressions.calm))));
 });
 
 console.log('passed: ' + pass + '  failed: ' + fail);

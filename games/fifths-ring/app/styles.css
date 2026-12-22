@@ -1363,3 +1363,48 @@ body{
 @media (min-width:1200px){
   body.is-room .room-body.is-concrete .mini-card{justify-content:space-between;gap:4px}
 }
+
+/* ================= 第 3/3 批：讲解页（locked） ================= */
+.board#viewRoom.is-lecture{grid-template-columns:minmax(0,1fr)}
+.board#viewRoom.is-lecture .margin-col{display:none}
+@media (min-width:1200px){
+  body.is-room #viewRoom.is-lecture{grid-template-columns:minmax(0,1fr)}
+  body.is-room #viewRoom.is-lecture .margin-col{display:none}
+  body.is-room #roomBody.is-lecture{height:100%;min-height:0;overflow:hidden;display:block}
+}
+.lecture-page{height:100%;min-height:0;display:grid;grid-template-columns:minmax(230px,30%) minmax(0,1fr);gap:14px;align-items:stretch}
+.lecture-visual{display:flex;flex-direction:column;gap:10px;min-height:0}
+.lecture-scene-wrap{position:relative;flex:0 0 auto;height:clamp(170px,26vh,240px);border:1px solid rgba(138,122,102,.25);border-radius:2px;overflow:hidden;background:var(--c-sand)}
+.lecture-scene{display:block;width:100%;height:100%;object-fit:cover}
+.lecture-scene-fallback{display:none;padding:14px;font-size:12px;line-height:1.6;color:var(--c-ink);background:linear-gradient(135deg,var(--c-sand),#f3ede0)}
+.lecture-scene-wrap.is-fallback .lecture-scene{display:none}
+.lecture-scene-wrap.is-fallback .lecture-scene-fallback{display:block}
+.lecture-scene-caption{position:absolute;left:8px;bottom:8px;padding:2px 7px;background:rgba(46,42,38,.78);color:var(--c-sand);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em}
+.lecture-cast-wrap{position:relative;flex:0 0 auto;width:132px;aspect-ratio:850/1100;border:1px solid rgba(138,122,102,.3);border-radius:2px;overflow:hidden;background:var(--c-sand);align-self:flex-start}
+.lecture-cast{display:block;width:100%;height:100%;object-fit:cover}
+.lecture-cast-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-family:var(--serif);font-size:32px;color:var(--c-red)}
+.lecture-cast-wrap.is-fallback .lecture-cast{display:none}
+.lecture-cast-wrap.is-fallback .lecture-cast-fallback{display:flex}
+.lecture-cast-meta{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#4a4036}
+.lecture-cast-meta b{font-size:14px;letter-spacing:.08em;color:var(--c-ink)}
+.lecture-cast-meta span{font-family:var(--mono);font-size:10px;color:#7a6a58}
+.lecture-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.lecture-head{flex:0 0 auto;border-bottom:1px solid rgba(46,42,38,.18);padding-bottom:7px;margin-bottom:8px}
+.lecture-title{margin:4px 0 4px;font-size:19px;letter-spacing:.06em;color:var(--c-ink)}
+.lecture-line{margin:0 0 4px;font-size:12.5px;line-height:1.65;color:#4a4036}
+.lecture-meta{font-family:var(--mono);font-size:10px;color:#7a6a58;letter-spacing:.04em}
+.lecture-content{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:8px}
+.lecture-key{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--c-red);margin:8px 0 3px}
+.lecture-content p{margin:0 0 8px;font-size:13px;line-height:1.78;color:#3b342c}
+.lecture-quote{margin:4px 0 6px;padding:6px 10px;border-left:2px solid rgba(169,80,60,.45);font-style:italic;font-size:12.5px;line-height:1.75;color:#4a4137}
+.lecture-cite{font-family:var(--mono);font-size:10px;color:var(--ink-soft);margin:0 0 8px;letter-spacing:.03em}
+.lecture-actions{flex:0 0 auto;display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid rgba(46,42,38,.16)}
+@media (max-width:1199px){
+  .board#viewRoom.is-lecture{grid-template-columns:1fr}
+  .board#viewRoom.is-lecture .margin-col{display:none}
+  .lecture-page{grid-template-columns:1fr;height:auto}
+  .lecture-content{max-height:none;overflow:visible}
+}
+
+/* 第 3/3 批修正：幽灵/空心环节点也能点中圆形内部 */
+.ring-node{pointer-events:all}

@@ -2,7 +2,7 @@
 
 ## 配置格式
 
-每个房间在 `app/game.js` 的 `CONCRETE_ROOMS` 中有一条配置，壳只读取配置与判定结果，不参与判分：
+每个房间在 `app/game.js` 的 `CONCRETE_ROOMS`（19 间主线）或 `CONCRETE_LECTURES`（8 间仅讲解）中有一条配置，壳只读取配置与判定结果，不参与判分：
 
 ```js
 {
@@ -21,28 +21,42 @@
 }
 ```
 
+8 间仅讲解房使用 `CONCRETE_LECTURES`：`{ district, cast }`，以场景缩略（城区 wip）+ 角色头像 + 原有讲解正文（原文引用与出处）+「回环城 / 看完整讲解」呈现，不参与 mastery 与判定。
+
 壳固定行为：
 - 进房：场景 `-wip` + 对白 1/4「起」+ 平静头像。
 - 呈交失败：对白 2/4「疑」+ 皱眉头像。
 - 通关：对白 3/4「解」→ 4/4「认」+ 点头头像，场景切 `-done`。
+- 仅讲解房：只呈现讲解页，不设判定。
 
-## 映射表（第 1/3 批 9 间 + 第 2/3 批 7 间，共 16 间）
+## 完整映射表（19 间主线 + 8 间仅讲解 = 27 间）
 
-| 房间 | 标题 | 批次 | district | cast | 起 | 疑 | 解 | 认 |
-|---|---|---|---|---|---|---|---|---|
-| `r-c-major` | 十二块石头 | 1/3 | quarry | vis | 你就是新来的记谱学徒？正好，采石场这圈石头还没编号，先帮我把十二块认全。 | 别照着音名死背。多挑或少挑一块，整座城的墙都会歪；主音也常常被点错。 | 先听相邻两块贴不贴；大调就是环上连着走七块，七块齐了再点 C 当主音。 | 七块挑了，主音也落在 C 上。维斯拍掉手上的石粉，这一页我记下了。 |
-| `r-meter` | 把桥板铺满 | 1/3 | quarry | vis | 今天修桥，两小节 4/4 的桥板等着铺满，一小节十六个最小单位，一格都不能空。 | 最常见的是每小节没铺满，或者拍点 1、2、3、4 上没落音，看着满其实走不稳。 | 先点「听骨架」数四拍，再选小节，用四分音符四块刚好铺满，四个拍点都落音。 | 两小节都满，四个拍点都响过。维斯把桥板踩实：这桥能过人，记下这一页。 |
-| `r-g-major` | 升号从哪来 | 1/3 | quarry | vis | 今天要给城东那排墙配一组 G 大调的石头，七块里有一块得抬高半格，你先找出来。 | 最容易把 F 忘了升，直接拿 C 大调那七块来用，最后一步就少了半格，墙也歪了。 | 先在环上点出 G A B C D E F♯，再点 G 当主音；听最后两块贴不贴。 | 七块都对，主音在 G。维斯把锤子一放：升号不是装饰，这一页收工。 |
-| `r-meter2` | 复拍子的桥 | 1/3 | quarry | vis | 这回桥面是 6/8：每小节十二格，两大组每组三个八分，别铺成一排平砖。 | 最常见的错是铺成 4+4+4 匀速，或者让一块石头跨过两大组中间，重音就散了。 | 先点「听骨架」数 1-2-3、4-5-6；每组用六格长石，或四格加两格拼满。 | 两小节都满，两大组都落音，也没有跨界的石头。维斯点头：这桥踩上去稳。 |
-| `r-d-dorian` | 同一组石头，两种城 | 1/3 | quarry | vis | 还是这七块石头，一块不换；今天把落脚点从 C 挪到 D，听城变不变样。 | 最容易又去多挑一块 F♯，或者顺手把主音留在 C；石头没变，落脚点一变味道才变。 | 先选出 C 大调七块，再点 D 当主音；听 D 到 E 全音，E 到 F 半音。 | 石头没多没少，主音挪到 D，城就换了口音。维斯把石头归位：这一页也记下了。 |
-| `r-cp1` | 一对一开始 | 1/3 | masonry | elaine | 今天先画第一条线：固定旋律已经躺在纸上，你要在它上方补十个音，一个音对一个人。 | 最常见是起手落在 mi 或 fa，或收尾没回到 do；头尾一松，中间全白搭。 | 先点「试听固定旋律」，再按格点音高：首音 do 或 sol，末两音反向回 do。 | 十个音都落好，页边一条红线也没有。伊莲拿尺一量：尺寸合上了，这一页通过。 |
-| `r-cp2` | 小调与导音 | 1/3 | masonry | vis | 这条固定旋律在 d 小调上走，你要在上方补十一个音，收尾前才准抬高第七级。 | 最常见的错是中途就把升七级拿出来用，听的人以为要收尾，整条线提前泄了气。 | 先听固定旋律，前面照着调内音放；最后两格用升七级到 do，和下面反向收束。 | 十一个音都站住，升七级只在收尾前露了面。维斯敲了敲石板：这回收得干净。 |
-| `r-cp3` | 写在下方 | 1/3 | masonry | elaine | 这次换你在固定旋律下方砌一条线，共十二个音；第一块石只能放 do，不能先抢上面。 | 最容易把首音放在 sol 或 fa，听着顺，下面却顶出四度或像换了调，后面难补。 | 先听固定旋律，再把第一格放 do；后面逐格从下面量距离，倒着量，别照名字抄。 | 十二个音都落在下面，第一块也是 do。伊莲拉直墨线量过：上下对齐，这一页收下。 |
-| `r-cp4` | 二对一 | 1/3 | masonry | vis | 今天一个固定旋律音要配两个音，一共十七格；强拍得站稳，弱拍才准走一步经过。 | 最常见的错是把不协和音停在弱拍不动，或者从强拍跳进跳出，靠经过音也救不回来。 | 先听固定旋律，每两格一组：强拍选协和音，弱拍若走不协和，前后都级进、方向不变。 | 十七格都填满，弱拍的不协和都走过去了。维斯把锤子一收：桥面平，这一页过。 |
-| `r-func` | 功能的方向 | 2/3 | hall | lotte | 今天议事厅的账本翻到 C 大调这一页，三个乐句等着你续，上一笔都停在属功能上。 | 最常见的是让属功能退回下属，或者导音没回主音、七音没往下还，这笔账立刻对不上。 | 先看上一笔是不是属，是就只从主功能里挑；有导音就往主音走，七音记得往下落。 | 三笔都续平了，账本合上，签章也按好了。洛特推了推圆眼镜：这笔总算对上了。 |
-| `r-debt` | 欠账必还 | 2/3 | hall | lotte | G 大调属七欠两笔账：导音 F♯ 和七音 C，今天你得挑一个能同时还清的和弦。 | 最容易只还一笔：导音没上到 G，或七音没往下走，甚至方向反了，数目对不上。 | 先盯住导音要往上、七音要往下，再找同时含主音和七音解决音的那个和弦，一次还清。 | 两笔账都销掉了，数字也核过一遍。洛特在册子上盖了章：欠账必还，这一页清了。 |
-| `r-compass1` | 最短的路 | 2/3 | hall | lotte | 账本上要从 C 大调转到 A 大调，五度圈每走一步记一笔，今天先算最短要几步。 | 最常见的是逆着五度走或者绕去翻关系调，路一远，账上就多出好几步，对不上最短数。 | 沿顺时针点相邻石头：C、G、D、A；每点一步看最少步数变小，三步到 A 就停。 | 三步正好到 A 大调，一笔没多花。洛特扶了扶眼镜：这笔路费算得对，签章。 |
-| `r-compass2` | 绕道关系调 | 2/3 | hall | lotte | 这回目标藏在同一张调号里：从 C 大调走到 f♯ 小调，不能只盯着石头一路点。 | 最容易忘了翻面，只在五度圈上绕大圈；其实 A 大调和 f♯ 小调共用一个调号。 | 先沿五度走三步到 A 大调；再点「换关系调」翻成 f♯ 小调，正好四步。 | 四步到 f♯ 小调，调号没换，账也没绕远。洛特核了核：这笔关系调对上了。 |
-| `r-theme` | 主题的两半 | 2/3 | works | elaine | 八小节的图纸摊在桌上，先别急着下笔：你听两半，前半陈述、后半延续，先听全曲。 | 最常见的是把后半当成原样重述，或者把半终止点到第四小节之外，尺寸一对就露馅。 | 点第一段标「陈述」，再点第二段标「延续」；最后在小节号第 4 小节上点出半终止。 | 两段尺寸正好四加四，终止点也落在第四小节。伊莲把图纸一卷：这一页收下。 |
-| `r-sonata` | 呈示部的两个调 | 2/3 | works | elaine | 十二小节的呈示部要标四段，还要找出副题真正收住的那一小节；先听全曲再落笔。 | 最容易把过渡和副部标反，或把结构终止点放在副部开头，其实要等第 9 小节收住。 | 按顺序点四段标：主部、过渡、副部、结束部；再点到第 9 小节，确认副题真正落地。 | 主调与属调两条线都量齐了，结构点也落在第 9 小节。伊莲拉直尺：图纸对上了。 |
-| `r-rondo` | 叠句回来了几次 | 2/3 | works | elaine | 十五小节的回旋图纸等你切五段；先听开头那段叠句，记住它原样回来的位置。 | 最常见是分界数量不对，或切在第 5、10 小节；叠句没认准就会多切少切。 | 听叠句回来的地方，在小节线第 4、7、10、13 小节前各切一刀，共四条。 | 五段 A-B-A-C-A 都切准了。伊莲拿尺一量：尺寸合上了，这一页收工。 |
+| 房间 | 标题 | 类型 | 城区 | 角色 | 场景文件 | 对白/讲解是否齐 |
+|---|---|---|---|---|---|---|
+| `r-c-major` | 十二块石头 | scale | quarry | vis（维斯） | assets/scenes/quarry-wip.webp / assets/scenes/quarry-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-meter` | 把桥板铺满 | rhythm | quarry | vis（维斯） | assets/scenes/quarry-wip.webp / assets/scenes/quarry-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-g-major` | 升号从哪来 | scale | quarry | vis（维斯） | assets/scenes/quarry-wip.webp / assets/scenes/quarry-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-interval` | 音程与三和弦 | locked | quarry | vis（维斯） | assets/scenes/quarry-wip.webp | 讲解齐（正文、原文引用、出处） |
+| `r-meter2` | 复拍子的桥 | rhythm | quarry | vis（维斯） | assets/scenes/quarry-wip.webp / assets/scenes/quarry-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-d-dorian` | 同一组石头，两种城 | scale | quarry | vis（维斯） | assets/scenes/quarry-wip.webp / assets/scenes/quarry-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-cp1` | 一对一开始 | counterpoint | masonry | elaine（伊莲） | assets/scenes/masonry-wip.webp / assets/scenes/masonry-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-cp2` | 小调与导音 | counterpoint | masonry | vis（维斯） | assets/scenes/masonry-wip.webp / assets/scenes/masonry-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-cp3` | 写在下方 | counterpoint | masonry | elaine（伊莲） | assets/scenes/masonry-wip.webp / assets/scenes/masonry-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-cp4` | 二对一 | counterpoint | masonry | vis（维斯） | assets/scenes/masonry-wip.webp / assets/scenes/masonry-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-species34` | 三对一与留音 | locked | masonry | vis（维斯） | assets/scenes/masonry-wip.webp | 讲解齐（正文、原文引用、出处） |
+| `r-thoroughbass` | 数字低音四声部 | locked | masonry | vis（维斯） | assets/scenes/masonry-wip.webp | 讲解齐（正文、原文引用、出处） |
+| `r-func` | 功能的方向 | harmony | hall | lotte（洛特） | assets/scenes/hall-wip.webp / assets/scenes/hall-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-debt` | 欠账必还 | harmony | hall | lotte（洛特） | assets/scenes/hall-wip.webp / assets/scenes/hall-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-cadence` | 终止式与延长 | locked | hall | lotte（洛特） | assets/scenes/hall-wip.webp | 讲解齐（正文、原文引用、出处） |
+| `r-applied` | 副属、交替与转调 | locked | hall | lotte（洛特） | assets/scenes/hall-wip.webp | 讲解齐（正文、原文引用、出处） |
+| `r-compass1` | 最短的路 | compass | hall | lotte（洛特） | assets/scenes/hall-wip.webp / assets/scenes/hall-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-compass2` | 绕道关系调 | compass | hall | lotte（洛特） | assets/scenes/hall-wip.webp / assets/scenes/hall-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-theme` | 主题的两半 | form | works | elaine（伊莲） | assets/scenes/works-wip.webp / assets/scenes/works-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-sonata` | 呈示部的两个调 | form | works | elaine（伊莲） | assets/scenes/works-wip.webp / assets/scenes/works-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-rondo` | 叠句回来了几次 | form | works | elaine（伊莲） | assets/scenes/works-wip.webp / assets/scenes/works-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-schema` | 加兰特图式 | locked | works | elaine（伊莲） | assets/scenes/works-wip.webp | 讲解齐（正文、原文引用、出处） |
+| `r-normal` | 最紧排列 | set | frontier | noor（努尔） | assets/scenes/frontier-wip.webp / assets/scenes/frontier-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-common` | 共同音 | set | frontier | noor（努尔） | assets/scenes/frontier-wip.webp / assets/scenes/frontier-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-twelve` | 十二音 | locked | frontier | noor（努尔） | assets/scenes/frontier-wip.webp | 讲解齐（正文、原文引用、出处） |
+| `r-doowop` | 循环续写 | pop | market | aji（阿吉） | assets/scenes/market-wip.webp / assets/scenes/market-done.webp | 对白齐（4 句 起疑解认），任务说明齐 |
+| `r-containers` | 街声的容器 | locked | market | aji（阿吉） | assets/scenes/market-wip.webp | 讲解齐（正文、原文引用、出处） |

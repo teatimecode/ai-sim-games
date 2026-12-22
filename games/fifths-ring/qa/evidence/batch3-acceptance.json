@@ -1,0 +1,1658 @@
+{
+  "batch": "3/3",
+  "generatedAt": "2026-12-22T02:01:30",
+  "playable": [
+    {
+      "id": "r-normal",
+      "title": "最紧排列",
+      "district": "frontier",
+      "cast": "noor",
+      "entry": {
+        "cleared": false,
+        "mode": "entry",
+        "beat": "起",
+        "mood": "calm",
+        "progress": "1 / 4",
+        "sceneState": "wip",
+        "sceneSrc": "assets/scenes/frontier-wip.webp",
+        "sceneW": 1600,
+        "sceneH": 900,
+        "sceneLoaded": true,
+        "castSrc": "assets/cast/noor-calm.webp",
+        "castW": 850,
+        "castH": 1100,
+        "castLoaded": true,
+        "title": "—"
+      },
+      "early": {
+        "cleared": true,
+        "mode": "pass",
+        "beat": "解",
+        "mood": "calm",
+        "progress": "3 / 4",
+        "sceneState": "done",
+        "sceneSrc": "assets/scenes/frontier-done.webp",
+        "sceneW": 1600,
+        "sceneH": 900,
+        "sceneLoaded": true,
+        "castSrc": "assets/cast/noor-calm.webp",
+        "castW": 850,
+        "castH": 1100,
+        "castLoaded": true,
+        "title": "最紧排列 · 跨度 8"
+      },
+      "passFinal": {
+        "cleared": true,
+        "mode": "pass",
+        "beat": "认",
+        "mood": "nod",
+        "progress": "4 / 4",
+        "sceneState": "done",
+        "sceneSrc": "assets/scenes/frontier-done.webp",
+        "sceneW": 1600,
+        "sceneH": 900,
+        "sceneLoaded": true,
+        "castSrc": "assets/cast/noor-nod.webp",
+        "castW": 850,
+        "castH": 1100,
+        "castLoaded": true,
+        "title": "最紧排列 · 跨度 8"
+      },
+      "evidence": "A"
+    },
+    {
+      "id": "r-common",
+      "title": "共同音",
+      "district": "frontier",
+      "cast": "noor",
+      "entry": {
+        "cleared": false,
+        "mode": "entry",
+        "beat": "起",
+        "mood": "calm",
+        "progress": "1 / 4",
+        "sceneState": "wip",
+        "sceneSrc": "assets/scenes/frontier-wip.webp",
+        "sceneW": 1600,
+        "sceneH": 900,
+        "sceneLoaded": true,
+        "castSrc": "assets/cast/noor-calm.webp",
+        "castW": 850,
+        "castH": 1100,
+        "castLoaded": true,
+        "title": "—"
+      },
+      "early": {
+        "cleared": true,
+        "mode": "pass",
+        "beat": "解",
+        "mood": "calm",
+        "progress": "3 / 4",
+        "sceneState": "done",
+        "sceneSrc": "assets/scenes/frontier-done.webp",
+        "sceneW": 1600,
+        "sceneH": 900,
+        "sceneLoaded": true,
+        "castSrc": "assets/cast/noor-calm.webp",
+        "castW": 850,
+        "castH": 1100,
+        "castLoaded": true,
+        "title": "共同音 · 共同音 2 个"
+      },
+      "passFinal": {
+        "cleared": true,
+        "mode": "pass",
+        "beat": "认",
+        "mood": "nod",
+        "progress": "4 / 4",
+        "sceneState": "done",
+        "sceneSrc": "assets/scenes/frontier-done.webp",
+        "sceneW": 1600,
+        "sceneH": 900,
+        "sceneLoaded": true,
+        "castSrc": "assets/cast/noor-nod.webp",
+        "castW": 850,
+        "castH": 1100,
+        "castLoaded": true,
+        "title": "共同音 · 共同音 2 个"
+      },
+      "evidence": "A"
+    },
+    {
+      "id": "r-doowop",
+      "title": "循环续写",
+      "district": "market",
+      "cast": "aji",
+      "entry": {
+        "cleared": false,
+        "mode": "entry",
+        "beat": "起",
+        "mood": "calm",
+        "progress": "1 / 4",
+        "sceneState": "wip",
+        "sceneSrc": "assets/scenes/market-wip.webp",
+        "sceneW": 1600,
+        "sceneH": 900,
+        "sceneLoaded": true,
+        "castSrc": "assets/cast/aji-calm.webp",
+        "castW": 850,
+        "castH": 1100,
+        "castLoaded": true,
+        "title": "—"
+      },
+      "early": {
+        "cleared": true,
+        "mode": "pass",
+        "beat": "解",
+        "mood": "calm",
+        "progress": "3 / 4",
+        "sceneState": "done",
+        "sceneSrc": "assets/scenes/market-done.webp",
+        "sceneW": 1600,
+        "sceneH": 900,
+        "sceneLoaded": true,
+        "castSrc": "assets/cast/aji-calm.webp",
+        "castW": 850,
+        "castH": 1100,
+        "castLoaded": true,
+        "title": "循环续写 · 一圈"
+      },
+      "passFinal": {
+        "cleared": true,
+        "mode": "pass",
+        "beat": "认",
+        "mood": "nod",
+        "progress": "4 / 4",
+        "sceneState": "done",
+        "sceneSrc": "assets/scenes/market-done.webp",
+        "sceneW": 1600,
+        "sceneH": 900,
+        "sceneLoaded": true,
+        "castSrc": "assets/cast/aji-nod.webp",
+        "castW": 850,
+        "castH": 1100,
+        "castLoaded": true,
+        "title": "循环续写 · 一圈"
+      },
+      "evidence": "A"
+    }
+  ],
+  "lectures": [
+    {
+      "id": "r-interval",
+      "title": "音程与三和弦",
+      "district": "quarry",
+      "cast": "vis",
+      "scene": "assets/scenes/quarry-wip.webp",
+      "sceneW": 1600,
+      "sceneH": 900,
+      "castSrc": "assets/cast/vis-calm.webp",
+      "castW": 850,
+      "castH": 1100,
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "contentClient": 714,
+      "contentScroll": 714,
+      "contentOverflow": "auto",
+      "originalTextMatch": true,
+      "missing": [],
+      "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-interval.png",
+      "backButton": true,
+      "evidence": "A"
+    },
+    {
+      "id": "r-species34",
+      "title": "三对一与留音",
+      "district": "masonry",
+      "cast": "vis",
+      "scene": "assets/scenes/masonry-wip.webp",
+      "sceneW": 1600,
+      "sceneH": 900,
+      "castSrc": "assets/cast/vis-calm.webp",
+      "castW": 850,
+      "castH": 1100,
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "contentClient": 714,
+      "contentScroll": 714,
+      "contentOverflow": "auto",
+      "originalTextMatch": true,
+      "missing": [],
+      "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-species34.png",
+      "backButton": true,
+      "evidence": "A"
+    },
+    {
+      "id": "r-thoroughbass",
+      "title": "数字低音四声部",
+      "district": "masonry",
+      "cast": "vis",
+      "scene": "assets/scenes/masonry-wip.webp",
+      "sceneW": 1600,
+      "sceneH": 900,
+      "castSrc": "assets/cast/vis-calm.webp",
+      "castW": 850,
+      "castH": 1100,
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "contentClient": 714,
+      "contentScroll": 714,
+      "contentOverflow": "auto",
+      "originalTextMatch": true,
+      "missing": [],
+      "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-thoroughbass.png",
+      "backButton": true,
+      "evidence": "A"
+    },
+    {
+      "id": "r-cadence",
+      "title": "终止式与延长",
+      "district": "hall",
+      "cast": "lotte",
+      "scene": "assets/scenes/hall-wip.webp",
+      "sceneW": 1600,
+      "sceneH": 900,
+      "castSrc": "assets/cast/lotte-calm.webp",
+      "castW": 850,
+      "castH": 1100,
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "contentClient": 714,
+      "contentScroll": 714,
+      "contentOverflow": "auto",
+      "originalTextMatch": true,
+      "missing": [],
+      "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-cadence.png",
+      "backButton": true,
+      "evidence": "A"
+    },
+    {
+      "id": "r-applied",
+      "title": "副属、交替与转调",
+      "district": "hall",
+      "cast": "lotte",
+      "scene": "assets/scenes/hall-wip.webp",
+      "sceneW": 1600,
+      "sceneH": 900,
+      "castSrc": "assets/cast/lotte-calm.webp",
+      "castW": 850,
+      "castH": 1100,
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "contentClient": 714,
+      "contentScroll": 714,
+      "contentOverflow": "auto",
+      "originalTextMatch": true,
+      "missing": [],
+      "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-applied.png",
+      "backButton": true,
+      "evidence": "A"
+    },
+    {
+      "id": "r-schema",
+      "title": "加兰特图式",
+      "district": "works",
+      "cast": "elaine",
+      "scene": "assets/scenes/works-wip.webp",
+      "sceneW": 1600,
+      "sceneH": 900,
+      "castSrc": "assets/cast/elaine-calm.webp",
+      "castW": 850,
+      "castH": 1100,
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "contentClient": 714,
+      "contentScroll": 714,
+      "contentOverflow": "auto",
+      "originalTextMatch": true,
+      "missing": [],
+      "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-schema.png",
+      "backButton": true,
+      "evidence": "A"
+    },
+    {
+      "id": "r-twelve",
+      "title": "十二音",
+      "district": "frontier",
+      "cast": "noor",
+      "scene": "assets/scenes/frontier-wip.webp",
+      "sceneW": 1600,
+      "sceneH": 900,
+      "castSrc": "assets/cast/noor-calm.webp",
+      "castW": 850,
+      "castH": 1100,
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "contentClient": 714,
+      "contentScroll": 714,
+      "contentOverflow": "auto",
+      "originalTextMatch": true,
+      "missing": [],
+      "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-twelve.png",
+      "backButton": true,
+      "evidence": "A"
+    },
+    {
+      "id": "r-containers",
+      "title": "街声的容器",
+      "district": "market",
+      "cast": "aji",
+      "scene": "assets/scenes/market-wip.webp",
+      "sceneW": 1600,
+      "sceneH": 900,
+      "castSrc": "assets/cast/aji-calm.webp",
+      "castW": 850,
+      "castH": 1100,
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "contentClient": 714,
+      "contentScroll": 714,
+      "contentOverflow": "auto",
+      "originalTextMatch": true,
+      "missing": [],
+      "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-containers.png",
+      "backButton": true,
+      "evidence": "A"
+    }
+  ],
+  "layout": [
+    {
+      "roomId": "r-normal",
+      "viewport": "1920x993",
+      "kind": "playable",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "leftGap": 53.8,
+      "rightGap": 70.1,
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "submitFound": true,
+      "submitInView": true,
+      "interCount": 15,
+      "interInView": 15,
+      "stage": {
+        "top": 250,
+        "bottom": 964,
+        "height": 714
+      }
+    },
+    {
+      "roomId": "r-normal",
+      "viewport": "1440x900",
+      "kind": "playable",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "leftGap": 28,
+      "rightGap": 51.3,
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "submitFound": true,
+      "submitInView": true,
+      "interCount": 15,
+      "interInView": 15,
+      "stage": {
+        "top": 250,
+        "bottom": 871,
+        "height": 621
+      }
+    },
+    {
+      "roomId": "r-normal",
+      "viewport": "1366x768",
+      "kind": "playable",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "leftGap": 24,
+      "rightGap": 29.3,
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "submitFound": true,
+      "submitInView": true,
+      "interCount": 15,
+      "interInView": 15,
+      "stage": {
+        "top": 250,
+        "bottom": 739,
+        "height": 489
+      }
+    },
+    {
+      "roomId": "r-common",
+      "viewport": "1920x993",
+      "kind": "playable",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "leftGap": 53.8,
+      "rightGap": 73.7,
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "submitFound": true,
+      "submitInView": true,
+      "interCount": 16,
+      "interInView": 16,
+      "stage": {
+        "top": 151,
+        "bottom": 964,
+        "height": 813
+      }
+    },
+    {
+      "roomId": "r-common",
+      "viewport": "1440x900",
+      "kind": "playable",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "leftGap": 28,
+      "rightGap": 51.3,
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "submitFound": true,
+      "submitInView": true,
+      "interCount": 16,
+      "interInView": 16,
+      "stage": {
+        "top": 151,
+        "bottom": 871,
+        "height": 720
+      }
+    },
+    {
+      "roomId": "r-common",
+      "viewport": "1366x768",
+      "kind": "playable",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "leftGap": 24,
+      "rightGap": 29.3,
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "submitFound": true,
+      "submitInView": true,
+      "interCount": 16,
+      "interInView": 16,
+      "stage": {
+        "top": 151,
+        "bottom": 739,
+        "height": 588
+      }
+    },
+    {
+      "roomId": "r-doowop",
+      "viewport": "1920x993",
+      "kind": "playable",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "leftGap": 53.8,
+      "rightGap": 70.1,
+      "scene": {
+        "src": "assets/scenes/market-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "submitFound": false,
+      "submitInView": null,
+      "interCount": 4,
+      "interInView": 4,
+      "stage": {
+        "top": 151,
+        "bottom": 964,
+        "height": 813
+      }
+    },
+    {
+      "roomId": "r-doowop",
+      "viewport": "1440x900",
+      "kind": "playable",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "leftGap": 28,
+      "rightGap": 51.3,
+      "scene": {
+        "src": "assets/scenes/market-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "submitFound": false,
+      "submitInView": null,
+      "interCount": 4,
+      "interInView": 4,
+      "stage": {
+        "top": 151,
+        "bottom": 871,
+        "height": 720
+      }
+    },
+    {
+      "roomId": "r-doowop",
+      "viewport": "1366x768",
+      "kind": "playable",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "leftGap": 24,
+      "rightGap": 29,
+      "scene": {
+        "src": "assets/scenes/market-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "submitFound": false,
+      "submitInView": null,
+      "interCount": 4,
+      "interInView": 4,
+      "stage": {
+        "top": 151,
+        "bottom": 739,
+        "height": 588
+      }
+    },
+    {
+      "roomId": "r-interval",
+      "viewport": "1920x993",
+      "kind": "lecture",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "scene": {
+        "src": "assets/scenes/quarry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 977,
+        "height": 880,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 714,
+        "scrollHeight": 714,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-interval",
+      "viewport": "1440x900",
+      "kind": "lecture",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "scene": {
+        "src": "assets/scenes/quarry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 884,
+        "height": 787,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 621,
+        "scrollHeight": 621,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-interval",
+      "viewport": "1366x768",
+      "kind": "lecture",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "scene": {
+        "src": "assets/scenes/quarry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 752,
+        "height": 655,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 489,
+        "scrollHeight": 489,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-species34",
+      "viewport": "1920x993",
+      "kind": "lecture",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 977,
+        "height": 880,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 714,
+        "scrollHeight": 714,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-species34",
+      "viewport": "1440x900",
+      "kind": "lecture",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 884,
+        "height": 787,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 621,
+        "scrollHeight": 621,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-species34",
+      "viewport": "1366x768",
+      "kind": "lecture",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 752,
+        "height": 655,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 489,
+        "scrollHeight": 489,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-thoroughbass",
+      "viewport": "1920x993",
+      "kind": "lecture",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 977,
+        "height": 880,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 714,
+        "scrollHeight": 714,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-thoroughbass",
+      "viewport": "1440x900",
+      "kind": "lecture",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 884,
+        "height": 787,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 621,
+        "scrollHeight": 621,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-thoroughbass",
+      "viewport": "1366x768",
+      "kind": "lecture",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 752,
+        "height": 655,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 489,
+        "scrollHeight": 489,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-cadence",
+      "viewport": "1920x993",
+      "kind": "lecture",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 977,
+        "height": 880,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 714,
+        "scrollHeight": 714,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-cadence",
+      "viewport": "1440x900",
+      "kind": "lecture",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 884,
+        "height": 787,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 621,
+        "scrollHeight": 621,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-cadence",
+      "viewport": "1366x768",
+      "kind": "lecture",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 752,
+        "height": 655,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 489,
+        "scrollHeight": 489,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-applied",
+      "viewport": "1920x993",
+      "kind": "lecture",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 977,
+        "height": 880,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 714,
+        "scrollHeight": 714,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-applied",
+      "viewport": "1440x900",
+      "kind": "lecture",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 884,
+        "height": 787,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 621,
+        "scrollHeight": 621,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-applied",
+      "viewport": "1366x768",
+      "kind": "lecture",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 752,
+        "height": 655,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 489,
+        "scrollHeight": 489,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-schema",
+      "viewport": "1920x993",
+      "kind": "lecture",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "scene": {
+        "src": "assets/scenes/works-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/elaine-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 977,
+        "height": 880,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 714,
+        "scrollHeight": 714,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-schema",
+      "viewport": "1440x900",
+      "kind": "lecture",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "scene": {
+        "src": "assets/scenes/works-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/elaine-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 884,
+        "height": 787,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 621,
+        "scrollHeight": 621,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-schema",
+      "viewport": "1366x768",
+      "kind": "lecture",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "scene": {
+        "src": "assets/scenes/works-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/elaine-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 752,
+        "height": 655,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 489,
+        "scrollHeight": 489,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-twelve",
+      "viewport": "1920x993",
+      "kind": "lecture",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 977,
+        "height": 880,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 714,
+        "scrollHeight": 714,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-twelve",
+      "viewport": "1440x900",
+      "kind": "lecture",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 884,
+        "height": 787,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 621,
+        "scrollHeight": 621,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-twelve",
+      "viewport": "1366x768",
+      "kind": "lecture",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 752,
+        "height": 655,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 489,
+        "scrollHeight": 489,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-containers",
+      "viewport": "1920x993",
+      "kind": "lecture",
+      "innerW": 1920,
+      "innerH": 993,
+      "scrollHeight": 993,
+      "scrollWidth": 1920,
+      "scene": {
+        "src": "assets/scenes/market-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 977,
+        "height": 880,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 714,
+        "scrollHeight": 714,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-containers",
+      "viewport": "1440x900",
+      "kind": "lecture",
+      "innerW": 1440,
+      "innerH": 900,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "scene": {
+        "src": "assets/scenes/market-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 884,
+        "height": 787,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 621,
+        "scrollHeight": 621,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    },
+    {
+      "roomId": "r-containers",
+      "viewport": "1366x768",
+      "kind": "lecture",
+      "innerW": 1366,
+      "innerH": 768,
+      "scrollHeight": 768,
+      "scrollWidth": 1366,
+      "scene": {
+        "src": "assets/scenes/market-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "cast": {
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "pageRect": {
+        "top": 97,
+        "bottom": 752,
+        "height": 655,
+        "inView": true
+      },
+      "content": {
+        "clientHeight": 489,
+        "scrollHeight": 489,
+        "overflowY": "auto"
+      },
+      "actions": [
+        {
+          "text": "回环城",
+          "inView": true
+        },
+        {
+          "text": "看完整讲解",
+          "inView": true
+        }
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": []
+}

@@ -18,8 +18,8 @@
 | `app/assets/scenes/market-wip.webp` | 市集 · 未完工，后续房间备选场景 | 1600×900 | 294014 B | 同上 |
 | `app/assets/scenes/hall-done.webp` | 议事厅 · 完工（第 2/3 批使用） | 1600×900 | 207884 B | 同场景降级：加载失败回落纸底提示条 |
 | `app/assets/scenes/works-done.webp` | 营造司 · 完工（第 2/3 批使用） | 1600×900 | 198592 B | 同场景降级：加载失败回落纸底提示条 |
-| `app/assets/scenes/frontier-done.webp` | 边区 · 完工（后续批次备用） | 1600×900 | 197408 B | 同场景降级：加载失败回落纸底提示条 |
-| `app/assets/scenes/market-done.webp` | 市集 · 完工（后续批次备用） | 1600×900 | 241712 B | 同场景降级：加载失败回落纸底提示条 |
+| `app/assets/scenes/frontier-done.webp` | 边区 · 完工（第 3/3 批使用） | 1600×900 | 197408 B | 同场景降级：加载失败回落纸底提示条 |
+| `app/assets/scenes/market-done.webp` | 市集 · 完工（第 3/3 批使用） | 1600×900 | 241712 B | 同场景降级：加载失败回落纸底提示条 |
 
 ## 角色（850×1100，单张 ≤200KB）
 
