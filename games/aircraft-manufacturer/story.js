@@ -468,7 +468,7 @@ export function mountStory(opts) {
       '</div>' +
       renderCard(card) +
       '</main>' +
-      '<footer class="story-foot"><span>每季：抽牌 → 选择 → 固定成本 → 生产 → 交付 → 阶段推进</span><span>独立剧情数值 · 存档已开启</span></footer>' +
+      '<footer class="story-foot"><span>每季：抽牌 → 选择 → 固定成本 → 生产 → 交付 → 阶段推进</span><span>独立剧情数值 · 存档已开启 · <a class="story-back" data-back="games" href="../../index.html">全部游戏</a></span></footer>' +
       '</div>';
     root.querySelectorAll('[data-story-opt]').forEach(function (b) {
       b.onclick = function () { chooseOption(Number(b.dataset.storyOpt)); };

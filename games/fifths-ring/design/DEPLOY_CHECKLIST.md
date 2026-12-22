@@ -1,0 +1,51 @@
+# 合并前部署核对清单（DEPLOY_CHECKLIST）
+
+用途：PR #25 合并前与最后部署时逐项核对。当前分支 `feat/fifths-ring-concrete-v1`，资源版本 `?v=47`。
+
+## 27 间映射
+
+- [x] 19 间主线房全部在 `CONCRETE_ROOMS`：quarry 5 + masonry 4 + hall 4 + works 3 + frontier 2 + market 1。
+- [x] 8 间仅讲解房全部在 `CONCRETE_LECTURES`：r-interval、r-species34、r-thoroughbass、r-cadence、r-applied、r-schema、r-twelve、r-containers。
+- [x] 全部 27 间都有 `district` 与 `cast`；每间都有一张存在的场景文件（`assets/scenes/{district}-wip.webp`）与一个存在的头像文件（`assets/cast/{cast}-calm.webp`）。
+- [x] `design/CONCRETE_SHELL.md` 映射表覆盖 19 间主线（district/cast/场景 wip+done/对白四句+任务说明）与 8 间讲解（district/cast/场景 wip/讲解正文+原文引用+出处）。
+- [x] 8 间讲解房与合并前文本比对：原有 title/line/teach.title/teach.body/quote/cite/why 逐条均存在，缺失 0；未新增音乐结论。截图见 `qa/evidence/batch3/lecture-*.png`。
+
+## 素材体积
+
+- [x] 场景 12 张 WebP：全部 `1600×900`，实测最大 `294014 B` ≤300KB（quarry/masonry/hall/works/frontier/market 的 wip+done 均存在）。
+- [x] 角色 15 张 WebP：全部 `850×1100`，实测最大 `193280 B` ≤200KB（维斯/洛特/伊莲/努尔/阿吉 各 calm/frown/nod）。
+- [x] `design/ASSETS.md` 已列出全部场景/头像的尺寸、体积、用途与缺图降级说明。
+- [x] 新增 4 张完工场景落地：hall-done 207884 B、works-done 198592 B、frontier-done 197408 B、market-done 241712 B。
+
+## 断言
+
+- [x] `node tests/check.js`：**passed: 1321  failed: 0**（exit 0）。
+- [x] 覆盖 27 间配置完整性：19 主线 `district/cast/4 句 15–40 字/beat/mood/mission summary+detail`；8 讲解 `district/cast/teach 原文完整`；全部 27 间场景与头像文件存在。
+- [x] 既有 907 / 916 / 1055 / 1161 各轮断言全部继续通过，无失败。
+- [x] 判定引擎 `judge*` / `scaleSubmit` / `passRoom` / `mastery` 未改；仅修改 `games/fifths-ring/**`。
+
+## 三档视口（1920×993 / 1440×900 / 1366×768）
+
+- [x] 19 间主线房全部 `scrollHeight <= innerHeight`，环/答题控件与呈交（有独立呈交的房）均在视口内，左右栏最大空白带 ≤100px。
+  - 第 1/3 批 9 间：`qa/evidence/batch1-acceptance.json`
+  - 第 2/3 批 7 间：`qa/evidence/batch2-acceptance.json`
+  - 第 3/3 批 3 间：`qa/evidence/batch3-acceptance.json`
+  - 第 3 批实测：r-normal 993/993, 53.8/70.1 → 900/900, 28/51.3 → 768/768, 24/29.3；r-common 993/993, 53.8/73.7 → 900/900, 28/51.3 → 768/768, 24/29.3；r-doowop 993/993, 53.8/70.1 → 900/900, 28/51.3 → 768/768, 24/29。
+- [x] 8 间讲解页新版式三档均 `scrollHeight <= innerHeight`（993/993、900/900、768/768）；顶部通栏场景高 258.2 / 240 / 240px；两栏 68% / 32%；右侧头像宽 178.7 / 162 / 138.2px（≥120px）；纵向最大连续空白带 85 / 67.3 / 33.5px（≤100px）；左栏正文区 `overflow-y:auto`（1366 下部分房间 content 328/336，内部滚动，页面不滚）。
+- [x] 3 间主线真实指针点击通关（等级 A）：r-normal / r-common / r-doowop 均加载 `frontier-wip` / `market-wip` 1600×900 与努尔/阿吉 `-calm` 850×1100，通关后切 `frontier-done` / `market-done` 1600×900（naturalWidth=1600）与 `-nod` 850×1100，cleared=true，对白 `解 3/4 → 认 4/4`。
+- [x] 8 间讲解房逐间真实点击打开并截图（等级 A，新版式已重新截图）：`qa/evidence/batch3/lecture-r-interval.png`、`lecture-r-species34.png`、`lecture-r-thoroughbass.png`、`lecture-r-cadence.png`、`lecture-r-applied.png`、`lecture-r-schema.png`、`lecture-r-twelve.png`、`lecture-r-containers.png`；「回环城」均可返回地图。
+- [x] 讲解页原文一字未删：8 间 title/line/teach.title/teach.body/quote/cite/why 逐条比对缺失 0，仅做版面重排（要点卡/引文块/角色卡），未新增音乐结论。
+
+## 缺图降级
+
+- [x] 场景/头像加载失败走 `onerror` 回退：具象壳场景回落纸底提示条并保留作业层；讲解页场景回落纸底说明条、头像回落首字占位。
+- [x] 讲解页缺图实测：拦截 `/assets/` 返回 404 后 `lecture-scene-wrap.is-fallback` 与 `lecture-cast-wrap.is-fallback` 均生效，`回环城` 按钮仍在，`scrollHeight=900 / innerHeight=900`，无未捕获页面错误。
+- [x] 具象壳缺图降级（历史首轮已验证：r-c-major 场景与头像 404 拦截后作业层仍可操作）。
+
+## 部署当天（人工确认）
+
+- [ ] 确认 PR #25 合并进 `main`，未携带旧分支冲突。
+- [ ] 部署后抽查 27 间入口：19 间主线可进入并至少完成 1 间通关，8 间讲解可打开并返回环城。
+- [ ] 抽查三档视口 1920×993 / 1440×900 / 1366×768 页面无纵向滚动，截图路径 `qa/evidence/batch3/` 对照。
+- [ ] 抽查真机触屏与慢网络下的场景/头像降级表现；确认无 CDN/外链请求。
+- [ ] 记录最终线上版本号与部署时间；不合并、不发布前保持本清单状态。

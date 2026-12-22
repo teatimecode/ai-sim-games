@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T00:09:39.774Z",
-  "buildHash": "6510f5dbed22d43b",
+  "generatedAt": "2026-12-22T06:29:56.569Z",
+  "buildHash": "83862ecdb37a9347",
   "pass": true,
   "background": {
     "ok": true,
@@ -53,7 +53,7 @@
       "mean": 0.775,
       "p10": 0.346,
       "nearBlack": 0,
-      "blockRatio": 0.0051,
+      "blockRatio": 0.005,
       "w": 640,
       "h": 408
     },
@@ -524,11 +524,19 @@
     }
   },
   "mobile": {
-    "leftText": "Polarix Aerospace · v0.9",
+    "leftText": "Polarix Aerospace · v0.9 全部游戏",
+    "leftTextOk": true,
+    "coverLinkVisible": true,
+    "coverLinkFont": 11,
+    "coverLinkNoOverlap": true,
+    "coverLinkResolved": "/index.html",
+    "coverLinkRaw": "../../index.html",
+    "coverLinkTwoDots": true,
+    "coverLinkData": "games",
     "rightText": "第 1/18 季",
     "visibleShort": true,
     "visibleLong": false,
-    "gap": 118.7,
+    "gap": 66.5,
     "noOverlap": true,
     "singleRow": true,
     "fontL": 11,
@@ -1025,14 +1033,14 @@
     "cardDisplay": "block",
     "headH": 37.5,
     "headW": 364,
-    "leadLen": 15,
+    "leadLen": 23,
     "headDisplay": "flex",
     "cardFull": true,
     "options": 3,
     "optionTexts": [
-      "1招 20 人熟手到岗，本季装配节拍更顺。−0.30 亿产能 +0.12 架/季",
-      "2外包工装少养人，但每季多付租金。−0.08 亿固定成本 +0.04 亿/季",
-      "3不招人不够硬顶，产线停一季。+0.12 亿固定成本 −0.02 亿/季风险 +1停线 1 季"
+      "1只报 96 座先做熟一个座级，口碑更稳。−0.12 亿",
+      "2主推 130 座大座级单价高，装配也更费工。−0.20 亿产能 +0.06 架/季",
+      "3两个都报两套构型并行，产线停一季。+0.10 亿固定成本 −0.01 亿/季风险 +1停线 1 季"
     ],
     "optionsFit": true,
     "stageCount": 6,
@@ -1045,7 +1053,7 @@
       "1.45 架/季"
     ],
     "chipsPerOption": [
-      2,
+      1,
       2,
       4
     ],
@@ -1086,7 +1094,7 @@
     "hasCashDelta": true
   },
   "storyNext": {
-    "seasonText": "季数第 2 季无回合上限现金0.60 亿在制0.34 架当量已交付0 / 25声望●●●○○",
+    "seasonText": "季数第 2 季无回合上限现金0.78 亿在制0.22 架当量已交付0 / 25声望●●●○○",
     "cardBack": true,
     "saveMode": "story",
     "saveSeason": 1
@@ -1342,5 +1350,58 @@
     "coverHidden": true,
     "hasWorkbench": true,
     "hasModal": false
+  },
+  "coverFootLink": {
+    "exists": true,
+    "visible": true,
+    "text": "全部游戏",
+    "href": "../../index.html",
+    "resolved": "/index.html",
+    "resolvedEndsIndex": true,
+    "rawEndsIndex": true,
+    "twoDots": true,
+    "fontSize": 11,
+    "textDecoration": "none",
+    "borderTop": "0px",
+    "color": "rgba(245, 242, 233, 0.74)",
+    "dataBack": "games",
+    "overlap": false
+  },
+  "classicBack": {
+    "exists": true,
+    "visible": true,
+    "text": "← 全部游戏",
+    "href": "../../index.html",
+    "resolved": "/index.html",
+    "resolvedEndsIndex": true,
+    "rawEndsIndex": true,
+    "twoDots": true,
+    "fontSize": 11,
+    "color": "rgb(10, 30, 46)",
+    "dataBack": "games"
+  },
+  "storyBackDesktop": {
+    "exists": true,
+    "visible": true,
+    "text": "全部游戏",
+    "href": "../../index.html",
+    "resolved": "/index.html",
+    "resolvedEndsIndex": true,
+    "rawEndsIndex": true,
+    "twoDots": true,
+    "fontSize": 11,
+    "dataBack": "games"
+  },
+  "storyBackMobile": {
+    "exists": true,
+    "visible": true,
+    "text": "全部游戏",
+    "href": "../../index.html",
+    "resolved": "/index.html",
+    "resolvedEndsIndex": true,
+    "rawEndsIndex": true,
+    "twoDots": true,
+    "fontSize": 11,
+    "dataBack": "games"
   }
 }
