@@ -5888,6 +5888,14 @@ function lectureWhyText(room) {
             '这一类知识需要谱面量算，本轮只做了环上的音阶。');
 }
 
+var LECTURE_CAST_TAGS = {
+  vis: '说话直，爱拿活儿打比方',
+  lotte: '抠数字、爱核对，开口就是对不上',
+  elaine: '先画后砌，尺寸和顺序挂嘴边',
+  noor: '话冷，先听后说，只认准和偏',
+  aji: '话多，爱打拍子，句子很短'
+};
+
 function renderLecturePage(room, cfg, body) {
   var cast = CONCRETE_CAST[cfg.cast] || CONCRETE_CAST.vis;
   var d = districtById(cfg.district) || { name: cfg.district };
@@ -5895,55 +5903,40 @@ function renderLecturePage(room, cfg, body) {
   var page = document.createElement('div');
   page.className = 'lecture-page';
 
-  var visual = document.createElement('div');
-  visual.className = 'lecture-visual';
-  var sceneWrap = document.createElement('div');
-  sceneWrap.className = 'lecture-scene-wrap';
+  var banner = document.createElement('div');
+  banner.className = 'lecture-banner';
+  banner.id = 'lectureBanner';
   var sceneImg = document.createElement('img');
   sceneImg.className = 'lecture-scene';
   sceneImg.src = concreteScenePath(cfg, false);
   sceneImg.alt = place + '未完工的水彩场景';
   sceneImg.loading = 'eager';
   sceneImg.decoding = 'async';
-  sceneImg.addEventListener('error', function () { sceneWrap.classList.add('is-fallback'); });
-  sceneImg.addEventListener('load', function () { sceneWrap.classList.remove('is-fallback'); });
-  sceneWrap.appendChild(sceneImg);
+  sceneImg.addEventListener('error', function () { banner.classList.add('is-fallback'); });
+  sceneImg.addEventListener('load', function () { banner.classList.remove('is-fallback'); });
+  banner.appendChild(sceneImg);
   var sceneFb = document.createElement('div');
   sceneFb.className = 'lecture-scene-fallback';
   sceneFb.textContent = '场景图未到位，沿用纸面版式。';
-  sceneWrap.appendChild(sceneFb);
-  var sceneCap = document.createElement('div');
-  sceneCap.className = 'lecture-scene-caption';
-  sceneCap.textContent = place + ' · 未完工';
-  sceneWrap.appendChild(sceneCap);
-  visual.appendChild(sceneWrap);
+  banner.appendChild(sceneFb);
+  var shade = document.createElement('div');
+  shade.className = 'lecture-banner-shade';
+  banner.appendChild(shade);
+  var bcap = document.createElement('div');
+  bcap.className = 'lecture-banner-caption';
+  var btitle = document.createElement('h2');
+  btitle.className = 'lecture-banner-title';
+  btitle.textContent = room.title;
+  var bmeta = document.createElement('div');
+  bmeta.className = 'lecture-banner-meta';
+  bmeta.textContent = '只读 · ' + place;
+  bcap.appendChild(btitle);
+  bcap.appendChild(bmeta);
+  banner.appendChild(bcap);
+  page.appendChild(banner);
 
-  var castWrap = document.createElement('div');
-  castWrap.className = 'lecture-cast-wrap';
-  var castImg = document.createElement('img');
-  castImg.className = 'lecture-cast';
-  castImg.src = cast.expressions.calm;
-  castImg.alt = cast.name + '·平静';
-  castImg.decoding = 'async';
-  castImg.addEventListener('error', function () { castWrap.classList.add('is-fallback'); });
-  castImg.addEventListener('load', function () { castWrap.classList.remove('is-fallback'); });
-  castWrap.appendChild(castImg);
-  var castFb = document.createElement('span');
-  castFb.className = 'lecture-cast-fallback';
-  castFb.textContent = cast.name.slice(0, 1);
-  castWrap.appendChild(castFb);
-  visual.appendChild(castWrap);
-
-  var castMeta = document.createElement('div');
-  castMeta.className = 'lecture-cast-meta';
-  var strong = document.createElement('b');
-  strong.textContent = cast.name;
-  var roleSpan = document.createElement('span');
-  roleSpan.textContent = cast.age + ' 岁 · ' + cast.role;
-  castMeta.appendChild(strong);
-  castMeta.appendChild(roleSpan);
-  visual.appendChild(castMeta);
-  page.appendChild(visual);
+  var cols = document.createElement('div');
+  cols.className = 'lecture-columns';
 
   var main = document.createElement('div');
   main.className = 'lecture-main';
@@ -5970,47 +5963,107 @@ function renderLecturePage(room, cfg, body) {
   var content = document.createElement('div');
   content.className = 'lecture-content';
   content.id = 'lectureContent';
+
+  var keypoints = document.createElement('div');
+  keypoints.className = 'lecture-keypoints';
   room.teach.body.forEach(function (paraText, idx) {
-    var label = document.createElement('div');
+    var card = document.createElement('div');
+    card.className = 'lecture-keypoint';
+    var label = document.createElement('span');
     label.className = 'lecture-key';
     label.textContent = '要点 ' + (idx + 1);
-    content.appendChild(label);
     var para = document.createElement('p');
     para.textContent = paraText;
-    content.appendChild(para);
+    card.appendChild(label);
+    card.appendChild(para);
+    keypoints.appendChild(card);
   });
+  content.appendChild(keypoints);
+
+  var quoteBlock = document.createElement('div');
+  quoteBlock.className = 'lecture-quote-block';
   var qLabel = document.createElement('div');
   qLabel.className = 'lecture-key';
   qLabel.textContent = '教材原文';
-  content.appendChild(qLabel);
+  quoteBlock.appendChild(qLabel);
   var quote = document.createElement('blockquote');
   quote.className = 'lecture-quote';
   quote.textContent = room.teach.quote;
-  content.appendChild(quote);
+  quoteBlock.appendChild(quote);
+  content.appendChild(quoteBlock);
+
   var cite = document.createElement('div');
   cite.className = 'lecture-cite';
   cite.textContent = '原文出处：Open Music Theory · ' + room.teach.cite;
   content.appendChild(cite);
+
+  var whyBlock = document.createElement('div');
+  whyBlock.className = 'lecture-why-block';
   var whyLabel = document.createElement('div');
   whyLabel.className = 'lecture-key';
   whyLabel.textContent = '说明';
-  content.appendChild(whyLabel);
+  whyBlock.appendChild(whyLabel);
   var why = document.createElement('p');
   why.className = 'lecture-why';
   why.textContent = lectureWhyText(room);
-  content.appendChild(why);
+  whyBlock.appendChild(why);
+  content.appendChild(whyBlock);
+
   var ro = document.createElement('p');
   ro.className = 'lecture-readonly';
   ro.textContent = '这一章只读，不设判定。';
   content.appendChild(ro);
   main.appendChild(content);
+  cols.appendChild(main);
+
+  var side = document.createElement('aside');
+  side.className = 'lecture-side';
+  var castCard = document.createElement('div');
+  castCard.className = 'lecture-cast-card';
+  var castWrap = document.createElement('div');
+  castWrap.className = 'lecture-cast-wrap';
+  var castImg = document.createElement('img');
+  castImg.className = 'lecture-cast';
+  castImg.src = cast.expressions.calm;
+  castImg.alt = cast.name + '·平静';
+  castImg.decoding = 'async';
+  castImg.addEventListener('error', function () { castWrap.classList.add('is-fallback'); });
+  castImg.addEventListener('load', function () { castWrap.classList.remove('is-fallback'); });
+  castWrap.appendChild(castImg);
+  var castFb = document.createElement('span');
+  castFb.className = 'lecture-cast-fallback';
+  castFb.textContent = cast.name.slice(0, 1);
+  castWrap.appendChild(castFb);
+  castCard.appendChild(castWrap);
+
+  var castMeta = document.createElement('div');
+  castMeta.className = 'lecture-cast-meta';
+  var strong = document.createElement('b');
+  strong.textContent = cast.name;
+  var roleSpan = document.createElement('span');
+  roleSpan.textContent = cast.age + ' 岁 · ' + cast.role;
+  castMeta.appendChild(strong);
+  castMeta.appendChild(roleSpan);
+  castCard.appendChild(castMeta);
+
+  var castTag = document.createElement('p');
+  castTag.className = 'lecture-cast-tag';
+  castTag.textContent = LECTURE_CAST_TAGS[cfg.cast] || cast.role;
+  castCard.appendChild(castTag);
+  side.appendChild(castCard);
+
+  var status = document.createElement('div');
+  status.className = 'lecture-side-status';
+  status.textContent = '这一章读完了 / 未开放';
+  side.appendChild(status);
 
   var acts = document.createElement('div');
   acts.className = 'lecture-actions';
   acts.appendChild(mkBtn('回环城', 'btn btn-ink', function () { clearRoom(room); }));
   acts.appendChild(mkBtn('看完整讲解', 'btn btn-quiet', function () { openTeach(room); }));
-  main.appendChild(acts);
-  page.appendChild(main);
+  side.appendChild(acts);
+  cols.appendChild(side);
+  page.appendChild(cols);
   body.appendChild(page);
 }
 

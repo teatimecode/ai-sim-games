@@ -1408,3 +1408,56 @@ body{
 
 /* 第 3/3 批修正：幽灵/空心环节点也能点中圆形内部 */
 .ring-node{pointer-events:all}
+
+/* ================= 收尾补丁：讲解页新版式（≥1200px） ================= */
+body.is-room #viewRoom.is-lecture > .paper{padding:0;overflow:hidden}
+body.is-room #viewRoom.is-lecture > .paper > .paper-head{display:none}
+body.is-room #viewRoom.is-lecture #roomBody{height:100%;min-height:0;overflow:hidden;padding:0}
+.lecture-page{height:100%;min-height:0;display:flex;flex-direction:column;gap:0}
+.lecture-banner{position:relative;flex:0 0 auto;height:max(26vh,240px);min-height:240px;overflow:hidden;background:var(--c-sand);border-bottom:1px solid rgba(138,122,102,.25)}
+.lecture-banner .lecture-scene{display:block;width:100%;height:100%;object-fit:cover}
+.lecture-banner .lecture-scene-fallback{display:none;position:absolute;inset:0;padding:18px 20px;font-size:12.5px;line-height:1.7;color:var(--c-ink);background:linear-gradient(135deg,var(--c-sand),#f3ede0)}
+.lecture-banner.is-fallback .lecture-scene{display:none}
+.lecture-banner.is-fallback .lecture-scene-fallback{display:block}
+.lecture-banner-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(22,19,16,.80) 0%,rgba(22,19,16,.34) 36%,rgba(22,19,16,0) 64%);pointer-events:none}
+.lecture-banner-caption{position:absolute;left:18px;right:18px;bottom:14px;z-index:1;color:var(--c-sand)}
+.lecture-banner-title{margin:0;font-size:26px;line-height:1.2;letter-spacing:.1em;color:#f5eee0;font-weight:600}
+.lecture-banner-meta{margin-top:4px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:rgba(241,233,218,.88)}
+.lecture-columns{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,68fr) minmax(0,32fr);gap:18px;padding:14px 18px;align-items:stretch}
+.lecture-main{min-width:0;min-height:0;display:flex;flex-direction:column}
+.lecture-head{flex:0 0 auto;border-bottom:1px solid rgba(46,42,38,.18);padding-bottom:8px;margin-bottom:10px}
+.lecture-title{margin:4px 0 4px;font-size:19px;letter-spacing:.06em;color:var(--c-ink)}
+.lecture-line{margin:0 0 4px;font-size:12.5px;line-height:1.65;color:#4a4036}
+.lecture-meta{font-family:var(--mono);font-size:10px;color:#7a6a58;letter-spacing:.04em}
+.lecture-content{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:10px;font-size:13px;line-height:1.72;max-width:min(100%,78em);width:100%;display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+.lecture-keypoints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:0 0 auto}
+.lecture-keypoint{border:1px solid rgba(138,122,102,.25);border-radius:2px;background:rgba(243,237,224,.55);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lecture-key{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--c-red);margin:0}
+.lecture-keypoint p{margin:0;font-size:13px;line-height:1.72;color:#3b342c}
+.lecture-quote-block{flex:0 0 auto;padding-left:12px;border-left:2px solid rgba(169,80,60,.55)}
+.lecture-quote{margin:6px 0 0;font-style:italic;font-size:13px;line-height:1.75;color:#4a4137}
+.lecture-cite{flex:0 0 auto;font-family:var(--mono);font-size:10px;color:var(--ink-soft);letter-spacing:.03em}
+.lecture-why-block{flex:0 0 auto}
+.lecture-why{margin:6px 0 0;font-size:12.5px;line-height:1.72;color:#4a4036}
+.lecture-readonly{flex:0 0 auto;margin:0;font-size:11.5px;color:#7a6a58;font-family:var(--mono);letter-spacing:.04em}
+.lecture-side{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.lecture-cast-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid rgba(138,122,102,.25);border-radius:2px;background:rgba(243,237,224,.45);overflow:hidden}
+.lecture-cast-wrap{position:relative;flex:0 0 auto;width:clamp(132px,18vh,190px);aspect-ratio:850/1100;border:1px solid rgba(138,122,102,.3);border-radius:2px;overflow:hidden;background:var(--c-sand)}
+.lecture-cast{display:block;width:100%;height:100%;object-fit:cover}
+.lecture-cast-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-family:var(--serif);font-size:32px;color:var(--c-red)}
+.lecture-cast-wrap.is-fallback .lecture-cast{display:none}
+.lecture-cast-wrap.is-fallback .lecture-cast-fallback{display:flex}
+.lecture-cast-meta{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.lecture-cast-meta b{font-size:15px;letter-spacing:.08em;color:var(--c-ink)}
+.lecture-cast-meta span{font-family:var(--mono);font-size:10px;color:#7a6a58}
+.lecture-cast-tag{margin:0;font-size:12px;line-height:1.55;color:#5a4e42;text-align:center}
+.lecture-side-status{flex:0 0 auto;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#7a6a58;text-align:center}
+.lecture-actions{flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap;margin-top:0;padding-top:0;border-top:0}
+.lecture-actions .btn{flex:1 1 auto;justify-content:center}
+@media (max-width:1199px){
+  .lecture-columns{grid-template-columns:1fr}
+  .lecture-content{max-width:none}
+}
+
+/* 讲解页右栏：姓名与年龄行作为独立项分布，避免角色卡内单段空白过大 */
+.lecture-cast-meta{display:contents}

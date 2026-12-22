@@ -198,7 +198,45 @@
       "missing": [],
       "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-interval.png",
       "backButton": true,
-      "evidence": "A"
+      "evidence": "A",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "maxBlankBand": 85,
+          "bannerHeight": 258.2,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 178.7,
+          "contentClient": 535,
+          "contentScroll": 535
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "maxBlankBand": 67.3,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 162,
+          "contentClient": 460,
+          "contentScroll": 460
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "maxBlankBand": 33.5,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 138.2,
+          "contentClient": 328,
+          "contentScroll": 336
+        }
+      ]
     },
     {
       "id": "r-species34",
@@ -220,7 +258,45 @@
       "missing": [],
       "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-species34.png",
       "backButton": true,
-      "evidence": "A"
+      "evidence": "A",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "maxBlankBand": 85,
+          "bannerHeight": 258.2,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 178.7,
+          "contentClient": 535,
+          "contentScroll": 535
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "maxBlankBand": 67.3,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 162,
+          "contentClient": 460,
+          "contentScroll": 460
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "maxBlankBand": 33.5,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 138.2,
+          "contentClient": 328,
+          "contentScroll": 336
+        }
+      ]
     },
     {
       "id": "r-thoroughbass",
@@ -242,7 +318,45 @@
       "missing": [],
       "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-thoroughbass.png",
       "backButton": true,
-      "evidence": "A"
+      "evidence": "A",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "maxBlankBand": 85,
+          "bannerHeight": 258.2,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 178.7,
+          "contentClient": 535,
+          "contentScroll": 535
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "maxBlankBand": 67.3,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 162,
+          "contentClient": 460,
+          "contentScroll": 460
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "maxBlankBand": 33.5,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 138.2,
+          "contentClient": 328,
+          "contentScroll": 336
+        }
+      ]
     },
     {
       "id": "r-cadence",
@@ -264,7 +378,45 @@
       "missing": [],
       "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-cadence.png",
       "backButton": true,
-      "evidence": "A"
+      "evidence": "A",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "maxBlankBand": 85,
+          "bannerHeight": 258.2,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 178.7,
+          "contentClient": 535,
+          "contentScroll": 535
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "maxBlankBand": 67.3,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 162,
+          "contentClient": 460,
+          "contentScroll": 460
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "maxBlankBand": 33.5,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 138.2,
+          "contentClient": 328,
+          "contentScroll": 328
+        }
+      ]
     },
     {
       "id": "r-applied",
@@ -286,7 +438,45 @@
       "missing": [],
       "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-applied.png",
       "backButton": true,
-      "evidence": "A"
+      "evidence": "A",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "maxBlankBand": 85,
+          "bannerHeight": 258.2,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 178.7,
+          "contentClient": 535,
+          "contentScroll": 535
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "maxBlankBand": 67.3,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 162,
+          "contentClient": 460,
+          "contentScroll": 460
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "maxBlankBand": 33.5,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 138.2,
+          "contentClient": 328,
+          "contentScroll": 336
+        }
+      ]
     },
     {
       "id": "r-schema",
@@ -308,7 +498,45 @@
       "missing": [],
       "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-schema.png",
       "backButton": true,
-      "evidence": "A"
+      "evidence": "A",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "maxBlankBand": 85,
+          "bannerHeight": 258.2,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 178.7,
+          "contentClient": 535,
+          "contentScroll": 535
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "maxBlankBand": 67.3,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 162,
+          "contentClient": 460,
+          "contentScroll": 460
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "maxBlankBand": 33.5,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 138.2,
+          "contentClient": 328,
+          "contentScroll": 336
+        }
+      ]
     },
     {
       "id": "r-twelve",
@@ -330,7 +558,45 @@
       "missing": [],
       "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-twelve.png",
       "backButton": true,
-      "evidence": "A"
+      "evidence": "A",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "maxBlankBand": 85,
+          "bannerHeight": 258.2,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 178.7,
+          "contentClient": 535,
+          "contentScroll": 535
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "maxBlankBand": 67.3,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 162,
+          "contentClient": 460,
+          "contentScroll": 460
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "maxBlankBand": 33.5,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 138.2,
+          "contentClient": 328,
+          "contentScroll": 328
+        }
+      ]
     },
     {
       "id": "r-containers",
@@ -352,7 +618,45 @@
       "missing": [],
       "screenshot": "/workspace/repo/games/fifths-ring/qa/evidence/batch3/lecture-r-containers.png",
       "backButton": true,
-      "evidence": "A"
+      "evidence": "A",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "maxBlankBand": 85,
+          "bannerHeight": 258.2,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 178.7,
+          "contentClient": 535,
+          "contentScroll": 535
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "maxBlankBand": 67.3,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 162,
+          "contentClient": 460,
+          "contentScroll": 460
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "maxBlankBand": 33.5,
+          "bannerHeight": 240,
+          "mainRatio": 0.68,
+          "sideRatio": 0.32,
+          "castWidth": 138.2,
+          "contentClient": 328,
+          "contentScroll": 328
+        }
+      ]
     }
   ],
   "layout": [
@@ -1654,5 +1958,1831 @@
     }
   ],
   "pageErrors": [],
-  "consoleErrors": []
+  "consoleErrors": [],
+  "lectureLayout": [
+    {
+      "id": "r-interval",
+      "title": "音程与三和弦",
+      "district": "quarry",
+      "cast": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1920x993",
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "banner": {
+        "height": 258.2,
+        "width": 1892,
+        "top": 56,
+        "bottom": 314.2,
+        "inView": true
+      },
+      "main": {
+        "width": 1249.8,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 588.2,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 1014,
+        "clientHeight": 535,
+        "scrollHeight": 535,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 78
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          435.8,
+          435.8,
+          435.8
+        ],
+        "rowAligned": true,
+        "gridCols": "325.328px 325.328px 325.344px"
+      },
+      "castInfo": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/quarry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 971,
+        "sideBottom": 971,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 85,
+      "missing": []
+    },
+    {
+      "id": "r-interval",
+      "title": "音程与三和弦",
+      "district": "quarry",
+      "cast": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1440x900",
+      "scrollHeight": 900,
+      "innerHeight": 900,
+      "banner": {
+        "height": 240,
+        "width": 1412,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 923.4,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 434.6,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 923.4,
+        "clientHeight": 460,
+        "scrollHeight": 460,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 71
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "295.141px 295.141px 295.156px"
+      },
+      "castInfo": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/quarry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 878,
+        "sideBottom": 878,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 67.3,
+      "missing": []
+    },
+    {
+      "id": "r-interval",
+      "title": "音程与三和弦",
+      "district": "quarry",
+      "cast": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1366x768",
+      "scrollHeight": 768,
+      "innerHeight": 768,
+      "banner": {
+        "height": 240,
+        "width": 1338,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 873.1,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 410.9,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 873.1,
+        "clientHeight": 328,
+        "scrollHeight": 336,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 67.2
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "278.359px 278.375px 278.359px"
+      },
+      "castInfo": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/quarry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 746,
+        "sideBottom": 746,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 33.5,
+      "missing": []
+    },
+    {
+      "id": "r-species34",
+      "title": "三对一与留音",
+      "district": "masonry",
+      "cast": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1920x993",
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "banner": {
+        "height": 258.2,
+        "width": 1892,
+        "top": 56,
+        "bottom": 314.2,
+        "inView": true
+      },
+      "main": {
+        "width": 1249.8,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 588.2,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 1014,
+        "clientHeight": 535,
+        "scrollHeight": 535,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 78
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          435.8,
+          435.8,
+          435.8
+        ],
+        "rowAligned": true,
+        "gridCols": "325.328px 325.328px 325.344px"
+      },
+      "castInfo": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 971,
+        "sideBottom": 971,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 85,
+      "missing": []
+    },
+    {
+      "id": "r-species34",
+      "title": "三对一与留音",
+      "district": "masonry",
+      "cast": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1440x900",
+      "scrollHeight": 900,
+      "innerHeight": 900,
+      "banner": {
+        "height": 240,
+        "width": 1412,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 923.4,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 434.6,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 923.4,
+        "clientHeight": 460,
+        "scrollHeight": 460,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 71
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "295.141px 295.141px 295.156px"
+      },
+      "castInfo": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 878,
+        "sideBottom": 878,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 67.3,
+      "missing": []
+    },
+    {
+      "id": "r-species34",
+      "title": "三对一与留音",
+      "district": "masonry",
+      "cast": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1366x768",
+      "scrollHeight": 768,
+      "innerHeight": 768,
+      "banner": {
+        "height": 240,
+        "width": 1338,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 873.1,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 410.9,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 873.1,
+        "clientHeight": 328,
+        "scrollHeight": 336,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 67.2
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "278.359px 278.375px 278.359px"
+      },
+      "castInfo": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 746,
+        "sideBottom": 746,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 33.5,
+      "missing": []
+    },
+    {
+      "id": "r-thoroughbass",
+      "title": "数字低音四声部",
+      "district": "masonry",
+      "cast": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1920x993",
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "banner": {
+        "height": 258.2,
+        "width": 1892,
+        "top": 56,
+        "bottom": 314.2,
+        "inView": true
+      },
+      "main": {
+        "width": 1249.8,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 588.2,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 1014,
+        "clientHeight": 535,
+        "scrollHeight": 535,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 78
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          435.8,
+          435.8,
+          435.8
+        ],
+        "rowAligned": true,
+        "gridCols": "325.328px 325.328px 325.344px"
+      },
+      "castInfo": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 971,
+        "sideBottom": 971,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 85,
+      "missing": []
+    },
+    {
+      "id": "r-thoroughbass",
+      "title": "数字低音四声部",
+      "district": "masonry",
+      "cast": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1440x900",
+      "scrollHeight": 900,
+      "innerHeight": 900,
+      "banner": {
+        "height": 240,
+        "width": 1412,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 923.4,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 434.6,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 923.4,
+        "clientHeight": 460,
+        "scrollHeight": 460,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 71
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "295.141px 295.141px 295.156px"
+      },
+      "castInfo": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 878,
+        "sideBottom": 878,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 67.3,
+      "missing": []
+    },
+    {
+      "id": "r-thoroughbass",
+      "title": "数字低音四声部",
+      "district": "masonry",
+      "cast": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1366x768",
+      "scrollHeight": 768,
+      "innerHeight": 768,
+      "banner": {
+        "height": 240,
+        "width": 1338,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 873.1,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 410.9,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 873.1,
+        "clientHeight": 328,
+        "scrollHeight": 336,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 67.2
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "278.359px 278.375px 278.359px"
+      },
+      "castInfo": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/vis-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/masonry-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 746,
+        "sideBottom": 746,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 33.5,
+      "missing": []
+    },
+    {
+      "id": "r-cadence",
+      "title": "终止式与延长",
+      "district": "hall",
+      "cast": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1920x993",
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "banner": {
+        "height": 258.2,
+        "width": 1892,
+        "top": 56,
+        "bottom": 314.2,
+        "inView": true
+      },
+      "main": {
+        "width": 1249.8,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 588.2,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 1014,
+        "clientHeight": 535,
+        "scrollHeight": 535,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 78
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          435.8,
+          435.8,
+          435.8
+        ],
+        "rowAligned": true,
+        "gridCols": "325.328px 325.328px 325.344px"
+      },
+      "castInfo": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 971,
+        "sideBottom": 971,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 85,
+      "missing": []
+    },
+    {
+      "id": "r-cadence",
+      "title": "终止式与延长",
+      "district": "hall",
+      "cast": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1440x900",
+      "scrollHeight": 900,
+      "innerHeight": 900,
+      "banner": {
+        "height": 240,
+        "width": 1412,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 923.4,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 434.6,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 923.4,
+        "clientHeight": 460,
+        "scrollHeight": 460,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 71
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "295.141px 295.141px 295.156px"
+      },
+      "castInfo": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 878,
+        "sideBottom": 878,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 67.3,
+      "missing": []
+    },
+    {
+      "id": "r-cadence",
+      "title": "终止式与延长",
+      "district": "hall",
+      "cast": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1366x768",
+      "scrollHeight": 768,
+      "innerHeight": 768,
+      "banner": {
+        "height": 240,
+        "width": 1338,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 873.1,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 410.9,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 873.1,
+        "clientHeight": 328,
+        "scrollHeight": 328,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 67.2
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "278.359px 278.375px 278.359px"
+      },
+      "castInfo": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 746,
+        "sideBottom": 746,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 33.5,
+      "missing": []
+    },
+    {
+      "id": "r-applied",
+      "title": "副属、交替与转调",
+      "district": "hall",
+      "cast": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1920x993",
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "banner": {
+        "height": 258.2,
+        "width": 1892,
+        "top": 56,
+        "bottom": 314.2,
+        "inView": true
+      },
+      "main": {
+        "width": 1249.8,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 588.2,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 1014,
+        "clientHeight": 535,
+        "scrollHeight": 535,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 78
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          435.8,
+          435.8,
+          435.8
+        ],
+        "rowAligned": true,
+        "gridCols": "325.328px 325.328px 325.344px"
+      },
+      "castInfo": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 971,
+        "sideBottom": 971,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 85,
+      "missing": []
+    },
+    {
+      "id": "r-applied",
+      "title": "副属、交替与转调",
+      "district": "hall",
+      "cast": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1440x900",
+      "scrollHeight": 900,
+      "innerHeight": 900,
+      "banner": {
+        "height": 240,
+        "width": 1412,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 923.4,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 434.6,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 923.4,
+        "clientHeight": 460,
+        "scrollHeight": 460,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 71
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "295.141px 295.141px 295.156px"
+      },
+      "castInfo": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 878,
+        "sideBottom": 878,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 67.3,
+      "missing": []
+    },
+    {
+      "id": "r-applied",
+      "title": "副属、交替与转调",
+      "district": "hall",
+      "cast": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1366x768",
+      "scrollHeight": 768,
+      "innerHeight": 768,
+      "banner": {
+        "height": 240,
+        "width": 1338,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 873.1,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 410.9,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 873.1,
+        "clientHeight": 328,
+        "scrollHeight": 336,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 67.2
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "278.359px 278.375px 278.359px"
+      },
+      "castInfo": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/lotte-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/hall-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 746,
+        "sideBottom": 746,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 33.5,
+      "missing": []
+    },
+    {
+      "id": "r-schema",
+      "title": "加兰特图式",
+      "district": "works",
+      "cast": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/elaine-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1920x993",
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "banner": {
+        "height": 258.2,
+        "width": 1892,
+        "top": 56,
+        "bottom": 314.2,
+        "inView": true
+      },
+      "main": {
+        "width": 1249.8,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 588.2,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 1014,
+        "clientHeight": 535,
+        "scrollHeight": 535,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 78
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          435.8,
+          435.8,
+          435.8
+        ],
+        "rowAligned": true,
+        "gridCols": "325.328px 325.328px 325.344px"
+      },
+      "castInfo": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/elaine-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/works-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 971,
+        "sideBottom": 971,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 85,
+      "missing": []
+    },
+    {
+      "id": "r-schema",
+      "title": "加兰特图式",
+      "district": "works",
+      "cast": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/elaine-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1440x900",
+      "scrollHeight": 900,
+      "innerHeight": 900,
+      "banner": {
+        "height": 240,
+        "width": 1412,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 923.4,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 434.6,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 923.4,
+        "clientHeight": 460,
+        "scrollHeight": 460,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 71
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "295.141px 295.141px 295.156px"
+      },
+      "castInfo": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/elaine-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/works-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 878,
+        "sideBottom": 878,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 67.3,
+      "missing": []
+    },
+    {
+      "id": "r-schema",
+      "title": "加兰特图式",
+      "district": "works",
+      "cast": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/elaine-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1366x768",
+      "scrollHeight": 768,
+      "innerHeight": 768,
+      "banner": {
+        "height": 240,
+        "width": 1338,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 873.1,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 410.9,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 873.1,
+        "clientHeight": 328,
+        "scrollHeight": 336,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 67.2
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "278.359px 278.375px 278.359px"
+      },
+      "castInfo": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/elaine-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/works-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 746,
+        "sideBottom": 746,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 33.5,
+      "missing": []
+    },
+    {
+      "id": "r-twelve",
+      "title": "十二音",
+      "district": "frontier",
+      "cast": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1920x993",
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "banner": {
+        "height": 258.2,
+        "width": 1892,
+        "top": 56,
+        "bottom": 314.2,
+        "inView": true
+      },
+      "main": {
+        "width": 1249.8,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 588.2,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 1014,
+        "clientHeight": 535,
+        "scrollHeight": 535,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 78
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          435.8,
+          435.8,
+          435.8
+        ],
+        "rowAligned": true,
+        "gridCols": "325.328px 325.328px 325.344px"
+      },
+      "castInfo": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 971,
+        "sideBottom": 971,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 85,
+      "missing": []
+    },
+    {
+      "id": "r-twelve",
+      "title": "十二音",
+      "district": "frontier",
+      "cast": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1440x900",
+      "scrollHeight": 900,
+      "innerHeight": 900,
+      "banner": {
+        "height": 240,
+        "width": 1412,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 923.4,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 434.6,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 923.4,
+        "clientHeight": 460,
+        "scrollHeight": 460,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 71
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "295.141px 295.141px 295.156px"
+      },
+      "castInfo": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 878,
+        "sideBottom": 878,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 67.3,
+      "missing": []
+    },
+    {
+      "id": "r-twelve",
+      "title": "十二音",
+      "district": "frontier",
+      "cast": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1366x768",
+      "scrollHeight": 768,
+      "innerHeight": 768,
+      "banner": {
+        "height": 240,
+        "width": 1338,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 873.1,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 410.9,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 873.1,
+        "clientHeight": 328,
+        "scrollHeight": 328,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 67.2
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "278.359px 278.375px 278.359px"
+      },
+      "castInfo": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/noor-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/frontier-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 746,
+        "sideBottom": 746,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 33.5,
+      "missing": []
+    },
+    {
+      "id": "r-containers",
+      "title": "街声的容器",
+      "district": "market",
+      "cast": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1920x993",
+      "scrollHeight": 993,
+      "innerHeight": 993,
+      "banner": {
+        "height": 258.2,
+        "width": 1892,
+        "top": 56,
+        "bottom": 314.2,
+        "inView": true
+      },
+      "main": {
+        "width": 1249.8,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 588.2,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 1014,
+        "clientHeight": 535,
+        "scrollHeight": 535,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 78
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          435.8,
+          435.8,
+          435.8
+        ],
+        "rowAligned": true,
+        "gridCols": "325.328px 325.328px 325.344px"
+      },
+      "castInfo": {
+        "width": 178.7,
+        "height": 231.3,
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/market-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 971,
+        "sideBottom": 971,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 85,
+      "missing": []
+    },
+    {
+      "id": "r-containers",
+      "title": "街声的容器",
+      "district": "market",
+      "cast": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1440x900",
+      "scrollHeight": 900,
+      "innerHeight": 900,
+      "banner": {
+        "height": 240,
+        "width": 1412,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 923.4,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 434.6,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 923.4,
+        "clientHeight": 460,
+        "scrollHeight": 460,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 71
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "295.141px 295.141px 295.156px"
+      },
+      "castInfo": {
+        "width": 162,
+        "height": 209.6,
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/market-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 878,
+        "sideBottom": 878,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 67.3,
+      "missing": []
+    },
+    {
+      "id": "r-containers",
+      "title": "街声的容器",
+      "district": "market",
+      "cast": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "viewport": "1366x768",
+      "scrollHeight": 768,
+      "innerHeight": 768,
+      "banner": {
+        "height": 240,
+        "width": 1338,
+        "top": 56,
+        "bottom": 296,
+        "inView": true
+      },
+      "main": {
+        "width": 873.1,
+        "ratio": 0.68
+      },
+      "side": {
+        "width": 410.9,
+        "ratio": 0.32
+      },
+      "content": {
+        "width": 873.1,
+        "clientHeight": 328,
+        "scrollHeight": 328,
+        "overflowY": "auto",
+        "fontSize": "13px",
+        "rowGap": 16,
+        "maxCharsApprox": 67.2
+      },
+      "keypoints": {
+        "count": 3,
+        "tops": [
+          417.6,
+          417.6,
+          417.6
+        ],
+        "rowAligned": true,
+        "gridCols": "278.359px 278.375px 278.359px"
+      },
+      "castInfo": {
+        "width": 138.2,
+        "height": 178.9,
+        "src": "assets/cast/aji-calm.webp",
+        "w": 850,
+        "h": 1100,
+        "loaded": true
+      },
+      "scene": {
+        "src": "assets/scenes/market-wip.webp",
+        "w": 1600,
+        "h": 900,
+        "loaded": true
+      },
+      "actions": {
+        "bottom": 746,
+        "sideBottom": 746,
+        "gapToSideBottom": 0,
+        "inView": true,
+        "btns": [
+          "回环城",
+          "看完整讲解"
+        ]
+      },
+      "maxBlankBand": 33.5,
+      "missing": []
+    }
+  ]
 }

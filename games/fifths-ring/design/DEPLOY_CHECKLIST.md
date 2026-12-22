@@ -1,6 +1,6 @@
 # 合并前部署核对清单（DEPLOY_CHECKLIST）
 
-用途：PR #25 合并前与最后部署时逐项核对。当前分支 `feat/fifths-ring-concrete-v1`，资源版本 `?v=46`。
+用途：PR #25 合并前与最后部署时逐项核对。当前分支 `feat/fifths-ring-concrete-v1`，资源版本 `?v=47`。
 
 ## 27 间映射
 
@@ -31,9 +31,10 @@
   - 第 2/3 批 7 间：`qa/evidence/batch2-acceptance.json`
   - 第 3/3 批 3 间：`qa/evidence/batch3-acceptance.json`
   - 第 3 批实测：r-normal 993/993, 53.8/70.1 → 900/900, 28/51.3 → 768/768, 24/29.3；r-common 993/993, 53.8/73.7 → 900/900, 28/51.3 → 768/768, 24/29.3；r-doowop 993/993, 53.8/70.1 → 900/900, 28/51.3 → 768/768, 24/29。
-- [x] 8 间讲解房三档均为 `scrollHeight <= innerHeight`（993/993、900/900、768/768）；正文区 `overflow-y:auto`，当前三档内容 clientHeight=scrollHeight（714/621/489），页面不滚。
+- [x] 8 间讲解页新版式三档均 `scrollHeight <= innerHeight`（993/993、900/900、768/768）；顶部通栏场景高 258.2 / 240 / 240px；两栏 68% / 32%；右侧头像宽 178.7 / 162 / 138.2px（≥120px）；纵向最大连续空白带 85 / 67.3 / 33.5px（≤100px）；左栏正文区 `overflow-y:auto`（1366 下部分房间 content 328/336，内部滚动，页面不滚）。
 - [x] 3 间主线真实指针点击通关（等级 A）：r-normal / r-common / r-doowop 均加载 `frontier-wip` / `market-wip` 1600×900 与努尔/阿吉 `-calm` 850×1100，通关后切 `frontier-done` / `market-done` 1600×900（naturalWidth=1600）与 `-nod` 850×1100，cleared=true，对白 `解 3/4 → 认 4/4`。
-- [x] 8 间讲解房逐间真实点击打开并截图（等级 A）：`qa/evidence/batch3/lecture-r-interval.png`、`lecture-r-species34.png`、`lecture-r-thoroughbass.png`、`lecture-r-cadence.png`、`lecture-r-applied.png`、`lecture-r-schema.png`、`lecture-r-twelve.png`、`lecture-r-containers.png`；「回环城」均可返回地图。
+- [x] 8 间讲解房逐间真实点击打开并截图（等级 A，新版式已重新截图）：`qa/evidence/batch3/lecture-r-interval.png`、`lecture-r-species34.png`、`lecture-r-thoroughbass.png`、`lecture-r-cadence.png`、`lecture-r-applied.png`、`lecture-r-schema.png`、`lecture-r-twelve.png`、`lecture-r-containers.png`；「回环城」均可返回地图。
+- [x] 讲解页原文一字未删：8 间 title/line/teach.title/teach.body/quote/cite/why 逐条比对缺失 0，仅做版面重排（要点卡/引文块/角色卡），未新增音乐结论。
 
 ## 缺图降级
 
