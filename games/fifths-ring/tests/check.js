@@ -273,6 +273,10 @@ ok('landing has district preview', html.indexOf('id="landingDistrictList"') !== 
 ok('reset needs a second click', html.indexOf('id="btnResetYes"') !== -1 && html.indexOf('id="btnResetNo"') !== -1);
 ok('reset confirm starts hidden', /id="resetConfirm"[^>]*hidden/.test(html));
 ok('map can go back to landing', html.indexOf('id="btnLanding"') !== -1);
+ok('top bar links back to the site list',
+  html.indexOf('class="site-back"') !== -1 && /class="site-back"[^>]*href="\.\.\/\.\.\/"/.test(html));
+ok('site list link is a quiet link, not a button',
+  /<a class="site-back"[^>]*>/.test(html) && css.indexOf('.site-back{') !== -1 && css.indexOf('body.is-room .masthead .subtitle{display:none}') !== -1);
 
 const bootBody = (src.match(/function boot\(\)[\s\S]*?\n}/) || [''])[0];
 ok('boot never starts audio', bootBody.indexOf('ensureAudio') === -1, bootBody.slice(0, 80));
