@@ -685,27 +685,24 @@ function openAudioPanel() {
 
 /* ================= 4d. 试音与对照 ================= */
 
-function openWarmup() {
-  var host = document.getElementById('warmupRing');
-  if (!host) return;
-  host.innerHTML = '';
-  var names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-  var played = 0;
-  host.appendChild(buildRing({
-    order: 'fifths',
-    selected: [],
-    onNode: function (pc) {
-      ensureAudio();
-      var c = ensureAudio();
-      if (c) { tone(60 + pc, c.currentTime + 0.02, 1.1, 0.12); tone(48 + pc, c.currentTime + 0.02, 1.1, 0.07); }
-      played++;
-      var hint = document.getElementById('warmupHint');
-      if (hint) hint.textContent = played < 3 ? '再点几块，听听它们合不合。' : '这就是常音。城里的一切都搭在它上面。';
-    }
-  }));
+function warmupListen() {
+  ensureAudio();
   var hint = document.getElementById('warmupHint');
-  if (hint) hint.textContent = '点一块石头，听听它。';
-  document.getElementById('warmupVeil').hidden = false;
+  var sequence = [60, 67, 62, 69, 64, 71, 66, 73, 68, 75, 70, 65];
+  var played = playSequence(sequence);
+  if (!played) {
+    if (hint) hint.textContent = '这台设备没能出声；可以直接开始，进房间后再点石头听。';
+    return;
+  }
+  if (hint) hint.textContent = '按五度排的一圈石头：C–G–D–A–E–B–F♯–C♯–G♯–D♯–A♯–F。';
+}
+
+function openWarmup() {
+  var veil = document.getElementById('warmupVeil');
+  if (!veil) return;
+  var hint = document.getElementById('warmupHint');
+  if (hint) hint.textContent = '点「听一遍」，听完再开始。';
+  veil.hidden = false;
 }
 
 function closeWarmup() {
@@ -2843,6 +2840,7 @@ function showArchive() {
 }
 
 function renderArchive() {
+  if (document.body) document.body.classList.remove('is-room');
   var facts = archiveFacts(state);
   $('viewLanding').hidden = true;
   $('viewMap').hidden = true;
@@ -3098,6 +3096,7 @@ function renderArchive() {
 function renderMap() {
   if (state.review) reviewFinish('left');
   state.view = 'map';
+  if (document.body) document.body.classList.remove('is-room');
   state.view = 'map';
   $('viewLanding').hidden = true;
   $('viewMap').hidden = false;
@@ -4364,6 +4363,16 @@ function useHint(room) {
       if (t) t.classList.add('hint-focus');
     }
   }
+
+  var hv = document.getElementById('hintVeil');
+  if (hv) {
+    setSheetCast('hintAvatar', CONCRETE_CAST.vis, 'calm');
+    var who = document.getElementById('hintWho');
+    if (who) who.textContent = '学徒提示 · 维斯';
+    var ht = document.getElementById('hintText');
+    if (ht) ht.textContent = h.text;
+    hv.hidden = false;
+  }
 }
 
 /* ---------- 城区校记 ---------- */
@@ -4388,6 +4397,8 @@ function maybeRecordBeat(room) {
 function showRecordBeat(did) {
   var d = districtById(did);
   var mark = DISTRICT_MARK[did];
+  var hero = document.getElementById('verdictHero');
+  if (hero) { hero.innerHTML = ''; hero.hidden = true; }
   $('verdictEyebrow').textContent = '校记';
   $('verdictTitle').textContent = d.name + ' · 一方印';
   var body = $('verdictBody');
@@ -4446,6 +4457,7 @@ function routeOnBoot(s) {
 function renderLanding() {
   stopDrone();
   state.view = 'landing';
+  if (document.body) document.body.classList.remove('is-room');
   $('viewLanding').hidden = false;
   $('viewMap').hidden = true;
   $('viewRoom').hidden = true;
@@ -4858,21 +4870,43 @@ function buildMission(room, p) {
   var sec = document.createElement('section');
   sec.className = 'mission';
 
+  var summary = document.createElement('button');
+  summary.type = 'button';
+  summary.className = 'mission-summary';
+  summary.setAttribute('aria-haspopup', 'dialog');
+  var stag = document.createElement('span');
+  stag.className = 'mission-summary-tag';
+  stag.textContent = room.kind === 'locked' ? '这一页' : '本关任务';
+  var stext = document.createElement('span');
+  stext.className = 'mission-summary-text';
+  stext.textContent = g.goal;
+  var smore = document.createElement('span');
+  smore.className = 'mission-summary-more';
+  smore.textContent = '展开';
+  summary.appendChild(stag);
+  summary.appendChild(stext);
+  summary.appendChild(smore);
+  summary.addEventListener('click', function () { openMissionOverlay(room, p); });
+  sec.appendChild(summary);
+
+  var detail = document.createElement('div');
+  detail.className = 'mission-detail';
+
   var head = document.createElement('div');
   head.className = 'mission-head';
   head.textContent = room.kind === 'locked' ? '这一页' : '本关任务';
-  sec.appendChild(head);
+  detail.appendChild(head);
 
   var goal = document.createElement('p');
   goal.className = 'mission-goal';
   goal.textContent = g.goal;
-  sec.appendChild(goal);
+  detail.appendChild(goal);
 
   if (room.plain) {
     var plain = document.createElement('p');
     plain.className = 'mission-plain';
     plain.textContent = room.plain;
-    sec.appendChild(plain);
+    detail.appendChild(plain);
   }
 
   if (g.steps && g.steps.length) {
@@ -4883,7 +4917,7 @@ function buildMission(room, p) {
       li.textContent = s;
       ol.appendChild(li);
     });
-    sec.appendChild(ol);
+    detail.appendChild(ol);
   }
 
   var done = document.createElement('p');
@@ -4893,7 +4927,7 @@ function buildMission(room, p) {
   dl.textContent = '完成条件';
   done.appendChild(dl);
   done.appendChild(document.createTextNode(g.done));
-  sec.appendChild(done);
+  detail.appendChild(done);
 
   if (room.kind !== 'locked') {
     var status = document.createElement('div');
@@ -4908,9 +4942,56 @@ function buildMission(room, p) {
       nx.textContent = '下一步：' + p.next;
       status.appendChild(nx);
     }
-    sec.appendChild(status);
+    detail.appendChild(status);
   }
+  sec.appendChild(detail);
   return sec;
+}
+
+function openMissionOverlay(room, p) {
+  var veil = document.getElementById('missionVeil');
+  if (!veil) return;
+  var g = guideFor(room);
+  setSheetCast('missionCast', castForRoomChar(room), 'calm');
+  var title = document.getElementById('missionSheetTitle');
+  if (title) title.textContent = room.title;
+  var body = document.getElementById('missionSheetBody');
+  if (!body) return;
+  body.innerHTML = '';
+
+  var goal = document.createElement('p');
+  goal.className = 'help-goal';
+  goal.textContent = g.goal;
+  body.appendChild(goal);
+
+  if (room.plain) {
+    var plain = document.createElement('p');
+    plain.className = 'mission-plain';
+    plain.textContent = room.plain;
+    body.appendChild(plain);
+  }
+  if (g.steps && g.steps.length) {
+    var ol = document.createElement('ol');
+    ol.className = 'teach-list';
+    g.steps.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s;
+      ol.appendChild(li);
+    });
+    body.appendChild(ol);
+  }
+  var done = document.createElement('p');
+  done.className = 'help-done';
+  done.textContent = '完成条件：' + g.done;
+  body.appendChild(done);
+
+  if (room.kind !== 'locked' && p) {
+    var st = document.createElement('p');
+    st.className = 'help-done';
+    st.textContent = '当前进度：' + p.progress + (p.next ? '；下一步：' + p.next : '');
+    body.appendChild(st);
+  }
+  veil.hidden = false;
 }
 
 function buildActionBar(host, p) {
@@ -4960,6 +5041,7 @@ function setSubmitMsg(text) {
 
 function openHelp(room) {
   var g = guideFor(room);
+  setSheetCast('teachAvatar', castForRoomChar(room), 'calm');
   $('teachWho').textContent = '怎么玩 · ' + (room.kind === 'locked' ? '只读' : room.meta);
   $('teachTitle').textContent = room.title;
   var body = $('teachBody');
@@ -5056,6 +5138,30 @@ var CONCRETE_DIALOGUE = {
 
 var concreteUi = { roomId: null, mode: 'entry', index: 0, attempts: 0 };
 var concretePreloaded = {};
+
+var CONCRETE_NAME_TO_KEY = { '维斯': 'vis', '洛特': 'lotte', '伊莲': 'elaine', '努尔': 'noor', '阿吉': 'aji' };
+
+function castForRoomChar(room) {
+  var key = room && CONCRETE_NAME_TO_KEY[room.char];
+  return CONCRETE_CAST[key] || CONCRETE_CAST.vis;
+}
+
+function teachCastFor(room) {
+  if (!room) return CONCRETE_CAST.elaine;
+  if (room.kind === 'set' || room.kind === 'compass' || room.district === 'frontier' || room.district === 'market') {
+    return CONCRETE_CAST.noor;
+  }
+  return CONCRETE_CAST.elaine;
+}
+
+function setSheetCast(id, cast, mood) {
+  var img = document.getElementById(id);
+  if (!img || !cast) return;
+  var expressions = cast.expressions || {};
+  var src = expressions[mood || 'calm'] || expressions.calm;
+  if (src) img.setAttribute('src', src);
+  img.alt = cast.name + '·' + ({ calm: '平静', frown: '皱眉', nod: '点头' }[mood || 'calm'] || '平静');
+}
 
 function concreteConfig(room) {
   return room ? CONCRETE_SCENES[room.id] || null : null;
@@ -5343,6 +5449,7 @@ function renderRoom() {
   var room = variantRoom(ROOM_INDEX[state.roomId]);
   if (!room) { renderMap(); return; }
   state.view = 'room';
+  if (document.body) document.body.classList.add('is-room');
   $('viewLanding').hidden = true;
   $('viewMap').hidden = true;
   $('viewRoom').hidden = false;
@@ -6796,6 +6903,7 @@ function formSubmit(room) {
 /* ================= 17. 讲解、验收、结局 ================= */
 
 function openTeach(room) {
+  setSheetCast('teachAvatar', teachCastFor(room), 'calm');
   $('teachWho').textContent = room.char + ' · ' + room.teach.cite;
   $('teachTitle').textContent = room.teach.title;
   var body = $('teachBody');
@@ -6825,10 +6933,36 @@ function showVerdict(o) {
   var body = $('verdictBody');
   body.innerHTML = '';
   var passLike = ['校毕', '账平', '测毕', '接上了'].indexOf(o.eyebrow) !== -1;
+  var thisRoom = state.roomId && ROOM_INDEX[state.roomId] ? ROOM_INDEX[state.roomId] : null;
+  var concreteCfg = thisRoom ? concreteConfig(thisRoom) : null;
+  var hero = document.getElementById('verdictHero');
+  if (hero) { hero.innerHTML = ''; hero.hidden = true; }
+  if (passLike && concreteCfg && hero) {
+    var heroImg = document.createElement('img');
+    heroImg.className = 'verdict-hero-img';
+    heroImg.src = concreteCfg.done;
+    heroImg.alt = concreteCfg.place + '完工的水彩场景';
+    heroImg.addEventListener('error', function () { hero.hidden = true; });
+    hero.appendChild(heroImg);
+    var heroCap = document.createElement('span');
+    heroCap.className = 'verdict-hero-cap';
+    heroCap.textContent = concreteCfg.place + ' · 完工';
+    hero.appendChild(heroCap);
+    hero.hidden = false;
+  }
   if (passLike) {
     var vrow = document.createElement('div');
     vrow.className = 'verdict-avatar';
-    vrow.appendChild(avatarSVG(avatarOf(), 48));
+    if (concreteCfg) {
+      var cast = CONCRETE_CAST[concreteCfg.cast];
+      if (cast) {
+        var cimg = document.createElement('img');
+        cimg.className = 'verdict-cast';
+        cimg.src = cast.expressions.nod;
+        cimg.alt = cast.name + '·点头';
+        vrow.appendChild(cimg);
+      }
+    }
     var vl = document.createElement('span');
     vl.textContent = '这一页我记下了。';
     vrow.appendChild(vl);
@@ -7633,6 +7767,12 @@ function bindGlobal() {
   if (warmDone) warmDone.addEventListener('click', closeWarmup);
   var warmSkip = $('warmupSkip');
   if (warmSkip) warmSkip.addEventListener('click', closeWarmup);
+  var warmListen = $('warmupListen');
+  if (warmListen) warmListen.addEventListener('click', warmupListen);
+  var hintClose = $('hintClose');
+  if (hintClose) hintClose.addEventListener('click', function () { $('hintVeil').hidden = true; });
+  var missionClose = $('missionClose');
+  if (missionClose) missionClose.addEventListener('click', function () { $('missionVeil').hidden = true; });
   var audioClose = $('audioClose');
   if (audioClose) audioClose.addEventListener('click', function () { $('audioVeil').hidden = true; });
   document.addEventListener('visibilitychange', function () {
@@ -7653,6 +7793,18 @@ function bindGlobal() {
   });
 
   document.addEventListener('keydown', function (e) {
+    if (!$('hintVeil').hidden) {
+      if (e.key === 'Escape') $('hintVeil').hidden = true;
+      return;
+    }
+    if (!$('missionVeil').hidden) {
+      if (e.key === 'Escape') $('missionVeil').hidden = true;
+      return;
+    }
+    if (!$('warmupVeil').hidden) {
+      if (e.key === 'Escape') closeWarmup();
+      return;
+    }
     if (!$('teachVeil').hidden) {
       if (e.key === 'Escape') $('teachVeil').hidden = true;
       return;

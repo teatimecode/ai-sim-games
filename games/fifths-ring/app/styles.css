@@ -852,3 +852,205 @@ body{
   .dialogue-text{font-size:12.5px;min-height:58px}
   .scene-anchor{min-height:40px;padding:5px 8px;font-size:11px}
 }
+
+/* ================= 一屏布局与弹窗具象化（第二轮） ================= */
+
+/* 统一弹窗纸纹 */
+.sheet{
+  background-color:#f6f0e3;
+  background-image:radial-gradient(rgba(120,105,85,.10) 1px, transparent 1px), linear-gradient(180deg, rgba(255,255,255,.32), rgba(234,223,200,.18));
+  background-size:4px 4px, 100% 100%;
+  border:1px solid rgba(138,122,102,.28);
+  max-height:calc(100vh - 36px);
+  overflow:auto;
+}
+.sheet-heading{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.sheet-heading-text{min-width:0}
+.sheet-heading-text h2{margin:2px 0 0}
+.sheet-cast-wrap{
+  flex:0 0 auto;width:58px;height:76px;overflow:hidden;border-radius:2px;
+  border:1px solid rgba(138,122,102,.35);background:var(--c-sand);
+}
+.sheet-cast{display:block;width:100%;height:100%;object-fit:cover}
+
+/* 先听浮层 */
+.warmup .sheet{max-width:520px;padding:0 28px 22px;overflow:hidden}
+.warmup-hero{position:relative;height:150px;margin:0 -28px 14px;overflow:hidden;background:var(--c-sand);border-bottom:1px solid rgba(138,122,102,.24)}
+.warmup-scene{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.warmup-cast{
+  position:absolute;right:20px;bottom:-10px;width:88px;height:114px;overflow:hidden;
+  border:2px solid rgba(234,223,200,.92);border-radius:2px;background:var(--c-sand);
+  box-shadow:0 6px 18px rgba(46,42,38,.25);
+}
+.warmup-cast img{display:block;width:100%;height:100%;object-fit:cover}
+.warmup-cast-name{
+  position:absolute;left:0;right:0;bottom:0;padding:2px 5px;
+  background:rgba(46,42,38,.78);color:var(--c-sand);
+  font-family:var(--mono);font-size:9px;text-align:center;letter-spacing:.1em;
+}
+.warmup-lead{margin:0 0 6px;font-size:13.5px;line-height:1.7;color:var(--c-ink)}
+.warmup-hint{text-align:left;font-size:12.5px;color:#6f6252;min-height:20px;margin:2px 0 10px}
+
+/* 结算遮罩 */
+.verdict-hero{
+  position:relative;height:120px;margin:-26px -28px 14px;overflow:hidden;
+  background:var(--c-sand);border-bottom:1px solid rgba(138,122,102,.25);
+}
+.verdict-hero-img{display:block;width:100%;height:100%;object-fit:cover}
+.verdict-hero-cap{
+  position:absolute;left:12px;bottom:10px;padding:2px 8px;
+  background:rgba(46,42,38,.78);color:var(--c-sand);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;border-radius:1px;
+}
+.verdict-avatar img.verdict-cast{
+  width:58px;height:76px;object-fit:cover;border-radius:2px;
+  border:1px solid rgba(138,122,102,.35);background:var(--c-sand);
+}
+.card-offer{
+  margin:12px 0 4px;padding:12px 14px;border:1px solid #d6c5a9;border-radius:2px;
+  background-color:#f3ede0;
+  background-image:radial-gradient(rgba(120,105,85,.10) 1px, transparent 1px);
+  background-size:4px 4px;
+  box-shadow:0 1px 0 #fffdf7 inset;
+}
+
+/* 提示与任务浮层 */
+.hint-sheet,.mission-sheet{max-width:480px}
+.hint-text{margin:0 0 4px;font-size:13.5px;line-height:1.75;color:var(--c-ink)}
+.mission-sheet .help-goal{margin-top:0}
+
+/* 任务摘要（桌面一屏内默认收起） */
+.mission-summary{
+  display:none;width:100%;align-items:center;gap:8px;padding:7px 10px;
+  border:1px solid rgba(138,122,102,.28);border-radius:2px;
+  background:rgba(234,223,200,.55);color:var(--c-ink);
+  font-family:var(--serif);cursor:pointer;text-align:left;
+}
+.mission-summary:hover{background:rgba(234,223,200,.8)}
+.mission-summary:focus-visible{outline:2px solid var(--c-red);outline-offset:2px}
+.mission-summary-tag{
+  flex:0 0 auto;padding:1px 5px;border:1px solid rgba(138,122,102,.35);border-radius:1px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--c-red);
+}
+.mission-summary-text{
+  flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:12px;line-height:1.4;
+}
+.mission-summary-more{
+  flex:0 0 auto;font-family:var(--mono);font-size:10px;color:var(--c-red);
+  border-bottom:1px solid rgba(169,80,60,.35);
+}
+
+/* 作业层五度环：石作色与纸底石圈纹理 */
+.work-area .ring-host{
+  background:
+    radial-gradient(circle at 50% 50%, rgba(234,223,200,.96) 0 58%, rgba(200,154,91,.16) 76%, rgba(138,122,102,.18) 100%);
+  border:1px solid rgba(138,122,102,.22);
+  border-radius:8px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.36);
+  padding:4px 8px;
+}
+.fifths-ring{stroke:#8A7A66;stroke-width:1.4;stroke-dasharray:2 5;opacity:.7}
+.ring-node{fill:#EADFC8;stroke:#8A7A66;stroke-width:1.6;transition:fill .12s,stroke .12s}
+.ring-node:hover{fill:rgba(169,80,60,.12)}
+.ring-node.is-sel{fill:#A9503C;stroke:#7b3929}
+.ring-node.is-tonic{fill:#A9503C;stroke:#C89A5B;stroke-width:2.4}
+.ring-node.is-ghost{fill:none;stroke:#8A7A66;stroke-dasharray:3 3}
+.ring-node.is-picked{fill:#7C8A6E;stroke:#5f6b53}
+.ring-node.is-bad{stroke:#A9503C;stroke-width:2.6}
+.ring-label{fill:#2E2A26;font-weight:600}
+.ring-label.is-sel{fill:#EADFC8}
+.ring-deg{fill:#A9503C;font-weight:600}
+.ring-node.is-playing{fill:#C89A5B;stroke:#A9503C;transition:fill .08s}
+.ring-hint{color:#5c5044}
+
+/* ================= 桌面 ≥1200px：房间一屏 ================= */
+@media (min-width:1200px){
+  body.is-room{padding:8px 14px 8px}
+  body.is-room .desk{height:calc(100vh - 16px);max-width:1440px;display:flex;flex-direction:column}
+  body.is-room .masthead{flex:0 0 auto;align-items:center;padding:0 4px 4px}
+  body.is-room .masthead .brand{font-size:20px}
+  body.is-room .masthead .subtitle{display:none}
+  body.is-room .masthead-right{font-size:11px}
+  body.is-room .colophon{display:none}
+  body.is-room #viewRoom{
+    flex:1 1 auto;min-height:0;height:auto;align-items:stretch;overflow:visible;
+    grid-template-columns:minmax(0,1fr) 250px;gap:12px;
+  }
+  body.is-room #viewRoom > .paper{
+    height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+    padding:10px 14px 8px;
+  }
+  body.is-room #viewRoom > .paper > .paper-head{flex:0 0 auto;padding-bottom:5px;margin-bottom:2px}
+  body.is-room #viewRoom > .paper > .paper-head h2{font-size:16px}
+  body.is-room #viewRoom #tourBar{flex:0 0 auto;margin:0 0 4px}
+  body.is-room #roomBody{flex:1 1 auto;min-height:0;overflow:hidden}
+  body.is-room #roomActions{flex:0 0 auto;margin-top:6px;gap:12px}
+  body.is-room #roomActions .action-bar{gap:8px 16px;align-items:center}
+  body.is-room #roomActions .action-group{gap:1px}
+  body.is-room #roomActions .group-label{font-size:8px;letter-spacing:.12em}
+  body.is-room #roomActions .group-body{gap:6px}
+  body.is-room #roomActions .btn{min-height:34px;padding:4px 10px;font-size:12px}
+  body.is-room #roomActions .submit-hint{font-size:10px}
+
+  body.is-room #viewRoom .margin-col{gap:6px;min-height:0;overflow:hidden}
+  body.is-room #viewRoom .margin-col > *{padding:6px 8px}
+  body.is-room #viewRoom .bust{padding:6px 8px;gap:8px}
+  body.is-room #viewRoom .bust-art svg{width:38px;height:38px}
+  body.is-room #viewRoom .bust-name{font-size:8.5px;letter-spacing:.1em}
+  body.is-room #viewRoom .avatar-say{font-size:11px;line-height:1.45}
+  body.is-room #viewRoom .char-name{font-size:9px;margin-bottom:3px}
+  body.is-room #viewRoom .char-line{font-size:11.5px;line-height:1.5}
+  body.is-room #viewRoom .marks-label{font-size:9px;margin-bottom:4px}
+  body.is-room #viewRoom .mark-list{gap:4px}
+  body.is-room #viewRoom .mark-list li{font-size:10.5px;line-height:1.4;padding-left:6px}
+  body.is-room #viewRoom .btn-teach{min-height:32px;padding:4px 8px;font-size:11.5px}
+  body.is-room #viewRoom .source-note{font-size:9.5px;line-height:1.4;padding:5px 8px}
+
+  body.is-room .room-body.is-concrete{
+    display:grid;
+    grid-template-columns:minmax(240px,.78fr) minmax(0,1.42fr);
+    grid-template-rows:auto minmax(0,1fr);
+    gap:8px 12px;align-items:start;height:100%;min-height:0;
+  }
+  body.is-room .room-body.is-concrete .scene-layer{
+    grid-column:1;grid-row:1;margin:0;width:100%;height:clamp(120px,20vh,210px);
+  }
+  body.is-room .room-body.is-concrete .scene-caption{left:7px;bottom:6px;padding:2px 6px;font-size:8.5px}
+  body.is-room .room-body.is-concrete .scene-anchor{
+    min-height:26px;padding:2px 7px;font-size:10.5px;box-shadow:0 1px 5px rgba(46,42,38,.16);
+  }
+  body.is-room .room-body.is-concrete .scene-anchor::before{width:4px;height:4px;margin-right:4px}
+  body.is-room .room-body.is-concrete .scene-note{display:none}
+  body.is-room .room-body.is-concrete .dialogue-layer{
+    grid-column:1;grid-row:2;margin:0;align-self:start;
+    grid-template-columns:78px minmax(0,1fr);gap:8px;padding:8px 9px;
+  }
+  body.is-room .room-body.is-concrete .cast-frame{width:78px}
+  body.is-room .room-body.is-concrete .dialogue-head{gap:6px;margin-bottom:2px}
+  body.is-room .room-body.is-concrete .dialogue-name{font-size:13px}
+  body.is-room .room-body.is-concrete .dialogue-role{font-size:8.5px}
+  body.is-room .room-body.is-concrete .dialogue-text{font-size:12px;line-height:1.55;min-height:54px;margin-bottom:4px}
+  body.is-room .room-body.is-concrete .dialogue-controls{gap:4px}
+  body.is-room .room-body.is-concrete .beat-chip{min-height:26px;padding:1px 5px}
+  body.is-room .room-body.is-concrete .dialogue-btn{min-height:30px;padding:3px 7px;font-size:11px}
+  body.is-room .room-body.is-concrete .concrete-work{
+    grid-column:2;grid-row:1 / span 2;min-height:0;height:100%;
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  body.is-room .room-body.is-concrete .mission{padding:0;margin:0 0 4px;border:0;background:transparent;flex:0 0 auto}
+  body.is-room .room-body.is-concrete .mission-summary{display:flex}
+  body.is-room .room-body.is-concrete .mission-detail{display:none}
+  body.is-room .room-body.is-concrete .work-area{
+    flex:1 1 auto;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;
+  }
+  body.is-room .room-body.is-concrete .work-area .ring-host{
+    flex:0 1 auto;min-height:0;width:fit-content;max-width:100%;margin:0 auto;
+    padding:3px;border-radius:50%;display:flex;justify-content:center;
+  }
+  body.is-room .room-body.is-concrete .work-area .ring-host svg{
+    width:auto;height:clamp(220px,43vh,420px);max-width:100%;max-height:100%;display:block;
+  }
+  body.is-room .room-body.is-concrete .ring-hint{min-height:16px;padding:2px 0;font-size:11.5px}
+  body.is-room .room-body.is-concrete .ring-readout{margin-top:2px;padding-top:4px;font-size:10.5px;line-height:1.5}
+}
