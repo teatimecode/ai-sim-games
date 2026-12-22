@@ -701,7 +701,7 @@ function openWarmup() {
   var veil = document.getElementById('warmupVeil');
   if (!veil) return;
   var hint = document.getElementById('warmupHint');
-  if (hint) hint.textContent = '点「听一遍」，听完再开始。';
+  if (hint) hint.textContent = '';
   veil.hidden = false;
 }
 
@@ -4351,6 +4351,7 @@ function useHint(room) {
   state.hintTier[room.id] = h.tier;
   noteHintUse(room);
   saveState();
+  refreshBustCast(room);
 
   var line = document.getElementById('avatarSay');
   if (line) line.textContent = h.text;
@@ -4366,7 +4367,7 @@ function useHint(room) {
 
   var hv = document.getElementById('hintVeil');
   if (hv) {
-    setSheetCast('hintAvatar', CONCRETE_CAST.vis, 'calm');
+    setSheetCast('hintAvatar', CONCRETE_CAST.vis, h.tier >= 2 ? 'frown' : 'calm');
     var who = document.getElementById('hintWho');
     if (who) who.textContent = '学徒提示 · 维斯';
     var ht = document.getElementById('hintText');
@@ -5163,6 +5164,32 @@ function setSheetCast(id, cast, mood) {
   img.alt = cast.name + '·' + ({ calm: '平静', frown: '皱眉', nod: '点头' }[mood || 'calm'] || '平静');
 }
 
+function refreshBustCast(room) {
+  var bust = document.getElementById('avatarBust');
+  if (!bust || !room) return;
+  var base = castForRoomChar(room);
+  var tier = (state.hintTier && state.hintTier[room.id]) || 0;
+  var mood = tier >= 2 ? 'frown' : 'calm';
+  var expressions = base.expressions || {};
+  var src = expressions[mood] || expressions.calm;
+  bust.innerHTML = '';
+  bust.classList.remove('is-fallback');
+  var img = document.createElement('img');
+  img.className = 'bust-cast-img';
+  img.id = 'bustCastImg';
+  img.src = src;
+  img.alt = base.name + '·' + (mood === 'frown' ? '皱眉' : '平静');
+  img.addEventListener('error', function () { bust.classList.add('is-fallback'); });
+  img.addEventListener('load', function () { bust.classList.remove('is-fallback'); });
+  bust.appendChild(img);
+  var fb = document.createElement('span');
+  fb.className = 'bust-cast-fallback';
+  fb.textContent = base.name.slice(0, 1);
+  bust.appendChild(fb);
+  var nameEl = document.querySelector('.bust-name');
+  if (nameEl) nameEl.textContent = base.name + ' · 学徒提示';
+}
+
 function concreteConfig(room) {
   return room ? CONCRETE_SCENES[room.id] || null : null;
 }
@@ -5463,10 +5490,7 @@ function renderRoom() {
   $('roomSource').textContent = room.teach.cite;
 
   var bust = $('avatarBust');
-  if (bust) {
-    bust.innerHTML = '';
-    bust.appendChild(avatarSVG(avatarOf(), 56));
-  }
+  if (bust) refreshBustCast(room);
   var say = $('avatarSay');
   if (say) say.textContent = state.hintTier[room.id] ? '还要提示就再点一次。' : '卡住了就点下面的提示，我按三档给。';
 
@@ -5477,6 +5501,8 @@ function renderRoom() {
   actions.innerHTML = '';
   var concreteCfg = concreteConfig(room);
   var workLayer = body;
+  var actionHost = actions;
+  var stage = null;
   if (concreteCfg) {
     ensureConcreteUi(room);
     body.classList.add('is-concrete');
@@ -5486,6 +5512,11 @@ function renderRoom() {
     workLayer = document.createElement('div');
     workLayer.className = 'concrete-work';
     body.appendChild(workLayer);
+    actions.hidden = true;
+    stage = document.createElement('div');
+    stage.className = 'concrete-stage';
+  } else {
+    actions.hidden = false;
   }
   var pdef = predictFor(room);
   if (pdef) {
@@ -5511,9 +5542,17 @@ function renderRoom() {
 
   var work = document.createElement('div');
   work.className = 'work-area';
-  workLayer.appendChild(work);
+  if (concreteCfg) {
+    stage.appendChild(work);
+    workLayer.appendChild(stage);
+    actionHost = document.createElement('div');
+    actionHost.className = 'controls concrete-actions';
+    stage.appendChild(actionHost);
+  } else {
+    workLayer.appendChild(work);
+  }
 
-  var bar = buildActionBar(actions, p);
+  var bar = buildActionBar(actionHost, p);
 
   if (room.kind === 'counterpoint') renderCpRoom(room, work, bar);
   else if (room.kind === 'scale') renderScaleRoom(room, work, bar);
@@ -6991,7 +7030,9 @@ function showVerdict(o) {
   }
   var actions = $('sheetActions');
   actions.innerHTML = '';
+  var tourActive = !!(state.tour && state.tour.active);
   (o.actions || []).forEach(function (a) {
+    if (passLike && !tourActive && a.label === '回环城') return;
     actions.appendChild(mkBtn(a.label, a.cls || 'btn', a.fn));
   });
   if (state.diff && ROOM_INDEX[state.roomId]) {

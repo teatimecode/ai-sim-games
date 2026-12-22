@@ -1054,3 +1054,202 @@ body{
   body.is-room .room-body.is-concrete .ring-hint{min-height:16px;padding:2px 0;font-size:11.5px}
   body.is-room .room-body.is-concrete .ring-readout{margin-top:2px;padding-top:4px;font-size:10.5px;line-height:1.5}
 }
+
+/* ================= 第三轮：三栏构图返工 ================= */
+
+/* 提示卡角色头像与回退 */
+.bust-art{position:relative;width:44px;height:44px;border-radius:8px;overflow:hidden;flex:0 0 auto;line-height:0;background:var(--c-sand)}
+.bust-cast-img{display:block;width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid rgba(138,122,102,.35);background:var(--c-sand)}
+.bust-cast-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-family:var(--serif);font-size:18px;color:var(--c-red)}
+.bust-art.is-fallback .bust-cast-img{display:none}
+.bust-art.is-fallback .bust-cast-fallback{display:flex}
+
+/* 先听浮层细节：头像留 16px 内边距、去掉重复提示行 */
+.warmup-cast{
+  right:16px;bottom:16px;width:88px;height:114px;border-radius:6px;
+  border:2px solid rgba(234,223,200,.95);
+}
+.warmup .warmup-hint:empty{display:none}
+.warmup-lead{font-size:14px;line-height:1.7;margin:0 0 12px}
+
+/* 校毕遮罩头像放大 */
+.verdict-avatar img.verdict-cast{width:96px;height:124px;border-radius:6px}
+
+@media (min-width:1200px){
+  /* 全宽三栏：纸页 78% + 右栏 22% */
+  body.is-room .desk{max-width:none;width:100%}
+  body.is-room #viewRoom{
+    grid-template-columns:minmax(0,78fr) minmax(0,22fr);
+    gap:12px;
+  }
+  body.is-room #viewRoom > .paper{padding:10px 10px 8px}
+  body.is-room #viewRoom > .paper > .paper-head{padding-bottom:5px;margin-bottom:2px}
+
+  /* 左 45 : 中 55（折合整页约 34% : 41% : 22%） */
+  body.is-room .room-body.is-concrete{
+    display:grid;
+    grid-template-columns:minmax(0,45fr) minmax(0,55fr);
+    grid-template-rows:auto minmax(0,1fr);
+    gap:10px 10px;align-items:stretch;height:100%;min-height:0;
+  }
+  body.is-room .room-body.is-concrete .scene-layer{
+    grid-column:1;grid-row:1;width:100%;height:clamp(320px,34vh,380px);margin:0;
+  }
+  body.is-room .room-body.is-concrete .scene-caption{left:10px;bottom:8px;padding:3px 8px;font-size:9.5px}
+  body.is-room .room-body.is-concrete .scene-anchor{
+    min-height:34px;padding:4px 10px;font-size:12px;box-shadow:0 2px 7px rgba(46,42,38,.2);
+  }
+  body.is-room .room-body.is-concrete .dialogue-layer{
+    grid-column:1;grid-row:2;width:100%;height:100%;margin:0;align-self:stretch;
+    grid-template-columns:160px minmax(0,1fr);gap:16px;padding:16px;
+  }
+  body.is-room .room-body.is-concrete .cast-frame{width:160px;height:auto;align-self:start}
+  body.is-room .room-body.is-concrete .dialogue-head{gap:10px;margin-bottom:6px}
+  body.is-room .room-body.is-concrete .dialogue-name{font-size:18px;letter-spacing:.12em}
+  body.is-room .room-body.is-concrete .dialogue-role{font-size:11px;letter-spacing:.08em}
+  body.is-room .room-body.is-concrete .dialogue-text{
+    font-size:15px;line-height:1.8;min-height:0;margin:0 0 12px;color:var(--c-ink);
+  }
+  body.is-room .room-body.is-concrete .dialogue-controls{gap:10px;flex-wrap:wrap;margin-top:auto}
+  body.is-room .room-body.is-concrete .dialogue-beats{gap:8px}
+  body.is-room .room-body.is-concrete .beat-chip{min-height:36px;padding:6px 12px;font-size:13px}
+  body.is-room .room-body.is-concrete .dialogue-progress{font-size:12px}
+  body.is-room .room-body.is-concrete .dialogue-btn{min-height:40px;padding:8px 14px;font-size:13px}
+
+  /* 中间列：环 + 操作条；操作条紧贴环底 */
+  body.is-room .room-body.is-concrete .concrete-work{
+    grid-column:2;grid-row:1 / span 2;height:100%;min-height:0;
+    display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid rgba(138,122,102,.25);border-radius:2px;
+    background:rgba(234,223,200,.16);
+    padding:10px 12px 12px;
+  }
+  body.is-room .room-body.is-concrete .concrete-work .mission{
+    margin:0 0 8px;padding:0;border:0;background:transparent;flex:0 0 auto;
+  }
+  body.is-room .room-body.is-concrete .mission-summary{
+    display:flex;padding:8px 12px;font-size:13px;
+  }
+  body.is-room .room-body.is-concrete .mission-detail{display:none}
+  body.is-room .room-body.is-concrete .concrete-stage{
+    flex:1 1 auto;min-height:0;width:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;
+  }
+  body.is-room .room-body.is-concrete .concrete-stage .work-area{
+    flex:0 0 auto;min-height:0;margin:0;overflow:visible;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  body.is-room .room-body.is-concrete .concrete-stage .work-area .ring-hint,
+  body.is-room .room-body.is-concrete .concrete-stage .work-area .ring-readout{
+    order:-1;
+  }
+  body.is-room .room-body.is-concrete .concrete-stage .work-area .ring-host{
+    flex:0 0 auto;width:fit-content;max-width:100%;margin:0 auto;
+    padding:4px;border-radius:50%;display:flex;justify-content:center;
+  }
+  body.is-room .room-body.is-concrete .concrete-stage .work-area .ring-host svg{
+    width:auto;height:clamp(320px,52vh,560px);max-width:100%;max-height:100%;display:block;
+  }
+  body.is-room .room-body.is-concrete .ring-hint{
+    min-height:16px;padding:0;font-size:12px;margin:0;
+  }
+  body.is-room .room-body.is-concrete .ring-readout{
+    margin:0;padding:0;font-size:11px;line-height:1.45;
+  }
+  body.is-room .room-body.is-concrete .concrete-actions{
+    flex:0 0 auto;width:100%;margin:0;padding:0;display:flex;justify-content:center;
+  }
+  body.is-room .room-body.is-concrete .concrete-actions .action-bar{
+    display:flex;flex-direction:row;align-items:center;justify-content:center;
+    gap:10px 16px;flex-wrap:wrap;width:100%;max-width:560px;
+    padding:8px 12px;border:1px solid rgba(138,122,102,.28);border-radius:2px;
+    background:rgba(243,237,224,.72);
+  }
+  body.is-room .room-body.is-concrete .concrete-actions .action-group{
+    flex-direction:row;align-items:center;gap:6px;
+  }
+  body.is-room .room-body.is-concrete .concrete-actions .action-group:last-child{
+    margin-left:0;align-items:center;
+  }
+  body.is-room .room-body.is-concrete .concrete-actions .group-label{
+    font-size:8.5px;letter-spacing:.1em;
+  }
+  body.is-room .room-body.is-concrete .concrete-actions .group-body{gap:8px}
+  body.is-room .room-body.is-concrete .concrete-actions .btn{
+    min-height:38px;padding:6px 12px;font-size:13px;
+  }
+  body.is-room .room-body.is-concrete .concrete-actions .submit-hint{font-size:10.5px}
+
+  /* 右栏整高纸框，提示卡头像已换角色图 */
+  body.is-room #viewRoom .margin-col{
+    height:100%;min-height:0;overflow:hidden;
+    display:flex;flex-direction:column;gap:8px;
+    padding:10px;border:1px solid rgba(243,237,224,.16);border-radius:2px;
+    background:rgba(243,237,224,.06);
+  }
+  body.is-room #viewRoom .margin-col > *{padding:9px 11px}
+  body.is-room #viewRoom .bust{padding:10px 12px;gap:10px;align-items:flex-start}
+  body.is-room #viewRoom .bust-art{width:44px;height:44px;border-radius:8px}
+  body.is-room #viewRoom .bust-cast-img{width:44px;height:44px;border-radius:8px}
+  body.is-room #viewRoom .bust-name{font-size:9.5px;letter-spacing:.12em}
+  body.is-room #viewRoom .avatar-say{font-size:12.5px;line-height:1.6}
+  body.is-room #viewRoom .char-name{font-size:10px;margin-bottom:4px}
+  body.is-room #viewRoom .char-line{font-size:13px;line-height:1.65}
+  body.is-room #viewRoom .marks{flex:1 1 auto;min-height:0;overflow:hidden}
+  body.is-room #viewRoom .marks-label{font-size:10px;margin-bottom:6px}
+  body.is-room #viewRoom .mark-list{gap:6px}
+  body.is-room #viewRoom .mark-list li{font-size:12px;line-height:1.55;padding-left:8px}
+  body.is-room #viewRoom .btn-teach{min-height:40px;padding:7px 10px;font-size:13px}
+  body.is-room #viewRoom .source-note{font-size:10.5px;line-height:1.5;padding:8px 10px}
+}
+
+/* 第三轮修正：操作条本身即横向操作条（buildActionBar 直接填充 .concrete-actions） */
+@media (min-width:1200px){
+  body.is-room .room-body.is-concrete .concrete-actions{
+    flex:0 0 auto;width:100%;max-width:560px;margin:0 auto;padding:8px 12px;
+    display:flex;flex-direction:row;align-items:center;justify-content:center;
+    gap:10px 16px;flex-wrap:wrap;
+    border:1px solid rgba(138,122,102,.28);border-radius:2px;
+    background:rgba(243,237,224,.72);
+  }
+  body.is-room .room-body.is-concrete .concrete-actions .action-group{
+    flex-direction:row;align-items:center;gap:6px;
+  }
+  body.is-room .room-body.is-concrete .concrete-actions .action-group:last-child{
+    margin-left:0;align-items:center;
+  }
+  body.is-room .room-body.is-concrete .concrete-actions .group-label{font-size:8.5px;letter-spacing:.1em}
+  body.is-room .room-body.is-concrete .concrete-actions .group-body{gap:8px}
+  body.is-room .room-body.is-concrete .concrete-actions .btn{min-height:38px;padding:6px 12px;font-size:13px}
+  body.is-room .room-body.is-concrete .concrete-actions .submit-hint{font-size:10.5px}
+}
+
+/* 第三轮：中间作业区明确框线/纸纹分区，避免大面积无框留白 */
+@media (min-width:1200px){
+  body.is-room .room-body.is-concrete .concrete-stage{
+    margin:0;padding:10px 12px;border:1px solid rgba(138,122,102,.22);border-radius:2px;
+    background-color:#f3ede0;
+    background-image:
+      radial-gradient(circle at 50% 46%, rgba(234,223,200,.55) 0 44%, rgba(200,154,91,.10) 68%, rgba(138,122,102,.09) 100%),
+      radial-gradient(rgba(120,105,85,.10) 1px, transparent 1px);
+    background-size:100% 100%, 4px 4px;
+  }
+  body.is-room .room-body.is-concrete .concrete-stage .work-area .ring-host svg{
+    height:clamp(340px,56vh,560px);
+  }
+}
+
+/* 右栏页边标记区：浅横线纸纹，避免大片深色看起来像未渲染空白 */
+@media (min-width:1200px){
+  body.is-room #viewRoom .marks{
+    background-image:repeating-linear-gradient(
+      to bottom,
+      rgba(243,237,224,.075) 0,
+      rgba(243,237,224,.075) 1px,
+      transparent 1px,
+      transparent 26px
+    );
+    background-position:0 31px;
+  }
+}
