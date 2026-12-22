@@ -48,6 +48,13 @@ body{
   margin:4px 0 0;font-size:12.5px;letter-spacing:.18em;
   color:#a99b88;text-transform:none;
 }
+/* 回游戏列表：只在主界面出现，做得很轻，不抢标题 */
+.site-back{
+  margin-left:10px;font-size:11px;letter-spacing:.06em;color:#8c8073;
+  text-decoration:none;border-bottom:1px dotted rgba(140,128,115,.55);
+  padding-bottom:1px;white-space:nowrap;
+}
+.site-back:hover,.site-back:focus-visible{color:#e4d9c6;border-bottom-color:rgba(228,217,198,.85);outline:none}
 .masthead-right{text-align:right;font-family:var(--mono);font-size:12px;color:#b7a998}
 .seal-count{margin-top:3px;letter-spacing:.14em}
 
