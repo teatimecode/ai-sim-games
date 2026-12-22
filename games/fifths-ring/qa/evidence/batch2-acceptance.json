@@ -1,0 +1,925 @@
+{
+  "batch": "2/3",
+  "generatedAt": "2026-12-22T01:45:38",
+  "rooms": [
+    {
+      "id": "r-func",
+      "title": "功能的方向",
+      "district": "hall",
+      "cast": "lotte",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 4,
+          "interCount": 4,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 47.7,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 4,
+          "interCount": 4,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 4,
+          "interCount": 4,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "cleared": false,
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneState": "wip",
+          "sceneSrc": "assets/scenes/hall-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "—"
+        },
+        "early": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/hall-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "功能的方向 · 已平"
+        },
+        "passFinal": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/hall-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "功能的方向 · 已平"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-debt",
+      "title": "欠账必还",
+      "district": "hall",
+      "cast": "lotte",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 70.1,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 4,
+          "interCount": 4,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 4,
+          "interCount": 4,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 4,
+          "interCount": 4,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "cleared": false,
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneState": "wip",
+          "sceneSrc": "assets/scenes/hall-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "—"
+        },
+        "early": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/hall-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "欠账必还 · 已平"
+        },
+        "passFinal": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/hall-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "欠账必还 · 已平"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-compass1",
+      "title": "最短的路",
+      "district": "hall",
+      "cast": "lotte",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 73.7,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 16,
+          "interCount": 16,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 16,
+          "interCount": 16,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 16,
+          "interCount": 16,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "cleared": false,
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneState": "wip",
+          "sceneSrc": "assets/scenes/hall-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "—"
+        },
+        "early": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/hall-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "最短的路 · 到了"
+        },
+        "passFinal": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/hall-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "最短的路 · 到了"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-compass2",
+      "title": "绕道关系调",
+      "district": "hall",
+      "cast": "lotte",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 73.7,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 16,
+          "interCount": 16,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 16,
+          "interCount": 16,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "submitFound": false,
+          "submitInView": null,
+          "interInView": 16,
+          "interCount": 16,
+          "scene": {
+            "src": "assets/scenes/hall-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/lotte-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "cleared": false,
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneState": "wip",
+          "sceneSrc": "assets/scenes/hall-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "—"
+        },
+        "early": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/hall-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "绕道关系调 · 到了"
+        },
+        "passFinal": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/hall-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/lotte-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "绕道关系调 · 到了"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-theme",
+      "title": "主题的两半",
+      "district": "works",
+      "cast": "elaine",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 73.7,
+          "submitFound": true,
+          "submitInView": true,
+          "interInView": 16,
+          "interCount": 16,
+          "scene": {
+            "src": "assets/scenes/works-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "submitFound": true,
+          "submitInView": true,
+          "interInView": 16,
+          "interCount": 16,
+          "scene": {
+            "src": "assets/scenes/works-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "submitFound": true,
+          "submitInView": true,
+          "interInView": 16,
+          "interCount": 16,
+          "scene": {
+            "src": "assets/scenes/works-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "cleared": false,
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneState": "wip",
+          "sceneSrc": "assets/scenes/works-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "—"
+        },
+        "early": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/works-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "主题的两半 · 蓝图对上了"
+        },
+        "passFinal": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/works-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "主题的两半 · 蓝图对上了"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-sonata",
+      "title": "呈示部的两个调",
+      "district": "works",
+      "cast": "elaine",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 73.7,
+          "submitFound": true,
+          "submitInView": true,
+          "interInView": 24,
+          "interCount": 24,
+          "scene": {
+            "src": "assets/scenes/works-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "submitFound": true,
+          "submitInView": true,
+          "interInView": 24,
+          "interCount": 24,
+          "scene": {
+            "src": "assets/scenes/works-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "submitFound": true,
+          "submitInView": true,
+          "interInView": 24,
+          "interCount": 24,
+          "scene": {
+            "src": "assets/scenes/works-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "cleared": false,
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneState": "wip",
+          "sceneSrc": "assets/scenes/works-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "—"
+        },
+        "early": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/works-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "呈示部的两个调 · 蓝图对上了"
+        },
+        "passFinal": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/works-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "呈示部的两个调 · 蓝图对上了"
+        },
+        "evidence": "A"
+      }
+    },
+    {
+      "id": "r-rondo",
+      "title": "叠句回来了几次",
+      "district": "works",
+      "cast": "elaine",
+      "layout": [
+        {
+          "viewport": "1920x993",
+          "scrollHeight": 993,
+          "innerHeight": 993,
+          "leftGap": 53.8,
+          "rightGap": 73.7,
+          "submitFound": true,
+          "submitInView": true,
+          "interInView": 33,
+          "interCount": 33,
+          "scene": {
+            "src": "assets/scenes/works-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "scrollHeight": 900,
+          "innerHeight": 900,
+          "leftGap": 28,
+          "rightGap": 51.3,
+          "submitFound": true,
+          "submitInView": true,
+          "interInView": 33,
+          "interCount": 33,
+          "scene": {
+            "src": "assets/scenes/works-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        },
+        {
+          "viewport": "1366x768",
+          "scrollHeight": 768,
+          "innerHeight": 768,
+          "leftGap": 24,
+          "rightGap": 29.3,
+          "submitFound": true,
+          "submitInView": true,
+          "interInView": 33,
+          "interCount": 33,
+          "scene": {
+            "src": "assets/scenes/works-wip.webp",
+            "w": 1600,
+            "h": 900,
+            "loaded": true
+          },
+          "cast": {
+            "src": "assets/cast/elaine-calm.webp",
+            "w": 850,
+            "h": 1100,
+            "loaded": true
+          }
+        }
+      ],
+      "click": {
+        "entry": {
+          "cleared": false,
+          "mode": "entry",
+          "beat": "起",
+          "mood": "calm",
+          "progress": "1 / 4",
+          "sceneState": "wip",
+          "sceneSrc": "assets/scenes/works-wip.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "—"
+        },
+        "early": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "解",
+          "mood": "calm",
+          "progress": "3 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/works-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-calm.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "叠句回来了几次 · 蓝图对上了"
+        },
+        "passFinal": {
+          "cleared": true,
+          "mode": "pass",
+          "beat": "认",
+          "mood": "nod",
+          "progress": "4 / 4",
+          "sceneState": "done",
+          "sceneSrc": "assets/scenes/works-done.webp",
+          "sceneW": 1600,
+          "sceneH": 900,
+          "sceneLoaded": true,
+          "castSrc": "assets/cast/elaine-nod.webp",
+          "castW": 850,
+          "castH": 1100,
+          "castLoaded": true,
+          "title": "叠句回来了几次 · 蓝图对上了"
+        },
+        "evidence": "A"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": []
+}

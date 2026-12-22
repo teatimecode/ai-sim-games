@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五度环 · 一座由音程承重的城</title>
-<link rel="stylesheet" href="styles.css?v=38">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css?v=47">
 </head>
 <body>
 <div class="desk">
@@ -129,6 +130,18 @@
           <button class="btn btn-hint" id="btnHint" type="button">让学徒提示</button>
         </div>
       </div>
+      <section class="side-card side-progress" id="sideProgress" aria-label="本关进度">
+        <div class="side-card-label">本关进度</div>
+        <p class="side-card-value" id="sideProgressText">—</p>
+        <div class="side-dots" id="sideProgressDots" aria-hidden="true"></div>
+        <div class="side-card-foot" id="sideProgressFoot">—</div>
+      </section>
+      <section class="side-card side-district" id="sideDistrict" aria-label="本区进度">
+        <div class="side-card-label" id="sideDistrictLabel">本区进度</div>
+        <p class="side-card-value" id="sideDistrictText">—</p>
+        <div class="side-dots" id="sideDistrictDots" aria-hidden="true"></div>
+        <div class="side-card-foot" id="sideDistrictFoot">—</div>
+      </section>
       <div class="character">
         <div class="char-name" id="charName">—</div>
         <p class="char-line" id="charLine">—</p>
@@ -137,29 +150,41 @@
         <div class="marks-label">页边标记</div>
         <ul class="mark-list" id="markList"></ul>
       </div>
+      <div class="source-note" id="roomSource">—</div>
       <button class="btn btn-teach btn-help" id="btnHelp" type="button">怎么玩</button>
       <button class="btn btn-teach" id="btnTeach" type="button">这一章的讲解</button>
-      <div class="source-note" id="roomSource">—</div>
     </aside>
   </main>
 
 
   <div class="veil warmup" id="warmupVeil" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="warmupTitle">
-      <div class="sheet-eyebrow">第一课</div>
-      <h2 id="warmupTitle">先听</h2>
-      <p class="warmup-lead">这一屏不用答什么。点石头，听声音。</p>
-      <div class="warmup-ring" id="warmupRing"></div>
-      <p class="warmup-hint" id="warmupHint">点一块石头，听听它。</p>
+    <div class="sheet warmup-sheet concrete-sheet" role="dialog" aria-modal="true" aria-labelledby="warmupTitle">
+      <div class="warmup-hero">
+        <img class="warmup-scene" src="assets/scenes/quarry-wip.webp" alt="采石场未完工的水彩场景局部" onerror="this.hidden=true">
+        <div class="warmup-cast">
+          <img src="assets/cast/vis-calm.webp" alt="维斯·平静" onerror="this.hidden=true">
+          <span class="warmup-cast-name">维斯</span>
+        </div>
+      </div>
+      <div class="sheet-heading">
+        <div class="sheet-heading-text">
+          <div class="sheet-eyebrow">第一课 · 采石场</div>
+          <h2 id="warmupTitle">先听</h2>
+        </div>
+      </div>
+      <p class="warmup-lead">先听一遍这圈石头，再动手编号。</p>
+      <p class="warmup-hint" id="warmupHint" aria-live="polite"></p>
       <div class="sheet-actions">
-        <button class="btn btn-ink" id="warmupDone" type="button">记下了</button>
-        <button class="btn btn-quiet" id="warmupSkip" type="button">跳过</button>
+        <button class="btn btn-ink" id="warmupListen" type="button">听一遍</button>
+        <button class="btn" id="warmupDone" type="button">直接开始</button>
+        <button class="btn btn-quiet" id="warmupSkip" type="button" hidden>跳过</button>
       </div>
     </div>
   </div>
 
   <div class="veil" id="veil" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="verdictTitle">
+    <div class="sheet concrete-sheet" role="dialog" aria-modal="true" aria-labelledby="verdictTitle">
+      <div class="verdict-hero" id="verdictHero" hidden></div>
       <div class="sheet-eyebrow" id="verdictEyebrow">校毕</div>
       <h2 id="verdictTitle">—</h2>
       <div id="verdictBody"></div>
@@ -181,12 +206,49 @@
   </div>
 
   <div class="veil" id="teachVeil" hidden>
-    <div class="sheet sheet-wide" role="dialog" aria-modal="true" aria-labelledby="teachTitle">
-      <div class="sheet-eyebrow" id="teachWho">讲解</div>
-      <h2 id="teachTitle">—</h2>
+    <div class="sheet sheet-wide concrete-sheet" role="dialog" aria-modal="true" aria-labelledby="teachTitle">
+      <div class="sheet-heading">
+        <div class="sheet-cast-wrap"><img class="sheet-cast" id="teachAvatar" src="assets/cast/vis-calm.webp" alt="讲解角色"></div>
+        <div class="sheet-heading-text">
+          <div class="sheet-eyebrow" id="teachWho">讲解</div>
+          <h2 id="teachTitle">—</h2>
+        </div>
+      </div>
       <div id="teachBody"></div>
       <div class="sheet-actions">
         <button class="btn btn-ink" id="btnTeachClose" type="button">记下了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="veil" id="hintVeil" hidden>
+    <div class="sheet hint-sheet concrete-sheet" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+      <div class="sheet-heading">
+        <div class="sheet-cast-wrap"><img class="sheet-cast" id="hintAvatar" src="assets/cast/vis-calm.webp" alt="维斯·平静"></div>
+        <div class="sheet-heading-text">
+          <div class="sheet-eyebrow" id="hintWho">学徒提示 · 维斯</div>
+          <h2 id="hintTitle">维斯说</h2>
+        </div>
+      </div>
+      <p class="hint-text" id="hintText">—</p>
+      <div class="sheet-actions">
+        <button class="btn btn-ink" id="hintClose" type="button">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="veil" id="missionVeil" hidden>
+    <div class="sheet mission-sheet concrete-sheet" role="dialog" aria-modal="true" aria-labelledby="missionSheetTitle">
+      <div class="sheet-heading">
+        <div class="sheet-cast-wrap"><img class="sheet-cast" id="missionCast" src="assets/cast/vis-calm.webp" alt="维斯·平静"></div>
+        <div class="sheet-heading-text">
+          <div class="sheet-eyebrow">本关任务</div>
+          <h2 id="missionSheetTitle">—</h2>
+        </div>
+      </div>
+      <div id="missionSheetBody"></div>
+      <div class="sheet-actions">
+        <button class="btn btn-ink" id="missionClose" type="button">知道了</button>
       </div>
     </div>
   </div>
@@ -197,6 +259,6 @@
   </footer>
 </div>
 <div class="diploma" id="diplomaHost"></div>
-<script src="game.js?v=38"></script>
+<script src="game.js?v=47"></script>
 </body>
 </html>

@@ -1183,6 +1183,140 @@ ok('T3: outcome is not colour-only', src.indexOf('REVIEW_OUTCOME_TEXT[r.outcome]
   src.indexOf("li.className = 'timeline-item'") !== -1 &&
   src.indexOf("head.textContent = e.date + ' · ' + e.label") !== -1);
 
+/* ---------- 37. 第五轮：呈交提示与右栏进度同步 ---------- */
+ok('P5: submit hint with 0 selected', m.scaleSubmitHint(0, null) === '还差 7 块石');
+ok('P5: submit hint with 6 selected', m.scaleSubmitHint(6, null) === '还差 1 块石');
+ok('P5: submit hint with 7 selected but no tonic', m.scaleSubmitHint(7, null) === '定一块主音');
+ok('P5: submit hint when ready', m.scaleSubmitHint(7, 0) === '可以提交了');
+ok('P5: progress text 0/7 no tonic', m.scaleProgressText(0, null) === '已选 0 / 7 · 主音 未定');
+ok('P5: progress text 7/7 tonic set', m.scaleProgressText(7, 0) === '已选 7 / 7 · 主音 已定');
+ok('P5: scale refresh calls submit hint sync', (function () {
+  const seg = src.slice(src.indexOf('function renderScaleRoom'), src.indexOf('function degreesOf'));
+  return seg.indexOf('updateScaleSubmitHint(s)') !== -1 && src.indexOf('function updateScaleSubmitHint') !== -1;
+})());
+ok('P5: stale mission progress text removed for concrete room', (function () {
+  return src.indexOf('missionStatus.hidden = true') !== -1 &&
+    src.indexOf("missionStatus.innerHTML = ''") !== -1 &&
+    src.indexOf("已选 ' + s.sel.length + ' / 7 块石，") === -1;
+})());
+ok('P5: ring hint drops duplicate 已选 prefix', src.indexOf("'已选 ' + s.sel.length + ' / 7 块石'") === -1);
+
+/* ---------- 38. 第 1/3 批通用具象壳配置完整性（9 间） ---------- */
+const batch1Ids = ['r-c-major', 'r-meter', 'r-g-major', 'r-meter2', 'r-d-dorian', 'r-cp1', 'r-cp2', 'r-cp3', 'r-cp4'];
+const concreteRooms = m.CONCRETE_ROOMS || {};
+ok('P6: batch1 has 9 room configs', batch1Ids.every((id) => !!concreteRooms[id]) && Object.keys(concreteRooms).length >= batch1Ids.length);
+const masonryCasts = new Set();
+batch1Ids.forEach((id) => {
+  const cfg = concreteRooms[id];
+  const room = rooms.find((r) => r.id === id);
+  ok('P6: room exists ' + id, !!room);
+  ok('P6: config district ' + id, !!(cfg && cfg.district && room && cfg.district === room.district));
+  ok('P6: config cast valid ' + id, !!(cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast]));
+  if (cfg && cfg.district === 'quarry') ok('P6: quarry cast is vis ' + id, cfg.cast === 'vis');
+  if (cfg && cfg.district === 'masonry') {
+    masonryCasts.add(cfg.cast);
+    ok('P6: masonry cast vis/elaine ' + id, cfg.cast === 'vis' || cfg.cast === 'elaine');
+  }
+  ok('P6: four dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 4));
+  if (cfg && Array.isArray(cfg.dialogue)) {
+    ok('P6: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认');
+    ok('P6: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod');
+    cfg.dialogue.forEach((d, i) => {
+      ok('P6: dialogue length 15-40 ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 15 && d.text.length <= 40, d.text && String(d.text.length));
+    });
+  }
+  ok('P6: mission summary ' + id, !!(cfg && cfg.mission && typeof cfg.mission.summary === 'string' && cfg.mission.summary.length >= 8));
+  ok('P6: mission detail ' + id, !!(cfg && cfg.mission && typeof cfg.mission.detail === 'string' && cfg.mission.detail.length >= 20));
+  const district = cfg && cfg.district;
+  ok('P6: scene wip/done files ' + id, !!district &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-wip.webp')) &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-done.webp')));
+  const cast = cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast];
+  ok('P6: cast three mood files ' + id, !!(cast && cast.expressions &&
+    ['calm', 'frown', 'nod'].every((k) => fs.existsSync(path.join(__dirname, '..', 'app', cast.expressions[k])))));
+});
+ok('P6: masonry uses both 维斯 and 伊莲', masonryCasts.has('vis') && masonryCasts.has('elaine'));
+ok('P6: shell derives scene path from district', src.indexOf("'assets/scenes/' + cfg.district") !== -1 && src.indexOf("'-done.webp' : '-wip.webp'") !== -1);
+ok('P6: shell fail/pass modes fixed', src.indexOf("concreteUi.mode = 'fail'") !== -1 && src.indexOf('concreteUi.index = 2') !== -1 && src.indexOf('concreteUi.index = 3') !== -1);
+
+/* ---------- 39. 第 2/3 批通用具象壳配置完整性（7 间） ---------- */
+const batch2Ids = ['r-func', 'r-debt', 'r-compass1', 'r-compass2', 'r-theme', 'r-sonata', 'r-rondo'];
+ok('P7: batch2 has 7 room configs', batch2Ids.every((id) => !!concreteRooms[id]) && Object.keys(concreteRooms).length >= 16);
+batch2Ids.forEach((id) => {
+  const cfg = concreteRooms[id];
+  const room = rooms.find((r) => r.id === id);
+  ok('P7: room exists ' + id, !!room);
+  ok('P7: config district ' + id, !!(cfg && cfg.district && room && cfg.district === room.district));
+  ok('P7: config cast valid ' + id, !!(cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast]));
+  if (cfg && cfg.district === 'hall') ok('P7: hall cast is lotte ' + id, cfg.cast === 'lotte');
+  if (cfg && cfg.district === 'works') ok('P7: works cast is elaine ' + id, cfg.cast === 'elaine');
+  ok('P7: four dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 4));
+  if (cfg && Array.isArray(cfg.dialogue)) {
+    ok('P7: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认');
+    ok('P7: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod');
+    cfg.dialogue.forEach((d, i) => {
+      ok('P7: dialogue length 15-40 ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 15 && d.text.length <= 40, d.text && String(d.text.length));
+    });
+  }
+  ok('P7: mission summary ' + id, !!(cfg && cfg.mission && typeof cfg.mission.summary === 'string' && cfg.mission.summary.length >= 8));
+  ok('P7: mission detail ' + id, !!(cfg && cfg.mission && typeof cfg.mission.detail === 'string' && cfg.mission.detail.length >= 20));
+  const district = cfg && cfg.district;
+  ok('P7: scene wip/done files ' + id, !!district &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-wip.webp')) &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-done.webp')));
+  const cast = cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast];
+  ok('P7: cast three mood files ' + id, !!(cast && cast.expressions &&
+    ['calm', 'frown', 'nod'].every((k) => fs.existsSync(path.join(__dirname, '..', 'app', cast.expressions[k])))));
+});
+
+/* ---------- 40. 第 3/3 批：剩余 3 间主线 + 8 间讲解 + 全部 27 间映射 ---------- */
+const batch3Ids = ['r-normal', 'r-common', 'r-doowop'];
+ok('P8: all 19 playable room configs exist', Object.keys(concreteRooms).length === 19 && batch3Ids.every((id) => !!concreteRooms[id]));
+batch3Ids.forEach((id) => {
+  const cfg = concreteRooms[id];
+  const room = rooms.find((r) => r.id === id);
+  ok('P8: room exists ' + id, !!room);
+  ok('P8: config district ' + id, !!(cfg && room && cfg.district === room.district));
+  ok('P8: config cast valid ' + id, !!(cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast]));
+  if (cfg && cfg.district === 'frontier') ok('P8: frontier cast is noor ' + id, cfg.cast === 'noor');
+  if (cfg && cfg.district === 'market') ok('P8: market cast is aji ' + id, cfg.cast === 'aji');
+  ok('P8: four dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 4));
+  if (cfg && Array.isArray(cfg.dialogue)) {
+    ok('P8: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认');
+    ok('P8: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod');
+    cfg.dialogue.forEach((d, i) => {
+      ok('P8: dialogue length 15-40 ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 15 && d.text.length <= 40, d.text && String(d.text.length));
+    });
+  }
+  ok('P8: mission summary ' + id, !!(cfg && cfg.mission && cfg.mission.summary && cfg.mission.summary.length >= 8));
+  ok('P8: mission detail ' + id, !!(cfg && cfg.mission && cfg.mission.detail && cfg.mission.detail.length >= 20));
+  const district = cfg && cfg.district;
+  ok('P8: scene wip/done files ' + id, !!district &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-wip.webp')) &&
+    fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', district + '-done.webp')));
+});
+const lockedIds = rooms.filter((r) => r.kind === 'locked').map((r) => r.id);
+const lectures = m.CONCRETE_LECTURES || {};
+ok('P8: 8 lecture room configs exist', Object.keys(lectures).length === 8 && lockedIds.every((id) => !!lectures[id]));
+const expectedLectureCast = { quarry: 'vis', masonry: 'vis', hall: 'lotte', works: 'elaine', frontier: 'noor', market: 'aji' };
+lockedIds.forEach((id) => {
+  const cfg = lectures[id];
+  const room = rooms.find((r) => r.id === id);
+  ok('P8: lecture room exists ' + id, !!room && room.kind === 'locked');
+  ok('P8: lecture config district ' + id, !!(cfg && room && cfg.district === room.district));
+  ok('P8: lecture cast matches district ' + id, !!(cfg && cfg.cast === expectedLectureCast[cfg.district]));
+  ok('P8: lecture has teach title/body/quote/cite ' + id, !!(room && room.teach && room.teach.title && room.teach.body && room.teach.body.length && room.teach.quote && room.teach.cite));
+});
+const allMapped = rooms.every((r) => !!(m.CONCRETE_ROOMS[r.id] || lectures[r.id]));
+ok('P8: all 27 rooms mapped by config', allMapped && rooms.length === 27);
+rooms.forEach((room) => {
+  const cfg = m.CONCRETE_ROOMS[room.id] || lectures[room.id];
+  const cast = cfg && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast];
+  ok('P8: room has district/cast ' + room.id, !!(cfg && cfg.district && cfg.cast));
+  ok('P8: scene file exists ' + room.id, !!(cfg && fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', cfg.district + '-wip.webp'))));
+  ok('P8: avatar file exists ' + room.id, !!(cast && cast.expressions && cast.expressions.calm && fs.existsSync(path.join(__dirname, '..', 'app', cast.expressions.calm))));
+});
+
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));
