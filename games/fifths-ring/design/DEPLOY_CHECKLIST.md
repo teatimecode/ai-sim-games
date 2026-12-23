@@ -1,6 +1,6 @@
 # 合并前部署核对清单（DEPLOY_CHECKLIST）
 
-用途：PR #25 合并前与最后部署时逐项核对。当前分支 `feat/fifths-ring-concrete-v1`，资源版本 `?v=47`。
+用途：PR #25 合并前与最后部署时逐项核对。当前分支 `feat/watercolor-avatar`，资源版本 `?v=49`。
 
 ## 27 间映射
 
@@ -16,10 +16,11 @@
 - [x] 角色 15 张 WebP：全部 `850×1100`，实测最大 `193280 B` ≤200KB（维斯/洛特/伊莲/努尔/阿吉 各 calm/frown/nod）。
 - [x] `design/ASSETS.md` 已列出全部场景/头像的尺寸、体积、用途与缺图降级说明。
 - [x] 新增 4 张完工场景落地：hall-done 207884 B、works-done 198592 B、frontier-done 197408 B、market-done 241712 B。
+- [x] 化身 4 张水彩立绘 `me-1..4.webp`：720×1080 保留 alpha，实测 99532 / 101640 / 95962 / 97920 B（均 ≤140KB）；小尺寸 34/44 头部圆形裁切，缺图 `onerror` 降级回 `avatarFallbackSVG` 线稿。
 
 ## 断言
 
-- [x] `node tests/check.js`：**passed: 1325  failed: 0**（exit 0）。
+- [x] `node tests/check.js`：**passed: 1337  failed: 0**（exit 0）。
 - [x] 覆盖 27 间配置完整性：19 主线 `district/cast/4 句 15–40 字/beat/mood/mission summary+detail`；8 讲解 `district/cast/teach 原文完整`；全部 27 间场景与头像文件存在。
 - [x] 既有 907 / 916 / 1055 / 1161 各轮断言全部继续通过，无失败。
 - [x] 判定引擎 `judge*` / `scaleSubmit` / `passRoom` / `mastery` 未改；仅修改 `games/fifths-ring/**`。

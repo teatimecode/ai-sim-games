@@ -317,7 +317,32 @@ ok('next: none left when all cleared', m.nextRecommended({ district: 'quarry', c
 
 ok('avatar creator exists', src.indexOf('function renderCreator') !== -1);
 ok('avatar renders as svg', src.indexOf('function avatarSVG') !== -1);
-ok('avatar has five option rows', ['体态', '发型', '肤色', '衣服', '符号'].every((k) => src.indexOf("'" + k + "'") !== -1));
+const creatorBody = (src.match(/function renderCreator\([\s\S]*?\n}/) || [''])[0];
+ok('avatar creator title is 挑一个学徒', src.indexOf("head.textContent = '挑一个学徒'") !== -1);
+ok('avatar creator keeps look and seal rows', src.indexOf("lookLabel.textContent = '形象'") !== -1 && src.indexOf("row('符号', 'seal'") !== -1);
+ok('avatar creator embeds me thumbnails', creatorBody.indexOf('assets/cast/me-') !== -1);
+ok('avatar creator removed old option rows',
+  ["row('体态'", "row('发型'", "row('肤色'", "row('衣服'"].every((x) => src.indexOf(x) === -1));
+const avatarLookFiles = [1, 2, 3, 4].map((i) => path.join(__dirname, '..', 'app', 'assets', 'cast', 'me-' + i + '.webp'));
+ok('avatar look files exist and are non-empty',
+  avatarLookFiles.every((x) => fs.existsSync(x) && fs.statSync(x).size > 0),
+  avatarLookFiles.filter((x) => !fs.existsSync(x) || fs.statSync(x).size === 0).join(', '));
+ok('avatar watercolor asset path is referenced', src.indexOf('assets/cast/me-') !== -1);
+ok('avatar fallback renderer exists', src.indexOf('function avatarFallbackSVG') !== -1);
+ok('avatar img has required attributes',
+  src.indexOf("img.className = 'avatar-svg'") !== -1 &&
+  src.indexOf("img.src = 'assets/cast/me-'") !== -1 &&
+  src.indexOf("img.alt = ''") !== -1 &&
+  src.indexOf("img.setAttribute('aria-hidden', 'true')") !== -1 &&
+  src.indexOf("img.setAttribute('decoding', 'async')") !== -1);
+ok('avatar img onerror degrades to svg',
+  src.indexOf('img.onerror = function') !== -1 && src.indexOf('avatarFallbackSVG(av, size)') !== -1);
+ok('avatar small sizes use head crop class', src.indexOf("(size <= 48 ? ' avatar-head' : '')") !== -1);
+ok('avatar head crop css exists',
+  css.indexOf('.avatar-head{') !== -1 && css.indexOf('object-fit:cover') !== -1 &&
+  css.indexOf('object-position:50% 8%') !== -1 && css.indexOf('border-radius:50%') !== -1);
+ok('avatar old fields derive stable look',
+  src.indexOf('((body || 0) + (hair || 0) * 2 + (cloth || 0) * 3 + (skin || 0)) % 4') !== -1);
 ok('hints are tiered', src.indexOf('hintTier') !== -1 && src.indexOf('function useHint') !== -1);
 ok('hint refuses to give the answer', src.indexOf('我不替你看') !== -1);
 ok('record beat has four choices', ['修正', '保留', '并记', '留白'].every((k) => src.indexOf("key: '" + k + "'") !== -1));
@@ -332,6 +357,7 @@ ok('avatar: body in range', av1.body >= 0 && av1.body < 3);
 ok('avatar: hair in range', av1.hair >= 0 && av1.hair < 4);
 ok('avatar: skin in range', av1.skin >= 0 && av1.skin < 4);
 ok('avatar: cloth in range', av1.cloth >= 0 && av1.cloth < 4);
+ok('avatar: look in range', av1.look >= 0 && av1.look < 4);
 ok('avatar: seal in range', av1.seal >= 0 && av1.seal < 6);
 
 let allLegal = true;
@@ -340,7 +366,7 @@ for (let seed = 0; seed < 500; seed++) {
   const a = m.makeAvatar(seed);
   looks.add(JSON.stringify(a));
   if (!(a.body >= 0 && a.body < 3 && a.hair >= 0 && a.hair < 4 && a.skin >= 0 && a.skin < 4 &&
-        a.cloth >= 0 && a.cloth < 4 && a.seal >= 0 && a.seal < 6)) allLegal = false;
+        a.cloth >= 0 && a.cloth < 4 && a.seal >= 0 && a.seal < 6 && a.look >= 0 && a.look < 4)) allLegal = false;
 }
 ok('avatar: 500 seeds are all legal', allLegal);
 ok('avatar: seeds produce variety', looks.size > 20, 'distinct=' + looks.size);
@@ -348,7 +374,10 @@ ok('avatar: seeds produce variety', looks.size > 20, 'distinct=' + looks.size);
 ok('avatar: generated when missing',
   src.indexOf('if (state.avatar) return;') !== -1 && src.indexOf('state.avatar = makeAvatar(state.avatarSeed)') !== -1);
 ok('avatar: reroll keeps a new seed', src.indexOf('function randomizeAvatar()') !== -1);
-ok('avatar: reroll button is secondary', src.indexOf("reroll.textContent = '换一个随机形象'") !== -1);
+ok('avatar: reroll cycles look',
+  src.indexOf("reroll.textContent = '换一个形象'") !== -1 &&
+  src.indexOf("cycle.textContent = '换一个'") !== -1 &&
+  (src.match(/look = \(look \+ 1\) % 4/g) || []).length >= 2);
 ok('avatar: creator no longer gates first entry',
   src.indexOf('!state.avatarConfirmed') === -1);
 ok('avatar: clearing progress resets it', src.indexOf('state.avatarSeed = null;') !== -1);

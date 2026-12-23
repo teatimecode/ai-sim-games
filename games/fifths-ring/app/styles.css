@@ -486,8 +486,9 @@ body{
 
 /* ================= 化身、印记、校记 ================= */
 .avatar-svg{display:block}
+.avatar-head{object-fit:cover;object-position:50% 8%;border-radius:50%}
 .map-avatar{display:flex;justify-content:center;pointer-events:none}
-.map-avatar svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.map-avatar svg,.map-avatar img.avatar-svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
 
 .landing-avatar{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(33,28,24,.14)}
 .landing-av-row{display:flex;gap:16px;align-items:center}
@@ -509,8 +510,10 @@ body{
   display:inline-flex;align-items:center;justify-content:center;padding:0;
 }
 .swatch.is-on{outline:2px solid var(--ochre);outline-offset:1px}
+.swatch-look{width:44px;height:56px;min-width:44px;min-height:56px;padding:2px}
+.swatch-look img,.swatch-look .avatar-svg{display:block;width:32px;height:48px;object-fit:contain}
 .swatch-glyph{display:block}
-.creator-foot{display:flex;justify-content:flex-end;margin-top:8px}
+.creator-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 
 .mark-row{display:flex;gap:6px;align-items:center}
 .mark-slot{
