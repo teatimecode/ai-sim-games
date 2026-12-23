@@ -51,3 +51,63 @@
 - C：未验证（含沙箱 502、无设备、无听者）。
 
 听辨挑战的自动化用例只覆盖数据、判定、跳过、存档与渲染，**不代表通过听感验收**。
+
+---
+
+## P5 收官验收矩阵（2026-12-23，真实 Chromium 自动验收）
+
+环境：headless Chromium（`/usr/bin/chromium`），本地 Node 静态服务服务 `games/fifths-ring/app`；触屏使用真实 CDP touch 事件（`hasTouch=true`、`page.touchscreen.tap`，未使用 `dispatchEvent`）；键盘仅使用 `Tab / Shift+Tab / Enter / Space / Esc`；弱网使用 CDP `Network.emulateNetworkConditions`（`latency=400ms`、上下行 400kbps=50KB/s、禁用缓存），并启用本地 gzip 文本压缩模拟线上 CDN。上述旧「真机与听感人工验收」段落保留原样（真机听感项仍为未做）。
+
+### 1. 触屏三档（真实 touch 事件）
+
+统一流程：开始旅程 → 进房「十二块石头」（如需先听则 touch 直接开始）→ 点环上石头选 7 块 → 再点已选 C 定主音 → 点「呈交」；先判错（七块为 C D E F G A B♭，主音 C）一次，再 touch「清空重选」后判对（C D E F G A B，主音 C）一次。
+
+| 视口 | 判错结果 | 判对结果 | 命中区记录（宽×高 px） | console.error / pageerror |
+|---|---|---|---|---|
+| 360×640 | `checked=true`, `cleared=false`, `attempts=1`, 错误「这七块石不对。本关应当是：C D E F G A B。」 | `checked=true`, `cleared=true`, `attempts=2`, `verdictTitle=十二块石头 · C 大调` | 开始 104×44；房间行 314×44；直接开始 80.09×44；清空重选 61.69×44；呈交 44×44；环形石头可点圆 **13.99×13.99（<44）** | 0 / 0 |
+| 390×844 | 同上，`cleared=false`, `attempts=1` | 同上，`cleared=true`, `verdictTitle=十二块石头 · C 大调` | 开始 114×44；房间行 344×44；直接开始 80.09×44；清空重选 61.69×44；呈交 44×44；环形石头可点圆 **18.45×18.45（<44）** | 0 / 0 |
+| 412×915 | 同上，`cleared=false`, `attempts=1` | 同上，`cleared=true`, `verdictTitle=十二块石头 · C 大调` | 开始 121.33×44；房间行 366×44；直接开始 80.09×44；清空重选 61.69×44；呈交 44×44；环形石头可点圆 **18.62×18.62（<44）** | 0 / 0 |
+
+- 所有按钮、房间行、暖场「直接开始」命中区均 ≥44px；环形石头可点圆仅 13.99–18.62px（`<44`），但 CDP 真实 touch 点击中心全部成功完成判错/判对。按本批红线未改动 P1–P4 的窄屏与环形逻辑，此命中区差距如实记录。
+
+### 2. 键盘全流程（1920×993，仅 Tab/Shift+Tab/Enter/Space/Esc）
+
+完成路径：开始旅程 → 地图 Tab 至「可进入十二块石头」Enter 进房 → Esc 关先听 → Tab 12 个环点按五度序选 C、D、E、F、G、A、B（DOM 顺序 0,7,2,9,4,11,6,1,8,3,10,5）→ Shift+Tab 回 C Space 定主音 → Tab 至「呈交」Enter 判对 → Tab 至「回环城」Enter → Tab 至「仅讲解 音程与三和弦」Enter → Tab 至「看完整讲解」Enter 打开 `#teachVeil` → Esc 关闭。
+
+- 共记录 107 个检查点、90 次 Tab/Shift+Tab；`cleared=true`、`verdictTitle=十二块石头 · C 大调`、`teachOpen=true`、`teachClosed=true`；最后焦点停在「看完整讲解」（`outline: solid 2px`，可见）。
+- 焦点可见性：101 个非 body 检查点中 100 个 `outline` 非 none（SVG 城区/环点 `auto 5px`，按钮/房间行 `solid 2px`，next-stop `auto 1px`）；**1 个 `.site-back` 为 `outline: none`**（现有样式只改字色/下边框）。
+- 焦点落 body：共 **6 次**——`start-journey`、`enter-room`、`close-warmup`、`back-to-map`、`lecture-room-row#2`（Tab 经页脚后环绕）、`open-lecture`。其余检查点未出现 body。
+- Tab 顺序：地图内为 6 城区节点 → 听常音/环境声 → 校记档案/听辨挑战 → 下一站 → 房间行；房间内为 12 环点 → 试听/清空/呈交；结局内到「回环城」；讲解页到「看完整讲解」。同视图内顺序与 DOM 一致、无隐藏元素；视图切换瞬间焦点落 body，回地图后首次 Tab 起点可能从页脚/头部重新开始（见上述 6 次记录）。
+- console.error / pageerror：0 / 0。
+
+### 3. 弱网首屏（CDP 400kbps / RTT 400ms）
+
+| 指标 | 基线 23d2586 | 本补丁 | 结论 |
+|---|---|---|---|
+| 首屏请求数（未压缩静态服务） | 6 | 4 | 隐藏的 `quarry-wip.webp` 与 `vis-calm.webp` 不再首屏请求 |
+| 首屏字节数（payload 总和） | 1,014,395 B | 559,105 B | -455,290 B（-44.9%） |
+| gzip 服务 + 400kbps/RTT400 请求数 / 传输字节 | 6 / 676,626 B | 4 / 225,614 B | -2 请求 / -451,012 B |
+| gzip 服务 DOMContentLoaded | 7,287 ms | **3,274 ms** | <6s 达标 |
+| gzip 服务「开始旅程」可点 | 7,312 ms | **3,298 ms** | <6s 达标 |
+| 裸服务（无 gzip）DOMContentLoaded / 可点 | 18,511 / 18,537 ms | 9,668 / 9,693 ms | 对照参考；线上需保留文本压缩 |
+
+- 补丁后首屏 4 请求：`/`、`styles.css?v=51`、`game.js?v=51`、`assets/cast/me-N.webp?v=51`。基线多出的 2 个请求为隐藏先听浮层的 `assets/scenes/quarry-wip.webp`（289,165 B）与 `assets/cast/vis-calm.webp`（163,867 B）。
+- 素材版本/懒加载浏览器实测：地图点位与身份行 `src=assets/cast/me-1-head.webp?v=51`、`naturalWidth=240`、`loading=eager`；房间场景 `assets/scenes/quarry-wip.webp?v=51`（1600×900，eager）、角色 `assets/cast/vis-calm.webp?v=51`（850×1100，eager/lazy 按位）、暖场静态场景/角色均 `?v=51` + `loading=lazy`；无 404、无 fallback 到全身图。
+- console.error / pageerror：0 / 0。
+
+### 4. 错误面
+
+- 360×640 / 390×844 / 412×915 三档触屏主流程：`console.error=0`、`pageerror=0`。
+- 1920×993 键盘全流程：`console.error=0`、`pageerror=0`。
+- 弱网基线与补丁实测：`console.error=0`、`pageerror=0`。
+
+### 5. P5 截图清单（`qa/evidence/p5/`）
+
+- `touch-360x640-wrong.png`
+- `touch-360x640-pass.png`
+- `touch-390x844-wrong.png`
+- `touch-390x844-pass.png`
+- `touch-412x915-wrong.png`
+- `touch-412x915-pass.png`
+- `keyboard-1920-verdict.png`
+- `keyboard-1920-teach.png`

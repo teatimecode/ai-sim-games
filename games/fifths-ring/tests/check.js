@@ -608,6 +608,40 @@ ok('narrow overflow guard exists',
   css.indexOf('html,body{max-width:100%;overflow-x:clip}') !== -1);
 ok('narrow fix does not use zoom or scale',
   !/zoom\s*:|transform\s*:\s*scale/.test((css.match(/@media \(max-width:720px\)\{[\s\S]*$/) || [''])[0]));
+/* ---------- P5 素材版本与弱网首屏 ---------- */
+ok('asset version constant matches index',
+  /var ASSET_V = '51';/.test(src) && /styles\.css\?v=51/.test(html) && /game\.js\?v=51/.test(html));
+ok('me avatar urls append ASSET_V',
+  src.indexOf("'assets/cast/me-' + (look + 1) + '.webp?v=' + ASSET_V") !== -1 &&
+  src.indexOf("'assets/cast/me-' + (look + 1) + '-head.webp?v=' + ASSET_V") !== -1 &&
+  src.indexOf("'assets/cast/me-' + (i + 1) + '.webp?v=' + ASSET_V") !== -1);
+ok('scene and cast urls version via assetURL',
+  src.indexOf("assetURL('assets/scenes/' + cfg.district") !== -1 &&
+  src.indexOf('assetURL(cast.expressions.calm)') !== -1 &&
+  src.indexOf('assetURL(src)') !== -1);
+const htmlAssetRefs = Array.from(html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)).map((m) => m[1]);
+ok('all html asset refs carry version query',
+  htmlAssetRefs.length >= 5 && htmlAssetRefs.every((u) => u.indexOf('?v=51') !== -1));
+const htmlImgs = html.match(/<img\b[^>]*>/g) || [];
+ok('static images are lazy async with dimensions',
+  htmlImgs.length >= 5 && htmlImgs.every((tag) =>
+    tag.indexOf('loading="lazy"') !== -1 && tag.indexOf('decoding="async"') !== -1 &&
+    /\swidth="\d+"/.test(tag) && /\sheight="\d+"/.test(tag)));
+const avatarBodyP5 = (src.match(/function avatarSVG\([\s\S]*?\n}/) || [''])[0];
+ok('avatar imgs set explicit dimensions and loading',
+  avatarBodyP5.indexOf('img.width = size;') !== -1 &&
+  avatarBodyP5.indexOf('img.height = Math.round(size * 1.5);') !== -1 &&
+  avatarBodyP5.indexOf("img.setAttribute('loading', eager ? 'eager' : 'lazy')") !== -1 &&
+  src.indexOf('thumb.width = 32;') !== -1 && src.indexOf('thumb.height = 48;') !== -1);
+ok('map point avatar stays eager',
+  src.indexOf('avatarSVG(avatarOf(), 34, true)') !== -1 &&
+  src.indexOf('avatarSVG(avatarOf(), 72, true)') !== -1);
+ok('non-first-screen scene images are lazy',
+  /<img[^>]*class="warmup-scene"[^>]*loading="lazy"/.test(html) &&
+  src.indexOf("sceneImg.loading = 'lazy'") !== -1 &&
+  src.indexOf("heroImg.loading = 'lazy'") !== -1);
+ok('current room scene stays eager',
+  /function buildConcreteScene[\s\S]*?img\.loading = 'eager'/.test(src));
 const ambienceCfg = m.AMBIENCE || {};
 const districtKeys = districts.map((d) => d.id).sort();
 ok('ambience keys match districts',
