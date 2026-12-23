@@ -43,16 +43,20 @@
 | `app/assets/cast/aji-frown.webp` | 阿吉 · 皱眉 | 850×1100 | 192614 B | 同上 |
 | `app/assets/cast/aji-nod.webp` | 阿吉 · 点头 | 850×1100 | 192834 B | 同上 |
 
-## 化身（720×1080，单张 ≤140KB）
+## 化身（全身 720×1080 ≤140KB / 头部特写 240×240 ≤45KB）
 
-透明底水彩立绘，原图 1254×1881（2:3），落盘转 WebP 保留 alpha，用于地图点位 / 身份行等小尺寸头部圆形裁切（≤48 加 `.avatar-head`，`object-fit:cover;object-position:50% 8%`）与落地页 / 结局 / 校记页 / 捏人预览等全身 2:3 展示。
+透明底水彩立绘：全身原图 1254×1881（2:3），头部特写原图 320×320（1:1），落盘转 WebP 保留 alpha。小尺寸（≤48）用 `me-N-head.webp` 并加 `.avatar-head`（`object-fit:cover;border-radius:50%`），大尺寸（≥56）用 `me-N.webp` 全身 2:3。降级链：head 缺失 → 全身 `me-N.webp` → `avatarFallbackSVG` 原 SVG 线稿。
 
 | 文件 | 用途 | 尺寸 | 体积 | 降级策略 |
 |---|---|---|---|---|
-| `app/assets/cast/me-1.webp` | 形象 1 · 赭衫学徒 | 720×1080 | 99532 B | 加载失败时 `img.onerror` 替换为 `avatarFallbackSVG` 原 SVG 线稿，不出现破图 |
-| `app/assets/cast/me-2.webp` | 形象 2 · 靛裙学徒 | 720×1080 | 101640 B | 同上 |
-| `app/assets/cast/me-3.webp` | 形象 3 · 砖袖墨手 | 720×1080 | 95962 B | 同上 |
-| `app/assets/cast/me-4.webp` | 形象 4 · 土黄斗篷 | 720×1080 | 97920 B | 同上 |
+| `app/assets/cast/me-1.webp` | 形象 1 · 赭衫学徒 全身 | 720×1080 | 99532 B | 加载失败时替换回 `avatarFallbackSVG` 原 SVG 线稿，不出现破图 |
+| `app/assets/cast/me-2.webp` | 形象 2 · 靛裙学徒 全身 | 720×1080 | 101640 B | 同上 |
+| `app/assets/cast/me-3.webp` | 形象 3 · 砖袖墨手 全身 | 720×1080 | 95962 B | 同上 |
+| `app/assets/cast/me-4.webp` | 形象 4 · 土黄斗篷 全身 | 720×1080 | 97920 B | 同上 |
+| `app/assets/cast/me-1-head.webp` | 形象 1 · 赭衫学徒 头部特写（地图点位/身份行等小尺寸） | 240×240 | 14896 B | 缺失时先回退 `me-1.webp`，再失败回退 `avatarFallbackSVG` |
+| `app/assets/cast/me-2-head.webp` | 形象 2 · 靛裙学徒 头部特写 | 240×240 | 21980 B | 缺失时先回退 `me-2.webp`，再失败回退 `avatarFallbackSVG` |
+| `app/assets/cast/me-3-head.webp` | 形象 3 · 砖袖墨手 头部特写 | 240×240 | 15318 B | 缺失时先回退 `me-3.webp`，再失败回退 `avatarFallbackSVG` |
+| `app/assets/cast/me-4-head.webp` | 形象 4 · 土黄斗篷 头部特写 | 240×240 | 16968 B | 缺失时先回退 `me-4.webp`，再失败回退 `avatarFallbackSVG` |
 
 ## 加载与降级
 

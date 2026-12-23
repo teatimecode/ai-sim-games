@@ -445,6 +445,7 @@ var audioCtl = createAudioController({
   Ctor: (typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : undefined),
   onState: function () {
     if (typeof renderAudioChip === 'function' && typeof document !== 'undefined' && document.getElementById && document.getElementById('audioChip')) renderAudioChip();
+    if (typeof syncAmbience === 'function') setTimeout(syncAmbience, 0);
   }
 });
 
@@ -903,6 +904,266 @@ function stopDrone() {
     }
   } catch (e) { /* 已停止的节点重复 stop 会抛错，忽略 */ }
   drone = { nodes: null, on: false };
+}
+
+
+/* ================= 4f2. 六区环境声 ================= */
+
+/* 六区可循环合成层；主增益 0.11–0.12，所有分层增益更低，退在常音与提示音后面。 */
+var AMBIENCE = {
+  quarry: {
+    name: '采石场',
+    master: 0.12,
+    bed: [{ type: 'noise', filter: 'bandpass', freq: 2400, q: 0.9, gain: 0.05 }],
+    events: [{ type: 'chisel', weight: 3 }, { type: 'stoneDrop', weight: 1 }]
+  },
+  masonry: {
+    name: '石作',
+    master: 0.12,
+    bed: [{ type: 'noise', filter: 'lowpass', freq: 620, q: 0.5, gain: 0.06, lfo: { target: 'gain', rate: 0.11, depth: 0.025 } }],
+    events: [{ type: 'mallet', weight: 1 }]
+  },
+  hall: {
+    name: '议事厅',
+    master: 0.11,
+    bed: [{ type: 'noise', filter: 'bandpass', freq: 280, q: 0.6, gain: 0.035 }],
+    events: [{ type: 'bell', weight: 1 }, { type: 'abacus', weight: 2 }]
+  },
+  works: {
+    name: '营造司',
+    master: 0.12,
+    bed: [
+      { type: 'osc', wave: 'sine', freq: 54, gain: 0.055, lfo: { target: 'frequency', rate: 0.34, depth: 5.5 } },
+      { type: 'noise', filter: 'highpass', freq: 3200, q: 0.6, gain: 0.035, lfo: { target: 'gain', rate: 0.21, depth: 0.018 } }
+    ],
+    events: [{ type: 'paper', weight: 1 }]
+  },
+  frontier: {
+    name: '边区',
+    master: 0.11,
+    bed: [{ type: 'noise', filter: 'bandpass', freq: 720, q: 0.7, gain: 0.06, lfo: { target: 'filter', rate: 0.075, depth: 280 } }],
+    events: [{ type: 'windGust', weight: 2 }, { type: 'bell', weight: 1 }]
+  },
+  market: {
+    name: '市集',
+    master: 0.12,
+    bed: [{ type: 'noise', filter: 'bandpass', freq: 920, q: 0.65, gain: 0.055, lfo: { target: 'gain', rate: 0.17, depth: 0.025 } }],
+    events: [{ type: 'pluck', weight: 1 }]
+  }
+};
+
+var ambience = { enabled: false, layer: null, lastLayer: null, noiseCtx: null, noiseBuf: null };
+
+function ambienceNoiseBuffer(ctx) {
+  if (ambience.noiseBuf && ambience.noiseCtx === ctx) return ambience.noiseBuf;
+  var len = Math.floor(ctx.sampleRate * 2);
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var data = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  ambience.noiseCtx = ctx;
+  ambience.noiseBuf = buf;
+  return buf;
+}
+
+function ambienceBed(layer, cfg) {
+  var c = layer.ctx;
+  var g = c.createGain();
+  g.gain.value = cfg.gain || 0.05;
+  g.connect(layer.master);
+  var oscLfo = null;
+  var lfoGain = null;
+  if (cfg.lfo) {
+    oscLfo = c.createOscillator();
+    oscLfo.type = cfg.lfo.wave || 'sine';
+    oscLfo.frequency.value = cfg.lfo.rate || 0.2;
+    lfoGain = c.createGain();
+    lfoGain.gain.value = cfg.lfo.depth || 0.02;
+    oscLfo.connect(lfoGain);
+    oscLfo.start();
+    layer.sources.push(oscLfo);
+    layer.nodes.push(oscLfo, lfoGain);
+  }
+  if (cfg.type === 'osc') {
+    var osc = c.createOscillator();
+    osc.type = cfg.wave || 'sine';
+    osc.frequency.value = cfg.freq || 100;
+    if (oscLfo && lfoGain && cfg.lfo.target === 'frequency') lfoGain.connect(osc.frequency);
+    else if (oscLfo && lfoGain) lfoGain.connect(g.gain);
+    osc.connect(g);
+    osc.start();
+    layer.sources.push(osc);
+    layer.nodes.push(osc, g);
+  } else {
+    var src = c.createBufferSource();
+    src.buffer = ambienceNoiseBuffer(c);
+    src.loop = true;
+    var flt = c.createBiquadFilter();
+    flt.type = cfg.filter || 'bandpass';
+    flt.frequency.value = cfg.freq || 1000;
+    flt.Q.value = cfg.q != null ? cfg.q : 0.7;
+    if (oscLfo && lfoGain && cfg.lfo.target === 'filter') lfoGain.connect(flt.frequency);
+    else if (oscLfo && lfoGain) lfoGain.connect(g.gain);
+    src.connect(flt);
+    flt.connect(g);
+    src.start();
+    layer.sources.push(src);
+    layer.nodes.push(src, flt, g);
+  }
+}
+
+function ambienceTone(layer, opts) {
+  var c = layer.ctx;
+  var t = opts.when != null ? opts.when : c.currentTime;
+  var dur = opts.dur || 0.2;
+  var osc = c.createOscillator();
+  osc.type = opts.wave || 'sine';
+  osc.frequency.setValueAtTime(opts.freq || 220, t);
+  if (opts.to) osc.frequency.exponentialRampToValueAtTime(Math.max(1, opts.to), t + dur);
+  var g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(opts.gain || 0.05, t + (opts.attack || 0.012));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g);
+  g.connect(layer.master);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+  layer.sources.push(osc);
+  layer.nodes.push(osc, g);
+}
+
+function ambienceNoise(layer, opts) {
+  var c = layer.ctx;
+  var t = opts.when != null ? opts.when : c.currentTime;
+  var dur = opts.dur || 0.2;
+  var src = c.createBufferSource();
+  src.buffer = ambienceNoiseBuffer(c);
+  var flt = c.createBiquadFilter();
+  flt.type = opts.filter || 'bandpass';
+  flt.frequency.setValueAtTime(opts.freq || 1000, t);
+  if (opts.sweepTo) flt.frequency.exponentialRampToValueAtTime(Math.max(20, opts.sweepTo), t + dur);
+  flt.Q.value = opts.q != null ? opts.q : 0.8;
+  var g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(opts.gain || 0.05, t + (opts.attack || 0.01));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(flt);
+  flt.connect(g);
+  g.connect(layer.master);
+  src.start(t);
+  src.stop(t + dur + 0.05);
+  layer.sources.push(src);
+  layer.nodes.push(src, flt, g);
+}
+
+function ambienceEvent(layer, type) {
+  var c = layer.ctx;
+  var t = c.currentTime;
+  if (type === 'chisel') {
+    ambienceNoise(layer, { filter: 'bandpass', freq: 2100 + Math.random() * 800, q: 1.4, attack: 0.004, dur: 0.06 + Math.random() * 0.04, gain: 0.07 });
+  } else if (type === 'stoneDrop') {
+    ambienceTone(layer, { wave: 'sine', freq: 90 - Math.random() * 30, to: 62, attack: 0.01, dur: 0.22 + Math.random() * 0.08, gain: 0.06 });
+  } else if (type === 'mallet') {
+    ambienceTone(layer, { wave: 'triangle', freq: 200 + Math.random() * 15, attack: 0.004, dur: 0.12, gain: 0.075 });
+  } else if (type === 'bell') {
+    ambienceTone(layer, { wave: 'sine', freq: 523.25, attack: 0.02, dur: 1.8, gain: 0.05 });
+    ambienceTone(layer, { wave: 'sine', freq: 1046.5, attack: 0.02, dur: 1.15, gain: 0.028 });
+  } else if (type === 'abacus') {
+    var n = 4 + Math.floor(Math.random() * 3);
+    for (var i = 0; i < n; i++) {
+      ambienceNoise(layer, { filter: 'bandpass', freq: 3400 + Math.random() * 1000, q: 2.4, when: t + i * (0.035 + Math.random() * 0.02), attack: 0.002, dur: 0.018, gain: 0.045 });
+    }
+  } else if (type === 'paper') {
+    ambienceNoise(layer, { filter: 'highpass', freq: 3000 + Math.random() * 900, q: 0.8, attack: 0.02, dur: 0.22 + Math.random() * 0.1, gain: 0.04 });
+  } else if (type === 'windGust') {
+    ambienceNoise(layer, { filter: 'bandpass', freq: 480 + Math.random() * 220, sweepTo: 1150 + Math.random() * 450, q: 0.8, attack: 0.18, dur: 0.9 + Math.random() * 0.5, gain: 0.05 });
+  } else if (type === 'pluck') {
+    var scale = [261.63, 293.66, 329.63, 392.0, 440.0];
+    ambienceTone(layer, { wave: 'triangle', freq: scale[Math.floor(Math.random() * scale.length)], attack: 0.005, dur: 0.26 + Math.random() * 0.08, gain: 0.055 });
+  }
+}
+
+function scheduleAmbienceNext(layer) {
+  if (layer.stopped) return;
+  var delay = 1200 + Math.random() * 2800;
+  layer.timer = setTimeout(function () {
+    layer.timer = null;
+    if (layer.stopped) return;
+    var events = layer.cfg.events || [];
+    if (!events.length) return;
+    var total = 0;
+    events.forEach(function (ev) { total += (ev.weight || 1); });
+    var pick = Math.random() * total;
+    var chosen = events[0];
+    for (var i = 0; i < events.length; i++) {
+      pick -= (events[i].weight || 1);
+      if (pick <= 0) { chosen = events[i]; break; }
+    }
+    if (chosen) ambienceEvent(layer, chosen.type);
+    scheduleAmbienceNext(layer);
+  }, delay);
+}
+
+function createAmbienceLayer(c, district, cfg) {
+  var layer = { district: district, ctx: c, cfg: cfg, stopped: false, ended: false, sources: [], nodes: [], timer: null, master: null };
+  var master = c.createGain();
+  var now = c.currentTime;
+  master.gain.setValueAtTime(0.0001, now);
+  master.gain.linearRampToValueAtTime(cfg.master, now + 0.28);
+  master.connect(masterGain || c.destination);
+  layer.master = master;
+  layer.masterGain = master;
+  (cfg.bed || []).forEach(function (bed) { ambienceBed(layer, bed); });
+  scheduleAmbienceNext(layer);
+  return layer;
+}
+
+function startAmbience() {
+  if (!ambience.enabled || state.view !== 'map') return false;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return false;
+  var c = actx || ensureAudio();
+  if (!c) return false;
+  if (c.state !== 'running') return false;
+  if (ambience.layer && ambience.layer.district === state.district && !ambience.layer.stopped) return true;
+  stopAmbience();
+  var cfg = AMBIENCE[state.district] || AMBIENCE[DISTRICTS[0].id];
+  ambience.layer = createAmbienceLayer(c, state.district, cfg);
+  return true;
+}
+
+function stopAmbience() {
+  var layer = ambience.layer;
+  if (!layer) return;
+  ambience.layer = null;
+  ambience.lastLayer = layer;
+  layer.stopped = true;
+  if (layer.timer) { try { clearTimeout(layer.timer); } catch (e) {} layer.timer = null; }
+  var c = layer.ctx || actx;
+  var now = c ? c.currentTime : 0;
+  if (layer.master && c) {
+    try {
+      var g = layer.master.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(Math.max(g.value, 0.0001), now);
+      g.linearRampToValueAtTime(0, now + 0.36);
+    } catch (e) { /* 已销毁的音频节点忽略 */ }
+  }
+  layer.sources.forEach(function (src) {
+    try { src.stop(now + 0.42); } catch (e) { /* 已停止的节点重复 stop 会抛错，忽略 */ }
+  });
+  if (typeof setTimeout === 'function') {
+    layer.endTimer = setTimeout(function () {
+      layer.ended = true;
+      try { if (layer.master) layer.master.gain.value = 0; } catch (e) {}
+    }, 460);
+  }
+}
+
+function syncAmbience() {
+  if (!ambience.enabled || state.view !== 'map' || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) {
+    stopAmbience();
+    return;
+  }
+  if (audioCtl.state.state === 'ready' && actx && actx.state === 'running') startAmbience();
 }
 
 
@@ -3210,6 +3471,19 @@ function renderMap() {
         renderMap();
       });
       audioHost.appendChild(db);
+      var ab = document.createElement('button');
+      ab.type = 'button';
+      ab.className = 'btn btn-quiet btn-mini';
+      ab.id = 'ambienceBtn';
+      ab.setAttribute('aria-pressed', ambience.enabled ? 'true' : 'false');
+      ab.textContent = ambience.enabled ? '环境声 · 开' : '环境声 · 关';
+      ab.addEventListener('click', function () {
+        ambience.enabled = !ambience.enabled;
+        if (ambience.enabled) ensureAudio();
+        syncAmbience();
+        renderMap();
+      });
+      audioHost.appendChild(ab);
       var note = document.createElement('span');
       note.className = 'city-audio-note';
       note.textContent = pending2 ? '未校的城区越多，这条音越不干净。' : '六区都校完了，常音已经干净。';
@@ -3221,6 +3495,7 @@ function renderMap() {
   renderArchiveEntry();
   renderListenEntry();
   renderDistrictPanel();
+  syncAmbience();
   saveState();
 }
 
@@ -4100,9 +4375,11 @@ function avatarSVG(av, size) {
   av = av || avatarOf();
   size = size || 96;
   var look = avatarLookOf(av);
+  var fullSrc = 'assets/cast/me-' + (look + 1) + '.webp';
+  var headSrc = 'assets/cast/me-' + (look + 1) + '-head.webp';
   var img = document.createElement('img');
   img.className = 'avatar-svg' + (size <= 48 ? ' avatar-head' : '');
-  img.src = 'assets/cast/me-' + (look + 1) + '.webp';
+  img.src = size <= 48 ? headSrc : fullSrc;
   img.alt = '';
   img.setAttribute('aria-hidden', 'true');
   img.setAttribute('decoding', 'async');
@@ -4115,6 +4392,10 @@ function avatarSVG(av, size) {
     img.height = Math.round(size * 1.5);
   }
   img.onerror = function () {
+    if (img.getAttribute('src') !== fullSrc) {
+      img.setAttribute('src', fullSrc);
+      return;
+    }
     if (img.parentNode) img.parentNode.replaceChild(avatarFallbackSVG(av, size), img);
   };
   return img;
@@ -4125,7 +4406,13 @@ function bindAvatarFallbacks(root) {
   Array.prototype.forEach.call(root.querySelectorAll('img.avatar-svg'), function (img) {
     if (typeof img.onerror === 'function') return;
     var size = parseInt(img.getAttribute('data-avatar-size'), 10) || parseInt(img.getAttribute('width'), 10) || 96;
+    var src = img.getAttribute('src') || '';
+    var fullSrc = src.indexOf('-head.webp') !== -1 ? src.replace('-head.webp', '.webp') : src;
     img.onerror = function () {
+      if (img.getAttribute('src') !== fullSrc) {
+        img.setAttribute('src', fullSrc);
+        return;
+      }
       if (img.parentNode) img.parentNode.replaceChild(avatarFallbackSVG(avatarOf(), size), img);
     };
     if (img.complete && img.naturalWidth === 0) img.onerror();
@@ -4526,6 +4813,7 @@ function routeOnBoot(s) {
 
 function renderLanding() {
   stopDrone();
+  stopAmbience();
   state.view = 'landing';
   if (document.body) document.body.classList.remove('is-room');
   $('viewLanding').hidden = false;
@@ -6145,6 +6433,7 @@ function renderLecturePage(room, cfg, body) {
 function renderRoom() {
   stopFormAnim();
   stopDrone();
+  stopAmbience();
   var room = variantRoom(ROOM_INDEX[state.roomId]);
   if (!room) { renderMap(); return; }
   state.view = 'room';
@@ -8560,6 +8849,11 @@ function bindGlobal() {
   document.addEventListener('visibilitychange', function () {
     audioCtl.refresh();
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') stopDrone();
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      stopAmbience();
+    } else if (ambience.enabled) {
+      syncAmbience();
+    }
   });
   window.addEventListener('pageshow', function () { audioCtl.refresh(); });
   $('btnHint').addEventListener('click', function () {
@@ -8649,6 +8943,7 @@ if (typeof module !== 'undefined' && module.exports) {
     judgeRhythm: judgeRhythm, rhythmSubmitCheck: rhythmSubmitCheck, barSum: barSum,
     barTicks: barTicks, endingEligible: endingEligible, TICK_LABEL: TICK_LABEL,
     createAudioController: createAudioController, audioDiagText: audioDiagText,
+    AMBIENCE: AMBIENCE, ambience: ambience, startAmbience: startAmbience, stopAmbience: stopAmbience,
     referencePlan: referencePlan, playReference: playReference, roomHasFailure: roomHasFailure,
     masteryAfterPass: masteryAfterPass, masteryCounts: masteryCounts, masteryOf: masteryOf,
     nextPlayableAfter: nextPlayableAfter, nextLabelFor: nextLabelFor, goNext: goNext,

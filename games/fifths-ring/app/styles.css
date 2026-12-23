@@ -486,7 +486,7 @@ body{
 
 /* ================= 化身、印记、校记 ================= */
 .avatar-svg{display:block}
-.avatar-head{object-fit:cover;object-position:50% 8%;border-radius:50%}
+.avatar-head{object-fit:cover;border-radius:50%}
 .map-avatar{display:flex;justify-content:center;pointer-events:none}
 .map-avatar svg,.map-avatar img.avatar-svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
 

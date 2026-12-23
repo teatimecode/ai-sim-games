@@ -332,20 +332,31 @@ const avatarLookFiles = [1, 2, 3, 4].map((i) => path.join(__dirname, '..', 'app'
 ok('avatar look files exist and are non-empty',
   avatarLookFiles.every((x) => fs.existsSync(x) && fs.statSync(x).size > 0),
   avatarLookFiles.filter((x) => !fs.existsSync(x) || fs.statSync(x).size === 0).join(', '));
+const avatarHeadFiles = [1, 2, 3, 4].map((i) => path.join(__dirname, '..', 'app', 'assets', 'cast', 'me-' + i + '-head.webp'));
+ok('avatar head files exist and are non-empty',
+  avatarHeadFiles.every((x) => fs.existsSync(x) && fs.statSync(x).size > 0),
+  avatarHeadFiles.filter((x) => !fs.existsSync(x) || fs.statSync(x).size === 0).join(', '));
 ok('avatar watercolor asset path is referenced', src.indexOf('assets/cast/me-') !== -1);
 ok('avatar fallback renderer exists', src.indexOf('function avatarFallbackSVG') !== -1);
 ok('avatar img has required attributes',
   src.indexOf("img.className = 'avatar-svg'") !== -1 &&
-  src.indexOf("img.src = 'assets/cast/me-'") !== -1 &&
+  src.indexOf("assets/cast/me-'") !== -1 &&
+  src.indexOf("img.src = size <= 48 ? headSrc : fullSrc") !== -1 &&
   src.indexOf("img.alt = ''") !== -1 &&
   src.indexOf("img.setAttribute('aria-hidden', 'true')") !== -1 &&
   src.indexOf("img.setAttribute('decoding', 'async')") !== -1);
 ok('avatar img onerror degrades to svg',
   src.indexOf('img.onerror = function') !== -1 && src.indexOf('avatarFallbackSVG(av, size)') !== -1);
 ok('avatar small sizes use head crop class', src.indexOf("(size <= 48 ? ' avatar-head' : '')") !== -1);
+const avatarBody = (src.match(/function avatarSVG\([\s\S]*?\n}/) || [''])[0];
+ok('avatar small sizes use head portraits',
+  avatarBody.indexOf('-head.webp') !== -1 && avatarBody.indexOf('size <= 48') !== -1);
+ok('avatar head fallback chain goes full then svg',
+  avatarBody.indexOf('fullSrc') !== -1 && avatarBody.indexOf("getAttribute('src') !== fullSrc") !== -1 &&
+  avatarBody.indexOf('avatarFallbackSVG(av, size)') !== -1);
 ok('avatar head crop css exists',
   css.indexOf('.avatar-head{') !== -1 && css.indexOf('object-fit:cover') !== -1 &&
-  css.indexOf('object-position:50% 8%') !== -1 && css.indexOf('border-radius:50%') !== -1);
+  css.indexOf('border-radius:50%') !== -1 && css.indexOf('object-position:50% 8%') === -1);
 ok('avatar old fields derive stable look',
   src.indexOf('((body || 0) + (hair || 0) * 2 + (cloth || 0) * 3 + (skin || 0)) % 4') !== -1);
 ok('hints are tiered', src.indexOf('hintTier') !== -1 && src.indexOf('function useHint') !== -1);
@@ -565,6 +576,31 @@ ok('warmup done still persists',
   src.indexOf('state.warmupDone = true;') !== -1 &&
   src.indexOf('warmupDone: state.warmupDone') !== -1 &&
   src.indexOf('if (d.warmupDone) state.warmupDone = true;') !== -1);
+const ambienceCfg = m.AMBIENCE || {};
+const districtKeys = districts.map((d) => d.id).sort();
+ok('ambience keys match districts',
+  JSON.stringify(Object.keys(ambienceCfg).sort()) === JSON.stringify(districtKeys),
+  Object.keys(ambienceCfg).sort().join(','));
+ok('ambience uses no audio files', !/\.(mp3|ogg|wav)\b/i.test(src));
+ok('ambience start and stop exist',
+  src.indexOf('function startAmbience') !== -1 && src.indexOf('function stopAmbience') !== -1);
+ok('ambience master gains stay in range',
+  districtKeys.every((k) => ambienceCfg[k] && ambienceCfg[k].master >= 0.10 && ambienceCfg[k].master <= 0.14));
+ok('ambience configs define cycle layers',
+  districtKeys.every((k) => {
+    const a = ambienceCfg[k] || {};
+    return Array.isArray(a.bed) && a.bed.length > 0 && Array.isArray(a.events) && a.events.length > 0;
+  }));
+ok('ambience handles visibility lifecycle',
+  /document\.addEventListener\('visibilitychange'[\s\S]*?stopAmbience\(\)[\s\S]*?syncAmbience\(\)/.test(src) &&
+  src.indexOf('linearRampToValueAtTime(0, now + 0.36)') !== -1);
+ok('ambience toggle is accessible on map',
+  src.indexOf("id = 'ambienceBtn'") !== -1 && src.indexOf("setAttribute('aria-pressed'") !== -1 &&
+  src.indexOf('环境声 · 开') !== -1 && src.indexOf('环境声 · 关') !== -1);
+ok('ambience events use random 1.2-4s gaps', src.indexOf('1200 + Math.random() * 2800') !== -1);
+ok('ambience reuses ensureAudio', src.indexOf('actx || ensureAudio()') !== -1);
+ok('boot still starts no audio',
+  bootBody.indexOf('ensureAudio') === -1 && bootBody.indexOf('startAmbience') === -1 && bootBody.indexOf('startDrone') === -1);
 ok('compare button only after a failure', src.indexOf('if (roomHasFailure(room))') !== -1 && src.indexOf("bar.compare(mkBtn('先听你写的，再听修好的'") !== -1);
 ok('touch targets are at least 44px',
   css.indexOf('.btn{min-height:44px}') !== -1 && css.indexOf('.pitch{min-height:44px}') !== -1 &&
