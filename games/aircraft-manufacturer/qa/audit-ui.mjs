@@ -10,7 +10,7 @@ const QA_DIR = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(QA_DIR, '
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
 function buildHash() {
-  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'lineart.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js', 'story.js'];
+  const files = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'lineart.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js', 'story.js', 'avg-chapters.js', 'avg.js'];
   const h = createHash('sha256');
   for (const f of files) {
     if (f === 'index.html') h.update(Buffer.from(readFileSync(resolve(ROOT, f), 'utf8').replace(/\?v=[0-9A-Za-z_-]+/g, '?v=__V__'), 'utf8'));
@@ -124,7 +124,7 @@ export async function runUiAudit(opts) {
       const mobile = w < 600;
       await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
       net4xx.length = 0;
-      await send('Page.navigate', { url: 'http://127.0.0.1:' + wp + '/games/aircraft-manufacturer/index.html?skipCover=1&skipIntro=1&theme=' + theme });
+      await send('Page.navigate', { url: 'http://127.0.0.1:' + wp + '/games/aircraft-manufacturer/index.html?skipCover=1&skipIntro=1&noClassicEvent=1&theme=' + theme });
       await sleep(1100);
       const er = await send('Runtime.evaluate', { expression: AUDIT, returnByValue: true, awaitPromise: true });
       const data = er.result && er.result.result ? er.result.result.value : null;

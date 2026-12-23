@@ -7,7 +7,7 @@ import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const QA_DIR=dirname(fileURLToPath(import.meta.url)),ROOT=resolve(QA_DIR,'..'),REPO=resolve(ROOT,'../..'),OUT=resolve(QA_DIR,'cover-audit.json'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.json':'application/json'};
-const buildHash=()=>{const files=['index.html','engine.js','gantt-links.js','lin.js','assets/lin-avatar.js','ui.js','lineart.js','a11y.js','game.css','codex.js','scene/geometry.js','scene/shop-scene.js','scene/scene-runtime.js','scene/prologue-shots.js', 'story.js'];const h=createHash('sha256');for(const f of files){if(f==='index.html')h.update(Buffer.from(readFileSync(resolve(ROOT,f),'utf8').replace(/\?v=[0-9A-Za-z_-]+/g,'?v=__V__')));else h.update(readFileSync(resolve(ROOT,f)));}return h.digest('hex').slice(0,16);};
+const buildHash=()=>{const files=['index.html','engine.js','gantt-links.js','lin.js','assets/lin-avatar.js','ui.js','lineart.js','a11y.js','game.css','codex.js','scene/geometry.js','scene/shop-scene.js','scene/scene-runtime.js','scene/prologue-shots.js', 'story.js', 'avg-chapters.js', 'avg.js'];const h=createHash('sha256');for(const f of files){if(f==='index.html')h.update(Buffer.from(readFileSync(resolve(ROOT,f),'utf8').replace(/\?v=[0-9A-Za-z_-]+/g,'?v=__V__')));else h.update(readFileSync(resolve(ROOT,f)));}return h.digest('hex').slice(0,16);};
 const rgba=s=>{const str=String(s);let m=str.match(/rgba?\(([^)]+)\)/);if(m){const p=m[1].split(',').map(v=>Number(v.trim()));return [(p[0]||0)/255,(p[1]||0)/255,(p[2]||0)/255,p.length>3?p[3]:1];}m=str.match(/color\(srgb\s+([^)]+)\)/);if(m){const p=m[1].trim().split(/\s+/).map(Number);return [p[0]||0,p[1]||0,p[2]||0,p.length>3?p[3]:1];}return [0,0,0,0];};
 const comp=(fg,bg)=>fg.slice(0,3).map((v,i)=>v*fg[3]+bg[i]*(1-fg[3]));
 const lum=a=>{const f=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);return .2126*f(a[0])+.7152*f(a[1])+.0722*f(a[2]);};
@@ -121,17 +121,17 @@ export async function runCoverAudit(){
   const afterBack=JSON.parse(await ev(`(()=>{return JSON.stringify({coverVisible:!document.querySelector('#cover').classList.contains('hidden'),appFilter:getComputedStyle(document.querySelector('.app')).filter,prologueClass:document.body.classList.contains('prologue-mode')});})()`));
   await ev("window.PrologueShots.hasWebGL=()=>false;window.__game.showCover();");await sleep(320);
   const fallback=JSON.parse(await ev(`(()=>{const c=document.querySelector('#cover'),cv=document.querySelector('#coverCanvas'),fb=document.querySelector('.cover-fallback');const bg=getComputedStyle(c.querySelector('.cover-bg')||c).backgroundImage;return JSON.stringify({isFallback:c.classList.contains('is-fallback'),canvasDisplay:cv?getComputedStyle(cv).display:'',fallbackDisplay:fb?getComputedStyle(fb).display:'',gradient:/linear-gradient/.test(bg),lineArt:!!document.querySelector('.cover-fallback svg use'),visible:!c.classList.contains('hidden')});})()`));
-  await nav('?skipIntro=1');
+  await nav('?skipIntro=1&noClassicEvent=1');
   const skipIntroCover=JSON.parse(await ev(`(()=>{const c=document.querySelector('#cover');return JSON.stringify({coverVisible:!!c&&!c.classList.contains('hidden'),maskHidden:document.querySelector('#mask').classList.contains('hidden')});})()`));
   await ev("document.querySelector('#coverNew').click()");await sleep(350);
   const skipIntroDirect=JSON.parse(await ev(`(()=>{const modal=document.querySelector('#mask .modal');const app=document.querySelector('.app');return JSON.stringify({coverHidden:document.querySelector('#cover').classList.contains('hidden'),noModal:!modal,maskHidden:document.querySelector('#mask').classList.contains('hidden'),appVisible:!!app&&app.offsetWidth>0,appFilter:getComputedStyle(app).filter,mode:window.__game.mode()});})()`));
   let avatarChip={};for(let k=0;k<20;k++){avatarChip=JSON.parse(await ev(`(()=>{const chip=document.querySelector('.assist-chip');const av=chip?chip.querySelector('.chipavatar'):null;const img=av?av.querySelector('img.lin-avatar-img'):null;const r=av?av.getBoundingClientRect():null;const cs=av?getComputedStyle(av):null;return JSON.stringify({exists:!!chip,img:!!img,imgClass:img?img.className:'',naturalWidth:img?img.naturalWidth:0,complete:img?img.complete:false,svg:!!(av&&av.querySelector('svg')),visible:!!av&&av.offsetParent!==null,w:r?+r.width.toFixed(1):0,h:r?+r.height.toFixed(1):0,radius:cs?cs.borderRadius:'',border:cs?cs.borderTopWidth:''});})()`));if(avatarChip.naturalWidth===96)break;await sleep(120);}
-  await nav('?skipCover=1&skipIntro=1');
+  await nav('?skipCover=1&skipIntro=1&noClassicEvent=1');
   const skipCoverDirect=JSON.parse(await ev(`(()=>{const c=document.querySelector('#cover');const modal=document.querySelector('#mask .modal');return JSON.stringify({coverHidden:!c||c.classList.contains('hidden'),noModal:!modal,maskHidden:document.querySelector('#mask').classList.contains('hidden')});})()`));
 
   const classicBack=JSON.parse(await ev(`(()=>{const a=document.querySelector('.back-games');const r=a?a.getBoundingClientRect():null;const cs=a?getComputedStyle(a):null;const href=a?a.getAttribute('href'):'';let resolved='';try{resolved=a?new URL(href,location.href).pathname:'';}catch(e){}return JSON.stringify({exists:!!a,visible:!!a&&cs.display!=='none'&&cs.visibility!=='hidden'&&!!r&&r.width>0&&r.height>0,text:a?a.textContent.trim():'',href,resolved,resolvedEndsIndex:resolved.endsWith('/index.html'),rawEndsIndex:href.endsWith('index.html'),twoDots:href.split('..').length-1>=2,fontSize:cs?+parseFloat(cs.fontSize).toFixed(1):0,color:cs?cs.color:'',dataBack:a?a.dataset.back:''});})()`));  // wo47 desktop story layout + modal + event head + ending + real cover entry
   await ev("localStorage.clear()");
-  await nav('?mode=story&skipCover=1&skipIntro=1');
+  await nav('?mode=story&skipCover=1&skipIntro=1&storyLegacy=1');
   let desktopReady=false;for(let i=0;i<50;i++){desktopReady=await ev("!!document.querySelector('.story-root .story-option')");if(desktopReady)break;await sleep(100);}
   await ev("(()=>{const st=window.StoryMode.createStory({seed:11});st.season=0;st.card='money';st.history=[0.4];st.drawLog=[];window.StoryMode.mount({state:st});return true;})()");
   await sleep(220);
@@ -166,14 +166,14 @@ export async function runCoverAudit(){
   const storyEnding=JSON.parse(await ev(`(()=>{const m=document.querySelector('.story-ending');if(!m)return JSON.stringify({open:false});const kicker=m.querySelector('.story-ending-kicker'),title=m.querySelector('.story-ending-body h2'),desc=m.querySelector('.story-ending-desc'),kpis=[...m.querySelectorAll('.story-ending-kpis b')],meta=m.querySelector('.story-ending-meta'),btn=m.querySelector('[data-story-again]');const body=m.querySelector('.story-ending-body');return JSON.stringify({open:true,kicker:kicker?kicker.textContent.trim():'',kickerFs:kicker?getComputedStyle(kicker).fontSize:'',kickerLs:kicker?getComputedStyle(kicker).letterSpacing:'',title:title?title.textContent.trim():'',titleFs:title?getComputedStyle(title).fontSize:'',descFs:desc?getComputedStyle(desc).fontSize:'',descMaxW:desc?getComputedStyle(desc).maxWidth:'',kpiCount:kpis.length,kpiFs:kpis[0]?getComputedStyle(kpis[0]).fontSize:'',meta:meta?meta.textContent.trim():'',btnText:btn?btn.textContent.trim():'',textAlign:body?getComputedStyle(body).textAlign:''});})()`));
   // cover click entry tests
   await ev("localStorage.clear()");
-  await nav('');
+  await nav('?storyLegacy=1');
   await ev("document.querySelector('.cover-mode[data-mode=story]').click()");
   await ev("document.querySelector('#coverNew').click()");
   let entryReady=false;for(let i=0;i<50;i++){entryReady=await ev("!!document.querySelector('.story-root.story .story-option')");if(entryReady)break;await sleep(100);}
   await sleep(160);
   const storyEntry=JSON.parse(await ev(`(()=>{const root=document.querySelector('.story-root.story');const stats=document.querySelector('.story-stats');return JSON.stringify({mode:window.__game.mode(),root:!!root,rootClass:root?root.className:'',topNoLimit:stats?stats.textContent.includes('无回合上限'):false,coverHidden:document.querySelector('#cover').classList.contains('hidden'),noPrologueModal:!document.querySelector('#mask .modal'),storyOn:document.body.classList.contains('story-on'),appVisible:document.querySelector('.app')?document.querySelector('.app').offsetWidth>0:false});})()`));
-  await ev("localStorage.clear()");
-  await nav('');
+  await ev("localStorage.setItem('airworthy.save.v1',JSON.stringify({v:1,storyCleared:true,storyChapter:8}))");
+  await nav('?noClassicEvent=1');
   await ev("document.querySelector('.cover-mode[data-mode=classic]').click()");
   await ev("document.querySelector('#coverNew').click()");
   await sleep(450);
@@ -184,7 +184,7 @@ export async function runCoverAudit(){
   // 390 story mode UI audit
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await ev("localStorage.clear()");
-  await nav('?mode=story&skipCover=1&skipIntro=1');
+  await nav('?mode=story&skipCover=1&skipIntro=1&storyLegacy=1');
   let storyReady=false;
   for(let i=0;i<50;i++){storyReady=await ev("!!document.querySelector('#storyRoot .story-option')");if(storyReady)break;await sleep(120);}
   await sleep(180);
@@ -200,7 +200,7 @@ export async function runCoverAudit(){
   await ev("document.querySelector('[data-story-next]').click()");await sleep(260);
   const storyNext=JSON.parse(await ev(`(()=>{const save=(()=>{try{return JSON.parse(localStorage.getItem('airworthy.save.v1')||'null');}catch(e){return null;}})();const stats=document.querySelector('.story-stats');return JSON.stringify({seasonText:stats?stats.textContent.replace(/\\s+/g,' ').trim():'',cardBack:!!document.querySelector('#storyRoot .story-option'),saveMode:save?save.mode:null,saveSeason:save&&save.story?save.story.season:null});})()`));
   // resume from cover into story mode
-  await nav('?mode=story');await sleep(250);
+  await nav('?mode=story&storyLegacy=1');await sleep(250);
   const storyCover=JSON.parse(await ev(`(()=>{const b=document.querySelector('#coverContinue'),hint=document.querySelector('#coverContinueHint');return JSON.stringify({continueEnabled:!!b&&!b.disabled,hint:hint?hint.textContent.trim():'',mode:window.__game.mode()});})()`));
   await ev("document.querySelector('#coverContinue').click()");
   let resumed=false;for(let i=0;i<40;i++){resumed=await ev("!!document.querySelector('#storyRoot .story-option')");if(resumed)break;await sleep(100);}
@@ -212,7 +212,7 @@ export async function runCoverAudit(){
   const reduced=JSON.parse(await ev(`(()=>{const cv=document.querySelector('#coverCanvas');const c=cv?getComputedStyle(cv):null;return JSON.stringify({coverVisible:!document.querySelector('#cover').classList.contains('hidden'),animName:c?c.animationName:'',animDur:c?c.animationDuration:'',transform:c?c.transform:''});})()`));
   await send('Emulation.setEmulatedMedia',{features:[]});
   await ev("localStorage.clear()");
-  await nav('?mode=classic');
+  await nav('?mode=classic&noClassicEvent=1');
   await ev("document.querySelector('#coverNew').click()");await sleep(600);
   const prologueScreens=[];
   for(let i=0;i<8;i++){

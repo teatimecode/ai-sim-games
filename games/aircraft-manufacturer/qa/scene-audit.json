@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T06:32:00.133Z",
-  "buildHash": "db67111c40a68ebc",
+  "generatedAt": "2026-12-23T10:53:33.559Z",
+  "buildHash": "fe4e5183433bce24",
   "method": "页面内 gl.readPixels 读取 canvas 像素，7×7 取样点均值为亮度；sRGB 相对亮度 0.2126R+0.7152G+0.0722B",
   "canvas": {
     "width": 638,
@@ -10,7 +10,7 @@
     "quality": "high"
   },
   "stats": {
-    "meanBrightness": 0.6607513706298226,
+    "meanBrightness": 0.6607108687823251,
     "nearBlackRatio": 0.00007274843590862796,
     "probes": {
       "fuselageTop": {
@@ -29,7 +29,7 @@
         "y": 223.01083407757878
       },
       "wingTop": {
-        "lum": 0.9384289875950378,
+        "lum": 0.938354413765506,
         "x": 257.5647684704722,
         "y": 113.53758742271636
       }
