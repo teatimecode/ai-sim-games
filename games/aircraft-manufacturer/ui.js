@@ -16,7 +16,7 @@ const out={storyCleared:false,storyChapter:1,storyBeat:0,avg:{},seenEventCard:fa
 try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return out;const j=JSON.parse(raw);if(!j||typeof j!=='object')return out;
 out.storyCleared=!!(j.storyCleared||(j.story&&(j.story.cleared||j.story.storyCleared)));
 let ch=Number(j.storyChapter!=null?j.storyChapter:(j.story&&(j.story.chapter!=null?j.story.chapter:j.story.storyChapter)));
-if(Number.isFinite(ch)&&ch>=1)out.storyChapter=Math.min(8,Math.max(1,ch));
+if(Number.isFinite(ch)&&ch>=1)out.storyChapter=Math.min(14,Math.max(1,ch));
 let beat=Number(j.storyBeat!=null?j.storyBeat:(j.story&&j.story.beat));
 if(Number.isFinite(beat)&&beat>=0)out.storyBeat=beat;
 const av=(j.avg&&typeof j.avg==='object')?j.avg:(j.story&&j.story.avg&&typeof j.story.avg==='object'?j.story.avg:{});

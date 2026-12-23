@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "status": "PASS",
-  "assertions": 763,
+  "assertions": 783,
   "verify": {
     "command": "node qa/verify.mjs",
     "exitCode": 0
@@ -36,7 +36,7 @@
     "minChannel": 61
   },
   "coverAudit": {
-    "buildHash": "fe4e5183433bce24",
+    "buildHash": "59b62d51a0fc6738",
     "pass": true,
     "cover": {
       "exists": true,
@@ -427,14 +427,14 @@
       "cardDisplay": "block",
       "headH": 37.5,
       "headW": 364,
-      "leadLen": 23,
+      "leadLen": 15,
       "headDisplay": "flex",
       "cardFull": true,
       "options": 3,
       "optionTexts": [
-        "1只报 96 座先做熟一个座级，口碑更稳。−0.12 亿",
-        "2主推 130 座大座级单价高，装配也更费工。−0.20 亿产能 +0.06 架/季",
-        "3两个都报两套构型并行，产线停一季。+0.10 亿固定成本 −0.01 亿/季风险 +1停线 1 季"
+        "1招 20 人熟手到岗，本季装配节拍更顺。−0.30 亿产能 +0.12 架/季",
+        "2外包工装少养人，但每季多付租金。−0.08 亿固定成本 +0.04 亿/季",
+        "3不招人不够硬顶，产线停一季。+0.12 亿固定成本 −0.02 亿/季风险 +1停线 1 季"
       ],
       "optionsFit": true,
       "stageCount": 6,
@@ -447,7 +447,7 @@
         "1.45 架/季"
       ],
       "chipsPerOption": [
-        1,
+        2,
         2,
         4
       ],
@@ -868,134 +868,327 @@
     }
   },
   "avgAudit": {
-    "buildHash": "fe4e5183433bce24",
+    "buildHash": "59b62d51a0fc6738",
     "pass": true,
     "buildPagesSha": "9241015a490ecaebab4453253fbacf78a28c81f8695a9f6f68c0c579b5d5abeb",
-    "lock": {
-      "mode": "story",
-      "classicDisabled": true,
-      "classicAria": "true",
-      "lockDisplay": "block",
-      "lockVisible": true,
-      "lockText": "先走完剧情模式",
-      "skipVisible": true,
-      "skipText": "我是老手，直接进经典模式",
-      "skipFont": 11,
-      "skipTag": "BUTTON",
-      "skipDisabled": false,
-      "coverFootLink": {
-        "href": "../../index.html",
-        "endsIndex": true,
-        "twoDots": true,
+    "railDesktop": {
+      "count": 14,
+      "flexWrap": "nowrap",
+      "singleRow": true,
+      "nodeFont": 11,
+      "scrollWidth": 1120,
+      "clientWidth": 1120
+    },
+    "mobileRail": {
+      "count": 14,
+      "scrollWidth": 948,
+      "clientWidth": 370,
+      "overflowX": "auto",
+      "flexWrap": "nowrap",
+      "scrollable": true,
+      "nodeFont": 11,
+      "singleRow": true,
+      "docNoHScroll": true,
+      "dialogH": 187.5,
+      "vh": 844,
+      "dialogMaxOk": true
+    },
+    "goals": [
+      {
+        "id": "c1",
+        "text": "点开蓝图4处热区，认全4个责任方",
+        "len": 16,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c2",
+        "text": "四季不见底，季末现金≥0.10亿且产能≥0.20",
+        "len": 24,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c3",
+        "text": "装3个部件并推下线1次，在制归零",
+        "len": 16,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c4",
+        "text": "在90/120/150座中选1个并核对收入与目标",
+        "len": 24,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c5",
+        "text": "把5张卡按顺序拖进5个槽，先冻结再取证",
+        "len": 19,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c6",
+        "text": "凑齐2条首飞证据，1条不算，2条才成",
+        "len": 18,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c7",
+        "text": "处理1张事件牌并选定1个应对方式",
+        "len": 16,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c8",
+        "text": "从3条路里选1条并确认代价",
+        "len": 13,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c9",
+        "text": "把5道工序分到3个工位，每格最多2道",
+        "len": 18,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c10",
+        "text": "把3件长周期件放在各自提前量之前",
+        "len": 16,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c11",
+        "text": "二选1并核对钱、交期、声望3项变化",
+        "len": 17,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c12",
+        "text": "把3张缺陷卡分对3栏，错放要付代价",
+        "len": 17,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c13",
+        "text": "选1–2张牌凑出≥0.25亿且风险≤2",
+        "len": 19,
+        "hasDigit": true,
+        "exists": true
+      },
+      {
+        "id": "c14",
+        "text": "把TC/PC/AC3张证挂到3个正确节点",
+        "len": 20,
+        "hasDigit": true,
         "exists": true
       }
+    ],
+    "c2budget": {
+      "beforeDisabled": true,
+      "ghost": true,
+      "dropOver": true,
+      "wrong": {
+        "feedback": "第 3 季见底，董事会注资、声望 −1。下一步：把签预售合同提前，扩产别硬塞进季度格。",
+        "tone": "avg-feedback bad",
+        "hasSeeBottom": true,
+        "placedCount": 4,
+        "qCash": [
+          "0.70",
+          "0.20",
+          "-0.42",
+          "-0.17"
+        ],
+        "presaleStillPool": false
+      },
+      "undoCleared": {
+        "placed": 0,
+        "pool": 4,
+        "undoDisabled": true
+      },
+      "good": {
+        "feedback": "过：四季都没有见底，季末现金 0.25 亿，产能 0.20 架当量。",
+        "tone": "avg-feedback good",
+        "hasPass": true,
+        "q4Cash": "0.25",
+        "nextDisabled": false,
+        "poolCards": [
+          "expand"
+        ]
+      }
     },
-    "bypass": {
-      "mode": "classic",
-      "evExists": true,
-      "pending": true,
-      "flowView": true,
-      "turn": 1,
-      "saveMode": "classic"
-    },
-    "fx": {
+    "c5": {
       "before": {
-        "cash": 2,
-        "rdRate": 0.7,
-        "capBonus": 0,
-        "risk": 0,
-        "turn": 1
+        "disabled": true,
+        "text": "继续"
+      },
+      "wrong": {
+        "feedback": "取证不能跳到总装前面，证是拿飞完的数据换的。下一步：先按顺序完成前面的步骤。",
+        "tone": "avg-feedback bad",
+        "hasCertPhrase": true,
+        "hasZheng": true,
+        "cardBack": true,
+        "slotEmpty": true,
+        "shake": true,
+        "nextDisabled": true
+      },
+      "two": {
+        "placed": 2,
+        "undoDisabled": false
+      },
+      "undo": {
+        "placed": 1,
+        "s2Empty": true
+      },
+      "good": {
+        "placed": 5,
+        "feedback": "过：5 步顺序正确，设计冻结 → 工艺准备 → 总装 → 试飞 → 取证。",
+        "tone": "avg-feedback good",
+        "nextDisabled": false
+      }
+    },
+    "c6": {
+      "before": {
+        "disabled": true,
+        "text": "重新排故再飞"
+      },
+      "wrong": {
+        "feedback": "压力数据是地面测试的，首飞全程正常，不能当首飞结论证据。下一步：改用首飞观察到的起落架收放迟滞和配平异常。",
+        "hasPhrase": true,
+        "count": "0",
+        "nextDisabled": true
+      },
+      "one": {
+        "count": "1",
+        "feedback": "1 条证据不成立，结论还缺 1 条。下一步：再拖 1 条首飞观察到的证据进结论区。",
+        "hasFail": true,
+        "hasConclusion": false,
+        "nextDisabled": true
+      },
+      "two": {
+        "count": "2",
+        "feedback": "结论成立：起落架收放迟滞 + 配平异常两条证据闭合，指向同一套液压操纵回路。下一步：重新排故再飞。",
+        "hasConclusion": true,
+        "okEl": true,
+        "nextDisabled": false
+      }
+    },
+    "c9": {
+      "before": {
+        "disabled": true,
+        "text": "继续"
       },
       "after": {
-        "cash": 2.05,
-        "rdRate": 0.67,
-        "capBonus": 0,
-        "risk": 1,
-        "turn": 1,
-        "eventFixedAdd": -0.03,
-        "seasonEvent": {
-          "turn": 1,
-          "cardId": "shortage",
-          "option": "等货",
-          "fx": {
-            "cash": 0.05,
-            "risk": 1,
-            "fixedAdd": -0.03,
-            "halt": 1
-          }
-        },
-        "pending": false,
-        "evGone": true,
-        "savedSeen": true,
-        "saveMode": "classic"
+        "feedback": "过：5 道工序分到 3 个工位，瓶颈 2 道，总节拍不超过 3 工位。",
+        "tone": "avg-feedback good",
+        "loads": [
+          "2",
+          "2",
+          "1"
+        ],
+        "loadbars": 3,
+        "nextDisabled": false
+      }
+    },
+    "c10": {
+      "before": {
+        "disabled": true,
+        "text": "继续"
       },
-      "deltaCash": 0.05,
-      "deltaRd": -0.03,
-      "deltaRisk": 1,
-      "eventFixedAdd": -0.03
-    },
-    "block": {
-      "pendingBefore": true,
-      "evStill": true,
-      "tabTrapped": true,
-      "flowBefore": 0,
-      "flowAfter": 0,
-      "blocked": true
-    },
-    "storyEntry": {
-      "mode": "story",
-      "chapterId": "c1",
-      "railCount": 8,
-      "railIds": [
-        "c1",
-        "c2",
-        "c3",
-        "c4",
-        "c5",
-        "c6",
-        "c7",
-        "c8"
-      ],
-      "coverHidden": true,
-      "noPrologue": true,
-      "nextDisabled": true,
-      "canvasW": 1118,
-      "canvasH": 488,
-      "dialogH": 109.5,
-      "vh": 900,
-      "dialogMaxOk": true,
-      "scrollWidth": 1440,
-      "clientWidth": 1440,
-      "noHScroll": true,
-      "concept": "概念卡 · 一张图纸上有四只手",
-      "storyBack": {
-        "exists": true,
-        "visible": true,
-        "text": "全部游戏",
-        "href": "../../index.html",
-        "endsIndex": true,
-        "twoDots": true,
-        "fontSize": 11
+      "late": {
+        "feedback": "这件来不及，线要等：锻件要提前 6 个月，T−2 只剩 2 个月。下一步：把它放到更早的下单点。",
+        "hasWait": true,
+        "bounce": true,
+        "nextDisabled": true
       },
-      "avatar": true
+      "after": {
+        "feedback": "过：3 件都在提前量之前下单，锻件 T−6、航电 T−4、座椅 T−2。",
+        "nextDisabled": false
+      }
     },
-    "interactions": {
-      "c1Disabled": true,
-      "c1Enabled": true,
-      "c1Text": "图纸看完了",
-      "c3Disabled": true,
-      "c3Enabled": true,
-      "c3Wip": "0.00",
-      "c3Dlv": "1",
-      "c5Disabled": true,
-      "c5Enabled": true,
-      "c5Wrong": "取证不能跳到总装前面：先完成「设计冻结」。",
-      "c5Done": 5,
-      "c6Disabled": true,
-      "c6Enabled": true,
-      "c7Enabled": true,
-      "c8Disabled": true,
-      "c8Enabled": true
+    "c11": {
+      "before": {
+        "disabled": true,
+        "text": "继续"
+      },
+      "after": {
+        "feedback": "接受：返工 +0.18 亿，交期 −1 季，声望不变。下一步：确认工装与排期。",
+        "rows": [
+          "钱-0.18 亿",
+          "交期-1 季",
+          "声望0"
+        ],
+        "rowCount": 3,
+        "money": "-0.18 亿",
+        "delivery": "-1 季",
+        "rep": "0",
+        "nextDisabled": false
+      }
+    },
+    "c12": {
+      "before": {
+        "disabled": true,
+        "text": "继续"
+      },
+      "wrong": {
+        "feedback": "报废=钱和工期都赔：蒙皮划伤 2 cm 未穿透不该报废。下一步：撤回，把它放到让步接收。",
+        "hasScrapCost": true,
+        "bounce": true,
+        "nextDisabled": true
+      },
+      "after": {
+        "feedback": "总结论：三张缺陷全部处置正确：返工2项、让步接收1项、报废0项，取证前闭环。",
+        "hasSummary": true,
+        "summaryEl": true,
+        "nextDisabled": false
+      }
+    },
+    "c13": {
+      "before": {
+        "disabled": true,
+        "text": "继续"
+      },
+      "bank": {
+        "cash": "0.30",
+        "risk": "3",
+        "feedback": "没过：风险 3 超过 2（银行贷款风险太高）。下一步：撤回一张，改试「银行贷款 + 延期交付」凑现金并压风险。",
+        "hasFail": true,
+        "nextDisabled": true
+      },
+      "pass": {
+        "cash": "0.50",
+        "risk": "2",
+        "feedback": "过：凑出现金 +0.50 亿，风险 2（≤2）。",
+        "hasPass": true,
+        "nextDisabled": false
+      }
+    },
+    "c14": {
+      "before": {
+        "disabled": true,
+        "text": "完成剧情"
+      },
+      "wrong": {
+        "feedback": "AC 是单机适航证，要挂到每架交付前。下一步：撤回后改挂每架交付前。",
+        "hasReason": true,
+        "bounce": true,
+        "nextDisabled": true
+      },
+      "after": {
+        "feedback": "过：TC 在设计冻结后、PC 在批产前、AC 在每架交付前，三张证都挂对了。",
+        "hasPass": true,
+        "nextDisabled": false,
+        "nextText": "完成剧情"
+      }
     },
     "ending": {
       "open": true,
@@ -1005,18 +1198,25 @@
       "progressCleared": true,
       "savedCleared": true,
       "savePhase": "story",
-      "saveChapter": 8,
-      "saveBeat": 7,
+      "saveChapter": 14,
+      "saveBeat": 13,
       "avgKeys": [
         "c1",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
         "c2",
         "c3",
         "c4",
         "c5",
         "c6",
         "c7",
-        "c8"
+        "c8",
+        "c9"
       ],
+      "allDone": true,
       "storyCleared": true
     },
     "coverUnlocked": {
@@ -1026,35 +1226,38 @@
       "skipDisplay": "none",
       "mode": "story"
     },
-    "eventCompare": {
-      "hit": 4,
-      "classesEqual": true,
-      "shapeEqual": true,
-      "requiredAll": true,
-      "classicClasses": [
-        "ev-card",
-        "ev-chips",
-        "ev-desc",
-        "ev-foot",
-        "ev-head",
-        "ev-lead",
-        "ev-mask",
-        "ev-opt",
-        "ev-opts"
-      ],
-      "storyClasses": [
-        "ev-card",
-        "ev-chips",
-        "ev-desc",
-        "ev-foot",
-        "ev-head",
-        "ev-lead",
-        "ev-mask",
-        "ev-opt",
-        "ev-opts"
-      ],
-      "classicShape": "div.ev-card(header.ev-head(span(),em()),p.ev-lead(),p.ev-desc(),div.ev-opts(button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips())),footer.ev-foot())",
-      "storyShape": "div.ev-card(header.ev-head(span(),em()),p.ev-lead(),p.ev-desc(),div.ev-opts(button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips())),footer.ev-foot())"
+    "review": {
+      "clicked": true,
+      "before": {
+        "chapter": 9,
+        "avgChapter": null
+      },
+      "state": {
+        "chapterShown": "c1",
+        "isReview": true,
+        "banner": true,
+        "dialogue": true,
+        "concept": true,
+        "progressChapter": 9,
+        "saveChapter": 9
+      },
+      "back": {
+        "chapterShown": "c9",
+        "review": false
+      }
+    },
+    "touchC5": {
+      "ghost": true,
+      "over": true,
+      "touchAction": "none",
+      "placed": true,
+      "placedText": "设计冻结",
+      "cardGone": true,
+      "undoEnabled": true,
+      "docNoHScroll": true,
+      "dialogH": 187.5,
+      "vh": 844,
+      "dialogMaxOk": true
     },
     "responsive": {
       "desktop": {
@@ -1073,16 +1276,18 @@
       }
     },
     "shots": {
-      "avg-c1.png": 252412,
-      "avg-c3.png": 179216,
-      "avg-c7-event.png": 189899,
-      "classic-ev.png": 140129,
-      "cover-locked.png": 221575,
-      "390-avg.png": 96104
+      "avg14-c2.png": 240005,
+      "avg14-c5.png": 169206,
+      "avg14-c12.png": 213911,
+      "avg14-c14.png": 153438,
+      "avg14-rail.png": 236307,
+      "390-c2.png": 101981,
+      "390-c5.png": 85410,
+      "390-rail.png": 98025
     }
   },
   "storyAudit": {
-    "buildHash": "fe4e5183433bce24",
+    "buildHash": "59b62d51a0fc6738",
     "pass": true,
     "preferred": {
       "winRate": 0.776,
@@ -1536,7 +1741,7 @@
     }
   },
   "flowAudit": {
-    "buildHash": "fe4e5183433bce24",
+    "buildHash": "59b62d51a0fc6738",
     "pass": true,
     "avatar": {
       "src28": "data:image/webp;base64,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",
@@ -2084,7 +2289,7 @@
     }
   },
   "scheduleAudit": {
-    "buildHash": "fe4e5183433bce24",
+    "buildHash": "59b62d51a0fc6738",
     "pass": true,
     "gantt": {
       "tickCount": 18,
@@ -2191,7 +2396,7 @@
     }
   },
   "uiAudit": {
-    "buildHash": "fe4e5183433bce24",
+    "buildHash": "59b62d51a0fc6738",
     "pass": true,
     "warnings": [],
     "combos": {
@@ -2207,7 +2412,7 @@
         "under44Count": 25,
         "touchChecked": 30,
         "focusVisibleCoverage": 1,
-        "reducedMotionCoveredAnimations": 5,
+        "reducedMotionCoveredAnimations": 6,
         "reducedMotionActiveAnimations": 0,
         "clipCount": 0,
         "overflow": true,
@@ -2226,7 +2431,7 @@
         "under44Count": 0,
         "touchChecked": 29,
         "focusVisibleCoverage": 1,
-        "reducedMotionCoveredAnimations": 5,
+        "reducedMotionCoveredAnimations": 6,
         "reducedMotionActiveAnimations": 0,
         "clipCount": 0,
         "overflow": true,
@@ -2245,12 +2450,12 @@
         "under44Count": 23,
         "touchChecked": 25,
         "focusVisibleCoverage": 1,
-        "reducedMotionCoveredAnimations": 5,
+        "reducedMotionCoveredAnimations": 6,
         "reducedMotionActiveAnimations": 0,
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "2fc453faf09e1f6dcf3e275c3d10fc52dd6120de37280734d38340789da51dcd"
+        "sha256": "01ec25d653842921d71d127ac147da525a82e9eadc64ef44b30a3bb1e9c01201"
       },
       "sky-390": {
         "pass": true,
@@ -2264,17 +2469,17 @@
         "under44Count": 0,
         "touchChecked": 24,
         "focusVisibleCoverage": 1,
-        "reducedMotionCoveredAnimations": 5,
+        "reducedMotionCoveredAnimations": 6,
         "reducedMotionActiveAnimations": 0,
         "clipCount": 0,
         "overflow": true,
         "frozen": false,
-        "sha256": "aaa7a246970cc798e9cafe3c9a17c0e5c6b2edf6ec642cabadf52eb9a01dd06e"
+        "sha256": "ec9d6ed33c88d07e07c7f703a992734d0399a63eb48f7386065509ded3d86ec0"
       }
     }
   },
   "themeAudit": {
-    "buildHash": "fe4e5183433bce24",
+    "buildHash": "59b62d51a0fc6738",
     "pass": true,
     "results": {
       "paper": {
@@ -2294,10 +2499,10 @@
     }
   },
   "sceneAudit": {
-    "buildHash": "fe4e5183433bce24",
+    "buildHash": "59b62d51a0fc6738",
     "pass": true,
     "stats": {
-      "meanBrightness": 0.6607108687823251,
+      "meanBrightness": 0.660703773068467,
       "nearBlackRatio": 0.00007274843590862796,
       "probes": {
         "fuselageTop": {
@@ -2316,7 +2521,7 @@
           "y": 223.01083407757878
         },
         "wingTop": {
-          "lum": 0.938354413765506,
+          "lum": 0.9383373989595836,
           "x": 257.5647684704722,
           "y": 113.53758742271636
         }
