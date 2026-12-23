@@ -20,7 +20,7 @@
 
 ## 断言
 
-- [x] `node tests/check.js`：**passed: 1344  failed: 0**（exit 0）。
+- [x] `node tests/check.js`：**passed: 1357  failed: 0**（exit 0）。
 - [x] 覆盖 27 间配置完整性：19 主线 `district/cast/4 句 15–40 字/beat/mood/mission summary+detail`；8 讲解 `district/cast/teach 原文完整`；全部 27 间场景与头像文件存在。
 - [x] 既有 907 / 916 / 1055 / 1161 各轮断言全部继续通过，无失败。
 - [x] 判定引擎 `judge*` / `scaleSubmit` / `passRoom` / `mastery` 未改；仅修改 `games/fifths-ring/**`。

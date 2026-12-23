@@ -576,6 +576,31 @@ ok('warmup done still persists',
   src.indexOf('state.warmupDone = true;') !== -1 &&
   src.indexOf('warmupDone: state.warmupDone') !== -1 &&
   src.indexOf('if (d.warmupDone) state.warmupDone = true;') !== -1);
+const ambienceCfg = m.AMBIENCE || {};
+const districtKeys = districts.map((d) => d.id).sort();
+ok('ambience keys match districts',
+  JSON.stringify(Object.keys(ambienceCfg).sort()) === JSON.stringify(districtKeys),
+  Object.keys(ambienceCfg).sort().join(','));
+ok('ambience uses no audio files', !/\.(mp3|ogg|wav)\b/i.test(src));
+ok('ambience start and stop exist',
+  src.indexOf('function startAmbience') !== -1 && src.indexOf('function stopAmbience') !== -1);
+ok('ambience master gains stay in range',
+  districtKeys.every((k) => ambienceCfg[k] && ambienceCfg[k].master >= 0.10 && ambienceCfg[k].master <= 0.14));
+ok('ambience configs define cycle layers',
+  districtKeys.every((k) => {
+    const a = ambienceCfg[k] || {};
+    return Array.isArray(a.bed) && a.bed.length > 0 && Array.isArray(a.events) && a.events.length > 0;
+  }));
+ok('ambience handles visibility lifecycle',
+  /document\.addEventListener\('visibilitychange'[\s\S]*?stopAmbience\(\)[\s\S]*?syncAmbience\(\)/.test(src) &&
+  src.indexOf('linearRampToValueAtTime(0, now + 0.36)') !== -1);
+ok('ambience toggle is accessible on map',
+  src.indexOf("id = 'ambienceBtn'") !== -1 && src.indexOf("setAttribute('aria-pressed'") !== -1 &&
+  src.indexOf('环境声 · 开') !== -1 && src.indexOf('环境声 · 关') !== -1);
+ok('ambience events use random 1.2-4s gaps', src.indexOf('1200 + Math.random() * 2800') !== -1);
+ok('ambience reuses ensureAudio', src.indexOf('actx || ensureAudio()') !== -1);
+ok('boot still starts no audio',
+  bootBody.indexOf('ensureAudio') === -1 && bootBody.indexOf('startAmbience') === -1 && bootBody.indexOf('startDrone') === -1);
 ok('compare button only after a failure', src.indexOf('if (roomHasFailure(room))') !== -1 && src.indexOf("bar.compare(mkBtn('先听你写的，再听修好的'") !== -1);
 ok('touch targets are at least 44px',
   css.indexOf('.btn{min-height:44px}') !== -1 && css.indexOf('.pitch{min-height:44px}') !== -1 &&
