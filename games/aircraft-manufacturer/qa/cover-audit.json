@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T10:55:49.855Z",
-  "buildHash": "fe4e5183433bce24",
+  "generatedAt": "2026-12-23T16:00:43.763Z",
+  "buildHash": "59b62d51a0fc6738",
   "pass": true,
   "background": {
     "ok": true,
@@ -53,7 +53,7 @@
       "mean": 0.776,
       "p10": 0.346,
       "nearBlack": 0,
-      "blockRatio": 0.005,
+      "blockRatio": 0.0052,
       "w": 640,
       "h": 408
     },
@@ -1035,14 +1035,14 @@
     "cardDisplay": "block",
     "headH": 37.5,
     "headW": 364,
-    "leadLen": 23,
+    "leadLen": 15,
     "headDisplay": "flex",
     "cardFull": true,
     "options": 3,
     "optionTexts": [
-      "1只报 96 座先做熟一个座级，口碑更稳。−0.12 亿",
-      "2主推 130 座大座级单价高，装配也更费工。−0.20 亿产能 +0.06 架/季",
-      "3两个都报两套构型并行，产线停一季。+0.10 亿固定成本 −0.01 亿/季风险 +1停线 1 季"
+      "1招 20 人熟手到岗，本季装配节拍更顺。−0.30 亿产能 +0.12 架/季",
+      "2外包工装少养人，但每季多付租金。−0.08 亿固定成本 +0.04 亿/季",
+      "3不招人不够硬顶，产线停一季。+0.12 亿固定成本 −0.02 亿/季风险 +1停线 1 季"
     ],
     "optionsFit": true,
     "stageCount": 6,
@@ -1055,7 +1055,7 @@
       "1.45 架/季"
     ],
     "chipsPerOption": [
-      1,
+      2,
       2,
       4
     ],
@@ -1096,7 +1096,7 @@
     "hasCashDelta": true
   },
   "storyNext": {
-    "seasonText": "季数第 2 季无回合上限现金0.78 亿在制0.22 架当量已交付0 / 25声望●●●○○",
+    "seasonText": "季数第 2 季无回合上限现金0.60 亿在制0.34 架当量已交付0 / 25声望●●●○○",
     "cardBack": true,
     "saveMode": "story",
     "saveSeason": 1

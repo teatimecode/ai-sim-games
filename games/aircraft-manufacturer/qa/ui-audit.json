@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T10:53:41.467Z",
-  "buildHash": "fe4e5183433bce24",
+  "generatedAt": "2026-12-23T15:58:36.510Z",
+  "buildHash": "59b62d51a0fc6738",
   "pass": true,
   "combos": {
     "paper-1440": {
@@ -32,8 +32,8 @@
       "focusChecked": 29,
       "focusCovered": 29,
       "focusVisibleCoverage": 1,
-      "keyframeCount": 5,
-      "reducedMotionCoveredAnimations": 5,
+      "keyframeCount": 6,
+      "reducedMotionCoveredAnimations": 6,
       "reducedMotionActiveAnimations": 0,
       "reducedMotionActiveTransitions": 0,
       "fourXxCount": 0,
@@ -74,8 +74,8 @@
       "focusChecked": 28,
       "focusCovered": 28,
       "focusVisibleCoverage": 1,
-      "keyframeCount": 5,
-      "reducedMotionCoveredAnimations": 5,
+      "keyframeCount": 6,
+      "reducedMotionCoveredAnimations": 6,
       "reducedMotionActiveAnimations": 0,
       "reducedMotionActiveTransitions": 0,
       "fourXxCount": 0,
@@ -116,8 +116,8 @@
       "focusChecked": 26,
       "focusCovered": 26,
       "focusVisibleCoverage": 1,
-      "keyframeCount": 5,
-      "reducedMotionCoveredAnimations": 5,
+      "keyframeCount": 6,
+      "reducedMotionCoveredAnimations": 6,
       "reducedMotionActiveAnimations": 0,
       "reducedMotionActiveTransitions": 0,
       "fourXxCount": 0,
@@ -125,7 +125,7 @@
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "2fc453faf09e1f6dcf3e275c3d10fc52dd6120de37280734d38340789da51dcd",
+      "sha256": "01ec25d653842921d71d127ac147da525a82e9eadc64ef44b30a3bb1e9c01201",
       "pass": true
     },
     "sky-390": {
@@ -156,8 +156,8 @@
       "focusChecked": 25,
       "focusCovered": 25,
       "focusVisibleCoverage": 1,
-      "keyframeCount": 5,
-      "reducedMotionCoveredAnimations": 5,
+      "keyframeCount": 6,
+      "reducedMotionCoveredAnimations": 6,
       "reducedMotionActiveAnimations": 0,
       "reducedMotionActiveTransitions": 0,
       "fourXxCount": 0,
@@ -165,7 +165,7 @@
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "aaa7a246970cc798e9cafe3c9a17c0e5c6b2edf6ec642cabadf52eb9a01dd06e",
+      "sha256": "ec9d6ed33c88d07e07c7f703a992734d0399a63eb48f7386065509ded3d86ec0",
       "pass": true
     }
   },
