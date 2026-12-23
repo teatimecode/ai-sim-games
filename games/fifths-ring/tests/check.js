@@ -332,20 +332,31 @@ const avatarLookFiles = [1, 2, 3, 4].map((i) => path.join(__dirname, '..', 'app'
 ok('avatar look files exist and are non-empty',
   avatarLookFiles.every((x) => fs.existsSync(x) && fs.statSync(x).size > 0),
   avatarLookFiles.filter((x) => !fs.existsSync(x) || fs.statSync(x).size === 0).join(', '));
+const avatarHeadFiles = [1, 2, 3, 4].map((i) => path.join(__dirname, '..', 'app', 'assets', 'cast', 'me-' + i + '-head.webp'));
+ok('avatar head files exist and are non-empty',
+  avatarHeadFiles.every((x) => fs.existsSync(x) && fs.statSync(x).size > 0),
+  avatarHeadFiles.filter((x) => !fs.existsSync(x) || fs.statSync(x).size === 0).join(', '));
 ok('avatar watercolor asset path is referenced', src.indexOf('assets/cast/me-') !== -1);
 ok('avatar fallback renderer exists', src.indexOf('function avatarFallbackSVG') !== -1);
 ok('avatar img has required attributes',
   src.indexOf("img.className = 'avatar-svg'") !== -1 &&
-  src.indexOf("img.src = 'assets/cast/me-'") !== -1 &&
+  src.indexOf("assets/cast/me-'") !== -1 &&
+  src.indexOf("img.src = size <= 48 ? headSrc : fullSrc") !== -1 &&
   src.indexOf("img.alt = ''") !== -1 &&
   src.indexOf("img.setAttribute('aria-hidden', 'true')") !== -1 &&
   src.indexOf("img.setAttribute('decoding', 'async')") !== -1);
 ok('avatar img onerror degrades to svg',
   src.indexOf('img.onerror = function') !== -1 && src.indexOf('avatarFallbackSVG(av, size)') !== -1);
 ok('avatar small sizes use head crop class', src.indexOf("(size <= 48 ? ' avatar-head' : '')") !== -1);
+const avatarBody = (src.match(/function avatarSVG\([\s\S]*?\n}/) || [''])[0];
+ok('avatar small sizes use head portraits',
+  avatarBody.indexOf('-head.webp') !== -1 && avatarBody.indexOf('size <= 48') !== -1);
+ok('avatar head fallback chain goes full then svg',
+  avatarBody.indexOf('fullSrc') !== -1 && avatarBody.indexOf("getAttribute('src') !== fullSrc") !== -1 &&
+  avatarBody.indexOf('avatarFallbackSVG(av, size)') !== -1);
 ok('avatar head crop css exists',
   css.indexOf('.avatar-head{') !== -1 && css.indexOf('object-fit:cover') !== -1 &&
-  css.indexOf('object-position:50% 8%') !== -1 && css.indexOf('border-radius:50%') !== -1);
+  css.indexOf('border-radius:50%') !== -1 && css.indexOf('object-position:50% 8%') === -1);
 ok('avatar old fields derive stable look',
   src.indexOf('((body || 0) + (hair || 0) * 2 + (cloth || 0) * 3 + (skin || 0)) % 4') !== -1);
 ok('hints are tiered', src.indexOf('hintTier') !== -1 && src.indexOf('function useHint') !== -1);

@@ -4100,9 +4100,11 @@ function avatarSVG(av, size) {
   av = av || avatarOf();
   size = size || 96;
   var look = avatarLookOf(av);
+  var fullSrc = 'assets/cast/me-' + (look + 1) + '.webp';
+  var headSrc = 'assets/cast/me-' + (look + 1) + '-head.webp';
   var img = document.createElement('img');
   img.className = 'avatar-svg' + (size <= 48 ? ' avatar-head' : '');
-  img.src = 'assets/cast/me-' + (look + 1) + '.webp';
+  img.src = size <= 48 ? headSrc : fullSrc;
   img.alt = '';
   img.setAttribute('aria-hidden', 'true');
   img.setAttribute('decoding', 'async');
@@ -4115,6 +4117,10 @@ function avatarSVG(av, size) {
     img.height = Math.round(size * 1.5);
   }
   img.onerror = function () {
+    if (img.getAttribute('src') !== fullSrc) {
+      img.setAttribute('src', fullSrc);
+      return;
+    }
     if (img.parentNode) img.parentNode.replaceChild(avatarFallbackSVG(av, size), img);
   };
   return img;
@@ -4125,7 +4131,13 @@ function bindAvatarFallbacks(root) {
   Array.prototype.forEach.call(root.querySelectorAll('img.avatar-svg'), function (img) {
     if (typeof img.onerror === 'function') return;
     var size = parseInt(img.getAttribute('data-avatar-size'), 10) || parseInt(img.getAttribute('width'), 10) || 96;
+    var src = img.getAttribute('src') || '';
+    var fullSrc = src.indexOf('-head.webp') !== -1 ? src.replace('-head.webp', '.webp') : src;
     img.onerror = function () {
+      if (img.getAttribute('src') !== fullSrc) {
+        img.setAttribute('src', fullSrc);
+        return;
+      }
       if (img.parentNode) img.parentNode.replaceChild(avatarFallbackSVG(avatarOf(), size), img);
     };
     if (img.complete && img.naturalWidth === 0) img.onerror();
