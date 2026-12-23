@@ -576,6 +576,38 @@ ok('warmup done still persists',
   src.indexOf('state.warmupDone = true;') !== -1 &&
   src.indexOf('warmupDone: state.warmupDone') !== -1 &&
   src.indexOf('if (d.warmupDone) state.warmupDone = true;') !== -1);
+/* ---------- 窄屏收敛（P4） ---------- */
+ok('narrow breakpoint exists', css.indexOf('@media (max-width:720px)') !== -1);
+ok('landing hero fold markup exists',
+  html.indexOf('id="landingMoreBtn"') !== -1 &&
+  html.indexOf('aria-expanded="false"') !== -1 &&
+  html.indexOf('aria-controls="landingWhoMore"') !== -1 &&
+  html.indexOf('id="landingWhoMore"') !== -1);
+ok('landing more toggle is wired',
+  src.indexOf('landingMoreBtn') !== -1 && src.indexOf('landingWhoMore') !== -1 &&
+  src.indexOf("more.classList.toggle('is-open'") !== -1);
+ok('narrow landing cards use two columns', /\.landing-actions\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(css));
+ok('narrow districts use two columns', /#landingDistrictList\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(css));
+ok('narrow cta stays 44px', css.indexOf('.landing-cta .btn{min-height:44px;height:44px') !== -1);
+ok('mission narrow fold exists',
+  src.indexOf('这一页要做什么 · 展开') !== -1 &&
+  src.indexOf("summary.setAttribute('aria-expanded', 'false')") !== -1 &&
+  src.indexOf("window.matchMedia('(max-width: 720px)')") !== -1 &&
+  src.indexOf('mission-summary-mobile') !== -1);
+ok('narrow mission detail is collapsed by default',
+  css.indexOf('body.is-room .room-body.is-concrete .mission-detail{display:none}') !== -1 &&
+  css.indexOf('.mission.is-open .mission-detail{display:block') !== -1);
+ok('narrow scene is capped at 34vh', css.indexOf('max-height:34vh') !== -1 && css.indexOf('height:20vh') !== -1);
+ok('narrow room toolbar is sticky',
+  css.indexOf('body.is-room .room-body.is-concrete .concrete-actions{position:sticky;bottom:0;z-index:30') !== -1);
+ok('narrow side progress collapses to rows',
+  css.indexOf('body.is-room #viewRoom .side-progress') !== -1 &&
+  css.indexOf('flex-wrap:nowrap') !== -1 &&
+  css.indexOf('body.is-room #viewRoom .side-card-foot{display:none}') !== -1);
+ok('narrow overflow guard exists',
+  css.indexOf('html,body{max-width:100%;overflow-x:clip}') !== -1);
+ok('narrow fix does not use zoom or scale',
+  !/zoom\s*:|transform\s*:\s*scale/.test((css.match(/@media \(max-width:720px\)\{[\s\S]*$/) || [''])[0]));
 const ambienceCfg = m.AMBIENCE || {};
 const districtKeys = districts.map((d) => d.id).sort();
 ok('ambience keys match districts',

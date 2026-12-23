@@ -1474,3 +1474,147 @@ body.is-room #viewRoom.is-lecture #roomBody{height:100%;min-height:0;overflow:hi
 
 /* 讲解页右栏：姓名与年龄行作为独立项分布，避免角色卡内单段空白过大 */
 .lecture-cast-meta{display:contents}
+
+
+/* ================= P4 窄屏收敛（≤720px） ================= */
+.landing-more-btn{display:none}
+.mission-summary-mobile{display:none}
+@media (max-width:720px){
+  html,body{max-width:100%;overflow-x:clip}
+  body{padding:6px 8px 10px}
+  .desk{max-width:100%}
+  .masthead{padding:0 2px 4px;align-items:center;flex-wrap:nowrap;gap:4px}
+  .masthead-left{min-width:0}
+  .masthead .brand{font-size:20px;letter-spacing:.12em;line-height:1.15;white-space:nowrap}
+  .subtitle{font-size:10px;letter-spacing:.1em;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+  .masthead-right{font-size:9.5px;gap:3px;flex-wrap:nowrap;min-width:0}
+  .audio-chip{padding:4px 5px;font-size:9.5px;gap:3px;min-height:44px}
+  .audio-chip svg{width:13px;height:13px}
+  .seal-count{margin-top:0;font-size:9px;white-space:nowrap}
+  .colophon{margin-top:6px;padding:0 2px;font-size:9px;line-height:1.35;gap:2px 8px}
+  .site-back{font-size:9.5px;margin-left:4px}
+
+  /* 落地页 */
+  .board.landing{grid-template-columns:1fr;gap:8px}
+  .landing-paper{padding:10px 12px}
+  .landing-kicker{font-size:9px;letter-spacing:.16em;margin:0 0 2px}
+  .landing-title{font-size:24px;letter-spacing:.14em;margin:0 0 4px;line-height:1.1}
+  .landing-lead{font-size:12px;line-height:1.5;max-width:none}
+  .landing-who{margin:4px 0 0;font-size:11.5px;line-height:1.5;max-width:none}
+  .landing-more-btn{display:inline-flex;align-items:center;min-height:44px;margin-left:4px;padding:0 8px;line-height:1.2;border:1px solid rgba(33,28,24,.25);border-radius:2px;background:transparent;font:inherit;font-size:10px;color:var(--ochre);cursor:pointer;vertical-align:baseline}
+  .landing-who-more{display:none}
+  .landing-who-more.is-open{display:block;margin-top:3px}
+  .landing-goal{margin:4px 0 0;font-size:11.5px;line-height:1.4}
+  .landing-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:6px 0 0}
+  .landing-actions li{padding:4px 6px;font-size:10px;line-height:1.25;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .landing-actions b{font-size:12px;line-height:1.2;margin-bottom:1px}
+  .landing-actions li span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+  .landing-sound{margin:5px 0 0;padding-top:4px;font-size:10px;line-height:1.35}
+  .landing-sound .m-label{font-size:8.5px;margin-right:4px;padding:0 3px}
+  .landing-cta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0 2px;align-items:stretch}
+  .landing-cta .btn{min-height:44px;height:44px;width:100%;padding:4px 2px;font-size:11px;line-height:1.1;white-space:nowrap}
+  .landing-cta .btn-lg{font-size:11.5px;padding:4px 2px}
+  .landing-cta .reset-confirm{grid-column:1/-1}
+  .landing-avatar{margin:6px 0 0;padding-top:6px}
+  .landing-av-row{gap:8px;flex-wrap:nowrap;align-items:center}
+  .landing-av-side{gap:2px;min-width:0}
+  .landing-av-name{font-size:12px}
+  .landing-av-sub{font-size:10px;line-height:1.35}
+  .landing-avatar .mark-row{gap:3px}
+  .landing-avatar .mark-slot{width:20px;height:20px}
+  .avatar-actions{gap:4px;margin-top:0}
+  .avatar-actions .btn{min-height:44px;padding:4px 6px;font-size:10px}
+  .landing-districts{margin-top:6px;padding-top:5px}
+  .landing-districts-label{font-size:9px;margin-bottom:3px}
+  #landingDistrictList{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+  .ld-row{padding:2px 0;font-size:10.5px;gap:4px;min-width:0;line-height:1.3}
+  .ld-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ld-meta{font-size:9px}
+
+  /* 房间页 */
+  body.is-room{padding:6px 8px 8px}
+  body.is-room .colophon{display:none}
+  body.is-room .masthead{padding:0 2px 4px;align-items:center}
+  body.is-room .masthead .brand{font-size:20px}
+  body.is-room .masthead .subtitle{display:none}
+  body.is-room .masthead-right{gap:3px}
+  body.is-room .masthead-right .seal-count{display:none}
+  body.is-room #viewRoom{display:flex;flex-direction:column;gap:6px;margin:0;max-width:100%}
+  body.is-room #viewRoom > .paper{padding:8px 8px 6px;max-width:100%;min-width:0}
+  body.is-room #viewRoom > .paper > .paper-head{padding-bottom:3px;margin-bottom:4px}
+  body.is-room #viewRoom > .paper > .paper-head h2{font-size:15px}
+  body.is-room #viewRoom .paper-meta{font-size:9px}
+  body.is-room #roomBody{max-width:100%}
+  body.is-room .room-body.is-concrete{display:block;max-width:100%}
+  body.is-room .room-body.is-concrete .scene-layer{height:20vh;max-height:34vh;min-height:96px;margin:0 0 6px}
+  body.is-room .room-body.is-concrete .scene-caption{font-size:8px;padding:2px 5px;left:5px;bottom:5px}
+  body.is-room .room-body.is-concrete .scene-anchor{min-height:36px;font-size:10px;padding:4px 7px}
+  body.is-room .room-body.is-concrete .scene-note{display:none}
+  body.is-room .room-body.is-concrete .dialogue-layer{display:grid;grid-template-columns:50px minmax(0,1fr);gap:6px;padding:6px 7px;margin:0 0 6px;align-items:start}
+  body.is-room .room-body.is-concrete .cast-frame{width:50px}
+  body.is-room .room-body.is-concrete .dialogue-head{gap:4px;margin-bottom:1px;flex-wrap:nowrap;overflow:hidden}
+  body.is-room .room-body.is-concrete .dialogue-name{font-size:12px;letter-spacing:.04em;white-space:nowrap}
+  body.is-room .room-body.is-concrete .dialogue-role{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.is-room .room-body.is-concrete .dialogue-text{font-size:11px;line-height:1.45;min-height:0;margin:0 0 3px}
+  body.is-room .room-body.is-concrete .dialogue-controls{gap:4px;margin-top:0}
+  body.is-room .room-body.is-concrete .dialogue-beats{gap:3px}
+  body.is-room .room-body.is-concrete .beat-chip{min-height:32px;padding:2px 5px;font-size:9px}
+  body.is-room .room-body.is-concrete .dialogue-progress{font-size:8.5px}
+  body.is-room .room-body.is-concrete .dialogue-btn{min-height:32px;padding:3px 6px;font-size:10px}
+  body.is-room .room-body.is-concrete .dialogue-extra{display:none}
+  body.is-room .room-body.is-concrete .concrete-work{display:block;max-width:100%}
+  body.is-room .room-body.is-concrete .mission{padding:0;margin:0 0 6px;border:0;background:transparent}
+  body.is-room .room-body.is-concrete .mission-summary{display:flex;min-height:44px;padding:6px 8px;gap:4px}
+  body.is-room .room-body.is-concrete .mission-summary-tag,
+  body.is-room .room-body.is-concrete .mission-summary-text,
+  body.is-room .room-body.is-concrete .mission-summary-more{display:none}
+  body.is-room .room-body.is-concrete .mission-summary-mobile{display:block;flex:1 1 auto;min-width:0;font-size:12px;line-height:1.3;color:var(--c-ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.is-room .room-body.is-concrete .mission-detail{display:none}
+  body.is-room .room-body.is-concrete .mission.is-open .mission-detail{display:block;max-height:30vh;overflow:auto;margin-top:4px;padding:7px 8px;border:1px solid rgba(138,122,102,.28);border-radius:2px;background:rgba(243,237,224,.55);font-size:11px;line-height:1.45}
+  body.is-room .room-body.is-concrete .mission-head{font-size:9px;margin-bottom:3px}
+  body.is-room .room-body.is-concrete .mission-goal{font-size:11.5px;line-height:1.45;margin:0 0 4px}
+  body.is-room .room-body.is-concrete .mission-steps{margin:0 0 4px;padding-left:16px;font-size:10.5px;line-height:1.4}
+  body.is-room .room-body.is-concrete .mission-done{font-size:10.5px;line-height:1.4;margin:0 0 4px}
+  body.is-room .room-body.is-concrete .mission-status{font-size:9.5px;gap:6px;padding-top:4px}
+  body.is-room .room-body.is-concrete .concrete-stage{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;max-width:100%}
+  body.is-room .room-body.is-concrete .concrete-stage .work-area{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:0;width:100%;min-width:0;max-width:100%}
+  body.is-room .room-body.is-concrete .work-area .ring-host{padding:2px;margin:0 auto;width:100%;max-width:100%}
+  body.is-room .room-body.is-concrete .work-area .ring-host svg,
+  body.is-room .room-body.is-concrete .concrete-stage .work-area .ring-host svg{height:clamp(150px,27vh,230px);width:auto;max-width:100%;display:block}
+  body.is-room .room-body.is-concrete .ring-hint{font-size:10px;line-height:1.3;padding:2px 0;min-height:0;margin:0}
+  body.is-room .room-body.is-concrete .ring-readout{font-size:9.5px;line-height:1.3;margin:0;padding:0}
+  body.is-room .room-body.is-concrete .score-host{margin:0;max-width:100%}
+  body.is-room .room-body.is-concrete .score-host svg{width:100%;height:auto;max-height:24vh;display:block}
+  body.is-room .room-body.is-concrete .palette-host{padding-top:5px;margin-top:3px}
+  body.is-room .room-body.is-concrete .palette-label{font-size:10px;line-height:1.3;margin-bottom:4px}
+  body.is-room .room-body.is-concrete .palette{gap:4px}
+  body.is-room .room-body.is-concrete .pitch{padding:4px 7px 3px;min-width:44px;min-height:44px}
+  body.is-room .room-body.is-concrete .concrete-actions{position:sticky;bottom:0;z-index:30;margin:0 -8px -6px;width:auto;padding:4px 8px;background:var(--paper);border-top:1px solid rgba(33,28,24,.18);display:block;max-width:none}
+  body.is-room .room-body.is-concrete .concrete-actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 6px;max-width:none;width:auto}
+  body.is-room .room-body.is-concrete .concrete-actions .action-group{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px;flex:0 0 auto;width:auto;min-width:0;max-width:100%}
+  body.is-room .room-body.is-concrete .concrete-actions .action-group:last-child{margin-left:0;align-items:center}
+  body.is-room .room-body.is-concrete .concrete-actions .group-label{display:none}
+  body.is-room .room-body.is-concrete .concrete-actions .group-body{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+  body.is-room .room-body.is-concrete .concrete-actions .btn{min-height:44px;min-width:44px;padding:4px 8px;font-size:10.5px;line-height:1.1}
+  body.is-room .room-body.is-concrete .concrete-actions .submit-hint{flex:1 1 auto;min-width:0;font-size:8.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.is-room #viewRoom .margin-col{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;width:100%;max-width:100%;border:0;background:transparent}
+  body.is-room #viewRoom .margin-col > *{flex:none;min-width:0}
+  body.is-room #viewRoom .bust,
+  body.is-room #viewRoom .character,
+  body.is-room #viewRoom .source-note,
+  body.is-room #viewRoom .marks{display:none}
+  body.is-room #viewRoom .btn-teach{min-height:44px;padding:6px 8px;font-size:11px}
+  body.is-room #viewRoom .side-card,
+  body.is-room #viewRoom .side-progress,
+  body.is-room #viewRoom .side-district{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:5px;padding:4px 7px;margin:0;min-height:0;border:1px solid rgba(243,237,224,.13);border-radius:2px;background:rgba(243,237,224,.055);white-space:nowrap;overflow:hidden;max-width:100%}
+  body.is-room #viewRoom .side-card-label{flex:0 0 auto;font-size:9px;letter-spacing:.05em;margin:0;white-space:nowrap}
+  body.is-room #viewRoom .side-card-value{flex:1 1 auto;min-width:0;font-size:10px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.is-room #viewRoom .side-dots{flex:0 0 auto;display:flex;gap:2px;margin:0}
+  body.is-room #viewRoom .side-dot{width:5px;height:5px}
+  body.is-room #viewRoom .side-card-foot{display:none}
+}
+
+/* PC 地图收掉 2px 基线溢出（不改布局盒与观感） */
+@media (min-width:721px){
+  #viewMap{margin-bottom:-2px}
+}

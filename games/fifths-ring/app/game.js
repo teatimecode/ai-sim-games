@@ -5239,6 +5239,8 @@ function buildMission(room, p) {
   summary.type = 'button';
   summary.className = 'mission-summary';
   summary.setAttribute('aria-haspopup', 'dialog');
+  summary.setAttribute('aria-expanded', 'false');
+  summary.setAttribute('aria-controls', 'missionDetail');
   var stag = document.createElement('span');
   stag.className = 'mission-summary-tag';
   stag.textContent = room.kind === 'locked' ? '这一页' : '本关任务';
@@ -5248,14 +5250,27 @@ function buildMission(room, p) {
   var smore = document.createElement('span');
   smore.className = 'mission-summary-more';
   smore.textContent = '展开';
+  var smobile = document.createElement('span');
+  smobile.className = 'mission-summary-mobile';
+  smobile.textContent = '这一页要做什么 · 展开';
   summary.appendChild(stag);
   summary.appendChild(stext);
   summary.appendChild(smore);
-  summary.addEventListener('click', function () { openMissionOverlay(room, p); });
+  summary.appendChild(smobile);
+  summary.addEventListener('click', function () {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 720px)').matches) {
+      var open = sec.classList.toggle('is-open');
+      summary.setAttribute('aria-expanded', open ? 'true' : 'false');
+      smobile.textContent = open ? '这一页要做什么 · 收起' : '这一页要做什么 · 展开';
+      return;
+    }
+    openMissionOverlay(room, p);
+  });
   sec.appendChild(summary);
 
   var detail = document.createElement('div');
   detail.className = 'mission-detail';
+  detail.id = 'missionDetail';
 
   var head = document.createElement('div');
   head.className = 'mission-head';
@@ -8832,6 +8847,14 @@ function bindGlobal() {
     else renderMap();
   });
   $('btnHelpLanding').addEventListener('click', openGeneralHelp);
+  var landingMoreBtn = $('landingMoreBtn');
+  if (landingMoreBtn) landingMoreBtn.addEventListener('click', function () {
+    var open = landingMoreBtn.getAttribute('aria-expanded') === 'true';
+    landingMoreBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    landingMoreBtn.textContent = open ? '细读 · 展开' : '细读 · 收起';
+    var more = $('landingWhoMore');
+    if (more) more.classList.toggle('is-open', !open);
+  });
   var audioChip = $('audioChip');
   if (audioChip) audioChip.addEventListener('click', openAudioPanel);
   var warmDone = $('warmupDone');
