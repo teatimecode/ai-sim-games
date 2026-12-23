@@ -277,6 +277,13 @@ ok('top bar links back to the site list',
   html.indexOf('class="site-back"') !== -1 && /class="site-back"[^>]*href="\.\.\/\.\.\/"/.test(html));
 ok('site list link is a quiet link, not a button',
   /<a class="site-back"[^>]*>/.test(html) && css.indexOf('.site-back{') !== -1 && css.indexOf('body.is-room .masthead .subtitle{display:none}') !== -1);
+const idAttrs = html.match(/\sid="([^"]+)"/g) || [];
+const idNames = idAttrs.map((s) => s.match(/id="([^"]+)"/)[1]);
+const dupIds = [...new Set(idNames.filter((id, i) => idNames.indexOf(id) !== i))];
+ok('index.html has no duplicate ids', dupIds.length === 0, dupIds.join(', '));
+ok('site list link sits in the colophon', /<footer class="colophon">[\s\S]*?class="site-back"/.test(html));
+ok('masthead subtitle carries no link', html.indexOf('<p class="subtitle">一座由音程承重的城</p>') !== -1);
+ok('room dots ids are distinct', html.split('id="sideProgressDots"').length - 1 === 1 && html.split('id="sideDistrictDots"').length - 1 === 1);
 
 const bootBody = (src.match(/function boot\(\)[\s\S]*?\n}/) || [''])[0];
 ok('boot never starts audio', bootBody.indexOf('ensureAudio') === -1, bootBody.slice(0, 80));
