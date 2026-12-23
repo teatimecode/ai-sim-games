@@ -1109,6 +1109,7 @@ function printRoomCard(id) {
   var host = document.getElementById('diplomaHost');
   if (!host) return;
   host.innerHTML = roomCardMarkup(id);
+  bindAvatarFallbacks(host);
   window.print();
 }
 
@@ -1135,7 +1136,10 @@ function downloadRoomCard(id) {
 
 function renderDiploma() {
   var host = document.getElementById('diplomaHost');
-  if (host) host.innerHTML = diplomaMarkup();
+  if (host) {
+    host.innerHTML = diplomaMarkup();
+    bindAvatarFallbacks(host);
+  }
 }
 
 function printDiploma() {
@@ -4044,7 +4048,7 @@ var HAIR_NAME = ['短发', '圆顶', '长发', '束发'];
 var BODY_NAME = ['直身', '外套', '长袍'];
 var SEAL_NAME = ['方印', '圆印', '三线', '点印', '角印', '弧印'];
 
-var AVATAR_DEFAULT = { body: 0, hair: 0, skin: 1, cloth: 0, seal: 0 };
+var AVATAR_DEFAULT = { body: 0, hair: 0, skin: 1, cloth: 0, seal: 0, look: 0 };
 
 var DISTRICT_MARK = {
   quarry: { name: '音阶', glyph: 'M4 16 L16 4 L28 16' },
@@ -4055,14 +4059,30 @@ var DISTRICT_MARK = {
   market: { name: '流行', glyph: 'M6 22 C10 6 22 6 26 22' }
 };
 
+function avatarLookOf(av) {
+  var a = av || {};
+  if (Number.isInteger(a.look) && a.look >= 0 && a.look < 4) return a.look;
+  var body = Number.isInteger(a.body) ? a.body : AVATAR_DEFAULT.body;
+  var hair = Number.isInteger(a.hair) ? a.hair : AVATAR_DEFAULT.hair;
+  var cloth = Number.isInteger(a.cloth) ? a.cloth : AVATAR_DEFAULT.cloth;
+  var skin = Number.isInteger(a.skin) ? a.skin : AVATAR_DEFAULT.skin;
+  return ((body || 0) + (hair || 0) * 2 + (cloth || 0) * 3 + (skin || 0)) % 4;
+}
+
 function avatarOf() {
   var a = state.avatar || {};
+  var body = Number.isInteger(a.body) ? a.body : AVATAR_DEFAULT.body;
+  var hair = Number.isInteger(a.hair) ? a.hair : AVATAR_DEFAULT.hair;
+  var skin = Number.isInteger(a.skin) ? a.skin : AVATAR_DEFAULT.skin;
+  var cloth = Number.isInteger(a.cloth) ? a.cloth : AVATAR_DEFAULT.cloth;
+  var seal = Number.isInteger(a.seal) ? a.seal : AVATAR_DEFAULT.seal;
   return {
-    body: Number.isInteger(a.body) ? a.body : AVATAR_DEFAULT.body,
-    hair: Number.isInteger(a.hair) ? a.hair : AVATAR_DEFAULT.hair,
-    skin: Number.isInteger(a.skin) ? a.skin : AVATAR_DEFAULT.skin,
-    cloth: Number.isInteger(a.cloth) ? a.cloth : AVATAR_DEFAULT.cloth,
-    seal: Number.isInteger(a.seal) ? a.seal : AVATAR_DEFAULT.seal
+    body: body,
+    hair: hair,
+    skin: skin,
+    cloth: cloth,
+    seal: seal,
+    look: avatarLookOf({ body: body, hair: hair, cloth: cloth, skin: skin, look: a.look })
   };
 }
 
@@ -4077,6 +4097,42 @@ function sealGlyph(av) {
 }
 
 function avatarSVG(av, size) {
+  av = av || avatarOf();
+  size = size || 96;
+  var look = avatarLookOf(av);
+  var img = document.createElement('img');
+  img.className = 'avatar-svg' + (size <= 48 ? ' avatar-head' : '');
+  img.src = 'assets/cast/me-' + (look + 1) + '.webp';
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
+  img.setAttribute('decoding', 'async');
+  img.setAttribute('data-avatar-size', String(size));
+  if (size <= 48) {
+    img.width = size;
+    img.height = size;
+  } else {
+    img.width = size;
+    img.height = Math.round(size * 1.5);
+  }
+  img.onerror = function () {
+    if (img.parentNode) img.parentNode.replaceChild(avatarFallbackSVG(av, size), img);
+  };
+  return img;
+}
+
+function bindAvatarFallbacks(root) {
+  if (!root || !root.querySelectorAll) return;
+  Array.prototype.forEach.call(root.querySelectorAll('img.avatar-svg'), function (img) {
+    if (typeof img.onerror === 'function') return;
+    var size = parseInt(img.getAttribute('data-avatar-size'), 10) || parseInt(img.getAttribute('width'), 10) || 96;
+    img.onerror = function () {
+      if (img.parentNode) img.parentNode.replaceChild(avatarFallbackSVG(avatarOf(), size), img);
+    };
+    if (img.complete && img.naturalWidth === 0) img.onerror();
+  });
+}
+
+function avatarFallbackSVG(av, size) {
   av = av || avatarOf();
   size = size || 96;
   var ns = 'http://www.w3.org/2000/svg';
@@ -4206,7 +4262,8 @@ function makeAvatar(seed) {
     hair: pick(4),
     skin: pick(4),
     cloth: pick(4),
-    seal: pick(6)
+    seal: pick(6),
+    look: pick(4)
   };
 }
 
@@ -4233,7 +4290,7 @@ function renderCreator(host, onDone) {
 
   var head = document.createElement('div');
   head.className = 'creator-head';
-  head.textContent = '捏一个纸偶';
+  head.textContent = '挑一个学徒';
   box.appendChild(head);
 
   var cols = document.createElement('div');
@@ -4294,10 +4351,42 @@ function renderCreator(host, onDone) {
     opts.appendChild(r);
   }
 
-  row('体态', 'body', ['直身', '外套', '长袍']);
-  row('发型', 'hair', HAIR, HAIR_NAME);
-  row('肤色', 'skin', SKIN);
-  row('衣服', 'cloth', CLOTH);
+  var lookNames = ['赭衫学徒', '靛裙学徒', '砖袖墨手', '土黄斗篷'];
+  var lookRow = document.createElement('div');
+  lookRow.className = 'creator-row';
+  var lookLabel = document.createElement('span');
+  lookLabel.className = 'creator-label';
+  lookLabel.textContent = '形象';
+  lookRow.appendChild(lookLabel);
+  var lookGroup = document.createElement('div');
+  lookGroup.className = 'creator-swatches';
+  lookNames.forEach(function (name, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch swatch-look' + (av.look === i ? ' is-on' : '');
+    b.setAttribute('aria-label', name);
+    b.setAttribute('aria-pressed', av.look === i ? 'true' : 'false');
+    var thumb = document.createElement('img');
+    thumb.src = 'assets/cast/me-' + (i + 1) + '.webp';
+    thumb.width = 32;
+    thumb.height = 48;
+    thumb.alt = '';
+    thumb.setAttribute('aria-hidden', 'true');
+    thumb.setAttribute('decoding', 'async');
+    thumb.onerror = function () {
+      if (thumb.parentNode) thumb.parentNode.replaceChild(avatarFallbackSVG({ look: i, body: 0, hair: 0, skin: 1, cloth: 0, seal: 0 }, 32), thumb);
+    };
+    b.appendChild(thumb);
+    b.addEventListener('click', function () {
+      state.avatar = Object.assign({}, avatarOf(), { look: i });
+      saveState();
+      renderCreator(host, onDone);
+      if (typeof onDone === 'function') onDone();
+    });
+    lookGroup.appendChild(b);
+  });
+  lookRow.appendChild(lookGroup);
+  opts.appendChild(lookRow);
   row('符号', 'seal', [0, 1, 2, 3, 4, 5], SEAL_NAME);
 
   cols.appendChild(opts);
@@ -4305,6 +4394,20 @@ function renderCreator(host, onDone) {
 
   var foot = document.createElement('div');
   foot.className = 'creator-foot';
+  var cycle = document.createElement('button');
+  cycle.type = 'button';
+  cycle.className = 'btn btn-quiet';
+  cycle.textContent = '换一个';
+  cycle.addEventListener('click', function () {
+    var cur = avatarOf();
+    var look = cur.look;
+    look = (look + 1) % 4;
+    state.avatar = Object.assign({}, cur, { look: look });
+    saveState();
+    renderCreator(host, onDone);
+    if (typeof onDone === 'function') onDone();
+  });
+  foot.appendChild(cycle);
   var done = document.createElement('button');
   done.type = 'button';
   done.className = 'btn btn-ink';
@@ -4501,8 +4604,15 @@ function renderLanding() {
       var reroll = document.createElement('button');
       reroll.type = 'button';
       reroll.className = 'btn btn-mini';
-      reroll.textContent = '换一个随机形象';
-      reroll.addEventListener('click', function () { randomizeAvatar(); renderLanding(); });
+      reroll.textContent = '换一个形象';
+      reroll.addEventListener('click', function () {
+        var cur = avatarOf();
+        var look = cur.look;
+        look = (look + 1) % 4;
+        state.avatar = Object.assign({}, cur, { look: look });
+        saveState();
+        renderLanding();
+      });
       var edit = document.createElement('button');
       edit.type = 'button';
       edit.className = 'btn btn-mini btn-quiet';
@@ -8025,6 +8135,7 @@ function cardOfferBlock(id) {
   var openBtn = mkBtn('带走这张校记卡', 'btn btn-quiet', function () {
     if (preview.hidden) {
       preview.innerHTML = roomCardMarkup(id);
+      bindAvatarFallbacks(preview);
       preview.hidden = false;
       openBtn.textContent = '收起预览';
       status.hidden = true;
@@ -8038,7 +8149,7 @@ function cardOfferBlock(id) {
   box.appendChild(openBtn);
 
   var printBtn = mkBtn('打印 / 预览', 'btn btn-quiet', function () {
-    if (preview.hidden) { preview.innerHTML = roomCardMarkup(id); preview.hidden = false; openBtn.textContent = '收起预览'; }
+    if (preview.hidden) { preview.innerHTML = roomCardMarkup(id); bindAvatarFallbacks(preview); preview.hidden = false; openBtn.textContent = '收起预览'; }
     printRoomCard(id);
   });
   var dlBtn = mkBtn('下载 HTML', 'btn btn-quiet', function () {

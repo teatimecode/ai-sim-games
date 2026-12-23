@@ -43,6 +43,17 @@
 | `app/assets/cast/aji-frown.webp` | 阿吉 · 皱眉 | 850×1100 | 192614 B | 同上 |
 | `app/assets/cast/aji-nod.webp` | 阿吉 · 点头 | 850×1100 | 192834 B | 同上 |
 
+## 化身（720×1080，单张 ≤140KB）
+
+透明底水彩立绘，原图 1254×1881（2:3），落盘转 WebP 保留 alpha，用于地图点位 / 身份行等小尺寸头部圆形裁切（≤48 加 `.avatar-head`，`object-fit:cover;object-position:50% 8%`）与落地页 / 结局 / 校记页 / 捏人预览等全身 2:3 展示。
+
+| 文件 | 用途 | 尺寸 | 体积 | 降级策略 |
+|---|---|---|---|---|
+| `app/assets/cast/me-1.webp` | 形象 1 · 赭衫学徒 | 720×1080 | 99532 B | 加载失败时 `img.onerror` 替换为 `avatarFallbackSVG` 原 SVG 线稿，不出现破图 |
+| `app/assets/cast/me-2.webp` | 形象 2 · 靛裙学徒 | 720×1080 | 101640 B | 同上 |
+| `app/assets/cast/me-3.webp` | 形象 3 · 砖袖墨手 | 720×1080 | 95962 B | 同上 |
+| `app/assets/cast/me-4.webp` | 形象 4 · 土黄斗篷 | 720×1080 | 97920 B | 同上 |
+
 ## 加载与降级
 
 - 进入任意具象壳房间时，按 `district` 用 `new Image()` 预加载当前场景（`{district}-wip.webp` 或已通关的 `{district}-done.webp`）与角色平静头像；切到通关后加载对应 `-done.webp`。
