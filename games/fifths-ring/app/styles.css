@@ -514,6 +514,9 @@ body{
 .swatch-look img,.swatch-look .avatar-svg{display:block;width:32px;height:48px;object-fit:contain}
 .swatch-glyph{display:block}
 .creator-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.creator-marks{margin-top:4px;padding-top:7px;border-top:1px solid rgba(33,28,24,.12)}
+.creator-marks-head{font-size:11px;color:var(--ink-soft);margin-bottom:5px}
+.creator-marks-note{font-size:11px;color:#7a6a58;margin-top:5px}
 
 .mark-row{display:flex;gap:6px;align-items:center}
 .mark-slot{
