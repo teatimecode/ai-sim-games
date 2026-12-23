@@ -156,7 +156,8 @@ export function createStory(opts) {
     repZeroLiquidation: false,
     ending: null,
     pending: null,
-    card: null
+    card: null,
+    seenEventCard: false
   };
 }
 
@@ -439,6 +440,9 @@ export function mountStory(opts) {
     }).join('');
     const cardClass = 'story-card story-card--' + card.type;
     const headClass = card.type === 'event' ? 'story-card-head event' : 'story-card-head';
+    const firstEvent = card.type === 'event' && !state.seenEventCard;
+    if (firstEvent) { state.seenEventCard = true; save(); }
+    const eventHint = firstEvent ? '<p class="story-event-hint">事件牌不是你的错——行业里发生的事，你只能选怎么应对。</p>' : '';
     return '<section class="story-card-wrap"><article class="' + cardClass + '" data-card-id="' + card.id + '">' +
       '<header class="' + headClass + '"><span class="story-card-kicker">' + esc(card.title) + '</span><span class="story-kind">' + esc(kind) + '</span></header>' +
       '<div class="story-card-body">' +
@@ -446,6 +450,7 @@ export function mountStory(opts) {
       '<p class="story-card-desc">第 ' + (state.season + 1) + ' 季，选一个决定，本季立即结算固定成本、生产、交付与阶段推进。</p>' +
       '<div class="story-options">' + opts + '</div>' +
       '</div>' +
+      eventHint +
       '<footer class="story-card-foot"><span>牌库 ' + STORY_CARDS.length + ' 张 · 冷却与门槛生效</span><button type="button" class="story-help-btn" data-story-help>怎么玩？</button></footer>' +
       '</article></section>';
   }
@@ -532,10 +537,9 @@ export function mountStory(opts) {
   function showHelp() {
     const wrap = modalShell('story-help', '怎么玩',
       '<header class="story-modal-head"><span>怎么玩？</span><em>剧情模式</em></header>' +
-      '<div class="story-modal-body"><p>每季抽 1 张牌，从 3 个选项里选 1 个。后果直接写在胶囊标签上，选完自动结算固定成本、生产、交付和阶段推进。</p>' +
-      '<p>固定成本每季 0.20 亿；交付 1 架净得 0.26 亿。已交付 25 架即达成「一级供应商」。</p>' +
-      '<p>现金为负且声望大于 0 时，董事会注资 0.60 亿并扣 1 点声望；声望归零且现金为负则「清算」。</p>' +
-      '<p>40 季后交付达到 12 架可「转型维修」，45 季仍未达成 25 架则「被收购」。没有回合上限，按自己的节奏走。</p></div>' +
+      '<div class="story-modal-body"><p>每季只做一件事：抽一张牌，从三个做法里挑一个。</p>' +
+      '<p>挑完立刻结算：扣固定开支、生产、交付，再推进阶段。</p>' +
+      '<p>现金撑不住时董事会会注资，但声望会掉；交付满 25 架或直接崩盘，都算结局。</p></div>' +
       '<footer class="story-modal-foot"><button type="button" class="story-next" data-story-close>知道了</button></footer>');
     wrap.querySelector('[data-story-close]').onclick = maskEl;
   }

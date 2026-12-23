@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T06:29:56.569Z",
-  "buildHash": "83862ecdb37a9347",
+  "generatedAt": "2026-12-23T06:34:26.337Z",
+  "buildHash": "db67111c40a68ebc",
   "pass": true,
   "background": {
     "ok": true,
@@ -526,6 +526,8 @@
   "mobile": {
     "leftText": "Polarix Aerospace · v0.9 全部游戏",
     "leftTextOk": true,
+    "footLeftColor": "rgb(10, 30, 46)",
+    "footLinkColor": "rgb(10, 30, 46)",
     "coverLinkVisible": true,
     "coverLinkFont": 11,
     "coverLinkNoOverlap": true,
@@ -1355,6 +1357,8 @@
     "exists": true,
     "visible": true,
     "text": "全部游戏",
+    "leftColor": "rgb(10, 30, 46)",
+    "rightColor": "rgb(10, 30, 46)",
     "href": "../../index.html",
     "resolved": "/index.html",
     "resolvedEndsIndex": true,
@@ -1363,9 +1367,48 @@
     "fontSize": 11,
     "textDecoration": "none",
     "borderTop": "0px",
-    "color": "rgba(245, 242, 233, 0.74)",
+    "color": "rgb(10, 30, 46)",
     "dataBack": "games",
     "overlap": false
+  },
+  "coverFootColors": {
+    "left": {
+      "color": "rgb(10, 30, 46)",
+      "alpha": 1,
+      "maxRgb": 46,
+      "minContrast": 13.79,
+      "pass": true
+    },
+    "link": {
+      "color": "rgb(10, 30, 46)",
+      "alpha": 1,
+      "maxRgb": 46,
+      "minContrast": 13.79,
+      "pass": true
+    },
+    "right": {
+      "color": "rgb(10, 30, 46)",
+      "alpha": 1,
+      "maxRgb": 46,
+      "minContrast": 13.79,
+      "pass": true
+    }
+  },
+  "mobileFootColors": {
+    "left": {
+      "color": "rgb(10, 30, 46)",
+      "alpha": 1,
+      "maxRgb": 46,
+      "minContrast": 13.79,
+      "pass": true
+    },
+    "link": {
+      "color": "rgb(10, 30, 46)",
+      "alpha": 1,
+      "maxRgb": 46,
+      "minContrast": 13.79,
+      "pass": true
+    }
   },
   "classicBack": {
     "exists": true,
@@ -1403,5 +1446,44 @@
     "twoDots": true,
     "fontSize": 11,
     "dataBack": "games"
+  },
+  "storyHelp": {
+    "open": true,
+    "count": 3,
+    "lengths": [
+      23,
+      25,
+      38
+    ],
+    "paras": [
+      "每季只做一件事：抽一张牌，从三个做法里挑一个。",
+      "挑完立刻结算：扣固定开支、生产、交付，再推进阶段。",
+      "现金撑不住时董事会会注资，但声望会掉；交付满 25 架或直接崩盘，都算结局。"
+    ],
+    "forbidden": false,
+    "buttons": [
+      "知道了"
+    ],
+    "hasNext": false
+  },
+  "storyEventHintFirst": {
+    "exists": true,
+    "text": "事件牌不是你的错——行业里发生的事，你只能选怎么应对。",
+    "fontSize": 11,
+    "color": "rgba(10, 30, 46, 0.62)",
+    "textAlign": "left",
+    "seen": true,
+    "savedSeen": true,
+    "savedMode": "story"
+  },
+  "storyEventHintSecond": {
+    "exists": false,
+    "text": "",
+    "fontSize": 0,
+    "color": "",
+    "textAlign": "",
+    "seen": true,
+    "savedSeen": true,
+    "savedMode": "story"
   }
 }
