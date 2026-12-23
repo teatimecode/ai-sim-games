@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T06:34:26.337Z",
-  "buildHash": "db67111c40a68ebc",
+  "generatedAt": "2026-12-23T10:55:49.855Z",
+  "buildHash": "fe4e5183433bce24",
   "pass": true,
   "background": {
     "ok": true,
@@ -50,7 +50,7 @@
     },
     {
       "index": 2,
-      "mean": 0.775,
+      "mean": 0.776,
       "p10": 0.346,
       "nearBlack": 0,
       "blockRatio": 0.005,
@@ -283,7 +283,7 @@
   },
   "card": {
     "w": 420,
-    "h": 415.9,
+    "h": 440.7,
     "x": 72,
     "y": 63,
     "bg": "rgba(255, 255, 255, 0.92)",
@@ -420,7 +420,7 @@
         "name": "h1",
         "color": "rgb(10, 30, 46)",
         "bg": "card",
-        "ratio": 15.58
+        "ratio": 15.57
       },
       {
         "name": "AIRWORTHINESS",
@@ -510,7 +510,7 @@
       "x": 72,
       "y": 63,
       "w": 420,
-      "h": 415.9
+      "h": 440.7
     },
     "planeCardOverlap": false,
     "guideCrossCard": false,
@@ -599,7 +599,7 @@
       "x": 16,
       "y": 96,
       "w": 358,
-      "h": 355.1
+      "h": 361.1
     },
     "planeCardOverlap": false,
     "guideCrossCard": false,
@@ -1103,7 +1103,7 @@
   },
   "storyCover": {
     "continueEnabled": true,
-    "hint": "剧情模式 · 第 2 季",
+    "hint": "剧情模式 · 第 1 章",
     "mode": "story"
   },
   "storyResume": {

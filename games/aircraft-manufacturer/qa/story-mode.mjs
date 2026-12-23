@@ -7,7 +7,7 @@ import { STORY_BALANCE, STORY_CARDS, STORY_STAGES, runSimulation, runOne, create
 const QA_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(QA_DIR, '..');
 const OUT = resolve(QA_DIR, 'story-mode.json');
-const FILES = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'lineart.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js', 'story.js'];
+const FILES = ['index.html', 'engine.js', 'gantt-links.js', 'lin.js', 'assets/lin-avatar.js', 'ui.js', 'lineart.js', 'a11y.js', 'game.css', 'codex.js', 'scene/geometry.js', 'scene/shop-scene.js', 'scene/scene-runtime.js', 'scene/prologue-shots.js', 'story.js', 'avg-chapters.js', 'avg.js'];
 const buildHash = () => {
   const h = createHash('sha256');
   for (const f of FILES) {

@@ -1,0 +1,461 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-23T10:56:58.833Z",
+  "buildHash": "fe4e5183433bce24",
+  "buildPagesSha": "9241015a490ecaebab4453253fbacf78a28c81f8695a9f6f68c0c579b5d5abeb",
+  "buildPagesOk": true,
+  "pass": true,
+  "lock": {
+    "mode": "story",
+    "classicDisabled": true,
+    "classicAria": "true",
+    "lockDisplay": "block",
+    "lockVisible": true,
+    "lockText": "先走完剧情模式",
+    "skipVisible": true,
+    "skipText": "我是老手，直接进经典模式",
+    "skipFont": 11,
+    "skipTag": "BUTTON",
+    "skipDisabled": false,
+    "coverFootLink": {
+      "href": "../../index.html",
+      "endsIndex": true,
+      "twoDots": true,
+      "exists": true
+    }
+  },
+  "bypass": {
+    "mode": "classic",
+    "evExists": true,
+    "pending": true,
+    "flowView": true,
+    "turn": 1,
+    "saveMode": "classic"
+  },
+  "classicEv": {
+    "exists": true,
+    "cardId": "shortage",
+    "rarity": "common",
+    "headBg": "rgb(176, 112, 28)",
+    "headText": "事件牌 · 常见CLASSIC",
+    "foot": "经典模式：每季开工前的第一件事",
+    "hint": true,
+    "hintText": "每季开工前先处理一张牌",
+    "classes": [
+      "ev-card",
+      "ev-chips",
+      "ev-desc",
+      "ev-foot",
+      "ev-head",
+      "ev-lead",
+      "ev-mask",
+      "ev-opt",
+      "ev-opts"
+    ],
+    "required": true,
+    "shape": "div.ev-card(header.ev-head(span(),em()),p.ev-lead(),p.ev-desc(),div.ev-opts(button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips())),footer.ev-foot())",
+    "hit": 1,
+    "maskZ": "800",
+    "z": "auto",
+    "focusIn": true
+  },
+  "block": {
+    "pendingBefore": true,
+    "evStill": true,
+    "tabTrapped": true,
+    "flowBefore": 0,
+    "flowAfter": 0,
+    "blocked": true
+  },
+  "fx": {
+    "before": {
+      "cash": 2,
+      "rdRate": 0.7,
+      "capBonus": 0,
+      "risk": 0,
+      "turn": 1
+    },
+    "after": {
+      "cash": 2.05,
+      "rdRate": 0.67,
+      "capBonus": 0,
+      "risk": 1,
+      "turn": 1,
+      "eventFixedAdd": -0.03,
+      "seasonEvent": {
+        "turn": 1,
+        "cardId": "shortage",
+        "option": "等货",
+        "fx": {
+          "cash": 0.05,
+          "risk": 1,
+          "fixedAdd": -0.03,
+          "halt": 1
+        }
+      },
+      "pending": false,
+      "evGone": true,
+      "savedSeen": true,
+      "saveMode": "classic"
+    },
+    "deltaCash": 0.05,
+    "deltaRd": -0.03,
+    "deltaRisk": 1,
+    "eventFixedAdd": -0.03
+  },
+  "classicW": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "noHScroll": true,
+    "bodyScroll": 1440,
+    "innerWidth": 1440,
+    "backGames": {
+      "exists": true,
+      "visible": true,
+      "text": "← 全部游戏",
+      "href": "../../index.html",
+      "endsIndex": true,
+      "twoDots": true,
+      "fontSize": 11
+    }
+  },
+  "legacySave": {
+    "ok": true,
+    "storyCleared": false,
+    "avgObj": true,
+    "chapter": 1,
+    "beat": 0,
+    "classicDisabled": true
+  },
+  "storyEntry": {
+    "mode": "story",
+    "chapterId": "c1",
+    "railCount": 8,
+    "railIds": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5",
+      "c6",
+      "c7",
+      "c8"
+    ],
+    "coverHidden": true,
+    "noPrologue": true,
+    "nextDisabled": true,
+    "canvasW": 1118,
+    "canvasH": 488,
+    "dialogH": 109.5,
+    "vh": 900,
+    "dialogMaxOk": true,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "noHScroll": true,
+    "concept": "概念卡 · 一张图纸上有四只手",
+    "storyBack": {
+      "exists": true,
+      "visible": true,
+      "text": "全部游戏",
+      "href": "../../index.html",
+      "endsIndex": true,
+      "twoDots": true,
+      "fontSize": 11
+    },
+    "avatar": true
+  },
+  "interactions": {
+    "c1Disabled": true,
+    "c1Enabled": true,
+    "c1Text": "图纸看完了",
+    "c3Disabled": true,
+    "c3Enabled": true,
+    "c3Wip": "0.00",
+    "c3Dlv": "1",
+    "c5Disabled": true,
+    "c5Enabled": true,
+    "c5Wrong": "取证不能跳到总装前面：先完成「设计冻结」。",
+    "c5Done": 5,
+    "c6Disabled": true,
+    "c6Enabled": true,
+    "c7Enabled": true,
+    "c8Disabled": true,
+    "c8Enabled": true
+  },
+  "c2": {
+    "cash": "0.50",
+    "fixed": "0.60",
+    "dlv": "0",
+    "nextDisabled": false
+  },
+  "c3Mid": {
+    "wip": "0.66",
+    "disabled": true,
+    "offlineDisabled": false
+  },
+  "c3Event": {
+    "exists": true,
+    "cardId": "caa",
+    "rarity": "uncommon",
+    "headBg": "rgb(176, 112, 28)",
+    "headText": "事件牌 · 少见STORY",
+    "foot": "剧情模式：这张牌是林工递到你手上的",
+    "hint": true,
+    "hintText": "每季开工前先处理一张牌",
+    "classes": [
+      "ev-card",
+      "ev-chips",
+      "ev-desc",
+      "ev-foot",
+      "ev-head",
+      "ev-lead",
+      "ev-mask",
+      "ev-opt",
+      "ev-opts"
+    ],
+    "required": true,
+    "shape": "div.ev-card(header.ev-head(span(),em()),p.ev-lead(),p.ev-desc(),div.ev-opts(button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips())),footer.ev-foot())",
+    "hit": 1,
+    "maskZ": "800",
+    "z": "auto",
+    "focusIn": true
+  },
+  "storyEvents": {
+    "c3": {
+      "exists": true,
+      "cardId": "caa",
+      "rarity": "uncommon",
+      "headBg": "rgb(176, 112, 28)",
+      "headText": "事件牌 · 少见STORY",
+      "foot": "剧情模式：这张牌是林工递到你手上的",
+      "hint": true,
+      "hintText": "每季开工前先处理一张牌",
+      "classes": [
+        "ev-card",
+        "ev-chips",
+        "ev-desc",
+        "ev-foot",
+        "ev-head",
+        "ev-lead",
+        "ev-mask",
+        "ev-opt",
+        "ev-opts"
+      ],
+      "required": true,
+      "shape": "div.ev-card(header.ev-head(span(),em()),p.ev-lead(),p.ev-desc(),div.ev-opts(button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips())),footer.ev-foot())",
+      "hit": 1,
+      "maskZ": "800",
+      "z": "auto",
+      "focusIn": true
+    },
+    "c4": {
+      "exists": true,
+      "cardId": "supply",
+      "rarity": "uncommon",
+      "headBg": "rgb(176, 112, 28)",
+      "headText": "事件牌 · 少见STORY",
+      "foot": "剧情模式：这张牌是林工递到你手上的",
+      "hint": false,
+      "hintText": "",
+      "classes": [
+        "ev-card",
+        "ev-chips",
+        "ev-desc",
+        "ev-foot",
+        "ev-head",
+        "ev-lead",
+        "ev-mask",
+        "ev-opt",
+        "ev-opts"
+      ],
+      "required": true,
+      "shape": "div.ev-card(header.ev-head(span(),em()),p.ev-lead(),p.ev-desc(),div.ev-opts(button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips())),footer.ev-foot())",
+      "hit": 1,
+      "maskZ": "800",
+      "z": "auto",
+      "focusIn": true
+    },
+    "c7": {
+      "exists": true,
+      "cardId": "supply",
+      "rarity": "uncommon",
+      "headBg": "rgb(176, 112, 28)",
+      "headText": "事件牌 · 少见STORY",
+      "foot": "剧情模式：这张牌是林工递到你手上的",
+      "hint": false,
+      "hintText": "",
+      "classes": [
+        "ev-card",
+        "ev-chips",
+        "ev-desc",
+        "ev-foot",
+        "ev-head",
+        "ev-lead",
+        "ev-mask",
+        "ev-opt",
+        "ev-opts"
+      ],
+      "required": true,
+      "shape": "div.ev-card(header.ev-head(span(),em()),p.ev-lead(),p.ev-desc(),div.ev-opts(button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips())),footer.ev-foot())",
+      "hit": 1,
+      "maskZ": "800",
+      "z": "auto",
+      "focusIn": true
+    },
+    "c3Hint": {
+      "hint": true,
+      "text": "每季开工前先处理一张牌",
+      "zIndex": "800"
+    },
+    "hintText": "每季开工前先处理一张牌"
+  },
+  "c4After": {
+    "disabled": false,
+    "result": "单架收入 0.67 亿材料 0.46 亿净额 0.21 亿目标 25 架"
+  },
+  "c5Wrong": {
+    "feedback": "取证不能跳到总装前面：先完成「设计冻结」。",
+    "disabled": true
+  },
+  "c6Wrong": {
+    "feedback": "证据链还接不上：起落架收放迟滞 只是现象，请按证据链重选。",
+    "disabled": true
+  },
+  "c8After": {
+    "disabled": false,
+    "text": "选择董事会的方案注资代价：声望 −1，董事会收紧预算清算代价：项目终止，团队解散转型维修代价：放弃整机竞赛，转向维修与改装结局文案：公司继续运转，但你的椅子不再稳固。"
+  },
+  "ending": {
+    "open": true,
+    "btnText": "去经典模式",
+    "btnId": "avgGoClassic",
+    "mode": "story",
+    "progressCleared": true,
+    "savedCleared": true,
+    "savePhase": "story",
+    "saveChapter": 8,
+    "saveBeat": 7,
+    "avgKeys": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5",
+      "c6",
+      "c7",
+      "c8"
+    ],
+    "storyCleared": true
+  },
+  "coverUnlocked": {
+    "classicDisabled": false,
+    "classicAria": "false",
+    "lockDisplay": "none",
+    "skipDisplay": "none",
+    "mode": "story"
+  },
+  "eventCompare": {
+    "hit": 4,
+    "classesEqual": true,
+    "shapeEqual": true,
+    "requiredAll": true,
+    "classicClasses": [
+      "ev-card",
+      "ev-chips",
+      "ev-desc",
+      "ev-foot",
+      "ev-head",
+      "ev-lead",
+      "ev-mask",
+      "ev-opt",
+      "ev-opts"
+    ],
+    "storyClasses": [
+      "ev-card",
+      "ev-chips",
+      "ev-desc",
+      "ev-foot",
+      "ev-head",
+      "ev-lead",
+      "ev-mask",
+      "ev-opt",
+      "ev-opts"
+    ],
+    "classicShape": "div.ev-card(header.ev-head(span(),em()),p.ev-lead(),p.ev-desc(),div.ev-opts(button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips())),footer.ev-foot())",
+    "storyShape": "div.ev-card(header.ev-head(span(),em()),p.ev-lead(),p.ev-desc(),div.ev-opts(button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips()),button.ev-opt(b(),span.ev-opt-desc(),span.ev-chips())),footer.ev-foot())"
+  },
+  "responsive": {
+    "desktop": {
+      "storyNoHScroll": true,
+      "classicNoHScroll": true,
+      "dialogH": 109.5,
+      "vh": 900,
+      "dialogMaxOk": true
+    },
+    "mobile": {
+      "storyNoHScroll": true,
+      "classicNoHScroll": true,
+      "dialogH": 187.5,
+      "vh": 844,
+      "dialogMaxOk": true
+    }
+  },
+  "mobileStory": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "rootScrollWidth": 390,
+    "noHScroll": true,
+    "dialogH": 187.5,
+    "vh": 844,
+    "dialogMaxOk": true,
+    "railCount": 8
+  },
+  "mobileClassic": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "noHScroll": true,
+    "innerWidth": 390
+  },
+  "backLinks": {
+    "cover": {
+      "href": "../../index.html",
+      "endsIndex": true,
+      "twoDots": true,
+      "exists": true
+    },
+    "classic": {
+      "exists": true,
+      "visible": true,
+      "text": "← 全部游戏",
+      "href": "../../index.html",
+      "endsIndex": true,
+      "twoDots": true,
+      "fontSize": 11
+    },
+    "story": {
+      "exists": true,
+      "visible": true,
+      "text": "全部游戏",
+      "href": "../../index.html",
+      "endsIndex": true,
+      "twoDots": true,
+      "fontSize": 11
+    }
+  },
+  "shots": {
+    "avg-c1.png": 252412,
+    "avg-c3.png": 179216,
+    "avg-c7-event.png": 189899,
+    "classic-ev.png": 140129,
+    "cover-locked.png": 221575,
+    "390-avg.png": 96104
+  },
+  "screenshots": {
+    "avg-c1.png": 252412,
+    "avg-c3.png": 179216,
+    "avg-c7-event.png": 189899,
+    "classic-ev.png": 140129,
+    "cover-locked.png": 221575,
+    "390-avg.png": 96104
+  }
+}
