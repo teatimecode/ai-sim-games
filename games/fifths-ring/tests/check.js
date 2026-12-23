@@ -319,7 +319,12 @@ ok('avatar creator exists', src.indexOf('function renderCreator') !== -1);
 ok('avatar renders as svg', src.indexOf('function avatarSVG') !== -1);
 const creatorBody = (src.match(/function renderCreator\([\s\S]*?\n}/) || [''])[0];
 ok('avatar creator title is 挑一个学徒', src.indexOf("head.textContent = '挑一个学徒'") !== -1);
-ok('avatar creator keeps look and seal rows', src.indexOf("lookLabel.textContent = '形象'") !== -1 && src.indexOf("row('符号', 'seal'") !== -1);
+ok('avatar creator keeps look row', src.indexOf("lookLabel.textContent = '形象'") !== -1);
+ok('avatar creator has no seal swatch row', creatorBody.indexOf("row('符号'") === -1);
+ok('avatar creator shows district marks', creatorBody.indexOf('markRow(18)') !== -1);
+ok('avatar creator marks copy', creatorBody.indexOf('六区印记 · 已集') !== -1 && creatorBody.indexOf('印记从城区里挣，不在这里挑。') !== -1);
+ok('avatar creator counts true seals', creatorBody.indexOf('state.seals') !== -1 && creatorBody.indexOf('/ 6') !== -1);
+ok('avatar seal field and sealGlyph retained', src.indexOf('function sealGlyph(av)') !== -1 && src.indexOf('seal: seal') !== -1);
 ok('avatar creator embeds me thumbnails', creatorBody.indexOf('assets/cast/me-') !== -1);
 ok('avatar creator removed old option rows',
   ["row('体态'", "row('发型'", "row('肤色'", "row('衣服'"].every((x) => src.indexOf(x) === -1));
@@ -547,7 +552,19 @@ rhythmRooms2.forEach((r) => {
 
 ok('warmup overlay exists', html.indexOf('id="warmupVeil"') !== -1);
 ok('warmup can be skipped', html.indexOf('id="warmupSkip"') !== -1);
-ok('warmup shows once then persists', src.indexOf('warmupDone') !== -1 && src.indexOf('if (!state.warmupDone) openWarmup();') !== -1);
+ok('warmup only opens on the first quarry room',
+  src.indexOf("if (!state.warmupDone && room.id === 'r-c-major') openWarmup();") !== -1 &&
+  src.indexOf('if (!state.warmupDone) openWarmup();') === -1);
+const warmupStart = html.indexOf('id="warmupVeil"');
+const warmupEnd = html.indexOf('id="warmupSkip"', warmupStart);
+const warmupHtml = warmupStart !== -1 && warmupEnd !== -1 ? html.slice(warmupStart, warmupEnd + 120) : '';
+ok('warmup veil stays quarry-only',
+  warmupHtml.indexOf('第一课') !== -1 && warmupHtml.indexOf('先听') !== -1 &&
+  warmupHtml.indexOf('assets/scenes/quarry-wip.webp') !== -1);
+ok('warmup done still persists',
+  src.indexOf('state.warmupDone = true;') !== -1 &&
+  src.indexOf('warmupDone: state.warmupDone') !== -1 &&
+  src.indexOf('if (d.warmupDone) state.warmupDone = true;') !== -1);
 ok('compare button only after a failure', src.indexOf('if (roomHasFailure(room))') !== -1 && src.indexOf("bar.compare(mkBtn('先听你写的，再听修好的'") !== -1);
 ok('touch targets are at least 44px',
   css.indexOf('.btn{min-height:44px}') !== -1 && css.indexOf('.pitch{min-height:44px}') !== -1 &&

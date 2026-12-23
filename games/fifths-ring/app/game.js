@@ -4304,53 +4304,6 @@ function renderCreator(host, onDone) {
   var opts = document.createElement('div');
   opts.className = 'creator-opts';
 
-  function row(label, key, values, names) {
-    var r = document.createElement('div');
-    r.className = 'creator-row';
-    var l = document.createElement('span');
-    l.className = 'creator-label';
-    l.textContent = label;
-    r.appendChild(l);
-    var group = document.createElement('div');
-    group.className = 'creator-swatches';
-    values.forEach(function (v, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'swatch' + (av[key] === i ? ' is-on' : '');
-      b.setAttribute('aria-label', label + '：' + (names ? names[i] : String(i + 1)));
-      b.setAttribute('aria-pressed', av[key] === i ? 'true' : 'false');
-      if (typeof v === 'string' && v.charAt(0) === '#') {
-        b.style.background = v;
-      } else if (key === 'seal') {
-        var ns = 'http://www.w3.org/2000/svg';
-        var gs = document.createElementNS(ns, 'svg');
-        gs.setAttribute('viewBox', '0 0 32 32');
-        gs.setAttribute('width', '16');
-        gs.setAttribute('height', '16');
-        gs.setAttribute('class', 'swatch-glyph');
-        var gp = document.createElementNS(ns, 'path');
-        gp.setAttribute('d', sealGlyph({ seal: i }));
-        gp.setAttribute('fill', 'none');
-        gp.setAttribute('stroke', 'currentColor');
-        gp.setAttribute('stroke-width', '2.2');
-        gp.setAttribute('stroke-linecap', 'round');
-        gs.appendChild(gp);
-        b.appendChild(gs);
-      } else {
-        b.textContent = String(v);
-      }
-      b.addEventListener('click', function () {
-        state.avatar = Object.assign({}, avatarOf(), (function () { var o = {}; o[key] = i; return o; })());
-        saveState();
-        renderCreator(host, onDone);
-        if (typeof onDone === 'function') onDone();
-      });
-      group.appendChild(b);
-    });
-    r.appendChild(group);
-    opts.appendChild(r);
-  }
-
   var lookNames = ['赭衫学徒', '靛裙学徒', '砖袖墨手', '土黄斗篷'];
   var lookRow = document.createElement('div');
   lookRow.className = 'creator-row';
@@ -4387,7 +4340,19 @@ function renderCreator(host, onDone) {
   });
   lookRow.appendChild(lookGroup);
   opts.appendChild(lookRow);
-  row('符号', 'seal', [0, 1, 2, 3, 4, 5], SEAL_NAME);
+  var sealsGot = Object.keys(state.seals || {}).filter(function (k) { return state.seals[k]; }).length;
+  var marksBlock = document.createElement('div');
+  marksBlock.className = 'creator-marks';
+  var marksHead = document.createElement('div');
+  marksHead.className = 'creator-marks-head';
+  marksHead.textContent = '六区印记 · 已集 ' + sealsGot + ' / 6';
+  marksBlock.appendChild(marksHead);
+  marksBlock.appendChild(markRow(18));
+  var marksNote = document.createElement('div');
+  marksNote.className = 'creator-marks-note';
+  marksNote.textContent = '印记从城区里挣，不在这里挑。';
+  marksBlock.appendChild(marksNote);
+  opts.appendChild(marksBlock);
 
   cols.appendChild(opts);
   box.appendChild(cols);
@@ -4731,7 +4696,7 @@ function enterRoom(id) {
     state.variant = null;
   }
   renderRoom();
-  if (!state.warmupDone) openWarmup();
+  if (!state.warmupDone && room.id === 'r-c-major') openWarmup();
   saveState();
 }
 
