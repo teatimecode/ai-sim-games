@@ -6469,6 +6469,194 @@ function renderLecturePage(room, cfg, body) {
   body.appendChild(page);
 }
 
+var ROOM_UX_TASK_OPEN = {};
+var ROOM_UX_MORE_OPEN = {};
+
+function roomFirstSentence(text) {
+  text = String(text || '').trim();
+  if (!text) return '';
+  var m = text.match(/^[^。！？!?]+[。！？!?]?/);
+  return m ? m[0] : text;
+}
+
+function roomStoryCfg(room) {
+  var cfg = concreteConfig(room) || lectureConfig(room) || {};
+  return {
+    district: cfg.district || room.district || 'quarry',
+    cast: CONCRETE_CAST[cfg.cast] || CONCRETE_CAST.vis
+  };
+}
+
+function buildStoryBand(room) {
+  var cfg = roomStoryCfg(room);
+  var sec = document.createElement('section');
+  sec.className = 'story-band';
+  sec.setAttribute('aria-label', '故事带');
+  var sceneSrc = concreteScenePath({ district: cfg.district }, !!state.cleared[room.id]);
+  var scene = document.createElement('img');
+  scene.className = 'story-scene';
+  scene.src = sceneSrc;
+  scene.alt = concretePlaceName({ district: cfg.district }) + '的水彩场景';
+  scene.width = 1600;
+  scene.height = 900;
+  scene.loading = 'eager';
+  scene.decoding = 'async';
+  scene.addEventListener('error', function () { scene.style.display = 'none'; });
+  sec.appendChild(scene);
+
+  var speaker = document.createElement('span');
+  speaker.className = 'story-speaker';
+  speaker.textContent = cfg.cast.name || '学徒';
+  sec.appendChild(speaker);
+
+  var avatar = document.createElement('img');
+  avatar.className = 'story-avatar avatar-svg';
+  avatar.src = assetURL((cfg.cast.expressions || {}).calm || '');
+  avatar.alt = cfg.cast.name || '学徒';
+  avatar.width = 850;
+  avatar.height = 1100;
+  avatar.loading = 'eager';
+  avatar.decoding = 'async';
+  avatar.setAttribute('aria-hidden', 'true');
+  sec.appendChild(avatar);
+
+  var copy = document.createElement('p');
+  copy.className = 'story-copy';
+  copy.textContent = roomFirstSentence(room.line || (room.teach && room.teach.body && room.teach.body[0]) || '');
+  sec.appendChild(copy);
+  return sec;
+}
+
+function buildTaskCard(room) {
+  var isLecture = !!lectureConfig(room);
+  var open = !!ROOM_UX_TASK_OPEN[room.id];
+  var sec = document.createElement('section');
+  sec.className = 'task-card' + (open ? ' is-open' : '') + (isLecture ? ' is-lecture' : '');
+
+  var line = document.createElement('button');
+  line.type = 'button';
+  line.className = 'task-card-line';
+  line.setAttribute('aria-expanded', open ? 'true' : 'false');
+  var title = document.createElement('span');
+  title.className = 'task-title';
+  title.textContent = isLecture ? '这一章读什么' : room.title;
+  var meta = document.createElement('span');
+  meta.className = 'task-meta';
+  meta.textContent = isLecture
+    ? (room.meta + ' · ' + ((room.teach && room.teach.title) || ''))
+    : (room.meta || '');
+  var hint = document.createElement('span');
+  hint.className = 'task-hint';
+  hint.textContent = isLecture ? (open ? '收起' : '点开看要点') : (open ? '收起' : '一关只教一件事');
+  line.appendChild(title);
+  line.appendChild(meta);
+  line.appendChild(hint);
+  line.addEventListener('click', function () {
+    ROOM_UX_TASK_OPEN[room.id] = !ROOM_UX_TASK_OPEN[room.id];
+    renderRoom();
+  });
+  sec.appendChild(line);
+
+  var detail = document.createElement('div');
+  detail.className = 'task-card-detail';
+  if (isLecture) {
+    var intro = document.createElement('p');
+    intro.textContent = roomFirstSentence((room.teach && room.teach.body && room.teach.body[0]) || room.line || '');
+    detail.appendChild(intro);
+    var pts = document.createElement('ol');
+    pts.className = 'lecture-points';
+    ((room.teach && room.teach.body) || []).slice(0, 3).forEach(function (t) {
+      var li = document.createElement('li');
+      li.textContent = t;
+      pts.appendChild(li);
+    });
+    detail.appendChild(pts);
+  } else {
+    var g = guideFor(room);
+    var ol = document.createElement('ol');
+    (g.steps || []).forEach(function (step) {
+      var li = document.createElement('li');
+      li.textContent = step;
+      ol.appendChild(li);
+    });
+    detail.appendChild(ol);
+    var done = document.createElement('p');
+    done.textContent = '完成条件：' + g.done;
+    detail.appendChild(done);
+  }
+  sec.appendChild(detail);
+  return sec;
+}
+
+function buildMoreMenu(room) {
+  var wrap = document.createElement('div');
+  wrap.className = 'more-wrap';
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'more-btn';
+  btn.textContent = '更多';
+  btn.setAttribute('aria-expanded', 'false');
+  var menu = document.createElement('div');
+  menu.className = 'more-menu';
+  menu.hidden = true;
+  function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); menu.innerHTML = ''; }
+  function add(label, fn) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.addEventListener('click', function () { close(); fn(); });
+    menu.appendChild(b);
+  }
+  btn.addEventListener('click', function () {
+    if (!menu.hidden) { close(); return; }
+    menu.innerHTML = '';
+    add('撤销上一步', function () { if (typeof undoLastBrick === 'function') undoLastBrick(room); });
+    add('清空重来', function () { if (typeof clearRoomScore === 'function') clearRoomScore(room); });
+    add('看示范', function () { if (typeof fillDemoScore === 'function') fillDemoScore(room); });
+    add('回地图', function () { clearRoom(room); });
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+  });
+  wrap.appendChild(btn);
+  wrap.appendChild(menu);
+  return wrap;
+}
+
+function renderLegacyRoomInteraction(room, workbench) {
+  var work = document.createElement('div');
+  work.className = 'work-area legacy-work';
+  var actionHost = document.createElement('div');
+  actionHost.className = 'controls legacy-actions';
+  workbench.appendChild(work);
+  workbench.appendChild(actionHost);
+  var p = roomProgress(room);
+  var bar = buildActionBar(actionHost, p);
+  var lectureCfg = lectureConfig(room);
+  if (lectureCfg) renderLecturePage(room, lectureCfg, work);
+  else if (room.kind === 'counterpoint') renderCpRoom(room, work, bar);
+  else if (room.kind === 'scale') renderScaleRoom(room, work, bar);
+  else if (room.kind === 'harmony') renderHarmonyRoom(room, work, bar);
+  else if (room.kind === 'set') renderSetRoom(room, work, bar);
+  else if (room.kind === 'pop') renderPopRoom(room, work, bar);
+  else if (room.kind === 'form') renderFormRoom(room, work, bar);
+  else if (room.kind === 'compass') renderCompassRoom(room, work, bar);
+  else if (room.kind === 'rhythm') renderRhythmRoom(room, work, bar);
+  else renderLockedRoom(room, work, bar);
+  if (roomHasFailure(room)) {
+    var refPlan = referencePlan(room);
+    if (refPlan) bar.compare(mkBtn('先听你写的，再听修好的', 'btn', function () { playCompare(room); }));
+  }
+  bar.finish();
+  var foot = document.createElement('div');
+  foot.className = 'score-foot';
+  var note = document.createElement('span');
+  note.className = 'judge-note';
+  note.textContent = room.meta || '';
+  foot.appendChild(note);
+  foot.appendChild(buildMoreMenu(room));
+  workbench.appendChild(foot);
+}
+
 function renderRoom() {
   stopFormAnim();
   stopDrone();
@@ -6483,119 +6671,35 @@ function renderRoom() {
   $('btnBackMap').hidden = false;
   $('btnLanding').hidden = true;
 
-  $('roomTitle').textContent = room.title + (room.isVariant ? ' · 变式' : '');
-  $('roomMeta').textContent = room.meta;
-  var concreteCfg = concreteConfig(room);
   var lectureCfg = lectureConfig(room);
   var vr = $('viewRoom');
   if (vr && vr.classList) vr.classList.toggle('is-lecture', !!lectureCfg);
-  var displayChar = concreteCfg && CONCRETE_CAST[concreteCfg.cast] ? CONCRETE_CAST[concreteCfg.cast].name : room.char;
-  $('charName').textContent = displayChar;
-  $('charLine').textContent = charLineFor(room);
-  $('roomSource').textContent = room.teach.cite;
-
-  var bust = $('avatarBust');
-  if (bust) refreshBustCast(room);
-  var say = $('avatarSay');
-  if (say) say.textContent = state.hintTier[room.id] ? '还要提示就再点一次。' : '卡住了就点下面的提示，我按三档给。';
+  var titleEl = $('roomTitle');
+  if (titleEl) titleEl.textContent = room.title + (room.isVariant ? ' · 变式' : '');
+  var metaEl = $('roomMeta');
+  if (metaEl) metaEl.textContent = room.meta;
 
   var body = $('roomBody');
   var actions = $('roomActions');
-  body.className = 'room-body kind-' + room.kind;
+  body.className = 'room-body room-ux' + (lectureCfg ? ' is-lecture' : '');
   body.innerHTML = '';
-  actions.innerHTML = '';
-  if (lectureCfg) {
-    body.classList.add('is-lecture');
-    actions.hidden = true;
-    renderLecturePage(room, lectureCfg, body);
-    saveState();
-    return;
-  }
-  var sideMarks = document.querySelector('#viewRoom .margin-col .marks');
-  if (sideMarks) sideMarks.hidden = !!concreteCfg;
-  var workLayer = body;
-  var actionHost = actions;
-  var stage = null;
-  if (concreteCfg) {
-    ensureConcreteUi(room);
-    body.classList.add('is-concrete');
-    body.appendChild(buildConcreteScene(room, concreteCfg));
-    body.appendChild(buildConcreteDialogue(room, concreteCfg));
-    refreshConcreteDialogue(room);
-    workLayer = document.createElement('div');
-    workLayer.className = 'concrete-work';
-    body.appendChild(workLayer);
-    actions.hidden = true;
-    stage = document.createElement('div');
-    stage.className = 'concrete-stage';
-  } else {
-    actions.hidden = false;
-  }
+  if (actions) { actions.innerHTML = ''; actions.hidden = true; }
+
+  var missionStatus = body.querySelector('.mission-status');
+  if (missionStatus) { missionStatus.hidden = true; missionStatus.innerHTML = ''; }
+
   var pdef = predictFor(room);
   if (pdef) {
-    workLayer.appendChild(buildPredictBox(room, pdef));
+    /* 预测数据仍保留在 state.predict 与档案；P6 房间页不再常驻占用版面 */
   }
-
-  var p = roomProgress(room);
-  state.diff = roomHasFailure(room) ? firstDiffOf(room) : null;
-  var _fault = !!state.diff;
-  if (_fault && !state._faultFlag) noteFault(room);
-  state._faultFlag = _fault;
-  renderTourBar();
-  var missionBox = buildMission(room, p);
-  workLayer.appendChild(missionBox);
-  if (concreteCfg) {
-    var missionStatus = missionBox.querySelector('.mission-status');
-    if (missionStatus) {
-      missionStatus.hidden = true;
-      missionStatus.innerHTML = '';
-    }
-  }
-  if (state.diff) {
-    var cmpWrap = document.createElement('div');
-    cmpWrap.className = 'compare-row';
-    cmpWrap.appendChild(mkBtn('对照这一处', 'btn btn-mini', function () {
-      state.localCompare = !state.localCompare;
-      renderRoom();
-    }));
-    workLayer.appendChild(cmpWrap);
-  }
-
-  var work = document.createElement('div');
-  work.className = 'work-area';
-  if (concreteCfg) {
-    stage.appendChild(work);
-    workLayer.appendChild(stage);
-    actionHost = document.createElement('div');
-    actionHost.className = 'controls concrete-actions';
-    stage.appendChild(actionHost);
-  } else {
-    workLayer.appendChild(work);
-  }
-
-  var bar = buildActionBar(actionHost, p);
-
-  if (room.kind === 'counterpoint') renderCpRoom(room, work, bar);
-  else if (room.kind === 'scale') renderScaleRoom(room, work, bar);
-  else if (room.kind === 'harmony') renderHarmonyRoom(room, work, bar);
-  else if (room.kind === 'set') renderSetRoom(room, work, bar);
-  else if (room.kind === 'pop') renderPopRoom(room, work, bar);
-  else if (room.kind === 'form') renderFormRoom(room, work, bar);
-  else if (room.kind === 'compass') renderCompassRoom(room, work, bar);
-  else if (room.kind === 'rhythm') renderRhythmRoom(room, work, bar);
-  else renderLockedRoom(room, work, bar);
-
-  if (roomHasFailure(room)) {
-    var refPlan = referencePlan(room);
-    if (refPlan) bar.compare(mkBtn('先听你写的，再听修好的', 'btn', function () { playCompare(room); }));
-  }
-
-  bar.finish();
-  if (concreteCfg) refreshConcreteExtras(room);
-  else refreshSideMeta(room);
+  body.appendChild(buildStoryBand(room));
+  body.appendChild(buildTaskCard(room));
+  var wb = document.createElement('div');
+  wb.className = 'workbench';
+  body.appendChild(wb);
+  renderLegacyRoomInteraction(room, wb);
   saveState();
 }
-
 
 /* ================= 16. 体验切片：预测 → 局部对照 → 分级解释 ================= */
 
