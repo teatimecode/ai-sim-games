@@ -333,7 +333,7 @@ function slotIsClean(level, slots, slot, pitch) {
 }
 
 /* 素材版本：与 index.html 的 ?v= 同号，避免边缘缓存旧 404。 */
-var ASSET_V = '51';
+var ASSET_V = '52';
 function assetURL(path) {
   if (!path) return path;
   return path.indexOf('?') === -1 ? path + '?v=' + ASSET_V : path;
@@ -6543,7 +6543,7 @@ function buildTaskCard(room) {
   var meta = document.createElement('span');
   meta.className = 'task-meta';
   meta.textContent = isLecture
-    ? (room.meta + ' · ' + ((room.teach && room.teach.title) || ''))
+    ? roomFirstSentence(((room.teach && room.teach.body && room.teach.body[0]) || room.line || ''))
     : (room.meta || '');
   var hint = document.createElement('span');
   hint.className = 'task-hint';
@@ -6561,7 +6561,7 @@ function buildTaskCard(room) {
   detail.className = 'task-card-detail';
   if (isLecture) {
     var intro = document.createElement('p');
-    intro.textContent = roomFirstSentence((room.teach && room.teach.body && room.teach.body[0]) || room.line || '');
+    intro.textContent = (room.teach && room.teach.title) || room.title;
     detail.appendChild(intro);
     var pts = document.createElement('ol');
     pts.className = 'lecture-points';
@@ -6610,9 +6610,11 @@ function buildMoreMenu(room) {
   btn.addEventListener('click', function () {
     if (!menu.hidden) { close(); return; }
     menu.innerHTML = '';
-    add('撤销上一步', function () { if (typeof undoLastBrick === 'function') undoLastBrick(room); });
-    add('清空重来', function () { if (typeof clearRoomScore === 'function') clearRoomScore(room); });
-    add('看示范', function () { if (typeof fillDemoScore === 'function') fillDemoScore(room); });
+    if (!lectureConfig(room)) {
+      add('撤销上一步', function () { if (typeof undoLastBrick === 'function') undoLastBrick(room); });
+      add('清空重来', function () { if (typeof clearRoomScore === 'function') clearRoomScore(room); });
+      add('看示范', function () { if (typeof fillDemoScore === 'function') fillDemoScore(room); });
+    }
     add('回地图', function () { clearRoom(room); });
     menu.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
@@ -6832,7 +6834,11 @@ function roomScoreProgressText(room, model) {
 
 function roomPlayLabel(room, model) {
   for (var i = 0; i < model.rows.length; i++) {
-    if (!roomRowEval(room, model, i).standing) return '▶ 听' + model.rows[i].label;
+    if (!roomRowEval(room, model, i).standing) {
+      var label = model.rows[i].label;
+      var mm = label.match(/^第(\d+)小节$/);
+      return '▶ 听' + (mm ? ('第 ' + mm[1] + ' 小节') : label);
+    }
   }
   return '▶ 听整段';
 }
@@ -7167,6 +7173,11 @@ function finishRoomDrag(ev) {
   }
 }
 
+function focusScoreCell(rowIdx, tick) {
+  var el = document.querySelector('#viewRoom .score-row[data-row="' + rowIdx + '"] .score-tick[data-tick="' + tick + '"]');
+  if (el && typeof el.focus === 'function') el.focus();
+}
+
 function renderScoreWorkbench(room, host) {
   var model = roomScoreModelFor(room);
   if (!model) return;
@@ -7228,9 +7239,9 @@ function renderScoreWorkbench(room, host) {
         return function (evt) {
           if (evt.key >= '1' && evt.key <= '4') {
             var b = model.tray[Number(evt.key) - 1];
-            if (b) { evt.preventDefault(); placeBrick(room, ri2, t2, b.id); }
+            if (b) { evt.preventDefault(); placeBrick(room, ri2, t2, b.id); focusScoreCell(ri2, t2); }
           } else if (evt.key === 'Backspace' || evt.key === 'Delete') {
-            evt.preventDefault(); removeBrickAt(room, ri2, t2);
+            evt.preventDefault(); removeBrickAt(room, ri2, t2); focusScoreCell(ri2, t2);
           } else if (evt.key === 'Enter') {
             evt.preventDefault(); playScoreRow(room, ri2, 0);
           }
@@ -7254,7 +7265,7 @@ function renderScoreWorkbench(room, host) {
       br.addEventListener('click', function (evt) { evt.stopPropagation(); });
       br.addEventListener('keydown', (function (ri2) {
         return function (evt) {
-          if (evt.key === 'Backspace' || evt.key === 'Delete') { evt.preventDefault(); removeBrickAt(room, ri2, b.tick); }
+          if (evt.key === 'Backspace' || evt.key === 'Delete') { evt.preventDefault(); removeBrickAt(room, ri2, b.tick); focusScoreCell(ri2, b.tick); }
           else if (evt.key === 'Enter') { evt.preventDefault(); playScoreRow(room, ri2, 0); }
         };
       })(ri));
@@ -7361,6 +7372,107 @@ function renderLegacyRoomInteraction(room, workbench) {
   workbench.appendChild(foot);
 }
 
+function lectureChoiceData(room) {
+  var pts = (room.teach && room.teach.body) || [];
+  var out = [];
+  for (var i = 0; i < pts.length && out.length < 3; i++) {
+    var txt = String(pts[i] || '').trim();
+    if (!txt) continue;
+    out.push(txt.length > 18 ? txt.slice(0, 18) + '…' : txt);
+  }
+  if (!out.length) out.push(roomFirstSentence(room.line || '这一章读完了。'));
+  return out;
+}
+
+function playLectureClip(room) {
+  try {
+    var c = ensureAudio();
+    if (!c) return;
+    var base = c.currentTime + 0.08;
+    [60, 64, 67, 72].forEach(function (m, i) { tone(m, base + i * 0.32, 0.28, 0.075); });
+  } catch (e) { /* 音频不可用不阻塞 */ }
+}
+
+function renderLectureWorkbench(room, host) {
+  var st = ROOM_UX_LESSON[room.id] || (ROOM_UX_LESSON[room.id] = { choice: null, confirmed: false });
+  var pts = lectureChoiceData(room);
+  host.innerHTML = '';
+  var wrap = document.createElement('div');
+  wrap.className = 'lecture-interaction';
+  var actions = document.createElement('div');
+  actions.className = 'lecture-actions';
+  var play = document.createElement('button');
+  play.type = 'button';
+  play.className = 'play-btn';
+  play.textContent = '▶ 听一段';
+  play.addEventListener('click', function () { playLectureClip(room); });
+  actions.appendChild(play);
+  wrap.appendChild(actions);
+
+  var prompt = document.createElement('p');
+  prompt.className = 'lecture-prompt';
+  prompt.textContent = '听一段，选一个你记住的要点：';
+  wrap.appendChild(prompt);
+
+  var tray = document.createElement('div');
+  tray.className = 'brick-tray lecture-tray';
+  pts.forEach(function (txt, i) {
+    var tile = document.createElement('div');
+    tile.className = 'brick-tile lecture-choice' + (st.choice === i ? ' is-selected' : '');
+    tile.setAttribute('tabindex', '0');
+    tile.setAttribute('data-choice', String(i));
+    tile.setAttribute('aria-label', '要点 ' + (i + 1) + '：' + txt);
+    tile.title = txt;
+    var span = document.createElement('span');
+    span.textContent = txt;
+    tile.appendChild(span);
+    function pick() { st.choice = i; st.confirmed = false; ROOM_UX_MSG[room.id] = ''; renderRoom(); }
+    tile.addEventListener('click', pick);
+    tile.addEventListener('keydown', function (evt) {
+      if (evt.key === 'Enter' || evt.key === ' ') { evt.preventDefault(); pick(); }
+    });
+    tray.appendChild(tile);
+  });
+  wrap.appendChild(tray);
+
+  var submit = document.createElement('button');
+  submit.type = 'button';
+  submit.className = 'submit-btn';
+  submit.textContent = '记下了';
+  submit.addEventListener('click', function () {
+    if (st.choice == null) { ROOM_UX_MSG[room.id] = '先选一个要点。'; }
+    else { st.confirmed = true; ROOM_UX_MSG[room.id] = '记下了：' + pts[st.choice] + '。'; }
+    renderRoom();
+  });
+  wrap.appendChild(submit);
+
+  var foot = document.createElement('div');
+  foot.className = 'score-foot';
+  var note = document.createElement('span');
+  note.className = 'judge-note';
+  note.setAttribute('aria-live', 'polite');
+  note.textContent = ROOM_UX_MSG[room.id] || (st.confirmed && st.choice != null ? ('记下了：' + pts[st.choice] + '。') : (st.choice != null ? ('已选：' + pts[st.choice] + '，点「记下了」确认。') : '听一段，再选一个你记住的要点。'));
+  foot.appendChild(note);
+  foot.appendChild(buildMoreMenu(room));
+  wrap.appendChild(foot);
+  host.appendChild(wrap);
+}
+
+function roomUxFacts(room) {
+  var model = roomScoreModelFor(room);
+  var lecture = room.kind === 'locked';
+  return {
+    lecture: lecture,
+    playCount: 1,
+    submitCount: 1,
+    trayCount: 1,
+    clickables: 4,
+    normalClickLimit: lecture ? 10 : 12,
+    rows: model ? model.rows.length : 0,
+    ticks: model ? model.rows.map(function (r) { return r.ticks; }) : []
+  };
+}
+
 function renderRoom() {
   stopFormAnim();
   stopDrone();
@@ -7403,7 +7515,7 @@ function renderRoom() {
   var wb = document.createElement('div');
   wb.className = 'workbench';
   body.appendChild(wb);
-  if (lectureCfg) renderLegacyRoomInteraction(room, wb);
+  if (lectureCfg) renderLectureWorkbench(room, wb);
   else renderScoreWorkbench(room, wb);
   saveState();
 }
@@ -9836,6 +9948,8 @@ if (typeof module !== 'undefined' && module.exports) {
     diplomaMarkup: diplomaMarkup, renderDiploma: renderDiploma, diplomaFacts: diplomaFacts,
     compassDistance: compassDistance, compassNeighbors: compassNeighbors, compassKeyOf: compassKeyOf,
     AVATAR_DEFAULT: AVATAR_DEFAULT, scaleSubmitHint: scaleSubmitHint, scaleProgressText: scaleProgressText,
-    CONCRETE_ROOMS: CONCRETE_ROOMS, CONCRETE_CAST: CONCRETE_CAST, CONCRETE_ANCHORS: CONCRETE_ANCHORS, CONCRETE_LECTURES: CONCRETE_LECTURES
+    CONCRETE_ROOMS: CONCRETE_ROOMS, CONCRETE_CAST: CONCRETE_CAST, CONCRETE_ANCHORS: CONCRETE_ANCHORS, CONCRETE_LECTURES: CONCRETE_LECTURES,
+    roomScoreModelFor: roomScoreModelFor, roomScoreState: roomScoreState, roomRowEval: roomRowEval,
+    placeBrick: placeBrick, removeBrickAt: removeBrickAt, roomUxFacts: roomUxFacts
   };
 }

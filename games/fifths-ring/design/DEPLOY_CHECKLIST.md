@@ -20,7 +20,8 @@
 
 ## 断言
 
-- [x] `node tests/check.js`：**passed: 1379  failed: 0**（exit 0）。
+- [x] `node tests/check.js`：**passed: 1393  failed: 0**（exit 0）。
+- [x] P6 统一房间 UX：27 间两档（1920×993 / 390×844）scrollHeight=视口高，每房 play/submit/tray 各 1、常态可点 4；390 两行 74+74=148px（谱面区 152px）；真实指针跨行拖拽/长按/点击四选一/键盘放取/呈交通过。
 - [x] 覆盖 27 间配置完整性：19 主线 `district/cast/4 句 15–40 字/beat/mood/mission summary+detail`；8 讲解 `district/cast/teach 原文完整`；全部 27 间场景与头像文件存在。
 - [x] 既有 907 / 916 / 1055 / 1161 各轮断言全部继续通过，无失败。
 - [x] 判定引擎 `judge*` / `scaleSubmit` / `passRoom` / `mastery` 未改；仅修改 `games/fifths-ring/**`。

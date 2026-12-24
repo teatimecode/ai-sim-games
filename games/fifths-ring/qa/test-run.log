@@ -1,6 +1,1 @@
-# node tests/check.js
-run_at_utc: 2026-12-04T07:56:52Z
-cwd: games/fifths-ring
----
-passed: 907  failed: 0
-exit_code: 0
+passed: 1393  failed: 0

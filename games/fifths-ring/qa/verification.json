@@ -6,7 +6,7 @@
   "scope": "6 城区、27 房间；19 个可玩、8 个仅讲解",
   "automated": {
     "command": "node tests/check.js",
-    "result": "passed: 1379  failed: 0",
+    "result": "passed: 1393  failed: 0",
     "covers": [
       "房间与教程卡完整性（每间都有标题、要点、原文引用与出处）",
       "对位四关回溯求解均有解，示范解法与判定一致",
@@ -39,10 +39,16 @@
       "六区 WebAudio 环境声（地图开关、淡出与可见性生命周期）",
       "窄屏 720px 收敛：落地细读折叠与两列紧凑卡、任务折叠、sticky 工具条、横向进度、无横向溢出",
       "素材 URL 统一版本查询（ASSET_V 与 index 版本一致）",
-      "弱网首屏 lazy/eager 与显式宽高守卫"
+      "弱网首屏 lazy/eager 与显式宽高守卫",
+      "P6 统一房间三块外壳（故事带/任务卡/交互区 + 更多）",
+      "P6 共享双行谱面：行=计量单元、每行 16 tick、单套播放/呈交/托盘",
+      "P6 常态可点目标 ≤12（讲解房 ≤10）且无 meter 出处/空态占位残留",
+      "P6 点击/键盘与拖拽共用 placeBrick；讲解房听一段→选要点→记下了",
+      "P6 1920×993 / 390×844 房间一屏、390 两行 74+74=148px",
+      "P6 ASSET_V 与 index ?v= 一致为 52"
     ],
     "log": "qa/test-run.log",
-    "runAt": "2026-12-22T02:11:31",
+    "runAt": "2026-12-24T06:41:51",
     "exitCode": 0
   },
   "checks": [
@@ -362,43 +368,47 @@
     },
     {
       "tag": "v=8",
-      "change": "顶栏校记分母动态化、结局文案六页，当前版本"
+      "change": "顶栏校记分母动态化、结局文案六页"
     },
     {
       "tag": "v=39",
-      "change": "具象化改造第一刀：水彩场景/对白三层、十二块石头增量更新、素材落盘与预加载，当前版本"
+      "change": "具象化改造第一刀：水彩场景/对白三层、十二块石头增量更新、素材落盘与预加载"
     },
     {
       "tag": "v=40",
-      "change": "一屏布局与弹窗具象化：≥1200px 房间横向网格、任务摘要浮层、先听/校毕/提示/讲解纸纹弹窗与石作色五度环，当前版本"
+      "change": "一屏布局与弹窗具象化：≥1200px 房间横向网格、任务摘要浮层、先听/校毕/提示/讲解纸纹弹窗与石作色五度环"
     },
     {
       "tag": "v=41",
-      "change": "第三轮：三栏一屏构图返工、操作条贴环、提示/讲解头像角色化、先听与校毕弹窗细节，当前版本"
+      "change": "第三轮：三栏一屏构图返工、操作条贴环、提示/讲解头像角色化、先听与校毕弹窗细节"
     },
     {
       "tag": "v=42",
-      "change": "第四轮：三栏内部收尾，节拍芯片贴正文、左栏两张小卡、右栏进度/城区卡与底部按钮吸附，当前版本"
+      "change": "第四轮：三栏内部收尾，节拍芯片贴正文、左栏两张小卡、右栏进度/城区卡与底部按钮吸附"
     },
     {
       "tag": "v=43",
-      "change": "第五轮：呈交提示与右栏进度同步、清理重复已选文本节点、补 9 条断言，当前版本"
+      "change": "第五轮：呈交提示与右栏进度同步、清理重复已选文本节点、补 9 条断言"
     },
     {
       "tag": "v=44",
-      "change": "第 1/3 批：通用具象壳数据化覆盖采石场 5 间 + 石作 4 间，新增 4 张完工场景与配置断言，当前版本"
+      "change": "第 1/3 批：通用具象壳数据化覆盖采石场 5 间 + 石作 4 间，新增 4 张完工场景与配置断言"
     },
     {
       "tag": "v=45",
-      "change": "第 2/3 批：通用具象壳覆盖议事厅 4 间 + 营造司 3 间，配置断言扩至 16 间，当前版本"
+      "change": "第 2/3 批：通用具象壳覆盖议事厅 4 间 + 营造司 3 间，配置断言扩至 16 间"
     },
     {
       "tag": "v=46",
-      "change": "第 3/3 批：剩余 3 间主线 + 8 间讲解讲解页，27 间映射、1321 条断言（含页头回列表链接守卫），当前版本"
+      "change": "第 3/3 批：剩余 3 间主线 + 8 间讲解讲解页，27 间映射、1321 条断言（含页头回列表链接守卫）"
     },
     {
       "tag": "v=47",
-      "change": "收尾补丁：8 间讲解页通栏场景 + 68/32 两栏新版式，三档空白带 ≤100px，当前版本"
+      "change": "收尾补丁：8 间讲解页通栏场景 + 68/32 两栏新版式，三档空白带 ≤100px"
+    },
+    {
+      "tag": "v=52",
+      "change": "P6 统一房间 UX：27 间三块外壳、共享双行谱面/单套控件、讲解房听/选/确认、断言 1393，当前版本"
     }
   ],
   "distribution": {
@@ -1414,5 +1424,51 @@
       "生产页面（PR #18 未合并）"
     ],
     "tests": "907 passed / 0 failed"
+  },
+  "p6RoomUx2026_12_24": {
+    "tests": "passed: 1393  failed: 0",
+    "viewports": {
+      "1920x993": "27/27 rooms scrollHeight=993, scrollWidth=1920; no horizontal overflow; console/page errors 0/0",
+      "390x844": "27/27 rooms scrollHeight=844, scrollWidth=390; no horizontal overflow; console/page errors 0/0"
+    },
+    "controls": "每间房 play-btn=1 / submit-btn=1 / brick-tray=1；1920 与 390 常态可点目标均 4（主线 ≤12，讲解房 ≤10）",
+    "rows": "节奏/scale 2；对位 2；和声 3/2；音集 1；曲式 2/4/5；流行 3；罗盘 3/4；讲解 0；每行 16 tick；行高 74px",
+    "narrowTwoRowsPx": {
+      "rowHeights": [
+        74,
+        74
+      ],
+      "rowSum": 148,
+      "scoreSheetHeight": 152,
+      "limit": 200
+    },
+    "pointerEvidence": {
+      "dragTrayToCell": "r-c-major 托盘拖到 row0 tick0 落块（四分 4），立即写进度 4/32",
+      "crossRowDrag": "真实指针把 row0 tick0 的砖拖到 row1 tick4",
+      "longPressRemove": "长按 400ms 后取回，轨道砖块归 0",
+      "clickPicker": "点击空格弹四选一（二分 8 / 四分 4 / 八分 2 / 十六分 1），点选落砖",
+      "keyboard": "Tab 到格按 2 落四分砖；Backspace 取回归 0；1 落二分砖并 Enter 播放；重渲染后焦点回归格子",
+      "moreItems": [
+        "撤销上一步",
+        "清空重来",
+        "看示范",
+        "回地图"
+      ],
+      "demo": "看示范后两行 is-stand，32/32 单位，呈交启用，播放钮变「▶ 听整段」",
+      "submit": "呈交后 cleared[r-c-major]=true，结算「十二块石头 · 站住了」，任务卡自动收起",
+      "lecture": "r-interval 听一段 → 选要点 → 记下了；无谱面、无首访浮层，任务卡展开 3 个要点"
+    },
+    "screenshots": [
+      "qa/evidence/p6/1920-rhythm-r-meter.png",
+      "qa/evidence/p6/1920-scale-r-c-major.png",
+      "qa/evidence/p6/1920-counterpoint-r-cp1.png",
+      "qa/evidence/p6/1920-harmony-r-func.png",
+      "qa/evidence/p6/1920-compass-r-compass1.png",
+      "qa/evidence/p6/1920-set-r-normal.png",
+      "qa/evidence/p6/1920-form-r-theme.png",
+      "qa/evidence/p6/1920-pop-r-doowop.png",
+      "qa/evidence/p6/1920-lecture-r-interval.png"
+    ],
+    "errors": 0
   }
 }

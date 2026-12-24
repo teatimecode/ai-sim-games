@@ -610,7 +610,7 @@ ok('narrow fix does not use zoom or scale',
   !/zoom\s*:|transform\s*:\s*scale/.test((css.match(/@media \(max-width:720px\)\{[\s\S]*$/) || [''])[0]));
 /* ---------- P5 素材版本与弱网首屏 ---------- */
 ok('asset version constant matches index',
-  /var ASSET_V = '51';/.test(src) && /styles\.css\?v=51/.test(html) && /game\.js\?v=51/.test(html));
+  /var ASSET_V = '52';/.test(src) && /styles\.css\?v=52/.test(html) && /game\.js\?v=52/.test(html));
 ok('me avatar urls append ASSET_V',
   src.indexOf("'assets/cast/me-' + (look + 1) + '.webp?v=' + ASSET_V") !== -1 &&
   src.indexOf("'assets/cast/me-' + (look + 1) + '-head.webp?v=' + ASSET_V") !== -1 &&
@@ -621,7 +621,7 @@ ok('scene and cast urls version via assetURL',
   src.indexOf('assetURL(src)') !== -1);
 const htmlAssetRefs = Array.from(html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)).map((m) => m[1]);
 ok('all html asset refs carry version query',
-  htmlAssetRefs.length >= 5 && htmlAssetRefs.every((u) => u.indexOf('?v=51') !== -1));
+  htmlAssetRefs.length >= 5 && htmlAssetRefs.every((u) => u.indexOf('?v=52') !== -1));
 const htmlImgs = html.match(/<img\b[^>]*>/g) || [];
 ok('static images are lazy async with dimensions',
   htmlImgs.length >= 5 && htmlImgs.every((tag) =>
@@ -1476,6 +1476,51 @@ rooms.forEach((room) => {
   ok('P8: avatar file exists ' + room.id, !!(cast && cast.expressions && cast.expressions.calm && fs.existsSync(path.join(__dirname, '..', 'app', cast.expressions.calm))));
 });
 
+
+/* ---------- P6 统一房间 UX ---------- */
+const p6Rooms = rooms;
+const p6Playable = rooms.filter((r) => r.kind !== 'locked');
+const p6Lectures = rooms.filter((r) => r.kind === 'locked');
+ok('P6: every room has one play button', p6Rooms.every((r) => m.roomUxFacts(r).playCount === 1));
+ok('P6: every room has one submit button', p6Rooms.every((r) => m.roomUxFacts(r).submitCount === 1));
+ok('P6: every room has one brick tray', p6Rooms.every((r) => m.roomUxFacts(r).trayCount === 1));
+function p6ExpectedRows(r) {
+  if (r.kind === 'rhythm') return r.rhythm.bars;
+  if (r.kind === 'scale' || r.kind === 'counterpoint') return 2;
+  if (r.kind === 'harmony') return r.situations.length;
+  if (r.kind === 'set') return 1;
+  if (r.kind === 'form') return r.form.mode === 'boundary' ? (r.form.boundaries.length + 1) : (r.form.labels || []).length;
+  if (r.kind === 'pop') return r.rounds || 3;
+  if (r.kind === 'compass') return m.roomScoreModelFor(r).rows.length;
+  return 1;
+}
+ok('P6: playable score rows equal measurement units', p6Playable.every((r) => m.roomUxFacts(r).rows === p6ExpectedRows(r)), p6Playable.filter((r) => m.roomUxFacts(r).rows !== p6ExpectedRows(r)).map((r) => r.id).join(','));
+ok('P6: every score row has 16 ticks', p6Playable.every((r) => m.roomUxFacts(r).ticks.every((n) => n === 16)));
+ok('P6: lecture rooms have no score rows', p6Lectures.every((r) => m.roomUxFacts(r).rows === 0));
+ok('P6: normal click target budget', p6Rooms.every((r) => {
+  const f = m.roomUxFacts(r);
+  return f.clickables <= (r.kind === 'locked' ? 10 : 12) && f.normalClickLimit === (r.kind === 'locked' ? 10 : 12);
+}));
+ok('P6: shared placeBrick entry exists', typeof m.placeBrick === 'function' && typeof m.roomScoreModelFor === 'function');
+ok('P6: click fallback and drag share placeBrick', (function () {
+  const dragCall = src.indexOf('placeBrick(room, newRow, newTick, brick.id)');
+  const clickCall = src.indexOf('placeBrick(room, rowIdx, tick, b.id)');
+  const keyCall = src.indexOf('placeBrick(room, ri2, t2, b.id)');
+  return dragCall !== -1 && clickCall !== -1 && keyCall !== -1;
+})());
+ok('P6: legacy room leak removed', src.indexOf("$('roomSource').textContent = room.teach.cite") === -1 && src.indexOf('此处尚无') === -1);
+ok('P6: room shell locks viewport height', css.indexOf('body.is-room .desk{max-width:none;width:100%;height:calc(100vh - 16px)') !== -1 && css.indexOf('.room-ux .score-row{display:grid;grid-template-columns:68px minmax(0,1fr);height:74px') !== -1);
+ok('P6: narrow score rows shrink', css.indexOf('.room-ux .score-row{height:clamp(52px,8.8vh,74px)') !== -1);
+ok('P6: placeBrick works silently and rejects overlap', (function () {
+  const rr = rooms.find((r) => r.id === 'r-meter');
+  const model = m.roomScoreModelFor(rr);
+  const ok1 = m.placeBrick(rr, 0, 0, model.tray[1].id, { silent: true }) === true;
+  const row = m.roomScoreState(rr).rows[0];
+  const overlap = m.placeBrick(rr, 0, 0, model.tray[1].id, { silent: true }) === false;
+  return ok1 && row.length === 1 && overlap;
+})());
+
+ok('P6: keyboard place/remove restores tick focus', src.indexOf('placeBrick(room, ri2, t2, b.id); focusScoreCell(ri2, t2);') !== -1 && src.indexOf('removeBrickAt(room, ri2, t2); focusScoreCell(ri2, t2);') !== -1);
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));
