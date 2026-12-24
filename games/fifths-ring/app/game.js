@@ -332,6 +332,13 @@ function slotIsClean(level, slots, slot, pitch) {
   return true;
 }
 
+/* 素材版本：与 index.html 的 ?v= 同号，避免边缘缓存旧 404。 */
+var ASSET_V = '51';
+function assetURL(path) {
+  if (!path) return path;
+  return path.indexOf('?') === -1 ? path + '?v=' + ASSET_V : path;
+}
+
 /* ================= 4. 音频 ================= */
 
 /* ================= 4a. 音频状态机 ================= */
@@ -3426,7 +3433,7 @@ function renderMap() {
   var fo = svgEl('foreignObject', { x: ax + 14, y: ay + 4, width: 40, height: 60, 'pointer-events': 'none', 'aria-hidden': 'true' });
   var holder = document.createElement('div');
   holder.className = 'map-avatar';
-  holder.appendChild(avatarSVG(avatarOf(), 34));
+  holder.appendChild(avatarSVG(avatarOf(), 34, true));
   fo.appendChild(holder);
   svg.appendChild(fo);
 
@@ -3681,7 +3688,7 @@ function renderDistrictPanel() {
 
   var idrow = document.createElement('div');
   idrow.className = 'panel-identity';
-  idrow.appendChild(avatarSVG(avatarOf(), 44));
+  idrow.appendChild(avatarSVG(avatarOf(), 44, true));
   var idside = document.createElement('div');
   idside.className = 'panel-identity-side';
   var here = document.createElement('div');
@@ -4371,18 +4378,19 @@ function sealGlyph(av) {
   return 'M6 24 C10 8 22 8 26 24';
 }
 
-function avatarSVG(av, size) {
+function avatarSVG(av, size, eager) {
   av = av || avatarOf();
   size = size || 96;
   var look = avatarLookOf(av);
-  var fullSrc = 'assets/cast/me-' + (look + 1) + '.webp';
-  var headSrc = 'assets/cast/me-' + (look + 1) + '-head.webp';
+  var fullSrc = 'assets/cast/me-' + (look + 1) + '.webp?v=' + ASSET_V;
+  var headSrc = 'assets/cast/me-' + (look + 1) + '-head.webp?v=' + ASSET_V;
   var img = document.createElement('img');
   img.className = 'avatar-svg' + (size <= 48 ? ' avatar-head' : '');
   img.src = size <= 48 ? headSrc : fullSrc;
   img.alt = '';
   img.setAttribute('aria-hidden', 'true');
   img.setAttribute('decoding', 'async');
+  img.setAttribute('loading', eager ? 'eager' : 'lazy');
   img.setAttribute('data-avatar-size', String(size));
   if (size <= 48) {
     img.width = size;
@@ -4607,12 +4615,13 @@ function renderCreator(host, onDone) {
     b.setAttribute('aria-label', name);
     b.setAttribute('aria-pressed', av.look === i ? 'true' : 'false');
     var thumb = document.createElement('img');
-    thumb.src = 'assets/cast/me-' + (i + 1) + '.webp';
+    thumb.src = 'assets/cast/me-' + (i + 1) + '.webp?v=' + ASSET_V;
     thumb.width = 32;
     thumb.height = 48;
     thumb.alt = '';
     thumb.setAttribute('aria-hidden', 'true');
-    thumb.setAttribute('decoding', 'async');
+    thumb.decoding = 'async';
+    thumb.loading = 'lazy';
     thumb.onerror = function () {
       if (thumb.parentNode) thumb.parentNode.replaceChild(avatarFallbackSVG({ look: i, body: 0, hair: 0, skin: 1, cloth: 0, seal: 0 }, 32), thumb);
     };
@@ -4838,7 +4847,7 @@ function renderLanding() {
     } else {
       var arow = document.createElement('div');
       arow.className = 'landing-av-row';
-      arow.appendChild(avatarSVG(avatarOf(), 72));
+      arow.appendChild(avatarSVG(avatarOf(), 72, true));
       var side = document.createElement('div');
       side.className = 'landing-av-side';
       var nm = document.createElement('div');
@@ -5786,7 +5795,7 @@ function setSheetCast(id, cast, mood) {
   if (!img || !cast) return;
   var expressions = cast.expressions || {};
   var src = expressions[mood || 'calm'] || expressions.calm;
-  if (src) img.setAttribute('src', src);
+  if (src) img.setAttribute('src', assetURL(src));
   img.alt = cast.name + '·' + ({ calm: '平静', frown: '皱眉', nod: '点头' }[mood || 'calm'] || '平静');
 }
 
@@ -5803,8 +5812,12 @@ function refreshBustCast(room) {
   var img = document.createElement('img');
   img.className = 'bust-cast-img';
   img.id = 'bustCastImg';
-  img.src = src;
+  img.src = assetURL(src);
   img.alt = base.name + '·' + (mood === 'frown' ? '皱眉' : '平静');
+  img.width = 850;
+  img.height = 1100;
+  img.decoding = 'async';
+  img.loading = 'lazy';
   img.addEventListener('error', function () { bust.classList.add('is-fallback'); });
   img.addEventListener('load', function () { bust.classList.remove('is-fallback'); });
   bust.appendChild(img);
@@ -5920,10 +5933,11 @@ function refreshConcreteExtras(room) {
 
 function preloadConcreteImage(src) {
   if (!src || typeof Image === 'undefined') return;
-  if (concretePreloaded[src]) return;
-  concretePreloaded[src] = true;
+  var url = assetURL(src);
+  if (concretePreloaded[url]) return;
+  concretePreloaded[url] = true;
   var img = new Image();
-  img.src = src;
+  img.src = url;
 }
 
 function concreteSequence(room) {
@@ -5988,7 +6002,7 @@ function concreteAnchorAction(room, anchor, sec) {
 }
 
 function concreteScenePath(cfg, done) {
-  return 'assets/scenes/' + cfg.district + (done ? '-done.webp' : '-wip.webp');
+  return assetURL('assets/scenes/' + cfg.district + (done ? '-done.webp' : '-wip.webp'));
 }
 
 function concretePlaceName(cfg) {
@@ -6013,6 +6027,8 @@ function buildConcreteScene(room, cfg) {
   var img = document.createElement('img');
   img.className = 'scene-img';
   img.alt = place + (done ? '完工' : '未完工') + '的水彩场景';
+  img.width = 1600;
+  img.height = 900;
   img.loading = 'eager';
   img.decoding = 'async';
   img.addEventListener('error', function () { sec.classList.add('is-fallback'); });
@@ -6061,6 +6077,9 @@ function buildConcreteDialogue(room, cfg) {
   frame.className = 'cast-frame';
   var img = document.createElement('img');
   img.className = 'cast-img';
+  img.width = 850;
+  img.height = 1100;
+  img.loading = 'eager';
   img.decoding = 'async';
   img.alt = cast.name + '·平静';
   img.addEventListener('error', function () { frame.classList.add('is-fallback'); });
@@ -6179,7 +6198,7 @@ function refreshConcreteDialogue(room) {
   concreteUi.index = idx;
   var line = seq[idx];
   var mood = line.mood || 'calm';
-  var src = cast.expressions[mood] || cast.expressions.calm;
+  var src = assetURL(cast.expressions[mood] || cast.expressions.calm);
   preloadConcreteImage(src);
 
   var img = sec.querySelector('.cast-img');
@@ -6288,7 +6307,9 @@ function renderLecturePage(room, cfg, body) {
   sceneImg.className = 'lecture-scene';
   sceneImg.src = concreteScenePath(cfg, false);
   sceneImg.alt = place + '未完工的水彩场景';
-  sceneImg.loading = 'eager';
+  sceneImg.width = 1600;
+  sceneImg.height = 900;
+  sceneImg.loading = 'lazy';
   sceneImg.decoding = 'async';
   sceneImg.addEventListener('error', function () { banner.classList.add('is-fallback'); });
   sceneImg.addEventListener('load', function () { banner.classList.remove('is-fallback'); });
@@ -6402,8 +6423,11 @@ function renderLecturePage(room, cfg, body) {
   castWrap.className = 'lecture-cast-wrap';
   var castImg = document.createElement('img');
   castImg.className = 'lecture-cast';
-  castImg.src = cast.expressions.calm;
+  castImg.src = assetURL(cast.expressions.calm);
   castImg.alt = cast.name + '·平静';
+  castImg.width = 850;
+  castImg.height = 1100;
+  castImg.loading = 'lazy';
   castImg.decoding = 'async';
   castImg.addEventListener('error', function () { castWrap.classList.add('is-fallback'); });
   castImg.addEventListener('load', function () { castWrap.classList.remove('is-fallback'); });
@@ -8025,6 +8049,10 @@ function showVerdict(o) {
     var heroPlace = concretePlaceName(concreteCfg);
     heroImg.src = concreteScenePath(concreteCfg, true);
     heroImg.alt = heroPlace + '完工的水彩场景';
+    heroImg.width = 1600;
+    heroImg.height = 900;
+    heroImg.loading = 'lazy';
+    heroImg.decoding = 'async';
     heroImg.addEventListener('error', function () { hero.hidden = true; });
     hero.appendChild(heroImg);
     var heroCap = document.createElement('span');
@@ -8041,8 +8069,12 @@ function showVerdict(o) {
       if (cast) {
         var cimg = document.createElement('img');
         cimg.className = 'verdict-cast';
-        cimg.src = cast.expressions.nod;
+        cimg.src = assetURL(cast.expressions.nod);
         cimg.alt = cast.name + '·点头';
+        cimg.width = 850;
+        cimg.height = 1100;
+        cimg.loading = 'lazy';
+        cimg.decoding = 'async';
         vrow.appendChild(cimg);
       }
     }
