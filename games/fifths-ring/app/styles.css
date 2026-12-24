@@ -1746,3 +1746,61 @@ body.is-room #roomBody.room-ux{flex:1 1 auto;min-height:0;display:flex;flex-dire
   .room-ux .lecture-prompt{font-size:11.5px}
   .room-ux .lecture-points{font-size:11px}
 }
+
+/* ================= P6 commit 5：谱面单位收敛与宽屏两栏 ================= */
+body.is-room #viewRoom > .paper{max-width:1200px;margin:0 auto;width:100%}
+body.is-room #roomBody.room-ux{--unit:30px;max-width:1180px;margin:0 auto;width:100%}
+.room-ux .score-sheet{width:calc(16 * var(--unit) + 68px);max-width:100%;flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
+.room-ux .score-row{display:grid;grid-template-columns:68px calc(16 * var(--unit));height:46px;align-items:stretch}
+.room-ux .row-band{top:4px;bottom:6px}
+.room-ux .score-brick{top:0;bottom:0;height:34px;font-size:11px}
+.room-ux .beat-flags{height:6px;bottom:0}
+.room-ux .beat-flag{width:5px;height:5px}
+.room-ux .row-meter{top:0;font-size:8px;line-height:8px}
+.room-ux .score-row.is-last .score-row-body::after{top:4px;bottom:6px}
+@media (min-width:900px) and (max-width:1279px){
+  body.is-room #roomBody.room-ux{--unit:26px}
+}
+@media (min-width:1280px){
+  body.is-room #roomBody.room-ux{--unit:30px}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench{
+    display:grid;
+    grid-template-columns:calc(16 * var(--unit) + 68px) minmax(0,1fr);
+    grid-template-areas:"head tray" "sheet action" "foot foot";
+    column-gap:48px;
+    row-gap:10px;
+    align-content:start;
+    align-items:start;
+    overflow:visible;
+  }
+  body.is-room #roomBody.room-ux:not(.is-lecture) .score-head{grid-area:head;justify-content:flex-end}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .score-sheet{grid-area:sheet}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .score-tray-row{grid-area:tray;width:100%}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .score-action-row{grid-area:action;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;width:100%;min-height:0}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .score-action-row .play-btn{width:100%;max-width:280px}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .score-action-row .submit-btn{width:100%;max-width:180px;margin-left:0}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .score-foot{grid-area:foot}
+}
+@media (max-width:899px){
+  body.is-room{padding:6px 3px 6px}
+  body.is-room #viewRoom > .paper{padding:8px 4px 6px}
+  body.is-room #roomBody.room-ux{--unit:20px;max-width:100%}
+  .room-ux .score-sheet{width:calc(16 * var(--unit) + 52px);max-width:100%}
+  .room-ux .score-row{height:40px;grid-template-columns:52px calc(16 * var(--unit))}
+  .room-ux .score-row-label{font-size:9px;padding-right:2px}
+  .room-ux .row-band{top:4px;bottom:6px}
+  .room-ux .score-brick{top:0;bottom:0;height:28px;font-size:9px}
+  .room-ux .beat-flags{height:6px;bottom:0}
+  .room-ux .beat-flag{width:5px;height:5px}
+  .room-ux .row-meter{font-size:8px;line-height:8px;top:0}
+  .room-ux .score-row.is-last .score-row-body::after{top:4px;bottom:6px}
+  .room-ux .workbench{display:flex;flex-direction:column;gap:4px}
+}
+
+@media (max-width:379px){
+  body.is-room{padding:6px 0 6px}
+  body.is-room #viewRoom > .paper{padding:8px 1px 6px}
+  .room-ux .score-sheet{width:calc(16 * var(--unit) + 36px);max-width:100%}
+  .room-ux .score-row{grid-template-columns:36px calc(16 * var(--unit))}
+  .room-ux .score-row-label{font-size:7px;overflow:hidden;text-overflow:ellipsis}
+}

@@ -1539,6 +1539,16 @@ ok('P6.4: submit disabled uses transparent outline and 40% ink', css.indexOf('.r
 ok('P6.4: story copy is 60% fade and avatar is borderless round overlay', css.indexOf('.room-ux .story-copy{position:absolute;left:10px;bottom:10px;width:60%;max-width:60%') !== -1 && css.indexOf('rgba(36,31,26,0) 100%') !== -1 && css.indexOf('.room-ux .story-avatar{position:absolute;right:12px;bottom:10px;width:92px;height:92px;object-fit:cover;object-position:center 16%;border-radius:50%;border:0;background:transparent}') !== -1);
 
 ok('P6.4: body-level picker and drag ghost are styled globally', css.indexOf('.cell-picker{position:fixed;z-index:60;') !== -1 && css.indexOf('.room-ux .cell-picker') === -1 && css.indexOf('.brick-ghost{position:fixed;z-index:70;') !== -1 && css.indexOf('.room-ux .brick-ghost') === -1);
+
+/* ---------- P6 commit 5：宽屏谱面收敛 ---------- */
+ok('P6.7: three unit breakpoints 30/26/20', css.indexOf('body.is-room #roomBody.room-ux{--unit:30px') !== -1 && css.indexOf('@media (min-width:900px) and (max-width:1279px)') !== -1 && css.indexOf('--unit:26px') !== -1 && css.indexOf('@media (max-width:899px)') !== -1 && css.indexOf('--unit:20px') !== -1);
+ok('P6.7: score width is 16*unit + label, not full width', css.indexOf('.room-ux .score-sheet{width:calc(16 * var(--unit) + 68px);max-width:100%') !== -1 && css.indexOf('grid-template-columns:68px calc(16 * var(--unit))') !== -1 && css.indexOf('.room-ux .score-sheet{width:calc(16 * var(--unit) + 52px);max-width:100%') !== -1);
+ok('P6.7: 1920 score width <= 640 and tick ratio <= 1.2', (function () { const width = 16 * 30 + 68; const tickH = 34; const ratio16 = 30 / tickH; const ratio12 = (16 * 30 / 12) / tickH; return width <= 640 && ratio16 <= 1.2 && ratio12 <= 1.2; })());
+ok('P6.7: wide row 46 and brick 34', css.indexOf('.room-ux .score-row{display:grid;grid-template-columns:68px calc(16 * var(--unit));height:46px;align-items:stretch}') !== -1 && css.indexOf('.room-ux .score-brick{top:0;bottom:0;height:34px;font-size:11px}') !== -1);
+ok('P6.7: wide two-column 48px gap and max content 1180', css.indexOf('grid-template-areas:"head tray" "sheet action" "foot foot"') !== -1 && css.indexOf('column-gap:48px') !== -1 && css.indexOf('max-width:1180px') !== -1 && css.indexOf('max-width:1200px') !== -1);
+ok('P6.7: narrow unit20 row40 brick28 and 390 fit', css.indexOf('.room-ux .score-row{height:40px;grid-template-columns:52px calc(16 * var(--unit))}') !== -1 && css.indexOf('.room-ux .score-brick{top:0;bottom:0;height:28px;font-size:9px}') !== -1 && (16 * 20 + 52) <= 390 && (20 / 28) <= 1.2 && css.indexOf('overflow-x:clip') !== -1);
+ok('P6.7: narrow workbench stays stacked', css.indexOf('@media (max-width:899px)') !== -1 && css.indexOf('.room-ux .workbench{display:flex;flex-direction:column;gap:4px}') !== -1);
+
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));

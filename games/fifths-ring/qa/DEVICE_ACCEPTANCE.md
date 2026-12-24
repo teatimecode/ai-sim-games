@@ -176,3 +176,27 @@
 - 按要求重拍：`1920-rhythm-r-meter.png`、`1920-counterpoint-r-cp1.png`、`1920-lecture-r-interval.png`
 - 新增：`390-rhythm-r-meter.png`
 - 同步刷新其余 6 张 1920×993 分类图：`1920-scale-r-c-major.png`、`1920-harmony-r-func.png`、`1920-compass-r-compass1.png`、`1920-set-r-normal.png`、`1920-form-r-theme.png`、`1920-pop-r-doowop.png`
+
+---
+
+## P6 commit 5 谱面单位收敛验收（2026-12-24，真实 Chromium）
+
+### 1. 实现与断点
+
+- 引入 `--unit`：`≥1280` 为 30px（谱面 16×30=480px + 行首 68px = 548px），行高 46px、砖块高 34px；`900–1279` 为 26px（谱面 484px）；`<900` 为 20px（谱面 320px + 行首 52px = 372px），行高 40px、砖块高 28px。
+- `≥1280` 两栏：左栏谱面 548px，右栏操作列 578px，两栏间距 48px；右栏内托盘、播放条、呈交竖排（实测 y=255 / 309 / 363）。
+- 内容区整体居中：`#roomBody` 最大 1180px、`.paper` 最大 1200px；1920 实测内容宽 1174px、故事带 1174px、paper 1200px，左右居中偏差 0。
+- `<900` 保持上下堆叠：谱面在上、托盘与播放/呈交在下；390 下 16 格 320px + 52px 行首 = 372px，无横向溢出。
+
+### 2. 实际测量值
+
+| 视口 | 谱面宽度 | 单格尺寸（宽×高） | 行高 | 砖块高 | 内容区宽 | 滚动 |
+|---|---:|---:|---:|---:|---:|---|
+| 1920×993 | 548px | 30×34px（比例 0.882；音集最宽 40×34 = 1.176） | 46px | 34px | 1174px（paper 1200px） | `scrollHeight 993/993`，`scrollWidth 1920/1920` |
+| 390×844 | 372px | 20×28px（比例 0.714） | 40px | 28px | 374px（paper 384px） | `scrollHeight 844/844`，`scrollWidth 390 === innerWidth 390` |
+
+- 断点复测：899 → unit20 / 谱面 372 / 行高 40 / flex；900 与 1279 → unit26 / 谱面 484 / 行高 46 / 单格 26×34 / flex；1280 → unit30 / 谱面 548 / 行高 46 / grid。
+- 27 间两档：1920 全部 `scrollHeight=993`、390 全部 `844`；可点目标均 ≤4；`校记` 可见 0；play/submit/tray 各 1；console/pageerror 0/0。
+- 真实鼠标：右栏托盘拖到左栏 row0 tick0 落砖；跨行拖到 row1 tick4；长按 400ms 取回；四选一弹层 `position:fixed`（rect 441,310–510,457），真实点选落砖。
+- 断言：`node tests/check.js` → **passed: 1408  failed: 0**。
+- `qa/evidence/p6/` 下 9 张 1920×993 分类图与 `390-rhythm-r-meter.png` 已按新布局重拍。
