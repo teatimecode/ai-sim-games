@@ -1,0 +1,44 @@
+name: wo55 sync files
+on:
+  push:
+    branches: ['wo55/story-visual-polish']
+    paths: ['.github/workflows/wo55-sync.yml']
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download and verify
+        run: |
+          set -euo pipefail
+          B=games/aircraft-manufacturer
+          curl -fsSL https://aka.doubaocdn.com/s/iErRfSOQqf -o "$B/avg.js"
+          curl -fsSL https://aka.doubaocdn.com/s/PJp1aRHwmZ -o "$B/avg-chapters.js"
+          curl -fsSL https://aka.doubaocdn.com/s/mZUPkPpwl0 -o "$B/game.css"
+          curl -fsSL https://aka.doubaocdn.com/s/w8CLndAySt -o "$B/index.html"
+          curl -fsSL https://aka.doubaocdn.com/s/gaU5KtAa2N -o "$B/qa/verify.mjs"
+          curl -fsSL https://aka.doubaocdn.com/s/fJ0W63aUJl -o "$B/qa/avg-audit.mjs"
+          curl -fsSL https://aka.doubaocdn.com/s/E9BoJRDItV -o "$B/qa/evidence/run.json"
+          sha256sum -c <<'SUMS'
+          615747550be530098cf40a827bf8d8e91175ab76f002f9d74b36a945b091d7bf  games/aircraft-manufacturer/avg.js
+          d5df39c5992e4e6e666d6a4ee039e8b446989f34e268069604b0cbcc45e6645c  games/aircraft-manufacturer/avg-chapters.js
+          eb411fb3a2dc1b2ea054089e260cc5d09b55ccd2f490c29a4b23a755f075936a  games/aircraft-manufacturer/game.css
+          7b0c823284d00db6afcd30a46d127869f89f2d03102c2f27c923f7eafebb3c38  games/aircraft-manufacturer/index.html
+          fe19691b4f4644026527684d3b83679cbfc21d6fc0460b9e17c075f09fd8b22b  games/aircraft-manufacturer/qa/avg-audit.mjs
+          28dca748665cfab69c3e025238af540bef5755b78f7b15ef4a84b953be9f348f  games/aircraft-manufacturer/qa/verify.mjs
+          f7161a0c3f15f79ab68f959736a6c32460348dde449eda8fe0674a2ba19dc1e0  games/aircraft-manufacturer/qa/evidence/run.json
+          SUMS
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "wo55 sync bot"
+          git config user.email "wo55-sync@localhost"
+          git add games/aircraft-manufacturer
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "feat(aircraft-story): wo55 章节轨短名+逐句对话+预算反馈不泄题+蓝图热区+在制拖拽装配"
+            git push
+          fi
