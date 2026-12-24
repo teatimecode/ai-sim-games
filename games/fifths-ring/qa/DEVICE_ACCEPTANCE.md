@@ -111,3 +111,92 @@
 - `touch-412x915-pass.png`
 - `keyboard-1920-verdict.png`
 - `keyboard-1920-teach.png`
+
+---
+
+## P6 统一房间 UX 验收（2026-12-24，真实 Chromium）
+
+### 1. 验收条目（按拍定标准）
+
+- [x] **一屏三块**：每个房间自上而下为故事带（水彩横幅 + 一句对白 + 水彩头像 IMG）→ 任务卡（常态一行，点开步骤/要点，再点收起，呈交后自动收起）→ 任务交互区（谱面 + 砖块托盘 + 一行判定批注 + 播放/呈交）；旧页边标记、装饰气泡与重复叙述不再出现在房间 DOM。
+- [x] **谱面双行**：行＝计量单元；每行 16 个 tick、每 4 格拍分隔线；第一行左上角只标一次 4/4；行高 74px，砖块绝对定位百分比；拍旗实心/空心，整行站住转绿，未站住已有落音转朱红；托盘、播放、呈交各只有一套。
+- [x] **单套控件**：27/27 间房（19 主线 + 8 讲解）`play-btn=1`、`submit-btn=1`、`brick-tray=1`；主线共用同一份 `renderScoreWorkbench`，讲解复用同一三块外壳。
+- [x] **可点目标 ≤12（讲解房 ≤10）**：1920×993 与 390×844 下每间房实测可见可点目标均为 **4**（任务卡一行、播放、呈交、「更多」）；讲解房选择项为 `div.brick-tile` 不额外增加按钮数。
+- [x] 房间页不含 `meter.md` 出处技术残留、不含「此处尚无」「还没选石头」空态占位。
+
+### 2. 自动断言与尺寸实测
+
+- `node tests/check.js`：**passed: 1393  failed: 0**（新增 P6：每房 play/submit/tray=1、行数=计量单元、每行 16 tick、可点预算、`placeBrick` 共用入口、无旧残留、版本 52、键盘焦点回归、静默落砖与重叠拒绝）。
+- 1920×993：27/27 间房 `scrollHeight=993 / innerHeight=993`，`scrollWidth=1920`；无横向溢出。
+- 390×844：27/27 间房 `scrollHeight=844 / innerHeight=844`，`scrollWidth=390`；谱面两行实测 **74px + 74px = 148px**（含 4px 间隙的 `.score-sheet` 为 152px），≤200px 达标。
+- 行数：节奏/scale 2；对位 2；和声 3/2；音集 1；曲式 2/4/5；流行 3；罗盘 3/4；讲解 0；每行 tick 均 16。
+- 两档全房间 `console.error / pageerror = 0 / 0`；故事头像均为水彩 `IMG` 且带 `?v=52`；素材版本 `ASSET_V='52'` 与 index `?v=52` 一致。
+
+### 3. 真实交互证据（非合成事件）
+
+- 真实鼠标指针：`r-c-major` 托盘拖到 row0 tick0 落块；把已放砖从 row0 tick0 跨行拖到 row1 tick4；长按 400ms 取回归 0；点击空格弹四选一（二分 8 / 四分 4 / 八分 2 / 十六分 1）并落砖。
+- 键盘：Tab 到格子按 2 落四分砖；重渲染后焦点回归格子，Backspace 取回归 0；按 1 放二分砖、Enter 播放当前小节。
+- 「更多」：撤销上一步 / 清空重来 / 看示范 / 回地图；看示范后两行站住、32/32 单位、呈交启用、播放钮变「▶ 听整段」；呈交后 `cleared['r-c-major']=true`，结算「十二块石头 · 站住了」，任务卡自动收起。
+- 讲解房 `r-interval`：听一段 → 选一个要点 → 「记下了」出现一句确认；无谱面、任务卡展开 3 个要点、不弹首访浮层。
+
+### 4. P6 截图清单（`qa/evidence/p6/`，均为 1920×993）
+
+- `1920-rhythm-r-meter.png`（节奏）
+- `1920-scale-r-c-major.png`（十二块石头 / 铺满类）
+- `1920-counterpoint-r-cp1.png`（对位）
+- `1920-harmony-r-func.png`（和声）
+- `1920-compass-r-compass1.png`（调性罗盘）
+- `1920-set-r-normal.png`（音集）
+- `1920-form-r-theme.png`（曲式）
+- `1920-pop-r-doowop.png`（流行循环）
+- `1920-lecture-r-interval.png`（讲解）
+
+---
+
+## P6 commit 4 细节修正验收（2026-12-24，真实 Chromium）
+
+### 1. 六处修正
+
+- [x] **① 房间页页头校记删除**：顶层规则 `body.is-room .masthead-right .seal-count{display:none}` 在 1920 与 390 均生效；`回到环城` 仍可见。27 间房两档可见「校记」次数均为 **0**，校记仍在环城页。
+- [x] **② 任务卡与重复行**：任务卡闭合只保留房间名 + 这一关教什么（一句话），如 `r-meter` 为「这一关只要把一排格子填到每小节的总时值正好对上。」；删除谱面下 `.score-title`。`r-meter` 页面可见 `节奏 · 4/4 单拍子` 次数 **0**，可见 `4/4` 仅 **1** 次（谱面左上）。
+- [x] **③ 两行控件**：第一行 `.score-tray-row` 只有砖块托盘（内部 button 子元素 0）；第二行 `.score-action-row` 左侧长条播放（带 ▶）、右侧呈交，中间留白。1920 播放 150×44、呈交 100×44、间距 1616px；390 播放 126×44、呈交 88×44、间距 134px。
+- [x] **④ 砖块尺寸**：`.score-tray-row .brick-tile` 均为 `min-width:64px`、`height:44px`、`font-size:13.5px`、`white-space:nowrap`，标签与数值同行。390 下五块砖跨度 **328px**、托盘宽 **348px** ≤390px，无换行溢出。
+- [x] **⑤ 呈交禁用态**：禁用时背景透明、`1px solid rgba(36,31,26,.25)`、文字 `rgba(36,31,26,.4)`、opacity 1；可用时朱红实底 `rgb(163,57,42)` + 浅字 `rgb(251,247,238)`。
+- [x] **⑥ 故事带**：对白条宽 60%（1920 实测 0.5994、390 实测 0.5965），背景 linear-gradient 末端 alpha 0 渐隐；头像去掉白底卡片与边框，1920 为 92px、390 为 64px 圆形（border 0、border-radius 50%、background transparent），叠在场景右下，与对白无重叠。
+
+### 2. 两档验收汇总（27 间 = 19 主线 + 8 讲解）
+
+- 1920×993：27/27 `scrollHeight=993`，可点目标均 **4**，每房 play/submit/tray 各 1，无横向溢出，console/pageerror 0/0。
+- 390×844：27/27 `scrollHeight=844`，可点目标均 **4**，无横向溢出；两行谱面 74+74=**148px**（`.score-sheet` 152px ≤200px）。
+- 真实鼠标指针：四选一弹层修复为 body 级全局样式（`position:fixed`，实测 rect 95,290–164,437），点选「四分 4」落砖；托盘拖放、跨行拖拽、长按 400ms 取回、键盘 2→Backspace→1→Enter、更多/看示范/呈交、讲解房选择→记下了 全部通过。
+- 断言：`node tests/check.js` → **passed: 1401  failed: 0**。
+
+### 3. 证据图（`qa/evidence/p6/`）
+
+- 按要求重拍：`1920-rhythm-r-meter.png`、`1920-counterpoint-r-cp1.png`、`1920-lecture-r-interval.png`
+- 新增：`390-rhythm-r-meter.png`
+- 同步刷新其余 6 张 1920×993 分类图：`1920-scale-r-c-major.png`、`1920-harmony-r-func.png`、`1920-compass-r-compass1.png`、`1920-set-r-normal.png`、`1920-form-r-theme.png`、`1920-pop-r-doowop.png`
+
+---
+
+## P6 commit 5 谱面单位收敛验收（2026-12-24，真实 Chromium）
+
+### 1. 实现与断点
+
+- 引入 `--unit`：`≥1280` 为 30px（谱面 16×30=480px + 行首 68px = 548px），行高 46px、砖块高 34px；`900–1279` 为 26px（谱面 484px）；`<900` 为 20px（谱面 320px + 行首 52px = 372px），行高 40px、砖块高 28px。
+- `≥1280` 两栏：左栏谱面 548px，右栏操作列 578px，两栏间距 48px；右栏内托盘、播放条、呈交竖排（实测 y=255 / 309 / 363）。
+- 内容区整体居中：`#roomBody` 最大 1180px、`.paper` 最大 1200px；1920 实测内容宽 1174px、故事带 1174px、paper 1200px，左右居中偏差 0。
+- `<900` 保持上下堆叠：谱面在上、托盘与播放/呈交在下；390 下 16 格 320px + 52px 行首 = 372px，无横向溢出。
+
+### 2. 实际测量值
+
+| 视口 | 谱面宽度 | 单格尺寸（宽×高） | 行高 | 砖块高 | 内容区宽 | 滚动 |
+|---|---:|---:|---:|---:|---:|---|
+| 1920×993 | 548px | 30×34px（比例 0.882；音集最宽 40×34 = 1.176） | 46px | 34px | 1174px（paper 1200px） | `scrollHeight 993/993`，`scrollWidth 1920/1920` |
+| 390×844 | 372px | 20×28px（比例 0.714） | 40px | 28px | 374px（paper 384px） | `scrollHeight 844/844`，`scrollWidth 390 === innerWidth 390` |
+
+- 断点复测：899 → unit20 / 谱面 372 / 行高 40 / flex；900 与 1279 → unit26 / 谱面 484 / 行高 46 / 单格 26×34 / flex；1280 → unit30 / 谱面 548 / 行高 46 / grid。
+- 27 间两档：1920 全部 `scrollHeight=993`、390 全部 `844`；可点目标均 ≤4；`校记` 可见 0；play/submit/tray 各 1；console/pageerror 0/0。
+- 真实鼠标：右栏托盘拖到左栏 row0 tick0 落砖；跨行拖到 row1 tick4；长按 400ms 取回；四选一弹层 `position:fixed`（rect 441,310–510,457），真实点选落砖。
+- 断言：`node tests/check.js` → **passed: 1408  failed: 0**。
+- `qa/evidence/p6/` 下 9 张 1920×993 分类图与 `390-rhythm-r-meter.png` 已按新布局重拍。

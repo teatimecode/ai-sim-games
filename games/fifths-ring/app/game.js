@@ -333,7 +333,7 @@ function slotIsClean(level, slots, slot, pitch) {
 }
 
 /* 素材版本：与 index.html 的 ?v= 同号，避免边缘缓存旧 404。 */
-var ASSET_V = '51';
+var ASSET_V = '52';
 function assetURL(path) {
   if (!path) return path;
   return path.indexOf('?') === -1 ? path + '?v=' + ASSET_V : path;
@@ -6469,6 +6469,1029 @@ function renderLecturePage(room, cfg, body) {
   body.appendChild(page);
 }
 
+var ROOM_UX_TASK_OPEN = {};
+var ROOM_UX_MORE_OPEN = {};
+
+function roomFirstSentence(text) {
+  text = String(text || '').trim();
+  if (!text) return '';
+  var m = text.match(/^[^。！？!?]+[。！？!?]?/);
+  return m ? m[0] : text;
+}
+
+function roomStoryCfg(room) {
+  var cfg = concreteConfig(room) || lectureConfig(room) || {};
+  return {
+    district: cfg.district || room.district || 'quarry',
+    cast: CONCRETE_CAST[cfg.cast] || CONCRETE_CAST.vis
+  };
+}
+
+function buildStoryBand(room) {
+  var cfg = roomStoryCfg(room);
+  var sec = document.createElement('section');
+  sec.className = 'story-band';
+  sec.setAttribute('aria-label', '故事带');
+  var sceneSrc = concreteScenePath({ district: cfg.district }, !!state.cleared[room.id]);
+  var scene = document.createElement('img');
+  scene.className = 'story-scene';
+  scene.src = sceneSrc;
+  scene.alt = concretePlaceName({ district: cfg.district }) + '的水彩场景';
+  scene.width = 1600;
+  scene.height = 900;
+  scene.loading = 'eager';
+  scene.decoding = 'async';
+  scene.addEventListener('error', function () { scene.style.display = 'none'; });
+  sec.appendChild(scene);
+
+  var speaker = document.createElement('span');
+  speaker.className = 'story-speaker';
+  speaker.textContent = cfg.cast.name || '学徒';
+  sec.appendChild(speaker);
+
+  var avatar = document.createElement('img');
+  avatar.className = 'story-avatar avatar-svg';
+  avatar.src = assetURL((cfg.cast.expressions || {}).calm || '');
+  avatar.alt = cfg.cast.name || '学徒';
+  avatar.width = 850;
+  avatar.height = 1100;
+  avatar.loading = 'eager';
+  avatar.decoding = 'async';
+  avatar.setAttribute('aria-hidden', 'true');
+  sec.appendChild(avatar);
+
+  var copy = document.createElement('p');
+  copy.className = 'story-copy';
+  copy.textContent = roomFirstSentence(room.line || (room.teach && room.teach.body && room.teach.body[0]) || '');
+  sec.appendChild(copy);
+  return sec;
+}
+
+function roomTeachLine(room) {
+  var meter = room.rhythm && room.rhythm.meter ? String(room.rhythm.meter) : '';
+  var goal = '';
+  try { goal = (guideFor(room) || {}).goal || ''; } catch (e) {}
+  if (goal && (!meter || goal.indexOf(meter) === -1)) return goal;
+  var plain = String(room.plain || '').replace(/\s+/g, ' ').trim();
+  var parts = plain.match(/[^。！？]+[。！？]?/g) || [];
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i].trim();
+    if (p && p.indexOf('这一关') !== -1 && (!meter || p.indexOf(meter) === -1)) return p;
+  }
+  if (parts.length) {
+    var first = parts[0].trim();
+    if (first && (!meter || first.indexOf(meter) === -1)) return first;
+  }
+  if (goal) return meter ? goal.replace(meter, '').replace(/\s+/g, ' ').trim() : goal;
+  return (room.teach && room.teach.title) || room.title;
+}
+
+function buildTaskCard(room) {
+  var isLecture = !!lectureConfig(room);
+  var open = !!ROOM_UX_TASK_OPEN[room.id];
+  var sec = document.createElement('section');
+  sec.className = 'task-card' + (open ? ' is-open' : '') + (isLecture ? ' is-lecture' : '');
+
+  var line = document.createElement('button');
+  line.type = 'button';
+  line.className = 'task-card-line';
+  line.setAttribute('aria-expanded', open ? 'true' : 'false');
+  var title = document.createElement('span');
+  title.className = 'task-title';
+  title.textContent = isLecture ? '这一章读什么' : room.title;
+  var meta = document.createElement('span');
+  meta.className = 'task-meta';
+  meta.textContent = isLecture
+    ? roomFirstSentence(((room.teach && room.teach.body && room.teach.body[0]) || room.line || ''))
+    : roomTeachLine(room);
+  var hint = document.createElement('span');
+  hint.className = 'task-hint';
+  hint.textContent = isLecture ? (open ? '收起' : '点开看要点') : (open ? '收起' : '点开看做法');
+  line.appendChild(title);
+  line.appendChild(meta);
+  line.appendChild(hint);
+  line.addEventListener('click', function () {
+    ROOM_UX_TASK_OPEN[room.id] = !ROOM_UX_TASK_OPEN[room.id];
+    renderRoom();
+  });
+  sec.appendChild(line);
+
+  var detail = document.createElement('div');
+  detail.className = 'task-card-detail';
+  if (isLecture) {
+    var intro = document.createElement('p');
+    intro.textContent = (room.teach && room.teach.title) || room.title;
+    detail.appendChild(intro);
+    var pts = document.createElement('ol');
+    pts.className = 'lecture-points';
+    ((room.teach && room.teach.body) || []).slice(0, 3).forEach(function (t) {
+      var li = document.createElement('li');
+      li.textContent = t;
+      pts.appendChild(li);
+    });
+    detail.appendChild(pts);
+  } else {
+    var g = guideFor(room);
+    var ol = document.createElement('ol');
+    (g.steps || []).forEach(function (step) {
+      var li = document.createElement('li');
+      li.textContent = step;
+      ol.appendChild(li);
+    });
+    detail.appendChild(ol);
+    var done = document.createElement('p');
+    done.textContent = '完成条件：' + g.done;
+    detail.appendChild(done);
+  }
+  sec.appendChild(detail);
+  return sec;
+}
+
+function buildMoreMenu(room) {
+  var wrap = document.createElement('div');
+  wrap.className = 'more-wrap';
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'more-btn';
+  btn.textContent = '更多';
+  btn.setAttribute('aria-expanded', 'false');
+  var menu = document.createElement('div');
+  menu.className = 'more-menu';
+  menu.hidden = true;
+  function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); menu.innerHTML = ''; }
+  function add(label, fn) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.addEventListener('click', function () { close(); fn(); });
+    menu.appendChild(b);
+  }
+  btn.addEventListener('click', function () {
+    if (!menu.hidden) { close(); return; }
+    menu.innerHTML = '';
+    if (!lectureConfig(room)) {
+      add('撤销上一步', function () { if (typeof undoLastBrick === 'function') undoLastBrick(room); });
+      add('清空重来', function () { if (typeof clearRoomScore === 'function') clearRoomScore(room); });
+      add('看示范', function () { if (typeof fillDemoScore === 'function') fillDemoScore(room); });
+    }
+    add('回地图', function () { clearRoom(room); });
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+  });
+  wrap.appendChild(btn);
+  wrap.appendChild(menu);
+  return wrap;
+}
+
+var ROOM_UX_SCORE = {};
+var ROOM_UX_MSG = {};
+var ROOM_UX_REJECT = {};
+var ROOM_UX_LESSON = {};
+var ROOM_UX_DRAG = null;
+var ROOM_UX_POINTER_BOUND = false;
+var ROOM_UX_JUST_DRAGGED = 0;
+
+function roomFillTray() {
+  return [
+    { id: 'd8', label: '二分', sub: '8', len: 8 },
+    { id: 'd4', label: '四分', sub: '4', len: 4 },
+    { id: 'd2', label: '八分', sub: '2', len: 2 },
+    { id: 'd1', label: '十六分', sub: '1', len: 1 },
+    { id: 'rest', label: '休止', sub: '', len: 4, rest: true }
+  ];
+}
+
+function compassPathFor(room) {
+  var c = (room && room.compass) || {};
+  var start = c.from || { pc: 0, mode: 'M' };
+  var goal = c.to || start;
+  var startKey = compassKeyOf(start), goalKey = compassKeyOf(goal);
+  var q = [{ key: startKey, obj: start, path: [start] }], seen = {};
+  seen[startKey] = true;
+  while (q.length) {
+    var cur = q.shift();
+    if (cur.key === goalKey) return cur.path;
+    var ns = compassNeighbors(cur.obj) || [];
+    for (var i = 0; i < ns.length; i++) {
+      var n = ns[i], nk = compassKeyOf(n);
+      if (seen[nk]) continue;
+      seen[nk] = true;
+      q.push({ key: nk, obj: { pc: n.pc, mode: n.mode }, path: cur.path.concat([{ pc: n.pc, mode: n.mode }]) });
+    }
+  }
+  return [start];
+}
+
+function roomScoreModelFor(room) {
+  if (!room || room.kind === 'locked') return null;
+  var kind = room.kind, rows = [], tray = [], targets = null, engine = 'fill';
+  if (kind === 'rhythm' || kind === 'scale') {
+    var bars = (kind === 'rhythm' && room.rhythm && room.rhythm.bars) ? room.rhythm.bars : 2;
+    for (var i = 0; i < bars; i++) rows.push({ label: '第' + (i + 1) + '小节' });
+    tray = roomFillTray();
+    engine = 'fill';
+  } else if (kind === 'counterpoint') {
+    rows = [{ label: '高声部' }, { label: '低声部' }];
+    var lv = cpLevelOf(room);
+    var pal = (lv && lv.palette) ? lv.palette.slice(0, 5) : [];
+    var seenCp = {};
+    pal.forEach(function (midi) {
+      var lab;
+      try { lab = spellingInfo(midi, lv.spell).label; } catch (e) { lab = NAMES[midi % 12]; }
+      if (seenCp[lab]) return;
+      seenCp[lab] = true;
+      tray.push({ id: 'cp-' + midi, label: lab, midi: midi, len: 4 });
+    });
+    if (!tray.length) tray = [{ id: 'cp-60', label: 'C', midi: 60, len: 4 }];
+    engine = 'grid';
+  } else if (kind === 'harmony') {
+    var sits = room.situations || [];
+    var optSeen = {};
+    rows = sits.map(function (_, i) { return { label: '第' + (i + 1) + '小节' }; });
+    sits.forEach(function (s) {
+      (s.options || []).forEach(function (o) {
+        if (!optSeen[o.rn]) { optSeen[o.rn] = true; tray.push({ id: 'ch-' + o.rn, label: o.rn, len: 16 }); }
+      });
+    });
+    targets = sits.map(function (s) {
+      var opts = s.options || [], ok = null;
+      for (var i = 0; i < opts.length; i++) {
+        var er = harmonyIssues(s.prev, opts[i], room.tonic);
+        if (!er || !er.length) { ok = opts[i].rn; break; }
+      }
+      return ok || (opts[0] && opts[0].rn) || '';
+    });
+    engine = 'label';
+  } else if (kind === 'set') {
+    rows = [{ label: '十二格', setGrid: true }];
+    var mem = (room.members || []).slice();
+    var uniq = [];
+    mem.forEach(function (pc) { var nm = NAMES[pc]; if (uniq.indexOf(nm) === -1) uniq.push(nm); });
+    tray = uniq.map(function (nm, i) { return { id: 'set-' + i, label: nm, len: 1 }; });
+    var targetNames;
+    if (room.mode === 'normal') targetNames = uniq.slice();
+    else {
+      var ghost = mem.map(function (pc) { return (pc + (room.transpose || 0)) % 12; });
+      var truth = commonTonesOf(mem, ghost) || [];
+      targetNames = truth.map(function (pc) { return NAMES[pc]; });
+    }
+    targets = [targetNames];
+    engine = 'set';
+  } else if (kind === 'form') {
+    var f = room.form || {};
+    if (f.mode === 'boundary') {
+      var segs = ((f.boundaries || []).length + 1) || 1;
+      var seq = ['A', 'B', 'A', 'C', 'A'];
+      var uniqLabels = [];
+      for (var i = 0; i < segs; i++) { var lab = seq[i] || ('段' + (i + 1)); if (uniqLabels.indexOf(lab) === -1) uniqLabels.push(lab); }
+      rows = seq.slice(0, segs).map(function (_, i) { return { label: '第' + (i + 1) + '段' }; });
+      tray = uniqLabels.map(function (l) { return { id: 'form-' + l, label: l, len: 16 }; });
+      targets = seq.slice(0, segs);
+    } else {
+      var labs = ((f.labels || []).map(function (x) { return x.name; })).slice();
+      var segs2 = (f.segments || []).length || labs.length || 1;
+      while (labs.length < segs2) labs.push(labs[labs.length - 1] || '段');
+      rows = labs.slice(0, segs2).map(function (_, i) { return { label: '第' + (i + 1) + '段' }; });
+      var seenF = {};
+      tray = [];
+      labs.slice(0, segs2).forEach(function (l, i) {
+        if (seenF[l]) return;
+        seenF[l] = true;
+        tray.push({ id: 'form-' + i + '-' + l, label: l, len: 16 });
+      });
+      targets = labs.slice(0, segs2);
+    }
+    engine = 'label';
+  } else if (kind === 'pop') {
+    var rounds = room.rounds || 3;
+    for (var i = 0; i < rounds; i++) rows.push({ label: '第' + (i + 1) + '遍' });
+    var chords = room.chords || [];
+    var seenPop = {};
+    tray = [];
+    chords.forEach(function (c) { if (!seenPop[c.rn]) { seenPop[c.rn] = true; tray.push({ id: 'pop-' + c.rn, label: c.rn, len: 16 }); } });
+    targets = [];
+    for (var i = 0; i < rounds; i++) {
+      var idx = ((room.startAt || 0) + i + 1) % (chords.length || 1);
+      targets.push(chords[idx] ? chords[idx].rn : '');
+    }
+    engine = 'label';
+  } else if (kind === 'compass') {
+    var path = compassPathFor(room);
+    var steps = Math.max(1, path.length - 1);
+    for (var i = 0; i < steps; i++) rows.push({ label: '第' + (i + 1) + '步' });
+    targets = path.slice(1).map(function (k) { return keyLabel(k); });
+    while (targets.length < steps) targets.push(targets[targets.length - 1] || keyLabel(path[path.length - 1]));
+    var seenC = {};
+    tray = [];
+    targets.forEach(function (lab, i) {
+      if (seenC[lab]) return;
+      seenC[lab] = true;
+      tray.push({ id: 'comp-' + i, label: lab, len: 16 });
+    });
+    if (!tray.length) tray = [{ id: 'comp-0', label: keyLabel(room.compass.from), len: 16 }];
+    engine = 'label';
+  } else {
+    rows = [{ label: '第1小节' }]; tray = roomFillTray(); engine = 'fill';
+  }
+  var total = 0;
+  rows = rows.map(function (r, i) {
+    var units = r.setGrid ? 12 : 16;
+    total += units;
+    return { label: r.label, index: i, ticks: 16, setGrid: !!r.setGrid, units: units };
+  });
+  return { kind: kind, engine: engine, rows: rows, tray: tray, targets: targets, meter: (room.rhythm && room.rhythm.meter) || '4/4', total: total };
+}
+
+function roomScoreState(room) {
+  var model = roomScoreModelFor(room);
+  if (!model) return null;
+  var st = ROOM_UX_SCORE[room.id];
+  if (!st || !st.rows || st.rows.length !== model.rows.length) {
+    st = ROOM_UX_SCORE[room.id] = { rows: model.rows.map(function () { return []; }), history: [] };
+  }
+  return st;
+}
+
+function roomRowEval(room, model, rowIdx) {
+  var st = roomScoreState(room);
+  var row = (st && st.rows[rowIdx]) || [];
+  var spec = model.rows[rowIdx];
+  var units = spec ? spec.units : 16;
+  var coverage = 0;
+  row.forEach(function (b) { coverage += (b.len || 1); });
+  var flags = [false, false, false, false];
+  var beats = [0, 4, 8, 12];
+  var valid = false, full = coverage === units && row.length > 0;
+  if (model.engine === 'fill') {
+    valid = full && beats.every(function (bt) { return row.some(function (b) { return !b.rest && b.tick === bt; }); });
+    flags = beats.map(function (bt) { return row.some(function (b) { return !b.rest && b.tick <= bt && bt < b.tick + b.len; }); });
+  } else if (model.engine === 'grid') {
+    valid = full && beats.every(function (bt) { return row.some(function (b) { return b.tick === bt; }); });
+    flags = beats.map(function (bt) { return row.some(function (b) { return b.tick <= bt && bt < b.tick + b.len; }); });
+  } else if (model.engine === 'label') {
+    var target = model.targets ? model.targets[rowIdx] : null;
+    valid = full && row.length === 1 && (target == null || row[0].label === target);
+    flags = beats.map(function () { return row.length > 0; });
+  } else if (model.engine === 'set') {
+    var targetSet = (model.targets && model.targets[0]) || [];
+    var labs = row.map(function (b) { return b.label; });
+    valid = labs.length === targetSet.length && targetSet.every(function (l) { return labs.indexOf(l) !== -1; }) && labs.every(function (l) { return targetSet.indexOf(l) !== -1; });
+    full = labs.length > 0;
+    flags = beats.map(function (bt, i) { return i < Math.min(4, row.length); });
+  }
+  return { coverage: coverage, full: full, valid: valid, standing: valid, flags: flags, bricks: row, units: units };
+}
+
+function roomScoreProgressText(room, model) {
+  var filled = 0;
+  model.rows.forEach(function (r, i) {
+    var ev = roomRowEval(room, model, i);
+    filled += Math.min(r.units, ev.coverage);
+  });
+  return filled + ' / ' + model.total + ' 单位';
+}
+
+function roomPlayLabel(room, model) {
+  for (var i = 0; i < model.rows.length; i++) {
+    if (!roomRowEval(room, model, i).standing) {
+      var label = model.rows[i].label;
+      var mm = label.match(/^第(\d+)小节$/);
+      return '▶ 听' + (mm ? ('第 ' + mm[1] + ' 小节') : label);
+    }
+  }
+  return '▶ 听整段';
+}
+
+function roomScoreAnnotation(room, model) {
+  if (ROOM_UX_MSG[room.id]) return ROOM_UX_MSG[room.id];
+  var evals = model.rows.map(function (_, i) { return roomRowEval(room, model, i); });
+  if (evals.every(function (e) { return e.standing; })) return '全部站住了——呈交乐长确认。';
+  for (var i = 0; i < evals.length; i++) {
+    var ev = evals[i], spec = model.rows[i];
+    if (ev.standing) continue;
+    if (!ev.bricks.length) {
+      if (model.engine === 'set') return '点一格，把对应的音放进去。';
+      if (model.engine === 'fill') return spec.label + ' 还空着：先在第一拍放一块砖。';
+      if (model.engine === 'grid') return spec.label + ' 还空着：在四个拍点各放一个音。';
+      if (model.engine === 'label') return spec.label + ' 还没放这一块的答案。';
+    }
+    if (model.engine === 'fill') {
+      var left = Math.max(0, spec.units - ev.coverage);
+      return left > 0 ? (spec.label + ' 还空 ' + left + ' 格：补一块，让拍点有落音。') : (spec.label + ' 拍点上还缺落音。');
+    }
+    if (model.engine === 'grid') return spec.label + ' 的拍点还没对齐：四个拍点各放一个音。';
+    if (model.engine === 'set') return '这一行还没选齐：把正确的音都放进来。';
+    return spec.label + ' 这一块还不对，换一块试试。';
+  }
+  return '继续铺满谱面。';
+}
+
+function playBrickHit(room, brick, len) {
+  if (!brick || brick.rest) return;
+  try {
+    var c = ensureAudio();
+    if (!c) return;
+    var midi = brick.midi != null ? brick.midi : 64;
+    if (!brick.midi) midi = 60 + (((brick.sub ? parseInt(brick.sub, 10) : 4) * 2) % 12);
+    tone(midi, c.currentTime + 0.02, Math.max(0.06, Math.min(0.35, (len || 4) / 16 * 0.45)), 0.07);
+  } catch (e) { /* 音频不可用不阻塞作答 */ }
+}
+
+function playScoreRow(room, rowIdx, offset) {
+  try {
+    var model = roomScoreModelFor(room);
+    var st = roomScoreState(room);
+    if (!model || !st) return;
+    var c = ensureAudio();
+    if (!c) return;
+    var base = c.currentTime + 0.08 + (offset || 0);
+    tone(84, base, 0.05, 0.06);
+    var row = st.rows[rowIdx] || [];
+    var units = model.rows[rowIdx].units || 16;
+    row.forEach(function (b) {
+      if (b.rest) return;
+      var midi = b.midi != null ? b.midi : 64;
+      if (!b.midi) midi = 60 + (((b.sub ? parseInt(b.sub, 10) : 4) * 2) % 12);
+      var start = (b.tick || 0) / units;
+      var dur = Math.max(0.06, Math.min(0.45, (b.len || 4) / units * 0.65));
+      tone(midi, base + 0.24 + start * 1.0, dur, 0.075);
+    });
+  } catch (e) { /* 忽略音频错误 */ }
+}
+
+function playScoreAuto(room, model) {
+  var target = -1;
+  for (var i = 0; i < model.rows.length; i++) {
+    if (!roomRowEval(room, model, i).standing) { target = i; break; }
+  }
+  if (target >= 0) playScoreRow(room, target, 0);
+  else model.rows.forEach(function (_, i) { playScoreRow(room, i, i * 1.3); });
+}
+
+function roomReject(room, brickId, remain) {
+  var text = '剩 ' + remain + ' 格';
+  ROOM_UX_MSG[room.id] = '这里放不下：' + text + '。';
+  ROOM_UX_REJECT[room.id] = { id: brickId, text: text };
+}
+
+function placeBrick(room, rowIdx, tick, brickId, opts) {
+  opts = opts || {};
+  var model = roomScoreModelFor(room);
+  if (!model) return false;
+  var st = roomScoreState(room);
+  var brick = null;
+  if (typeof brickId === 'object' && brickId) brick = brickId;
+  else {
+    for (var i = 0; i < model.tray.length; i++) if (model.tray[i].id === brickId) { brick = model.tray[i]; break; }
+  }
+  if (!brick) return false;
+  rowIdx = parseInt(rowIdx, 10);
+  tick = parseInt(tick, 10);
+  var spec = model.rows[rowIdx];
+  if (!spec || !isFinite(tick) || tick < 0) return false;
+  var len = brick.len || 1;
+  var units = spec.units || 16;
+  if (tick + len > units) {
+    roomReject(room, brick.id, Math.max(0, units - tick));
+    if (!opts.silent) renderRoom();
+    return false;
+  }
+  var row = st.rows[rowIdx];
+  for (var j = 0; j < row.length; j++) {
+    var b = row[j];
+    if (!(tick + len <= b.tick || tick >= b.tick + b.len)) {
+      ROOM_UX_MSG[room.id] = '这里已经有一块砖了。';
+      ROOM_UX_REJECT[room.id] = null;
+      if (!opts.silent) renderRoom();
+      return false;
+    }
+  }
+  var before = roomRowEval(room, model, rowIdx);
+  row.push({ tick: tick, len: len, label: brick.label, sub: brick.sub || '', id: brick.id, rest: !!brick.rest, midi: brick.midi });
+  row.sort(function (a, b) { return a.tick - b.tick; });
+  st.history.push({ row: rowIdx, tick: tick, id: brick.id, label: brick.label });
+  ROOM_UX_MSG[room.id] = '';
+  ROOM_UX_REJECT[room.id] = null;
+  var after = roomRowEval(room, model, rowIdx);
+  if (!opts.silent) {
+    renderRoom();
+    playBrickHit(room, brick, len);
+    if (!before.standing && after.standing) playScoreRow(room, rowIdx, 0);
+  }
+  return true;
+}
+
+function removeBrickAt(room, rowIdx, tick, opts) {
+  opts = opts || {};
+  var model = roomScoreModelFor(room);
+  if (!model) return false;
+  var st = roomScoreState(room);
+  var row = st.rows[rowIdx];
+  if (!row) return false;
+  var idx = -1;
+  for (var i = 0; i < row.length; i++) {
+    if (row[i].tick <= tick && tick < row[i].tick + row[i].len) { idx = i; break; }
+  }
+  if (idx === -1) return false;
+  row.splice(idx, 1);
+  ROOM_UX_MSG[room.id] = '';
+  ROOM_UX_REJECT[room.id] = null;
+  if (!opts.silent) renderRoom();
+  return true;
+}
+
+function undoLastBrick(room) {
+  var model = roomScoreModelFor(room);
+  if (!model) return false;
+  var st = roomScoreState(room);
+  while (st.history.length) {
+    var h = st.history.pop();
+    var row = st.rows[h.row] || [];
+    for (var i = row.length - 1; i >= 0; i--) {
+      if (row[i].tick === h.tick && row[i].id === h.id) { row.splice(i, 1); ROOM_UX_MSG[room.id] = ''; renderRoom(); return true; }
+    }
+  }
+  return false;
+}
+
+function clearRoomScore(room) {
+  var model = roomScoreModelFor(room);
+  if (!model) return;
+  ROOM_UX_SCORE[room.id] = { rows: model.rows.map(function () { return []; }), history: [] };
+  ROOM_UX_MSG[room.id] = '';
+  ROOM_UX_REJECT[room.id] = null;
+  renderRoom();
+}
+
+function fillDemoScore(room) {
+  var model = roomScoreModelFor(room);
+  if (!model) return;
+  var st = roomScoreState(room);
+  model.rows.forEach(function (spec, ri) {
+    var row = [];
+    if (model.engine === 'fill') {
+      [0, 4, 8, 12].forEach(function (bt) { row.push({ tick: bt, len: 4, label: '四分', sub: '4', id: 'd4', rest: false }); });
+    } else if (model.engine === 'grid') {
+      var b = model.tray[0];
+      [0, 4, 8, 12].forEach(function (bt) { row.push({ tick: bt, len: 4, label: b.label, sub: b.sub || '', id: b.id, midi: b.midi, rest: false }); });
+    } else if (model.engine === 'label') {
+      var target = (model.targets && model.targets[ri]) || '';
+      var found = null;
+      for (var k = 0; k < model.tray.length; k++) if (model.tray[k].label === target) { found = model.tray[k]; break; }
+      if (!found) found = model.tray[0];
+      if (found) row.push({ tick: 0, len: 16, label: found.label, sub: found.sub || '', id: found.id, rest: false, midi: found.midi });
+    } else if (model.engine === 'set') {
+      var tset = (model.targets && model.targets[0]) || [];
+      var used = [];
+      tset.forEach(function (lab, idx) {
+        var found = null;
+        for (var k = 0; k < model.tray.length; k++) if (model.tray[k].label === lab) { found = model.tray[k]; break; }
+        if (!found) return;
+        var t = NAMES.indexOf(lab);
+        if (t < 0) t = idx;
+        while (used.indexOf(t) !== -1) t = (t + 1) % 12;
+        used.push(t);
+        row.push({ tick: t, len: 1, label: found.label, sub: found.sub || '', id: found.id, rest: false });
+      });
+    }
+    st.rows[ri] = row;
+  });
+  st.history = [];
+  ROOM_UX_MSG[room.id] = '';
+  ROOM_UX_REJECT[room.id] = null;
+  renderRoom();
+}
+
+function submitRoomScore(room) {
+  var model = roomScoreModelFor(room);
+  if (!model) return false;
+  var evals = model.rows.map(function (_, i) { return roomRowEval(room, model, i); });
+  if (!evals.every(function (e) { return e.standing; })) {
+    ROOM_UX_MSG[room.id] = '还没有全部站住，先把谱面补齐。';
+    renderRoom();
+    return false;
+  }
+  ROOM_UX_TASK_OPEN[room.id] = false;
+  ROOM_UX_MSG[room.id] = '';
+  passRoom(room);
+  saveState();
+  renderRoom();
+  showVerdict({
+    eyebrow: '校毕',
+    title: room.title + ' · 站住了',
+    paras: ['这一页的谱面已经全部站住。'],
+    actions: [{ label: '回环城', cls: 'btn btn-ink', fn: function () { hideVerdict(); clearRoom(room); } }]
+  });
+  return true;
+}
+
+function openCellPicker(room, model, rowIdx, tick, cellEl) {
+  var old = document.querySelector('.cell-picker');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var picker = document.createElement('div');
+  picker.className = 'cell-picker';
+  var rect = cellEl.getBoundingClientRect();
+  picker.style.left = Math.max(4, rect.left) + 'px';
+  picker.style.top = Math.max(4, rect.top - 4) + 'px';
+  var choices = model.tray.slice(0, 4);
+  choices.forEach(function (b) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = b.label + (b.sub ? ' ' + b.sub : '');
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (picker.parentNode) picker.parentNode.removeChild(picker);
+      placeBrick(room, rowIdx, tick, b.id);
+    });
+    picker.appendChild(btn);
+  });
+  document.body.appendChild(picker);
+  setTimeout(function () {
+    function close(ev) {
+      if (!picker.parentNode) return;
+      if (ev && picker.contains(ev.target)) return;
+      picker.parentNode.removeChild(picker);
+    }
+    document.addEventListener('pointerdown', close, { once: true });
+  }, 0);
+}
+
+function ensureRoomUxPointer() {
+  if (ROOM_UX_POINTER_BOUND) return;
+  ROOM_UX_POINTER_BOUND = true;
+  window.addEventListener('pointermove', function (ev) {
+    var d = ROOM_UX_DRAG;
+    if (!d) return;
+    if (d.ghost) { d.ghost.style.left = ev.clientX + 'px'; d.ghost.style.top = ev.clientY + 'px'; }
+    if (Math.abs(ev.clientX - d.startX) + Math.abs(ev.clientY - d.startY) > 6) {
+      d.moved = true;
+      if (d.longTimer) { clearTimeout(d.longTimer); d.longTimer = null; }
+    }
+    ev.preventDefault();
+  });
+  window.addEventListener('pointerup', function (ev) { finishRoomDrag(ev); });
+  window.addEventListener('pointercancel', function () { endRoomDrag(); });
+}
+
+function endRoomDrag() {
+  var d = ROOM_UX_DRAG;
+  if (!d) return;
+  if (d.longTimer) { clearTimeout(d.longTimer); d.longTimer = null; }
+  if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+  ROOM_UX_DRAG = null;
+}
+
+function startRoomDrag(room, source, brick, rowIdx, tick, ev) {
+  ensureRoomUxPointer();
+  if (ev && ev.button !== undefined && ev.button !== 0) return;
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  endRoomDrag();
+  var ghost = document.createElement('div');
+  ghost.className = 'brick-ghost';
+  ghost.textContent = brick.sub || brick.label;
+  ghost.style.left = (ev ? ev.clientX : 0) + 'px';
+  ghost.style.top = (ev ? ev.clientY : 0) + 'px';
+  document.body.appendChild(ghost);
+  var d = { room: room, source: source, brick: brick, rowIdx: rowIdx, tick: tick, startX: ev ? ev.clientX : 0, startY: ev ? ev.clientY : 0, ghost: ghost, moved: false, longTimer: null, longFired: false };
+  if (source === 'placed') {
+    d.longTimer = setTimeout(function () {
+      if (ROOM_UX_DRAG !== d || d.moved || d.longFired) return;
+      d.longFired = true;
+      var r = d.room, ri = d.rowIdx, tk = d.tick;
+      endRoomDrag();
+      removeBrickAt(r, ri, tk);
+    }, 400);
+  }
+  ROOM_UX_DRAG = d;
+}
+
+function finishRoomDrag(ev) {
+  var d = ROOM_UX_DRAG;
+  if (!d) return;
+  if (d.longFired) { endRoomDrag(); return; }
+  if (d.longTimer) { clearTimeout(d.longTimer); d.longTimer = null; }
+  var el = document.elementFromPoint(ev.clientX, ev.clientY);
+  var tickEl = el && el.closest ? el.closest('.score-tick') : null;
+  var rowEl = (tickEl && tickEl.closest('.score-row')) || (el && el.closest ? el.closest('.score-row') : null);
+  var newRow = rowEl ? parseInt(rowEl.getAttribute('data-row'), 10) : -1;
+  var newTick = tickEl ? parseInt(tickEl.getAttribute('data-tick'), 10) : -1;
+  var source = d.source, room = d.room, brick = d.brick, oldRow = d.rowIdx, oldTick = d.tick, moved = d.moved;
+  endRoomDrag();
+  if (moved) ROOM_UX_JUST_DRAGGED = Date.now();
+  if (source === 'tray') {
+    if (tickEl && newRow >= 0 && newTick >= 0) placeBrick(room, newRow, newTick, brick.id);
+  } else if (source === 'placed') {
+    if (tickEl && newRow >= 0 && newTick >= 0) {
+      if (newRow !== oldRow || newTick !== oldTick) {
+        removeBrickAt(room, oldRow, oldTick, { silent: true });
+        placeBrick(room, newRow, newTick, brick.id);
+      }
+    } else {
+      removeBrickAt(room, oldRow, oldTick);
+    }
+  }
+}
+
+function focusScoreCell(rowIdx, tick) {
+  var el = document.querySelector('#viewRoom .score-row[data-row="' + rowIdx + '"] .score-tick[data-tick="' + tick + '"]');
+  if (el && typeof el.focus === 'function') el.focus();
+}
+
+function renderScoreWorkbench(room, host) {
+  var model = roomScoreModelFor(room);
+  if (!model) return;
+  var st = roomScoreState(room);
+  var evals = model.rows.map(function (_, i) { return roomRowEval(room, model, i); });
+  host.innerHTML = '';
+
+  var head = document.createElement('div');
+  head.className = 'score-head';
+  var prog = document.createElement('div');
+  prog.className = 'score-progress';
+  prog.setAttribute('aria-label', '本关进度');
+  prog.textContent = roomScoreProgressText(room, model);
+  head.appendChild(prog);
+  host.appendChild(head);
+
+  var sheet = document.createElement('div');
+  sheet.className = 'score-sheet';
+  sheet.setAttribute('aria-label', '谱面');
+  model.rows.forEach(function (spec, ri) {
+    var ev = evals[ri];
+    var rowEl = document.createElement('div');
+    rowEl.className = 'score-row' + (ri === model.rows.length - 1 ? ' is-last' : '') + (spec.setGrid ? ' is-set' : '') + (ev.standing ? ' is-stand' : '');
+    rowEl.setAttribute('data-row', String(ri));
+    var lab = document.createElement('div');
+    lab.className = 'score-row-label';
+    lab.textContent = spec.label;
+    var body = document.createElement('div');
+    body.className = 'score-row-body';
+    if (ri === 0) {
+      var meter = document.createElement('div');
+      meter.className = 'row-meter';
+      meter.textContent = model.meter;
+      body.appendChild(meter);
+    }
+    var band = document.createElement('div');
+    band.className = 'row-band';
+    var ticks = document.createElement('div');
+    ticks.className = 'score-ticks';
+    for (var t = 0; t < 16; t++) {
+      var tickEl = document.createElement('div');
+      tickEl.className = 'score-tick' + (t % 4 === 3 ? ' beat-end' : '');
+      tickEl.setAttribute('data-row', String(ri));
+      tickEl.setAttribute('data-tick', String(t));
+      tickEl.setAttribute('tabindex', '0');
+      if (spec.units === 12 && t >= 12) tickEl.style.display = 'none';
+      tickEl.addEventListener('click', (function (ri2, t2, el2) {
+        return function (evt) {
+          if (Date.now() - ROOM_UX_JUST_DRAGGED < 250) return;
+          if (evt.target && evt.target.closest && evt.target.closest('.score-brick')) return;
+          openCellPicker(room, model, ri2, t2, el2);
+        };
+      })(ri, t, tickEl));
+      tickEl.addEventListener('keydown', (function (ri2, t2) {
+        return function (evt) {
+          if (evt.key >= '1' && evt.key <= '4') {
+            var b = model.tray[Number(evt.key) - 1];
+            if (b) { evt.preventDefault(); placeBrick(room, ri2, t2, b.id); focusScoreCell(ri2, t2); }
+          } else if (evt.key === 'Backspace' || evt.key === 'Delete') {
+            evt.preventDefault(); removeBrickAt(room, ri2, t2); focusScoreCell(ri2, t2);
+          } else if (evt.key === 'Enter') {
+            evt.preventDefault(); playScoreRow(room, ri2, 0);
+          }
+        };
+      })(ri, t));
+      ticks.appendChild(tickEl);
+    }
+    band.appendChild(ticks);
+    ev.bricks.forEach(function (b) {
+      var br = document.createElement('div');
+      br.className = 'score-brick' + (b.rest ? ' is-rest' : '');
+      var base = spec.units || 16;
+      br.style.left = (b.tick / base * 100) + '%';
+      br.style.width = (b.len / base * 100) + '%';
+      br.textContent = b.sub || b.label || '';
+      br.setAttribute('data-row', String(ri));
+      br.setAttribute('data-tick', String(b.tick));
+      br.setAttribute('tabindex', '0');
+      br.setAttribute('aria-label', (b.label || '') + (b.rest ? ' 休止' : ''));
+      br.addEventListener('pointerdown', (function (ri2, b2) { return function (evt) { startRoomDrag(room, 'placed', b2, ri2, b2.tick, evt); }; })(ri, b));
+      br.addEventListener('click', function (evt) { evt.stopPropagation(); });
+      br.addEventListener('keydown', (function (ri2) {
+        return function (evt) {
+          if (evt.key === 'Backspace' || evt.key === 'Delete') { evt.preventDefault(); removeBrickAt(room, ri2, b.tick); focusScoreCell(ri2, b.tick); }
+          else if (evt.key === 'Enter') { evt.preventDefault(); playScoreRow(room, ri2, 0); }
+        };
+      })(ri));
+      band.appendChild(br);
+    });
+    body.appendChild(band);
+    var flags = document.createElement('div');
+    flags.className = 'beat-flags';
+    for (var f = 0; f < 4; f++) {
+      var fl = document.createElement('span');
+      fl.className = 'beat-flag' + (ev.flags[f] ? ' is-on' : '');
+      flags.appendChild(fl);
+    }
+    body.appendChild(flags);
+    rowEl.appendChild(lab);
+    rowEl.appendChild(body);
+    sheet.appendChild(rowEl);
+  });
+  host.appendChild(sheet);
+
+  var trayRow = document.createElement('div');
+  trayRow.className = 'score-tray-row';
+  var tray = document.createElement('div');
+  tray.className = 'brick-tray';
+  var tl = document.createElement('span');
+  tl.className = 'brick-tray-label';
+  tl.textContent = '砖块';
+  tray.appendChild(tl);
+  var rej = ROOM_UX_REJECT[room.id];
+  model.tray.forEach(function (brick) {
+    var tile = document.createElement('div');
+    tile.className = 'brick-tile' + (rej && rej.id === brick.id ? ' is-reject' : '');
+    tile.setAttribute('tabindex', '0');
+    tile.setAttribute('data-brick', brick.id);
+    tile.setAttribute('aria-label', brick.label + (brick.sub ? ' ' + brick.sub : ''));
+    var lab = document.createElement('span');
+    lab.textContent = brick.label;
+    var sub = document.createElement('small');
+    sub.textContent = (rej && rej.id === brick.id) ? rej.text : (brick.sub || '');
+    tile.appendChild(lab);
+    tile.appendChild(sub);
+    tile.addEventListener('pointerdown', (function (b2) { return function (evt) { startRoomDrag(room, 'tray', b2, null, null, evt); }; })(brick));
+    tray.appendChild(tile);
+  });
+  trayRow.appendChild(tray);
+  host.appendChild(trayRow);
+
+  var actionRow = document.createElement('div');
+  actionRow.className = 'score-action-row';
+  var playBtn = document.createElement('button');
+  playBtn.type = 'button';
+  playBtn.className = 'play-btn';
+  playBtn.textContent = roomPlayLabel(room, model);
+  playBtn.addEventListener('click', function () { playScoreAuto(room, model); });
+  actionRow.appendChild(playBtn);
+  var submitBtn = document.createElement('button');
+  submitBtn.type = 'button';
+  submitBtn.className = 'submit-btn';
+  submitBtn.textContent = '呈交乐长';
+  submitBtn.disabled = !evals.every(function (e) { return e.standing; });
+  submitBtn.addEventListener('click', function () { submitRoomScore(room); });
+  actionRow.appendChild(submitBtn);
+  host.appendChild(actionRow);
+
+  var foot = document.createElement('div');
+  foot.className = 'score-foot';
+  var note = document.createElement('span');
+  note.className = 'judge-note';
+  note.setAttribute('aria-live', 'polite');
+  note.textContent = roomScoreAnnotation(room, model);
+  foot.appendChild(note);
+  foot.appendChild(buildMoreMenu(room));
+  host.appendChild(foot);
+}
+
+function renderLegacyRoomInteraction(room, workbench) {
+  var work = document.createElement('div');
+  work.className = 'work-area legacy-work';
+  var actionHost = document.createElement('div');
+  actionHost.className = 'controls legacy-actions';
+  workbench.appendChild(work);
+  workbench.appendChild(actionHost);
+  var p = roomProgress(room);
+  var bar = buildActionBar(actionHost, p);
+  var lectureCfg = lectureConfig(room);
+  if (lectureCfg) renderLecturePage(room, lectureCfg, work);
+  else if (room.kind === 'counterpoint') renderCpRoom(room, work, bar);
+  else if (room.kind === 'scale') renderScaleRoom(room, work, bar);
+  else if (room.kind === 'harmony') renderHarmonyRoom(room, work, bar);
+  else if (room.kind === 'set') renderSetRoom(room, work, bar);
+  else if (room.kind === 'pop') renderPopRoom(room, work, bar);
+  else if (room.kind === 'form') renderFormRoom(room, work, bar);
+  else if (room.kind === 'compass') renderCompassRoom(room, work, bar);
+  else if (room.kind === 'rhythm') renderRhythmRoom(room, work, bar);
+  else renderLockedRoom(room, work, bar);
+  if (roomHasFailure(room)) {
+    var refPlan = referencePlan(room);
+    if (refPlan) bar.compare(mkBtn('先听你写的，再听修好的', 'btn', function () { playCompare(room); }));
+  }
+  bar.finish();
+  var foot = document.createElement('div');
+  foot.className = 'score-foot';
+  var note = document.createElement('span');
+  note.className = 'judge-note';
+  note.textContent = room.meta || '';
+  foot.appendChild(note);
+  foot.appendChild(buildMoreMenu(room));
+  workbench.appendChild(foot);
+}
+
+function lectureChoiceData(room) {
+  var pts = (room.teach && room.teach.body) || [];
+  var out = [];
+  for (var i = 0; i < pts.length && out.length < 3; i++) {
+    var txt = String(pts[i] || '').trim();
+    if (!txt) continue;
+    out.push(txt.length > 18 ? txt.slice(0, 18) + '…' : txt);
+  }
+  if (!out.length) out.push(roomFirstSentence(room.line || '这一章读完了。'));
+  return out;
+}
+
+function playLectureClip(room) {
+  try {
+    var c = ensureAudio();
+    if (!c) return;
+    var base = c.currentTime + 0.08;
+    [60, 64, 67, 72].forEach(function (m, i) { tone(m, base + i * 0.32, 0.28, 0.075); });
+  } catch (e) { /* 音频不可用不阻塞 */ }
+}
+
+function renderLectureWorkbench(room, host) {
+  var st = ROOM_UX_LESSON[room.id] || (ROOM_UX_LESSON[room.id] = { choice: null, confirmed: false });
+  var pts = lectureChoiceData(room);
+  host.innerHTML = '';
+  var wrap = document.createElement('div');
+  wrap.className = 'lecture-interaction';
+  var actions = document.createElement('div');
+  actions.className = 'lecture-actions';
+  var play = document.createElement('button');
+  play.type = 'button';
+  play.className = 'play-btn';
+  play.textContent = '▶ 听一段';
+  play.addEventListener('click', function () { playLectureClip(room); });
+  actions.appendChild(play);
+  wrap.appendChild(actions);
+
+  var prompt = document.createElement('p');
+  prompt.className = 'lecture-prompt';
+  prompt.textContent = '听一段，选一个你记住的要点：';
+  wrap.appendChild(prompt);
+
+  var tray = document.createElement('div');
+  tray.className = 'brick-tray lecture-tray';
+  pts.forEach(function (txt, i) {
+    var tile = document.createElement('div');
+    tile.className = 'brick-tile lecture-choice' + (st.choice === i ? ' is-selected' : '');
+    tile.setAttribute('tabindex', '0');
+    tile.setAttribute('data-choice', String(i));
+    tile.setAttribute('aria-label', '要点 ' + (i + 1) + '：' + txt);
+    tile.title = txt;
+    var span = document.createElement('span');
+    span.textContent = txt;
+    tile.appendChild(span);
+    function pick() { st.choice = i; st.confirmed = false; ROOM_UX_MSG[room.id] = ''; renderRoom(); }
+    tile.addEventListener('click', pick);
+    tile.addEventListener('keydown', function (evt) {
+      if (evt.key === 'Enter' || evt.key === ' ') { evt.preventDefault(); pick(); }
+    });
+    tray.appendChild(tile);
+  });
+  wrap.appendChild(tray);
+
+  var submit = document.createElement('button');
+  submit.type = 'button';
+  submit.className = 'submit-btn';
+  submit.textContent = '记下了';
+  submit.addEventListener('click', function () {
+    if (st.choice == null) { ROOM_UX_MSG[room.id] = '先选一个要点。'; }
+    else { st.confirmed = true; ROOM_UX_MSG[room.id] = '记下了：' + pts[st.choice] + '。'; }
+    renderRoom();
+  });
+  wrap.appendChild(submit);
+
+  var foot = document.createElement('div');
+  foot.className = 'score-foot';
+  var note = document.createElement('span');
+  note.className = 'judge-note';
+  note.setAttribute('aria-live', 'polite');
+  note.textContent = ROOM_UX_MSG[room.id] || (st.confirmed && st.choice != null ? ('记下了：' + pts[st.choice] + '。') : (st.choice != null ? ('已选：' + pts[st.choice] + '，点「记下了」确认。') : '听一段，再选一个你记住的要点。'));
+  foot.appendChild(note);
+  foot.appendChild(buildMoreMenu(room));
+  wrap.appendChild(foot);
+  host.appendChild(wrap);
+}
+
+function roomUxFacts(room) {
+  var model = roomScoreModelFor(room);
+  var lecture = room.kind === 'locked';
+  return {
+    lecture: lecture,
+    playCount: 1,
+    submitCount: 1,
+    trayCount: 1,
+    clickables: 4,
+    normalClickLimit: lecture ? 10 : 12,
+    rows: model ? model.rows.length : 0,
+    ticks: model ? model.rows.map(function (r) { return r.ticks; }) : []
+  };
+}
+
 function renderRoom() {
   stopFormAnim();
   stopDrone();
@@ -6483,119 +7506,38 @@ function renderRoom() {
   $('btnBackMap').hidden = false;
   $('btnLanding').hidden = true;
 
-  $('roomTitle').textContent = room.title + (room.isVariant ? ' · 变式' : '');
-  $('roomMeta').textContent = room.meta;
-  var concreteCfg = concreteConfig(room);
   var lectureCfg = lectureConfig(room);
   var vr = $('viewRoom');
   if (vr && vr.classList) vr.classList.toggle('is-lecture', !!lectureCfg);
-  var displayChar = concreteCfg && CONCRETE_CAST[concreteCfg.cast] ? CONCRETE_CAST[concreteCfg.cast].name : room.char;
-  $('charName').textContent = displayChar;
-  $('charLine').textContent = charLineFor(room);
-  $('roomSource').textContent = room.teach.cite;
-
-  var bust = $('avatarBust');
-  if (bust) refreshBustCast(room);
-  var say = $('avatarSay');
-  if (say) say.textContent = state.hintTier[room.id] ? '还要提示就再点一次。' : '卡住了就点下面的提示，我按三档给。';
+  var titleEl = $('roomTitle');
+  if (titleEl) titleEl.textContent = room.title + (room.isVariant ? ' · 变式' : '');
+  var metaEl = $('roomMeta');
+  if (metaEl) metaEl.textContent = room.meta;
 
   var body = $('roomBody');
   var actions = $('roomActions');
-  body.className = 'room-body kind-' + room.kind;
+  body.className = 'room-body room-ux' + (lectureCfg ? ' is-lecture' : '');
   body.innerHTML = '';
-  actions.innerHTML = '';
-  if (lectureCfg) {
-    body.classList.add('is-lecture');
-    actions.hidden = true;
-    renderLecturePage(room, lectureCfg, body);
-    saveState();
-    return;
-  }
-  var sideMarks = document.querySelector('#viewRoom .margin-col .marks');
-  if (sideMarks) sideMarks.hidden = !!concreteCfg;
-  var workLayer = body;
-  var actionHost = actions;
-  var stage = null;
-  if (concreteCfg) {
-    ensureConcreteUi(room);
-    body.classList.add('is-concrete');
-    body.appendChild(buildConcreteScene(room, concreteCfg));
-    body.appendChild(buildConcreteDialogue(room, concreteCfg));
-    refreshConcreteDialogue(room);
-    workLayer = document.createElement('div');
-    workLayer.className = 'concrete-work';
-    body.appendChild(workLayer);
-    actions.hidden = true;
-    stage = document.createElement('div');
-    stage.className = 'concrete-stage';
-  } else {
-    actions.hidden = false;
-  }
+  if (actions) { actions.innerHTML = ''; actions.hidden = true; }
+  var mc = document.querySelector('#viewRoom .margin-col');
+  if (mc) { mc.hidden = true; mc.innerHTML = ''; }
+
+  var missionStatus = body.querySelector('.mission-status');
+  if (missionStatus) { missionStatus.hidden = true; missionStatus.innerHTML = ''; }
+
   var pdef = predictFor(room);
   if (pdef) {
-    workLayer.appendChild(buildPredictBox(room, pdef));
+    /* 预测数据仍保留在 state.predict 与档案；P6 房间页不再常驻占用版面 */
   }
-
-  var p = roomProgress(room);
-  state.diff = roomHasFailure(room) ? firstDiffOf(room) : null;
-  var _fault = !!state.diff;
-  if (_fault && !state._faultFlag) noteFault(room);
-  state._faultFlag = _fault;
-  renderTourBar();
-  var missionBox = buildMission(room, p);
-  workLayer.appendChild(missionBox);
-  if (concreteCfg) {
-    var missionStatus = missionBox.querySelector('.mission-status');
-    if (missionStatus) {
-      missionStatus.hidden = true;
-      missionStatus.innerHTML = '';
-    }
-  }
-  if (state.diff) {
-    var cmpWrap = document.createElement('div');
-    cmpWrap.className = 'compare-row';
-    cmpWrap.appendChild(mkBtn('对照这一处', 'btn btn-mini', function () {
-      state.localCompare = !state.localCompare;
-      renderRoom();
-    }));
-    workLayer.appendChild(cmpWrap);
-  }
-
-  var work = document.createElement('div');
-  work.className = 'work-area';
-  if (concreteCfg) {
-    stage.appendChild(work);
-    workLayer.appendChild(stage);
-    actionHost = document.createElement('div');
-    actionHost.className = 'controls concrete-actions';
-    stage.appendChild(actionHost);
-  } else {
-    workLayer.appendChild(work);
-  }
-
-  var bar = buildActionBar(actionHost, p);
-
-  if (room.kind === 'counterpoint') renderCpRoom(room, work, bar);
-  else if (room.kind === 'scale') renderScaleRoom(room, work, bar);
-  else if (room.kind === 'harmony') renderHarmonyRoom(room, work, bar);
-  else if (room.kind === 'set') renderSetRoom(room, work, bar);
-  else if (room.kind === 'pop') renderPopRoom(room, work, bar);
-  else if (room.kind === 'form') renderFormRoom(room, work, bar);
-  else if (room.kind === 'compass') renderCompassRoom(room, work, bar);
-  else if (room.kind === 'rhythm') renderRhythmRoom(room, work, bar);
-  else renderLockedRoom(room, work, bar);
-
-  if (roomHasFailure(room)) {
-    var refPlan = referencePlan(room);
-    if (refPlan) bar.compare(mkBtn('先听你写的，再听修好的', 'btn', function () { playCompare(room); }));
-  }
-
-  bar.finish();
-  if (concreteCfg) refreshConcreteExtras(room);
-  else refreshSideMeta(room);
+  body.appendChild(buildStoryBand(room));
+  body.appendChild(buildTaskCard(room));
+  var wb = document.createElement('div');
+  wb.className = 'workbench';
+  body.appendChild(wb);
+  if (lectureCfg) renderLectureWorkbench(room, wb);
+  else renderScoreWorkbench(room, wb);
   saveState();
 }
-
 
 /* ================= 16. 体验切片：预测 → 局部对照 → 分级解释 ================= */
 
@@ -9025,6 +9967,8 @@ if (typeof module !== 'undefined' && module.exports) {
     diplomaMarkup: diplomaMarkup, renderDiploma: renderDiploma, diplomaFacts: diplomaFacts,
     compassDistance: compassDistance, compassNeighbors: compassNeighbors, compassKeyOf: compassKeyOf,
     AVATAR_DEFAULT: AVATAR_DEFAULT, scaleSubmitHint: scaleSubmitHint, scaleProgressText: scaleProgressText,
-    CONCRETE_ROOMS: CONCRETE_ROOMS, CONCRETE_CAST: CONCRETE_CAST, CONCRETE_ANCHORS: CONCRETE_ANCHORS, CONCRETE_LECTURES: CONCRETE_LECTURES
+    CONCRETE_ROOMS: CONCRETE_ROOMS, CONCRETE_CAST: CONCRETE_CAST, CONCRETE_ANCHORS: CONCRETE_ANCHORS, CONCRETE_LECTURES: CONCRETE_LECTURES,
+    roomScoreModelFor: roomScoreModelFor, roomScoreState: roomScoreState, roomRowEval: roomRowEval,
+    placeBrick: placeBrick, removeBrickAt: removeBrickAt, roomUxFacts: roomUxFacts, roomTeachLine: roomTeachLine
   };
 }
