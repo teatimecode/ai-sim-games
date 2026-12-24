@@ -150,3 +150,29 @@
 - `1920-form-r-theme.png`（曲式）
 - `1920-pop-r-doowop.png`（流行循环）
 - `1920-lecture-r-interval.png`（讲解）
+
+---
+
+## P6 commit 4 细节修正验收（2026-12-24，真实 Chromium）
+
+### 1. 六处修正
+
+- [x] **① 房间页页头校记删除**：顶层规则 `body.is-room .masthead-right .seal-count{display:none}` 在 1920 与 390 均生效；`回到环城` 仍可见。27 间房两档可见「校记」次数均为 **0**，校记仍在环城页。
+- [x] **② 任务卡与重复行**：任务卡闭合只保留房间名 + 这一关教什么（一句话），如 `r-meter` 为「这一关只要把一排格子填到每小节的总时值正好对上。」；删除谱面下 `.score-title`。`r-meter` 页面可见 `节奏 · 4/4 单拍子` 次数 **0**，可见 `4/4` 仅 **1** 次（谱面左上）。
+- [x] **③ 两行控件**：第一行 `.score-tray-row` 只有砖块托盘（内部 button 子元素 0）；第二行 `.score-action-row` 左侧长条播放（带 ▶）、右侧呈交，中间留白。1920 播放 150×44、呈交 100×44、间距 1616px；390 播放 126×44、呈交 88×44、间距 134px。
+- [x] **④ 砖块尺寸**：`.score-tray-row .brick-tile` 均为 `min-width:64px`、`height:44px`、`font-size:13.5px`、`white-space:nowrap`，标签与数值同行。390 下五块砖跨度 **328px**、托盘宽 **348px** ≤390px，无换行溢出。
+- [x] **⑤ 呈交禁用态**：禁用时背景透明、`1px solid rgba(36,31,26,.25)`、文字 `rgba(36,31,26,.4)`、opacity 1；可用时朱红实底 `rgb(163,57,42)` + 浅字 `rgb(251,247,238)`。
+- [x] **⑥ 故事带**：对白条宽 60%（1920 实测 0.5994、390 实测 0.5965），背景 linear-gradient 末端 alpha 0 渐隐；头像去掉白底卡片与边框，1920 为 92px、390 为 64px 圆形（border 0、border-radius 50%、background transparent），叠在场景右下，与对白无重叠。
+
+### 2. 两档验收汇总（27 间 = 19 主线 + 8 讲解）
+
+- 1920×993：27/27 `scrollHeight=993`，可点目标均 **4**，每房 play/submit/tray 各 1，无横向溢出，console/pageerror 0/0。
+- 390×844：27/27 `scrollHeight=844`，可点目标均 **4**，无横向溢出；两行谱面 74+74=**148px**（`.score-sheet` 152px ≤200px）。
+- 真实鼠标指针：四选一弹层修复为 body 级全局样式（`position:fixed`，实测 rect 95,290–164,437），点选「四分 4」落砖；托盘拖放、跨行拖拽、长按 400ms 取回、键盘 2→Backspace→1→Enter、更多/看示范/呈交、讲解房选择→记下了 全部通过。
+- 断言：`node tests/check.js` → **passed: 1401  failed: 0**。
+
+### 3. 证据图（`qa/evidence/p6/`）
+
+- 按要求重拍：`1920-rhythm-r-meter.png`、`1920-counterpoint-r-cp1.png`、`1920-lecture-r-interval.png`
+- 新增：`390-rhythm-r-meter.png`
+- 同步刷新其余 6 张 1920×993 分类图：`1920-scale-r-c-major.png`、`1920-harmony-r-func.png`、`1920-compass-r-compass1.png`、`1920-set-r-normal.png`、`1920-form-r-theme.png`、`1920-pop-r-doowop.png`

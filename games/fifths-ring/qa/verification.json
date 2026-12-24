@@ -6,7 +6,7 @@
   "scope": "6 城区、27 房间；19 个可玩、8 个仅讲解",
   "automated": {
     "command": "node tests/check.js",
-    "result": "passed: 1393  failed: 0",
+    "result": "passed: 1401  failed: 0",
     "covers": [
       "房间与教程卡完整性（每间都有标题、要点、原文引用与出处）",
       "对位四关回溯求解均有解，示范解法与判定一致",
@@ -45,10 +45,14 @@
       "P6 常态可点目标 ≤12（讲解房 ≤10）且无 meter 出处/空态占位残留",
       "P6 点击/键盘与拖拽共用 placeBrick；讲解房听一段→选要点→记下了",
       "P6 1920×993 / 390×844 房间一屏、390 两行 74+74=148px",
-      "P6 ASSET_V 与 index ?v= 一致为 52"
+      "P6 ASSET_V 与 index ?v= 一致为 52",
+      "P6 commit 4：房间页页头校记隐藏且可见 0 次、回到环城保留",
+      "P6 commit 4：任务卡闭合一句教学、无 meter 重复、移除 score-title",
+      "P6 commit 4：托盘与播放/呈交两行、砖块 64px/13.5px/44px/nowrap、禁用呈交描边",
+      "P6 commit 4：故事带对白 60% 渐隐、圆形无边框头像叠右下、body 级四选一/ghost 样式"
     ],
     "log": "qa/test-run.log",
-    "runAt": "2026-12-24T06:41:51",
+    "runAt": "2026-12-24T12:01:02.463Z",
     "exitCode": 0
   },
   "checks": [
@@ -408,7 +412,7 @@
     },
     {
       "tag": "v=52",
-      "change": "P6 统一房间 UX：27 间三块外壳、共享双行谱面/单套控件、讲解房听/选/确认、断言 1393，当前版本"
+      "change": "P6 统一房间 UX（含 commit 4 细节修正：页头校记隐藏、任务卡一句、两行控件、砖块 64px、禁用描边、故事带 60% 渐隐/圆头像）：27 间三块外壳、共享双行谱面/单套控件、讲解房听/选/确认、断言 1401，当前版本"
     }
   ],
   "distribution": {
@@ -1468,6 +1472,64 @@
       "qa/evidence/p6/1920-form-r-theme.png",
       "qa/evidence/p6/1920-pop-r-doowop.png",
       "qa/evidence/p6/1920-lecture-r-interval.png"
+    ],
+    "errors": 0
+  },
+  "p6RoomUxCommit4_2026_12_24": {
+    "tests": "passed: 1401  failed: 0",
+    "allRooms": {
+      "1920x993": {
+        "rooms": 27,
+        "scrollHeight": "993/993",
+        "clickablesMax": 4,
+        "playSubmitTray": "1/1/1",
+        "sealVisibleCount": 0,
+        "errors": 0
+      },
+      "390x844": {
+        "rooms": 27,
+        "scrollHeight": "844/844",
+        "clickablesMax": 4,
+        "playSubmitTray": "1/1/1",
+        "sealVisibleCount": 0,
+        "errors": 0
+      }
+    },
+    "fixes": {
+      "1_header_seal": "body.is-room .masthead-right .seal-count{display:none}; visible 校记 count 0; btnBackMap 保留",
+      "2_task_meta": "r-meter task meta=这一关只要把一排格子填到每小节的总时值正好对上。；可见 room.meta 0 次；可见 4/4 1 次；.score-title 0 个",
+      "3_rows": "score-tray-row 只含托盘（button 子元素 0）；score-action-row 左 play/右 submit；1920 play 150×44、submit 100×44、间距 1616px；390 play 126×44、submit 88×44、间距 134px",
+      "4_bricks": "5 块均 min-width:64px/height:44px/13.5px/nowrap/row；390 五块跨度 328px、托盘 348px ≤390",
+      "5_submit": "禁用 bg rgba(0,0,0,0)、border 1px solid rgba(36,31,26,.25)、color rgba(36,31,26,.4)、opacity 1；启用 bg rgb(163,57,42)、color rgb(251,247,238)",
+      "6_story": "对白宽度比 1920=0.5994、390=0.5965，linear-gradient 末端 alpha 0；头像 92px/64px、border 0、border-radius 50%、bg transparent、右下叠放，与对白无重叠"
+    },
+    "narrowTwoRowsPx": {
+      "rows": [
+        74,
+        74
+      ],
+      "rowSum": 148,
+      "scoreSheetHeight": 152,
+      "limit": 200
+    },
+    "pointerEvidence": {
+      "picker": "position fixed; rect 95,290-164,437; 真实鼠标点选「四分 4」落在 row0 tick0",
+      "drag": "托盘拖到 row0 tick0（四分 4）；跨行拖到 row1 tick4；长按 400ms 取回归 0",
+      "keyboard": "按 2 落四分 4；Backspace 取回 0；按 1 落二分 8 + Enter 播放",
+      "demoSubmit": "看示范两行 is-stand、32/32、呈交启用、▶ 听整段；呈交 cleared=true、结算「十二块石头 · 站住了」、任务卡收起",
+      "lecture": "r-interval 真实点击选择→记下了；任务卡 3 要点；sh=993"
+    },
+    "screenshots": [
+      "qa/evidence/p6/1920-rhythm-r-meter.png",
+      "qa/evidence/p6/1920-scale-r-c-major.png",
+      "qa/evidence/p6/1920-counterpoint-r-cp1.png",
+      "qa/evidence/p6/1920-harmony-r-func.png",
+      "qa/evidence/p6/1920-compass-r-compass1.png",
+      "qa/evidence/p6/1920-set-r-normal.png",
+      "qa/evidence/p6/1920-form-r-theme.png",
+      "qa/evidence/p6/1920-pop-r-doowop.png",
+      "qa/evidence/p6/1920-lecture-r-interval.png",
+      "qa/evidence/p6/390-rhythm-r-meter.png"
     ],
     "errors": 0
   }

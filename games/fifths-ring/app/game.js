@@ -6527,6 +6527,25 @@ function buildStoryBand(room) {
   return sec;
 }
 
+function roomTeachLine(room) {
+  var meter = room.rhythm && room.rhythm.meter ? String(room.rhythm.meter) : '';
+  var goal = '';
+  try { goal = (guideFor(room) || {}).goal || ''; } catch (e) {}
+  if (goal && (!meter || goal.indexOf(meter) === -1)) return goal;
+  var plain = String(room.plain || '').replace(/\s+/g, ' ').trim();
+  var parts = plain.match(/[^。！？]+[。！？]?/g) || [];
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i].trim();
+    if (p && p.indexOf('这一关') !== -1 && (!meter || p.indexOf(meter) === -1)) return p;
+  }
+  if (parts.length) {
+    var first = parts[0].trim();
+    if (first && (!meter || first.indexOf(meter) === -1)) return first;
+  }
+  if (goal) return meter ? goal.replace(meter, '').replace(/\s+/g, ' ').trim() : goal;
+  return (room.teach && room.teach.title) || room.title;
+}
+
 function buildTaskCard(room) {
   var isLecture = !!lectureConfig(room);
   var open = !!ROOM_UX_TASK_OPEN[room.id];
@@ -6544,10 +6563,10 @@ function buildTaskCard(room) {
   meta.className = 'task-meta';
   meta.textContent = isLecture
     ? roomFirstSentence(((room.teach && room.teach.body && room.teach.body[0]) || room.line || ''))
-    : (room.meta || '');
+    : roomTeachLine(room);
   var hint = document.createElement('span');
   hint.className = 'task-hint';
-  hint.textContent = isLecture ? (open ? '收起' : '点开看要点') : (open ? '收起' : '一关只教一件事');
+  hint.textContent = isLecture ? (open ? '收起' : '点开看要点') : (open ? '收起' : '点开看做法');
   line.appendChild(title);
   line.appendChild(meta);
   line.appendChild(hint);
@@ -7187,14 +7206,10 @@ function renderScoreWorkbench(room, host) {
 
   var head = document.createElement('div');
   head.className = 'score-head';
-  var title = document.createElement('div');
-  title.className = 'score-title';
-  title.textContent = room.meta || model.kind;
   var prog = document.createElement('div');
   prog.className = 'score-progress';
   prog.setAttribute('aria-label', '本关进度');
   prog.textContent = roomScoreProgressText(room, model);
-  head.appendChild(title);
   head.appendChild(prog);
   host.appendChild(head);
 
@@ -7311,20 +7326,24 @@ function renderScoreWorkbench(room, host) {
     tray.appendChild(tile);
   });
   trayRow.appendChild(tray);
+  host.appendChild(trayRow);
+
+  var actionRow = document.createElement('div');
+  actionRow.className = 'score-action-row';
   var playBtn = document.createElement('button');
   playBtn.type = 'button';
   playBtn.className = 'play-btn';
   playBtn.textContent = roomPlayLabel(room, model);
   playBtn.addEventListener('click', function () { playScoreAuto(room, model); });
-  trayRow.appendChild(playBtn);
+  actionRow.appendChild(playBtn);
   var submitBtn = document.createElement('button');
   submitBtn.type = 'button';
   submitBtn.className = 'submit-btn';
   submitBtn.textContent = '呈交乐长';
   submitBtn.disabled = !evals.every(function (e) { return e.standing; });
   submitBtn.addEventListener('click', function () { submitRoomScore(room); });
-  trayRow.appendChild(submitBtn);
-  host.appendChild(trayRow);
+  actionRow.appendChild(submitBtn);
+  host.appendChild(actionRow);
 
   var foot = document.createElement('div');
   foot.className = 'score-foot';
@@ -9950,6 +9969,6 @@ if (typeof module !== 'undefined' && module.exports) {
     AVATAR_DEFAULT: AVATAR_DEFAULT, scaleSubmitHint: scaleSubmitHint, scaleProgressText: scaleProgressText,
     CONCRETE_ROOMS: CONCRETE_ROOMS, CONCRETE_CAST: CONCRETE_CAST, CONCRETE_ANCHORS: CONCRETE_ANCHORS, CONCRETE_LECTURES: CONCRETE_LECTURES,
     roomScoreModelFor: roomScoreModelFor, roomScoreState: roomScoreState, roomRowEval: roomRowEval,
-    placeBrick: placeBrick, removeBrickAt: removeBrickAt, roomUxFacts: roomUxFacts
+    placeBrick: placeBrick, removeBrickAt: removeBrickAt, roomUxFacts: roomUxFacts, roomTeachLine: roomTeachLine
   };
 }

@@ -1521,6 +1521,24 @@ ok('P6: placeBrick works silently and rejects overlap', (function () {
 })());
 
 ok('P6: keyboard place/remove restores tick focus', src.indexOf('placeBrick(room, ri2, t2, b.id); focusScoreCell(ri2, t2);') !== -1 && src.indexOf('removeBrickAt(room, ri2, t2); focusScoreCell(ri2, t2);') !== -1);
+
+/* ---------- P6 commit 4 修正 ---------- */
+ok('P6.4: room header hides seal count at all widths', css.indexOf('body.is-room .masthead-right .seal-count{display:none}') !== -1);
+ok('P6.4: task meta is a teaching sentence without meter duplication', (function () {
+  const rr = rooms.find((r) => r.id === 'r-meter');
+  const line = m.roomTeachLine ? m.roomTeachLine(rr) : '';
+  return /^这一关/.test(line) && line.indexOf('4/4') === -1 && line !== rr.meta &&
+    rooms.every((r) => r.kind === 'locked' || (m.roomTeachLine(r) && m.roomTeachLine(r).length > 0));
+})());
+ok('P6.4: duplicate score title removed', src.indexOf('score-title') === -1);
+ok('P6.4: tray and actions are two separate rows', src.indexOf("actionRow.className = 'score-action-row'") !== -1 &&
+  src.indexOf('trayRow.appendChild(playBtn)') === -1 && src.indexOf('trayRow.appendChild(submitBtn)') === -1 &&
+  css.indexOf('.room-ux .score-action-row{') !== -1 && css.indexOf('justify-content:space-between') !== -1);
+ok('P6.4: brick tiles are 64px nowrap 13.5px >=44px', css.indexOf('.room-ux .score-tray-row .brick-tile{min-width:64px;min-height:44px;padding:3px 7px;font-size:13.5px;white-space:nowrap;flex-direction:row;gap:3px;line-height:1;border-radius:2px}') !== -1 && css.indexOf('.room-ux .score-tray-row .brick-tile small{display:inline;font-size:11px') !== -1);
+ok('P6.4: submit disabled uses transparent outline and 40% ink', css.indexOf('.room-ux .submit-btn{min-width:100px;background:transparent;border:1px solid rgba(36,31,26,.25);color:rgba(36,31,26,.4);margin-left:auto}') !== -1 && css.indexOf('.room-ux .submit-btn:not(:disabled){background:#a3392a;border-color:#a3392a;color:#fbf7ee}') !== -1 && css.indexOf('.room-ux .submit-btn:disabled{opacity:1;cursor:not-allowed}') !== -1);
+ok('P6.4: story copy is 60% fade and avatar is borderless round overlay', css.indexOf('.room-ux .story-copy{position:absolute;left:10px;bottom:10px;width:60%;max-width:60%') !== -1 && css.indexOf('rgba(36,31,26,0) 100%') !== -1 && css.indexOf('.room-ux .story-avatar{position:absolute;right:12px;bottom:10px;width:92px;height:92px;object-fit:cover;object-position:center 16%;border-radius:50%;border:0;background:transparent}') !== -1);
+
+ok('P6.4: body-level picker and drag ghost are styled globally', css.indexOf('.cell-picker{position:fixed;z-index:60;') !== -1 && css.indexOf('.room-ux .cell-picker') === -1 && css.indexOf('.brick-ghost{position:fixed;z-index:70;') !== -1 && css.indexOf('.room-ux .brick-ghost') === -1);
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {
   failures.slice(0, 20).forEach((f) => console.log('  FAIL ' + f));
