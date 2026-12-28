@@ -1804,3 +1804,71 @@ body.is-room #roomBody.room-ux{--unit:30px;max-width:1180px;margin:0 auto;width:
   .room-ux .score-row{grid-template-columns:36px calc(16 * var(--unit))}
   .room-ux .score-row-label{font-size:7px;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* ================= P7：宽屏垂直均衡 / unit40 / 拍号行首 / 移动底部四选一 ================= */
+.room-ux .score-left,
+.room-ux .score-ops{display:contents}
+.room-ux .score-row-label{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.room-ux .score-row-label-text{display:block;line-height:1.1}
+.room-ux .row-meter{position:static;left:auto;top:auto;z-index:auto;font-size:8px;line-height:8px;padding:0;background:none;text-align:left}
+.cell-picker.is-sheet{left:0;right:0;bottom:0;top:auto;height:48px;display:flex;flex-direction:row;align-items:stretch;gap:0;padding:0;border:0;border-radius:0;background:#fbf7ee;box-shadow:inset 0 1px 0 rgba(36,31,26,.25)}
+.cell-picker.is-sheet button{flex:1 1 0;min-width:0;min-height:48px;height:48px;padding:0 4px;border:0;border-right:1px solid rgba(36,31,26,.16);border-radius:0;background:#fbf7ee;text-align:center;font-size:12px;white-space:nowrap}
+.cell-picker.is-sheet button:last-child{border-right:0}
+@media (min-width:900px) and (max-width:1279px){
+  body.is-room #roomBody.room-ux{--unit:32px}
+  .room-ux .score-sheet{width:calc(16 * var(--unit) + 64px);max-width:100%}
+  .room-ux .score-row{height:48px;grid-template-columns:64px calc(16 * var(--unit))}
+  .room-ux .score-row.is-set{grid-template-columns:64px calc(12 * var(--unit))}
+  .room-ux .row-band{top:4px;bottom:8px}
+  .room-ux .score-brick{top:0;bottom:0;height:34px;font-size:10px}
+  .room-ux .beat-flags{height:8px;bottom:0}
+  .room-ux .beat-flag{width:5px;height:5px}
+  .room-ux .score-row.is-last .score-row-body::after{top:4px;bottom:8px}
+  .room-ux .score-row-label{font-size:9px;padding-right:3px}
+}
+@media (min-width:1280px){
+  body.is-room #roomBody.room-ux{--unit:40px;padding:27px 0 23px;gap:22px}
+  .room-ux .score-sheet{width:calc(16 * var(--unit) + 56px);max-width:100%}
+  .room-ux .score-row{display:grid;grid-template-columns:56px calc(16 * var(--unit));height:56px;align-items:stretch}
+  .room-ux .score-row.is-set{grid-template-columns:56px calc(12 * var(--unit))}
+  .room-ux .row-band{top:4px;bottom:10px}
+  .room-ux .score-brick{top:0;bottom:0;height:40px;font-size:12px}
+  .room-ux .beat-flags{height:10px;bottom:0}
+  .room-ux .beat-flag{width:6px;height:6px}
+  .room-ux .row-meter{font-size:9px;line-height:9px}
+  .room-ux .score-row-label{font-size:10px;padding-right:4px}
+  .room-ux .score-row.is-last .score-row-body::after{top:4px;bottom:10px}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench{
+    display:grid;
+    grid-template-columns:calc(16 * var(--unit) + 56px) minmax(0,1fr);
+    grid-template-areas:"left ops" "foot foot";
+    grid-template-rows:minmax(0,1fr) auto;
+    column-gap:48px;
+    row-gap:10px;
+    align-items:center;
+    align-content:stretch;
+    overflow:visible;
+  }
+  .room-ux .score-left{grid-area:left;display:flex;flex-direction:column;gap:6px;min-width:0;align-self:center}
+  .room-ux .score-ops{grid-area:ops;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:center}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .score-foot{grid-area:foot;align-self:end}
+}
+@media (max-width:899px){
+  body.is-room #roomBody.room-ux{--unit:20px}
+  .room-ux .score-sheet{width:calc(16 * var(--unit) + 52px);max-width:100%}
+  .room-ux .score-row{height:40px;grid-template-columns:52px calc(16 * var(--unit))}
+  .room-ux .score-row.is-set{grid-template-columns:52px calc(12 * var(--unit))}
+  .room-ux .row-band{top:4px;bottom:4px;border-top:0;border-bottom:0;box-shadow:inset 0 1px 0 rgba(36,31,26,.55),inset 0 -1px 0 rgba(36,31,26,.55)}
+  .room-ux .score-brick{top:0;bottom:0;height:32px;font-size:9px}
+  .room-ux .beat-flags{height:4px;bottom:0}
+  .room-ux .beat-flag{width:4px;height:4px}
+  .room-ux .row-meter{font-size:8px;line-height:8px}
+  .room-ux .score-row-label{font-size:9px;padding-right:2px;gap:0}
+  .room-ux .score-row.is-last .score-row-body::after{top:4px;bottom:4px}
+}
+@media (max-width:379px){
+  .room-ux .score-sheet{width:calc(16 * var(--unit) + 36px);max-width:100%}
+  .room-ux .score-row{grid-template-columns:36px calc(16 * var(--unit))}
+  .room-ux .score-row.is-set{grid-template-columns:36px calc(12 * var(--unit))}
+  .room-ux .score-row-label{font-size:7px;padding-right:1px}
+}
