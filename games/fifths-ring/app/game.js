@@ -333,7 +333,7 @@ function slotIsClean(level, slots, slot, pitch) {
 }
 
 /* 素材版本：与 index.html 的 ?v= 同号，避免边缘缓存旧 404。 */
-var ASSET_V = '52';
+var ASSET_V = '53';
 function assetURL(path) {
   if (!path) return path;
   return path.indexOf('?') === -1 ? path + '?v=' + ASSET_V : path;
@@ -6685,8 +6685,8 @@ function compassPathFor(room) {
 function roomScoreModelFor(room) {
   if (!room || room.kind === 'locked') return null;
   var kind = room.kind, rows = [], tray = [], targets = null, engine = 'fill';
-  if (kind === 'rhythm' || kind === 'scale') {
-    var bars = (kind === 'rhythm' && room.rhythm && room.rhythm.bars) ? room.rhythm.bars : 2;
+  if (kind === 'rhythm') {
+    var bars = (room.rhythm && room.rhythm.bars) ? room.rhythm.bars : 2;
     for (var i = 0; i < bars; i++) rows.push({ label: '第' + (i + 1) + '小节' });
     tray = roomFillTray();
     engine = 'fill';
@@ -6791,7 +6791,9 @@ function roomScoreModelFor(room) {
     if (!tray.length) tray = [{ id: 'comp-0', label: keyLabel(room.compass.from), len: 16 }];
     engine = 'label';
   } else {
-    rows = [{ label: '第1小节' }]; tray = roomFillTray(); engine = 'fill';
+    /* 谱面工作台只服务能在小节/段落里逐格摆砖的房型；
+       scale 等房型有自己的环/可选石交互，不在这里兜底成铺砖。 */
+    return null;
   }
   var total = 0;
   rows = rows.map(function (r, i) {
@@ -7357,6 +7359,7 @@ function renderScoreWorkbench(room, host) {
 }
 
 function renderLegacyRoomInteraction(room, workbench) {
+  if (workbench.classList) workbench.classList.add('is-legacy');
   var work = document.createElement('div');
   work.className = 'work-area legacy-work';
   var actionHost = document.createElement('div');
@@ -7365,6 +7368,14 @@ function renderLegacyRoomInteraction(room, workbench) {
   workbench.appendChild(actionHost);
   var p = roomProgress(room);
   var bar = buildActionBar(actionHost, p);
+  /* P6 房间页不再常驻侧栏，页边标记容器可能已被清掉；
+     旧交互（scale 等）仍要写标记列表，这里在控件下方补一个载体。 */
+  if (!document.getElementById('markList')) {
+    var ml = document.createElement('ul');
+    ml.className = 'mark-list legacy-marks';
+    ml.id = 'markList';
+    actionHost.appendChild(ml);
+  }
   var lectureCfg = lectureConfig(room);
   if (lectureCfg) renderLecturePage(room, lectureCfg, work);
   else if (room.kind === 'counterpoint') renderCpRoom(room, work, bar);
@@ -7535,7 +7546,8 @@ function renderRoom() {
   wb.className = 'workbench';
   body.appendChild(wb);
   if (lectureCfg) renderLectureWorkbench(room, wb);
-  else renderScoreWorkbench(room, wb);
+  else if (roomScoreModelFor(room)) renderScoreWorkbench(room, wb);
+  else renderLegacyRoomInteraction(room, wb);
   saveState();
 }
 
@@ -7737,6 +7749,7 @@ function syncDialogueMarkList(list) {
 
 function renderMarkList(items, emptyText) {
   var list = $('markList');
+  if (!list) return;
   list.innerHTML = '';
   if (state.diff && items && items.length && !(items.length === 1 && items[0].label === '第一处不同')) {
     items = [{ label: '第一处不同', message: state.diff.label }].concat(items);
