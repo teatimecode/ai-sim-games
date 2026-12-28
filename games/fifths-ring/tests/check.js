@@ -610,7 +610,7 @@ ok('narrow fix does not use zoom or scale',
   !/zoom\s*:|transform\s*:\s*scale/.test((css.match(/@media \(max-width:720px\)\{[\s\S]*$/) || [''])[0]));
 /* ---------- P5 素材版本与弱网首屏 ---------- */
 ok('asset version constant matches index',
-  /var ASSET_V = '52';/.test(src) && /styles\.css\?v=52/.test(html) && /game\.js\?v=52/.test(html));
+  /var ASSET_V = '53';/.test(src) && /styles\.css\?v=53/.test(html) && /game\.js\?v=53/.test(html));
 ok('me avatar urls append ASSET_V',
   src.indexOf("'assets/cast/me-' + (look + 1) + '.webp?v=' + ASSET_V") !== -1 &&
   src.indexOf("'assets/cast/me-' + (look + 1) + '-head.webp?v=' + ASSET_V") !== -1 &&
@@ -621,7 +621,7 @@ ok('scene and cast urls version via assetURL',
   src.indexOf('assetURL(src)') !== -1);
 const htmlAssetRefs = Array.from(html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)).map((m) => m[1]);
 ok('all html asset refs carry version query',
-  htmlAssetRefs.length >= 5 && htmlAssetRefs.every((u) => u.indexOf('?v=52') !== -1));
+  htmlAssetRefs.length >= 5 && htmlAssetRefs.every((u) => u.indexOf('?v=53') !== -1));
 const htmlImgs = html.match(/<img\b[^>]*>/g) || [];
 ok('static images are lazy async with dimensions',
   htmlImgs.length >= 5 && htmlImgs.every((tag) =>
@@ -1486,7 +1486,10 @@ ok('P6: every room has one submit button', p6Rooms.every((r) => m.roomUxFacts(r)
 ok('P6: every room has one brick tray', p6Rooms.every((r) => m.roomUxFacts(r).trayCount === 1));
 function p6ExpectedRows(r) {
   if (r.kind === 'rhythm') return r.rhythm.bars;
-  if (r.kind === 'scale' || r.kind === 'counterpoint') return 2;
+  /* scale 房（十二块石头）的交互是在五度环上挑石头、定主音，不摆谱面；
+     谱面工作台只服务能逐格摆砖的房型。 */
+  if (r.kind === 'scale') return 0;
+  if (r.kind === 'counterpoint') return 2;
   if (r.kind === 'harmony') return r.situations.length;
   if (r.kind === 'set') return 1;
   if (r.kind === 'form') return r.form.mode === 'boundary' ? (r.form.boundaries.length + 1) : (r.form.labels || []).length;
@@ -1497,6 +1500,7 @@ function p6ExpectedRows(r) {
 ok('P6: playable score rows equal measurement units', p6Playable.every((r) => m.roomUxFacts(r).rows === p6ExpectedRows(r)), p6Playable.filter((r) => m.roomUxFacts(r).rows !== p6ExpectedRows(r)).map((r) => r.id).join(','));
 ok('P6: every score row has 16 ticks', p6Playable.every((r) => m.roomUxFacts(r).ticks.every((n) => n === 16)));
 ok('P6: lecture rooms have no score rows', p6Lectures.every((r) => m.roomUxFacts(r).rows === 0));
+ok('P6: scale rooms use ring interaction instead of score rows', rooms.filter((r) => r.kind === 'scale').every((r) => m.roomScoreModelFor(r) === null && m.roomUxFacts(r).rows === 0));
 ok('P6: normal click target budget', p6Rooms.every((r) => {
   const f = m.roomUxFacts(r);
   return f.clickables <= (r.kind === 'locked' ? 10 : 12) && f.normalClickLimit === (r.kind === 'locked' ? 10 : 12);
