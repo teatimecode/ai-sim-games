@@ -7089,10 +7089,14 @@ function openCellPicker(room, model, rowIdx, tick, cellEl) {
   var old = document.querySelector('.cell-picker');
   if (old && old.parentNode) old.parentNode.removeChild(old);
   var picker = document.createElement('div');
-  picker.className = 'cell-picker';
-  var rect = cellEl.getBoundingClientRect();
-  picker.style.left = Math.max(4, rect.left) + 'px';
-  picker.style.top = Math.max(4, rect.top - 4) + 'px';
+  var isSheet = false;
+  try { isSheet = !!(window.matchMedia && window.matchMedia('(max-width: 899px)').matches); } catch (e) { isSheet = (window.innerWidth || 0) < 900; }
+  picker.className = 'cell-picker' + (isSheet ? ' is-sheet' : '');
+  if (!isSheet) {
+    var rect = cellEl.getBoundingClientRect();
+    picker.style.left = Math.max(4, rect.left) + 'px';
+    picker.style.top = Math.max(4, rect.top - 4) + 'px';
+  }
   var choices = model.tray.slice(0, 4);
   choices.forEach(function (b) {
     var btn = document.createElement('button');
@@ -7211,7 +7215,6 @@ function renderScoreWorkbench(room, host) {
   prog.setAttribute('aria-label', '本关进度');
   prog.textContent = roomScoreProgressText(room, model);
   head.appendChild(prog);
-  host.appendChild(head);
 
   var sheet = document.createElement('div');
   sheet.className = 'score-sheet';
@@ -7223,15 +7226,18 @@ function renderScoreWorkbench(room, host) {
     rowEl.setAttribute('data-row', String(ri));
     var lab = document.createElement('div');
     lab.className = 'score-row-label';
-    lab.textContent = spec.label;
-    var body = document.createElement('div');
-    body.className = 'score-row-body';
     if (ri === 0) {
       var meter = document.createElement('div');
       meter.className = 'row-meter';
       meter.textContent = model.meter;
-      body.appendChild(meter);
+      lab.appendChild(meter);
     }
+    var labText = document.createElement('span');
+    labText.className = 'score-row-label-text';
+    labText.textContent = spec.label;
+    lab.appendChild(labText);
+    var body = document.createElement('div');
+    body.className = 'score-row-body';
     var band = document.createElement('div');
     band.className = 'row-band';
     var ticks = document.createElement('div');
@@ -7299,8 +7305,6 @@ function renderScoreWorkbench(room, host) {
     rowEl.appendChild(body);
     sheet.appendChild(rowEl);
   });
-  host.appendChild(sheet);
-
   var trayRow = document.createElement('div');
   trayRow.className = 'score-tray-row';
   var tray = document.createElement('div');
@@ -7326,8 +7330,6 @@ function renderScoreWorkbench(room, host) {
     tray.appendChild(tile);
   });
   trayRow.appendChild(tray);
-  host.appendChild(trayRow);
-
   var actionRow = document.createElement('div');
   actionRow.className = 'score-action-row';
   var playBtn = document.createElement('button');
@@ -7343,7 +7345,16 @@ function renderScoreWorkbench(room, host) {
   submitBtn.disabled = !evals.every(function (e) { return e.standing; });
   submitBtn.addEventListener('click', function () { submitRoomScore(room); });
   actionRow.appendChild(submitBtn);
-  host.appendChild(actionRow);
+  var left = document.createElement('div');
+  left.className = 'score-left';
+  left.appendChild(head);
+  left.appendChild(sheet);
+  var ops = document.createElement('div');
+  ops.className = 'score-ops';
+  ops.appendChild(trayRow);
+  ops.appendChild(actionRow);
+  host.appendChild(left);
+  host.appendChild(ops);
 
   var foot = document.createElement('div');
   foot.className = 'score-foot';
