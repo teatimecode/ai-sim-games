@@ -1805,17 +1805,26 @@ body.is-room #roomBody.room-ux{--unit:30px;max-width:1180px;margin:0 auto;width:
   .room-ux .score-row-label{font-size:7px;overflow:hidden;text-overflow:ellipsis}
 }
 
-/* P6 新壳里的旧交互（scale / set 等环形房）：宽屏两栏，左互动右控件与标记 */
+/* P6 新壳里的旧交互（scale / set 等环形房）：宽屏两栏，左互动右控件与标记。
+   需用与 1280px 谱面网格同级的特异性覆盖 display/grid-template-areas。 */
 @media (min-width:1100px){
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy,
   .room-ux .workbench.is-legacy{
-    display:grid;grid-template-columns:minmax(420px,1fr) minmax(280px,360px);
-    gap:18px 24px;align-items:start;
+    display:grid;grid-template-columns:minmax(340px,1fr) 320px;
+    grid-template-areas:none;
+    column-gap:24px;row-gap:10px;align-content:start;align-items:start;
+    flex:0 0 auto;height:auto;min-height:0;overflow:visible;margin-block:auto;
   }
-  .room-ux .workbench.is-legacy>.legacy-work{grid-column:1;grid-row:1;margin:0}
-  .room-ux .workbench.is-legacy>.legacy-actions{grid-column:2;grid-row:1;margin:0;display:flex;flex-direction:column;gap:10px;align-items:stretch}
-  .room-ux .workbench.is-legacy .action-bar{flex-direction:column;gap:12px;align-items:stretch}
-  .room-ux .workbench.is-legacy .action-bar>.action-group{margin-left:0;align-items:flex-start}
-  .room-ux .workbench.is-legacy .action-bar>.action-group:last-child{margin-left:0}
-  .room-ux .workbench.is-legacy .score-foot{grid-column:1 / -1;grid-row:3}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy>.legacy-work{grid-column:1;grid-row:1;margin:0;overflow:visible}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy>.legacy-actions{grid-column:2;grid-row:1;margin:0;display:flex;flex-direction:column;gap:0;align-items:stretch}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy>.score-foot{grid-column:1 / -1;grid-row:2;margin-top:2px}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy .action-bar{display:block;flex:none}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy .action-group,
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy .action-group:last-child{margin:0 0 14px;align-items:stretch}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy .group-label{letter-spacing:.14em}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy .group-body{flex-direction:column;align-items:stretch;gap:6px}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy .group-body>button{width:100%;min-width:0;margin-left:0;justify-content:center}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy .submit-hint{margin:6px 0 0;font-size:11px;line-height:1.45;color:#3b342c;white-space:normal}
+  body.is-room #roomBody.room-ux:not(.is-lecture) .workbench.is-legacy .legacy-marks{margin:0}
 }
 .room-ux .legacy-actions .legacy-marks{margin:8px 0 0;font-size:11.5px;color:var(--ink-soft)}
