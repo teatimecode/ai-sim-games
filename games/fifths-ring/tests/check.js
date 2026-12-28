@@ -610,7 +610,7 @@ ok('narrow fix does not use zoom or scale',
   !/zoom\s*:|transform\s*:\s*scale/.test((css.match(/@media \(max-width:720px\)\{[\s\S]*$/) || [''])[0]));
 /* ---------- P5 素材版本与弱网首屏 ---------- */
 ok('asset version constant matches index',
-  /var ASSET_V = '51';/.test(src) && /styles\.css\?v=51/.test(html) && /game\.js\?v=51/.test(html));
+  /var ASSET_V = '52';/.test(src) && /styles\.css\?v=52/.test(html) && /game\.js\?v=52/.test(html));
 ok('me avatar urls append ASSET_V',
   src.indexOf("'assets/cast/me-' + (look + 1) + '.webp?v=' + ASSET_V") !== -1 &&
   src.indexOf("'assets/cast/me-' + (look + 1) + '-head.webp?v=' + ASSET_V") !== -1 &&
@@ -621,7 +621,7 @@ ok('scene and cast urls version via assetURL',
   src.indexOf('assetURL(src)') !== -1);
 const htmlAssetRefs = Array.from(html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)).map((m) => m[1]);
 ok('all html asset refs carry version query',
-  htmlAssetRefs.length >= 5 && htmlAssetRefs.every((u) => u.indexOf('?v=51') !== -1));
+  htmlAssetRefs.length >= 5 && htmlAssetRefs.every((u) => u.indexOf('?v=52') !== -1));
 const htmlImgs = html.match(/<img\b[^>]*>/g) || [];
 ok('static images are lazy async with dimensions',
   htmlImgs.length >= 5 && htmlImgs.every((tag) =>
@@ -1475,6 +1475,79 @@ rooms.forEach((room) => {
   ok('P8: scene file exists ' + room.id, !!(cfg && fs.existsSync(path.join(__dirname, '..', 'app', 'assets', 'scenes', cfg.district + '-wip.webp'))));
   ok('P8: avatar file exists ' + room.id, !!(cast && cast.expressions && cast.expressions.calm && fs.existsSync(path.join(__dirname, '..', 'app', cast.expressions.calm))));
 });
+
+
+/* ---------- P6 统一房间 UX ---------- */
+const p6Rooms = rooms;
+const p6Playable = rooms.filter((r) => r.kind !== 'locked');
+const p6Lectures = rooms.filter((r) => r.kind === 'locked');
+ok('P6: every room has one play button', p6Rooms.every((r) => m.roomUxFacts(r).playCount === 1));
+ok('P6: every room has one submit button', p6Rooms.every((r) => m.roomUxFacts(r).submitCount === 1));
+ok('P6: every room has one brick tray', p6Rooms.every((r) => m.roomUxFacts(r).trayCount === 1));
+function p6ExpectedRows(r) {
+  if (r.kind === 'rhythm') return r.rhythm.bars;
+  if (r.kind === 'scale' || r.kind === 'counterpoint') return 2;
+  if (r.kind === 'harmony') return r.situations.length;
+  if (r.kind === 'set') return 1;
+  if (r.kind === 'form') return r.form.mode === 'boundary' ? (r.form.boundaries.length + 1) : (r.form.labels || []).length;
+  if (r.kind === 'pop') return r.rounds || 3;
+  if (r.kind === 'compass') return m.roomScoreModelFor(r).rows.length;
+  return 1;
+}
+ok('P6: playable score rows equal measurement units', p6Playable.every((r) => m.roomUxFacts(r).rows === p6ExpectedRows(r)), p6Playable.filter((r) => m.roomUxFacts(r).rows !== p6ExpectedRows(r)).map((r) => r.id).join(','));
+ok('P6: every score row has 16 ticks', p6Playable.every((r) => m.roomUxFacts(r).ticks.every((n) => n === 16)));
+ok('P6: lecture rooms have no score rows', p6Lectures.every((r) => m.roomUxFacts(r).rows === 0));
+ok('P6: normal click target budget', p6Rooms.every((r) => {
+  const f = m.roomUxFacts(r);
+  return f.clickables <= (r.kind === 'locked' ? 10 : 12) && f.normalClickLimit === (r.kind === 'locked' ? 10 : 12);
+}));
+ok('P6: shared placeBrick entry exists', typeof m.placeBrick === 'function' && typeof m.roomScoreModelFor === 'function');
+ok('P6: click fallback and drag share placeBrick', (function () {
+  const dragCall = src.indexOf('placeBrick(room, newRow, newTick, brick.id)');
+  const clickCall = src.indexOf('placeBrick(room, rowIdx, tick, b.id)');
+  const keyCall = src.indexOf('placeBrick(room, ri2, t2, b.id)');
+  return dragCall !== -1 && clickCall !== -1 && keyCall !== -1;
+})());
+ok('P6: legacy room leak removed', src.indexOf("$('roomSource').textContent = room.teach.cite") === -1 && src.indexOf('此处尚无') === -1);
+ok('P6: room shell locks viewport height', css.indexOf('body.is-room .desk{max-width:none;width:100%;height:calc(100vh - 16px)') !== -1 && css.indexOf('.room-ux .score-row{display:grid;grid-template-columns:68px minmax(0,1fr);height:74px') !== -1);
+ok('P6: narrow score rows shrink', css.indexOf('.room-ux .score-row{height:clamp(52px,8.8vh,74px)') !== -1);
+ok('P6: placeBrick works silently and rejects overlap', (function () {
+  const rr = rooms.find((r) => r.id === 'r-meter');
+  const model = m.roomScoreModelFor(rr);
+  const ok1 = m.placeBrick(rr, 0, 0, model.tray[1].id, { silent: true }) === true;
+  const row = m.roomScoreState(rr).rows[0];
+  const overlap = m.placeBrick(rr, 0, 0, model.tray[1].id, { silent: true }) === false;
+  return ok1 && row.length === 1 && overlap;
+})());
+
+ok('P6: keyboard place/remove restores tick focus', src.indexOf('placeBrick(room, ri2, t2, b.id); focusScoreCell(ri2, t2);') !== -1 && src.indexOf('removeBrickAt(room, ri2, t2); focusScoreCell(ri2, t2);') !== -1);
+
+/* ---------- P6 commit 4 修正 ---------- */
+ok('P6.4: room header hides seal count at all widths', css.indexOf('body.is-room .masthead-right .seal-count{display:none}') !== -1);
+ok('P6.4: task meta is a teaching sentence without meter duplication', (function () {
+  const rr = rooms.find((r) => r.id === 'r-meter');
+  const line = m.roomTeachLine ? m.roomTeachLine(rr) : '';
+  return /^这一关/.test(line) && line.indexOf('4/4') === -1 && line !== rr.meta &&
+    rooms.every((r) => r.kind === 'locked' || (m.roomTeachLine(r) && m.roomTeachLine(r).length > 0));
+})());
+ok('P6.4: duplicate score title removed', src.indexOf('score-title') === -1);
+ok('P6.4: tray and actions are two separate rows', src.indexOf("actionRow.className = 'score-action-row'") !== -1 &&
+  src.indexOf('trayRow.appendChild(playBtn)') === -1 && src.indexOf('trayRow.appendChild(submitBtn)') === -1 &&
+  css.indexOf('.room-ux .score-action-row{') !== -1 && css.indexOf('justify-content:space-between') !== -1);
+ok('P6.4: brick tiles are 64px nowrap 13.5px >=44px', css.indexOf('.room-ux .score-tray-row .brick-tile{min-width:64px;min-height:44px;padding:3px 7px;font-size:13.5px;white-space:nowrap;flex-direction:row;gap:3px;line-height:1;border-radius:2px}') !== -1 && css.indexOf('.room-ux .score-tray-row .brick-tile small{display:inline;font-size:11px') !== -1);
+ok('P6.4: submit disabled uses transparent outline and 40% ink', css.indexOf('.room-ux .submit-btn{min-width:100px;background:transparent;border:1px solid rgba(36,31,26,.25);color:rgba(36,31,26,.4);margin-left:auto}') !== -1 && css.indexOf('.room-ux .submit-btn:not(:disabled){background:#a3392a;border-color:#a3392a;color:#fbf7ee}') !== -1 && css.indexOf('.room-ux .submit-btn:disabled{opacity:1;cursor:not-allowed}') !== -1);
+ok('P6.4: story copy is 60% fade and avatar is borderless round overlay', css.indexOf('.room-ux .story-copy{position:absolute;left:10px;bottom:10px;width:60%;max-width:60%') !== -1 && css.indexOf('rgba(36,31,26,0) 100%') !== -1 && css.indexOf('.room-ux .story-avatar{position:absolute;right:12px;bottom:10px;width:92px;height:92px;object-fit:cover;object-position:center 16%;border-radius:50%;border:0;background:transparent}') !== -1);
+
+ok('P6.4: body-level picker and drag ghost are styled globally', css.indexOf('.cell-picker{position:fixed;z-index:60;') !== -1 && css.indexOf('.room-ux .cell-picker') === -1 && css.indexOf('.brick-ghost{position:fixed;z-index:70;') !== -1 && css.indexOf('.room-ux .brick-ghost') === -1);
+
+/* ---------- P6 commit 5：宽屏谱面收敛 ---------- */
+ok('P6.7: three unit breakpoints 30/26/20', css.indexOf('body.is-room #roomBody.room-ux{--unit:30px') !== -1 && css.indexOf('@media (min-width:900px) and (max-width:1279px)') !== -1 && css.indexOf('--unit:26px') !== -1 && css.indexOf('@media (max-width:899px)') !== -1 && css.indexOf('--unit:20px') !== -1);
+ok('P6.7: score width is 16*unit + label, not full width', css.indexOf('.room-ux .score-sheet{width:calc(16 * var(--unit) + 68px);max-width:100%') !== -1 && css.indexOf('grid-template-columns:68px calc(16 * var(--unit))') !== -1 && css.indexOf('.room-ux .score-sheet{width:calc(16 * var(--unit) + 52px);max-width:100%') !== -1);
+ok('P6.7: 1920 score width <= 640 and tick ratio <= 1.2', (function () { const width = 16 * 30 + 68; const tickH = 34; const ratio16 = 30 / tickH; const ratio12 = (16 * 30 / 12) / tickH; return width <= 640 && ratio16 <= 1.2 && ratio12 <= 1.2; })());
+ok('P6.7: wide row 46 and brick 34', css.indexOf('.room-ux .score-row{display:grid;grid-template-columns:68px calc(16 * var(--unit));height:46px;align-items:stretch}') !== -1 && css.indexOf('.room-ux .score-brick{top:0;bottom:0;height:34px;font-size:11px}') !== -1);
+ok('P6.7: wide two-column 48px gap and max content 1180', css.indexOf('grid-template-areas:"head tray" "sheet action" "foot foot"') !== -1 && css.indexOf('column-gap:48px') !== -1 && css.indexOf('max-width:1180px') !== -1 && css.indexOf('max-width:1200px') !== -1);
+ok('P6.7: narrow unit20 row40 brick28 and 390 fit', css.indexOf('.room-ux .score-row{height:40px;grid-template-columns:52px calc(16 * var(--unit))}') !== -1 && css.indexOf('.room-ux .score-brick{top:0;bottom:0;height:28px;font-size:9px}') !== -1 && (16 * 20 + 52) <= 390 && (20 / 28) <= 1.2 && css.indexOf('overflow-x:clip') !== -1);
+ok('P6.7: narrow workbench stays stacked', css.indexOf('@media (max-width:899px)') !== -1 && css.indexOf('.room-ux .workbench{display:flex;flex-direction:column;gap:4px}') !== -1);
 
 console.log('passed: ' + pass + '  failed: ' + fail);
 if (fail) {

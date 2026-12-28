@@ -6,7 +6,7 @@
   "scope": "6 城区、27 房间；19 个可玩、8 个仅讲解",
   "automated": {
     "command": "node tests/check.js",
-    "result": "passed: 1379  failed: 0",
+    "result": "passed: 1408  failed: 0",
     "covers": [
       "房间与教程卡完整性（每间都有标题、要点、原文引用与出处）",
       "对位四关回溯求解均有解，示范解法与判定一致",
@@ -39,10 +39,24 @@
       "六区 WebAudio 环境声（地图开关、淡出与可见性生命周期）",
       "窄屏 720px 收敛：落地细读折叠与两列紧凑卡、任务折叠、sticky 工具条、横向进度、无横向溢出",
       "素材 URL 统一版本查询（ASSET_V 与 index 版本一致）",
-      "弱网首屏 lazy/eager 与显式宽高守卫"
+      "弱网首屏 lazy/eager 与显式宽高守卫",
+      "P6 统一房间三块外壳（故事带/任务卡/交互区 + 更多）",
+      "P6 共享双行谱面：行=计量单元、每行 16 tick、单套播放/呈交/托盘",
+      "P6 常态可点目标 ≤12（讲解房 ≤10）且无 meter 出处/空态占位残留",
+      "P6 点击/键盘与拖拽共用 placeBrick；讲解房听一段→选要点→记下了",
+      "P6 1920×993 / 390×844 房间一屏、390 两行 74+74=148px",
+      "P6 ASSET_V 与 index ?v= 一致为 52",
+      "P6 commit 4：房间页页头校记隐藏且可见 0 次、回到环城保留",
+      "P6 commit 4：任务卡闭合一句教学、无 meter 重复、移除 score-title",
+      "P6 commit 4：托盘与播放/呈交两行、砖块 64px/13.5px/44px/nowrap、禁用呈交描边",
+      "P6 commit 4：故事带对白 60% 渐隐、圆形无边框头像叠右下、body 级四选一/ghost 样式",
+      "P6 commit 5：--unit 30/26/20、16×unit 谱面不撑满、行高 46/40、砖高 34/28",
+      "P6 commit 5：≥1280 两栏 548px+48px+578px、内容 1180px 居中（paper 1200）",
+      "P6 commit 5：1920 谱面 548≤640、单格 30×34 ratio .882（set 40×34 1.176）、内容 1174≤1200",
+      "P6 commit 5：390 谱面 372、单格 20×28、行高 40、scrollWidth 390===innerWidth 390"
     ],
     "log": "qa/test-run.log",
-    "runAt": "2026-12-22T02:11:31",
+    "runAt": "2026-12-24T14:13:58.701Z",
     "exitCode": 0
   },
   "checks": [
@@ -362,43 +376,47 @@
     },
     {
       "tag": "v=8",
-      "change": "顶栏校记分母动态化、结局文案六页，当前版本"
+      "change": "顶栏校记分母动态化、结局文案六页"
     },
     {
       "tag": "v=39",
-      "change": "具象化改造第一刀：水彩场景/对白三层、十二块石头增量更新、素材落盘与预加载，当前版本"
+      "change": "具象化改造第一刀：水彩场景/对白三层、十二块石头增量更新、素材落盘与预加载"
     },
     {
       "tag": "v=40",
-      "change": "一屏布局与弹窗具象化：≥1200px 房间横向网格、任务摘要浮层、先听/校毕/提示/讲解纸纹弹窗与石作色五度环，当前版本"
+      "change": "一屏布局与弹窗具象化：≥1200px 房间横向网格、任务摘要浮层、先听/校毕/提示/讲解纸纹弹窗与石作色五度环"
     },
     {
       "tag": "v=41",
-      "change": "第三轮：三栏一屏构图返工、操作条贴环、提示/讲解头像角色化、先听与校毕弹窗细节，当前版本"
+      "change": "第三轮：三栏一屏构图返工、操作条贴环、提示/讲解头像角色化、先听与校毕弹窗细节"
     },
     {
       "tag": "v=42",
-      "change": "第四轮：三栏内部收尾，节拍芯片贴正文、左栏两张小卡、右栏进度/城区卡与底部按钮吸附，当前版本"
+      "change": "第四轮：三栏内部收尾，节拍芯片贴正文、左栏两张小卡、右栏进度/城区卡与底部按钮吸附"
     },
     {
       "tag": "v=43",
-      "change": "第五轮：呈交提示与右栏进度同步、清理重复已选文本节点、补 9 条断言，当前版本"
+      "change": "第五轮：呈交提示与右栏进度同步、清理重复已选文本节点、补 9 条断言"
     },
     {
       "tag": "v=44",
-      "change": "第 1/3 批：通用具象壳数据化覆盖采石场 5 间 + 石作 4 间，新增 4 张完工场景与配置断言，当前版本"
+      "change": "第 1/3 批：通用具象壳数据化覆盖采石场 5 间 + 石作 4 间，新增 4 张完工场景与配置断言"
     },
     {
       "tag": "v=45",
-      "change": "第 2/3 批：通用具象壳覆盖议事厅 4 间 + 营造司 3 间，配置断言扩至 16 间，当前版本"
+      "change": "第 2/3 批：通用具象壳覆盖议事厅 4 间 + 营造司 3 间，配置断言扩至 16 间"
     },
     {
       "tag": "v=46",
-      "change": "第 3/3 批：剩余 3 间主线 + 8 间讲解讲解页，27 间映射、1321 条断言（含页头回列表链接守卫），当前版本"
+      "change": "第 3/3 批：剩余 3 间主线 + 8 间讲解讲解页，27 间映射、1321 条断言（含页头回列表链接守卫）"
     },
     {
       "tag": "v=47",
-      "change": "收尾补丁：8 间讲解页通栏场景 + 68/32 两栏新版式，三档空白带 ≤100px，当前版本"
+      "change": "收尾补丁：8 间讲解页通栏场景 + 68/32 两栏新版式，三档空白带 ≤100px"
+    },
+    {
+      "tag": "v=52",
+      "change": "P6 统一房间 UX（含 commit 4 细节修正与 commit 5 谱面单位收敛/宽屏两栏）：27 间三块外壳、共享双行谱面/单套控件、讲解房听/选/确认、断言 1408，当前版本"
     }
   ],
   "distribution": {
@@ -1414,5 +1432,188 @@
       "生产页面（PR #18 未合并）"
     ],
     "tests": "907 passed / 0 failed"
+  },
+  "p6RoomUx2026_12_24": {
+    "tests": "passed: 1393  failed: 0",
+    "viewports": {
+      "1920x993": "27/27 rooms scrollHeight=993, scrollWidth=1920; no horizontal overflow; console/page errors 0/0",
+      "390x844": "27/27 rooms scrollHeight=844, scrollWidth=390; no horizontal overflow; console/page errors 0/0"
+    },
+    "controls": "每间房 play-btn=1 / submit-btn=1 / brick-tray=1；1920 与 390 常态可点目标均 4（主线 ≤12，讲解房 ≤10）",
+    "rows": "节奏/scale 2；对位 2；和声 3/2；音集 1；曲式 2/4/5；流行 3；罗盘 3/4；讲解 0；每行 16 tick；行高 74px",
+    "narrowTwoRowsPx": {
+      "rowHeights": [
+        74,
+        74
+      ],
+      "rowSum": 148,
+      "scoreSheetHeight": 152,
+      "limit": 200
+    },
+    "pointerEvidence": {
+      "dragTrayToCell": "r-c-major 托盘拖到 row0 tick0 落块（四分 4），立即写进度 4/32",
+      "crossRowDrag": "真实指针把 row0 tick0 的砖拖到 row1 tick4",
+      "longPressRemove": "长按 400ms 后取回，轨道砖块归 0",
+      "clickPicker": "点击空格弹四选一（二分 8 / 四分 4 / 八分 2 / 十六分 1），点选落砖",
+      "keyboard": "Tab 到格按 2 落四分砖；Backspace 取回归 0；1 落二分砖并 Enter 播放；重渲染后焦点回归格子",
+      "moreItems": [
+        "撤销上一步",
+        "清空重来",
+        "看示范",
+        "回地图"
+      ],
+      "demo": "看示范后两行 is-stand，32/32 单位，呈交启用，播放钮变「▶ 听整段」",
+      "submit": "呈交后 cleared[r-c-major]=true，结算「十二块石头 · 站住了」，任务卡自动收起",
+      "lecture": "r-interval 听一段 → 选要点 → 记下了；无谱面、无首访浮层，任务卡展开 3 个要点"
+    },
+    "screenshots": [
+      "qa/evidence/p6/1920-rhythm-r-meter.png",
+      "qa/evidence/p6/1920-scale-r-c-major.png",
+      "qa/evidence/p6/1920-counterpoint-r-cp1.png",
+      "qa/evidence/p6/1920-harmony-r-func.png",
+      "qa/evidence/p6/1920-compass-r-compass1.png",
+      "qa/evidence/p6/1920-set-r-normal.png",
+      "qa/evidence/p6/1920-form-r-theme.png",
+      "qa/evidence/p6/1920-pop-r-doowop.png",
+      "qa/evidence/p6/1920-lecture-r-interval.png"
+    ],
+    "errors": 0
+  },
+  "p6RoomUxCommit4_2026_12_24": {
+    "tests": "passed: 1401  failed: 0",
+    "allRooms": {
+      "1920x993": {
+        "rooms": 27,
+        "scrollHeight": "993/993",
+        "clickablesMax": 4,
+        "playSubmitTray": "1/1/1",
+        "sealVisibleCount": 0,
+        "errors": 0
+      },
+      "390x844": {
+        "rooms": 27,
+        "scrollHeight": "844/844",
+        "clickablesMax": 4,
+        "playSubmitTray": "1/1/1",
+        "sealVisibleCount": 0,
+        "errors": 0
+      }
+    },
+    "fixes": {
+      "1_header_seal": "body.is-room .masthead-right .seal-count{display:none}; visible 校记 count 0; btnBackMap 保留",
+      "2_task_meta": "r-meter task meta=这一关只要把一排格子填到每小节的总时值正好对上。；可见 room.meta 0 次；可见 4/4 1 次；.score-title 0 个",
+      "3_rows": "score-tray-row 只含托盘（button 子元素 0）；score-action-row 左 play/右 submit；1920 play 150×44、submit 100×44、间距 1616px；390 play 126×44、submit 88×44、间距 134px",
+      "4_bricks": "5 块均 min-width:64px/height:44px/13.5px/nowrap/row；390 五块跨度 328px、托盘 348px ≤390",
+      "5_submit": "禁用 bg rgba(0,0,0,0)、border 1px solid rgba(36,31,26,.25)、color rgba(36,31,26,.4)、opacity 1；启用 bg rgb(163,57,42)、color rgb(251,247,238)",
+      "6_story": "对白宽度比 1920=0.5994、390=0.5965，linear-gradient 末端 alpha 0；头像 92px/64px、border 0、border-radius 50%、bg transparent、右下叠放，与对白无重叠"
+    },
+    "narrowTwoRowsPx": {
+      "rows": [
+        74,
+        74
+      ],
+      "rowSum": 148,
+      "scoreSheetHeight": 152,
+      "limit": 200
+    },
+    "pointerEvidence": {
+      "picker": "position fixed; rect 95,290-164,437; 真实鼠标点选「四分 4」落在 row0 tick0",
+      "drag": "托盘拖到 row0 tick0（四分 4）；跨行拖到 row1 tick4；长按 400ms 取回归 0",
+      "keyboard": "按 2 落四分 4；Backspace 取回 0；按 1 落二分 8 + Enter 播放",
+      "demoSubmit": "看示范两行 is-stand、32/32、呈交启用、▶ 听整段；呈交 cleared=true、结算「十二块石头 · 站住了」、任务卡收起",
+      "lecture": "r-interval 真实点击选择→记下了；任务卡 3 要点；sh=993"
+    },
+    "screenshots": [
+      "qa/evidence/p6/1920-rhythm-r-meter.png",
+      "qa/evidence/p6/1920-scale-r-c-major.png",
+      "qa/evidence/p6/1920-counterpoint-r-cp1.png",
+      "qa/evidence/p6/1920-harmony-r-func.png",
+      "qa/evidence/p6/1920-compass-r-compass1.png",
+      "qa/evidence/p6/1920-set-r-normal.png",
+      "qa/evidence/p6/1920-form-r-theme.png",
+      "qa/evidence/p6/1920-pop-r-doowop.png",
+      "qa/evidence/p6/1920-lecture-r-interval.png",
+      "qa/evidence/p6/390-rhythm-r-meter.png"
+    ],
+    "errors": 0
+  },
+  "p6RoomUxCommit5_2026_12_24": {
+    "tests": "passed: 1408  failed: 0",
+    "breakpoints": {
+      "ge1280": "--unit:30px; row 46px; brick 34px; label 68px",
+      "900to1279": "--unit:26px; row 46px; brick 34px; sheet 484px",
+      "lt900": "--unit:20px; row 40px; brick 28px; label 52px; sheet 372px"
+    },
+    "measure1920": {
+      "unit": "30px",
+      "scoreWidth": 548,
+      "scoreTickWidth": 30,
+      "rowHeight": 46,
+      "cell": {
+        "w": 30,
+        "h": 34
+      },
+      "cellRatio": 0.882,
+      "setWorstCell": {
+        "w": 40,
+        "h": 34,
+        "ratio": 1.176
+      },
+      "brickHeight": 34,
+      "contentWidth": 1174,
+      "paperWidth": 1200,
+      "storyBandWidth": 1174,
+      "workbench": "grid 548px 578px",
+      "columnGap": 48,
+      "rightOpsOrder": "tray y255 < play y309 < submit y363",
+      "scrollWidth": "1920 === 1920",
+      "scrollHeight": "993/993",
+      "clickables": 4,
+      "sealVisible": 0
+    },
+    "measure390": {
+      "unit": "20px",
+      "scoreWidth": 372,
+      "scoreTickWidth": 20,
+      "rowHeight": 40,
+      "cell": {
+        "w": 20,
+        "h": 28
+      },
+      "cellRatio": 0.714,
+      "brickHeight": 28,
+      "contentWidth": 374,
+      "paperWidth": 384,
+      "storyBandWidth": 374,
+      "workbench": "flex stacked",
+      "scrollWidth": "390 === 390",
+      "scrollHeight": "844/844",
+      "clickables": 4,
+      "sealVisible": 0
+    },
+    "boundaries": {
+      "899": "unit20 sheet372 row40 ratio.714 flex",
+      "900": "unit26 sheet484 row46 tick26x34 ratio.765 flex",
+      "1279": "unit26 sheet484 row46 flex",
+      "1280": "unit30 sheet548 row46 grid"
+    },
+    "allRooms": {
+      "1920x993": "27/27 scrollHeight 993, clickables<=4, seal 0, play/submit/tray 1/1/1, errors 0",
+      "390x844": "27/27 scrollHeight 844, scrollWidth=innerWidth=390, clickables<=4, seal 0, errors 0"
+    },
+    "pointer": "real mouse: right ops tray -> left score row0 tick0; cross-row row0->row1 tick4; longpress remove; fixed picker at 441,310-510,457, real click option lands row0 tick0",
+    "screenshots": [
+      "qa/evidence/p6/1920-rhythm-r-meter.png",
+      "qa/evidence/p6/1920-scale-r-c-major.png",
+      "qa/evidence/p6/1920-counterpoint-r-cp1.png",
+      "qa/evidence/p6/1920-harmony-r-func.png",
+      "qa/evidence/p6/1920-compass-r-compass1.png",
+      "qa/evidence/p6/1920-set-r-normal.png",
+      "qa/evidence/p6/1920-form-r-theme.png",
+      "qa/evidence/p6/1920-pop-r-doowop.png",
+      "qa/evidence/p6/1920-lecture-r-interval.png",
+      "qa/evidence/p6/390-rhythm-r-meter.png"
+    ],
+    "errors": 0
   }
 }
