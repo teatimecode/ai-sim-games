@@ -287,7 +287,7 @@ export async function runThemeAudit(opts) {
   const o = opts || {};
   const result = await withPage(async ({ send, webPort }) => {
     const themes = {};
-    for (const theme of ['paper', 'sky']) {
+    for (const theme of ['paper', 'sky', 'industrial']) {
       await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
       await send('Page.navigate', { url: 'http://127.0.0.1:' + webPort + '/games/aircraft-manufacturer/index.html?skipCover=1&skipIntro=1&noClassicEvent=1&theme=' + theme });
       await sleep(900);
@@ -314,8 +314,8 @@ export async function runThemeAudit(opts) {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     buildHash: buildHash(),
-    method: 'Chromium 可见文本节点遍历：文字 alpha 与祖先透明度合成后，按 WCAG sRGB 相对亮度对最近不透明祖先背景（含半透明背景叠层）计算对比度；正文 ≥4.5:1，≥18px 或 bold ≥14px ≥3:1。paper 为逐字节锁定的线上基线不设门槛，sky 为强制审计主题。',
-    pass: result.paper.pass && result.sky.pass,
+    method: 'Chromium 可见文本节点遍历：文字 alpha 与祖先透明度合成后，按 WCAG sRGB 相对亮度对最近不透明祖先背景（含半透明背景叠层）计算对比度；正文 ≥4.5:1，≥18px 或 bold ≥14px ≥3:1。paper 为逐字节锁定的线上基线不设门槛，sky 与 industrial 为强制审计主题。',
+    pass: result.paper.pass && result.sky.pass && result.industrial.pass,
     themes: result
   };
   if (!o.noWrite) await writeFile(OUT, JSON.stringify(out, null, 2) + '\n');
@@ -325,7 +325,7 @@ export async function runThemeAudit(opts) {
 const isCli = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isCli) {
   const out = await runThemeAudit();
-  for (const k of ['paper', 'sky']) {
+  for (const k of ['paper', 'sky', 'industrial']) {
     const t = out.themes[k];
     console.log(k + ': ' + (t.frozen ? 'FROZEN baseline' : (t.pass ? 'PASS' : 'FAIL')) + ' checked=' + t.checked + ' failures=' + t.failureCount + ' decorative=' + t.decorativeSkipped + (t.frozen ? ' legacyLowContrast=' + t.legacyLowContrast : ''));
     t.failures.slice(0, 12).forEach((f) => console.log('  ' + f.contrast + '<' + f.required + ' ' + f.selector + ' "' + f.text + '" ' + f.color + ' on ' + f.background));

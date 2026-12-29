@@ -508,11 +508,12 @@ assert(/--page-bg\s*:\s*linear-gradient\(180deg,#EEF5FB,#DFE9F2\)/.test(skyBlock
 assert(/--grid-line\s*:\s*rgba\(11,47,80,\.09\)/.test(skyBlock), 'sky 网格应取 --line 一半浓度 .09');
 assert(/--tick-done-bg\s*:\s*rgba\(10,30,46,\.15\)/.test(skyBlock) && /--tick-now-bg\s*:\s*var\(--accent\)/.test(skyBlock), 'sky 18 季刻度尺应为已完成 ink 15% / 当前季 accent');
 assert(/--dept-bg\s*:\s*var\(--panel2\)[^}]*--dept-on-shadow\s*:\s*inset 2px 0 0 var\(--accent\)/.test(skyBlock), 'sky 部门瓦片应明色不反色并带 2px 蓝色选中左条');
-const cssNoThemes = cssSrc3.replace(/(^|\n)\s*(:root|html\[data-theme="sky"\])\{[^}]*\}/g, '');
+const cssNoThemes = cssSrc3.replace(/(^|\n)\s*(:root|html\[data-theme="sky"\]|html\[data-theme="industrial"\])\{[^}]*\}/g, '');
 const rawColorLeft = cssNoThemes.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g) || [];
 assert(rawColorLeft.length === 0, 'game.css 主题块外仍有字面色值：' + [...new Set(rawColorLeft)].join(','));
-assert(!/data-theme="(?:industrial|sky2)"/.test(cssSrc3), 'game.css 不应保留工业/ sky2 主题');
-assert(/theme=\(paper\|sky\)/.test(idxHtml3) && /var theme = m \? m\[1\] : 'sky'/.test(idxHtml3) && !/industrial|sky2/.test(idxHtml3), 'index 应默认 sky 并支持 ?theme=paper');
+assert(/html\[data-theme="industrial"\]\{/.test(cssSrc3), 'game.css 应提供工业主题块（issue #21）');
+assert(!/data-theme="sky2"/.test(cssSrc3), 'game.css 不应保留 sky2 主题');
+assert(/theme=\(paper\|sky\|industrial\)/.test(idxHtml3) && /var theme = m \? m\[1\] : 'sky'/.test(idxHtml3) && !/sky2/.test(idxHtml3), 'index 应默认 sky 并支持 ?theme=paper|industrial');
 assert(!/<html[^>]*data-theme=/.test(idxHtml3), 'index 默认应保持 paper，不预置 data-theme');
 assert(!existsSync(resolve(sceneDir, 'prologue-art.js')), '平面插画 prologue-art.js 应已删除');
 assert(idxHtml3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('prologue-art') < 0 && uiSrc3.indexOf('renderYard') < 0, '不应残留平面插画引用');
@@ -527,12 +528,12 @@ assert(skyComponentLines.length <= 40, 'sky 组件级覆盖应 ≤40 行，实�
 const themeAudit = await runThemeAudit();
 assert(themeAudit.buildHash === buildHash(), 'theme-audit 构建哈希与当前代码不一致（需重跑 node qa/theme-audit.mjs）');
 assert(themeAudit.themes.paper && themeAudit.themes.paper.frozen, 'theme-audit 应记录 paper 为冻结基线');
-['paper', 'sky'].forEach((k) => {
+['paper', 'sky', 'industrial'].forEach((k) => {
   const a = themeAudit.themes[k];
   assert(a && a.pass, 'theme-audit ' + k + ' 对比度未通过：' + (a ? a.failures.slice(0, 3).map((f) => f.selector + ' ' + f.contrast + '<' + f.required).join('; ') : 'missing'));
 });
 assert(themeAudit.themes.sky.failureCount === 0, 'theme-audit sky 应 0 失败，实际 ' + themeAudit.themes.sky.failureCount);
-assert(!themeAudit.themes.industrial && !themeAudit.themes.sky2, 'theme-audit 不应再运行 industrial/sky2');
+assert(!themeAudit.themes.sky2, 'theme-audit 不应再运行 sky2');
 const uiAudit = await runUiAudit();
 assert(uiAudit.buildHash === buildHash(), 'ui-audit 构建哈希与当前代码不一致（需重跑 node qa/audit-ui.mjs）');
 assert(uiAudit.pass === true, 'ui-audit 未通过：' + Object.entries(uiAudit.combos).filter(([, c]) => !c.pass).map(([k, c]) => k).join(','));
