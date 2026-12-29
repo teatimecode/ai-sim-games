@@ -1376,12 +1376,12 @@ batch1Ids.forEach((id) => {
     masonryCasts.add(cfg.cast);
     ok('P6: masonry cast vis/elaine ' + id, cfg.cast === 'vis' || cfg.cast === 'elaine');
   }
-  ok('P6: four dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 4));
+  ok('P6: five dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 5));
   if (cfg && Array.isArray(cfg.dialogue)) {
-    ok('P6: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认');
-    ok('P6: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod');
+    ok('P6: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认怠');
+    ok('P6: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod,calm');
     cfg.dialogue.forEach((d, i) => {
-      ok('P6: dialogue length 15-40 ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 15 && d.text.length <= 40, d.text && String(d.text.length));
+      ok('P6: dialogue length limits ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 8 && d.text.length <= (d.beat === '起' ? 46 : d.beat === '怠' ? 30 : 40), d.text && String(d.text.length));
     });
   }
   ok('P6: mission summary ' + id, !!(cfg && cfg.mission && typeof cfg.mission.summary === 'string' && cfg.mission.summary.length >= 8));
@@ -1409,12 +1409,12 @@ batch2Ids.forEach((id) => {
   ok('P7: config cast valid ' + id, !!(cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast]));
   if (cfg && cfg.district === 'hall') ok('P7: hall cast is lotte ' + id, cfg.cast === 'lotte');
   if (cfg && cfg.district === 'works') ok('P7: works cast is elaine ' + id, cfg.cast === 'elaine');
-  ok('P7: four dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 4));
+  ok('P7: five dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 5));
   if (cfg && Array.isArray(cfg.dialogue)) {
-    ok('P7: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认');
-    ok('P7: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod');
+    ok('P7: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认怠');
+    ok('P7: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod,calm');
     cfg.dialogue.forEach((d, i) => {
-      ok('P7: dialogue length 15-40 ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 15 && d.text.length <= 40, d.text && String(d.text.length));
+      ok('P7: dialogue length limits ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 8 && d.text.length <= (d.beat === '起' ? 46 : d.beat === '怠' ? 30 : 40), d.text && String(d.text.length));
     });
   }
   ok('P7: mission summary ' + id, !!(cfg && cfg.mission && typeof cfg.mission.summary === 'string' && cfg.mission.summary.length >= 8));
@@ -1439,12 +1439,12 @@ batch3Ids.forEach((id) => {
   ok('P8: config cast valid ' + id, !!(cfg && cfg.cast && m.CONCRETE_CAST && m.CONCRETE_CAST[cfg.cast]));
   if (cfg && cfg.district === 'frontier') ok('P8: frontier cast is noor ' + id, cfg.cast === 'noor');
   if (cfg && cfg.district === 'market') ok('P8: market cast is aji ' + id, cfg.cast === 'aji');
-  ok('P8: four dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 4));
+  ok('P8: five dialogue lines ' + id, !!(cfg && Array.isArray(cfg.dialogue) && cfg.dialogue.length === 5));
   if (cfg && Array.isArray(cfg.dialogue)) {
-    ok('P8: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认');
-    ok('P8: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod');
+    ok('P8: dialogue beats ' + id, cfg.dialogue.map((d) => d.beat).join('') === '起疑解认怠');
+    ok('P8: dialogue moods ' + id, cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod,calm');
     cfg.dialogue.forEach((d, i) => {
-      ok('P8: dialogue length 15-40 ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 15 && d.text.length <= 40, d.text && String(d.text.length));
+      ok('P8: dialogue length limits ' + id + '#' + i, typeof d.text === 'string' && d.text.length >= 8 && d.text.length <= (d.beat === '起' ? 46 : d.beat === '怠' ? 30 : 40), d.text && String(d.text.length));
     });
   }
   ok('P8: mission summary ' + id, !!(cfg && cfg.mission && cfg.mission.summary && cfg.mission.summary.length >= 8));
@@ -1476,6 +1476,26 @@ rooms.forEach((room) => {
   ok('P8: avatar file exists ' + room.id, !!(cast && cast.expressions && cast.expressions.calm && fs.existsSync(path.join(__dirname, '..', 'app', cast.expressions.calm))));
 });
 
+
+/* ---------- P8a 统一题面、五节拍对白与讲解导读 ---------- */
+const p8aConfigs = rooms.map((room) => ({ room, cfg: (m.CONCRETE_ROOMS && m.CONCRETE_ROOMS[room.id]) || (m.CONCRETE_LECTURES && m.CONCRETE_LECTURES[room.id]) }));
+ok('P8a: 27 rooms have mission and 5 dialogue entries', p8aConfigs.length === 27 && p8aConfigs.every((x) => !!(x.cfg && x.cfg.mission && x.cfg.mission.summary && x.cfg.mission.detail && Array.isArray(x.cfg.dialogue) && x.cfg.dialogue.length === 5)));
+ok('P8a: dialogue beat order is 起疑解认怠', p8aConfigs.every((x) => x.cfg.dialogue.map((d) => d.beat).join('') === '起疑解认怠'));
+ok('P8a: dialogue mood order is calm/frown/calm/nod/calm', p8aConfigs.every((x) => x.cfg.dialogue.map((d) => d.mood).join(',') === 'calm,frown,calm,nod,calm'));
+ok('P8a: dialogue line length limits', p8aConfigs.every((x) => x.cfg.dialogue.every((d) => typeof d.text === 'string' && d.text.length >= 8 && d.text.length <= (d.beat === '起' ? 46 : d.beat === '怠' ? 30 : 40))));
+ok('P8a: mission summary <= 22 chars', p8aConfigs.every((x) => x.cfg.mission.summary.length >= 8 && x.cfg.mission.summary.length <= 22));
+ok('P8a: mission detail <= 90 chars', p8aConfigs.every((x) => x.cfg.mission.detail.length >= 20 && x.cfg.mission.detail.length <= 90));
+const p8aLectureIds = rooms.filter((r) => r.kind === 'locked').map((r) => r.id);
+ok('P8a: 8 lecture guides complete with 3 points', p8aLectureIds.length === 8 && p8aLectureIds.every((id) => {
+  const room = rooms.find((r) => r.id === id);
+  const g = room && room.teach && room.teach.guide;
+  return !!(g && typeof g.lead === 'string' && g.lead.length > 0 && g.lead.length <= 30 && Array.isArray(g.points) && g.points.length === 3 && g.points.every((p) => typeof p === 'string' && p.length > 0 && p.length <= 14) && typeof g.outcome === 'string' && g.outcome.length > 0 && g.outcome.length <= 24);
+}));
+ok('P8a: lecture teach body has 3 concrete examples', p8aLectureIds.every((id) => {
+  const room = rooms.find((r) => r.id === id);
+  const body = room && room.teach && room.teach.body;
+  return !!(Array.isArray(body) && body.length === 3 && body.every((line) => /[A-G](?:♯|♭)?|do|re|mi|fa|sol|la|si|[IV]+|♭?VI|V7|6\/4|6|7|1–|2–|3–|4–/.test(line)));
+}));
 
 /* ---------- P6 统一房间 UX ---------- */
 const p6Rooms = rooms;

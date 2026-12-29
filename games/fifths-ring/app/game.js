@@ -1858,10 +1858,19 @@ var ROOMS = [
     teach: {
       title: '承重的等级',
       body: [
-        '纯五度与纯八度能承重，结构靠它们立起来。',
-        '三度与六度能站人，但会轻微晃动，所以它们适合流动。',
-        '二度、七度、增四度不能承重，出现就必须马上走向协和。三和弦就是把三度叠起来的最小承重单元。'
+        "纯五度（C–G）与纯八度（C–C）能承重，结构靠它们立起来。",
+        "三度与六度能站人但会晃：C–E 是大三度，C–A 是大六度，适合流动。",
+        "二度、七度、增四度（C–D、C–B、C–F♯）不能承重；三和弦按三度叠置，如 C–E–G。"
       ],
+      guide: {
+        lead: "三和弦不是三块石头随便叠上去。",
+        points: [
+          "音程是两石之间量出来的距离",
+          "只有三度叠置才叫三和弦",
+          "原位与转位听感不一样"
+        ],
+        outcome: "听完你能分辨大三和弦与小三和弦。"
+      },
       quote: 'In general, all harmonic consonances are allowed.',
       cite: 'firstSpecies.md:41'
     }
@@ -1975,10 +1984,19 @@ var ROOMS = [
     teach: {
       title: '留音',
       body: [
-        '第四类对位让不协和以留音的形式出现：前一小节的音延续过来，在强拍上变成不协和，随后下行级进解决。',
-        '这是严格对位里第一次允许不协和停在强拍上。它必须解决，而且只能向下解决。',
-        '第三类对位则在弱拍上引入换音与邻音，节奏更密，规则不变。'
+        "第三类在三对一里走四分音符换音：固定旋律 C 上，上声部可用 B–C–D 邻音绕回 C。",
+        "第四类留音：前一小节的 D 延到强拍，与下方 C 成二度，随后下行级进解决到 C。",
+        "第三类仍守协和：强拍用 C–E、C–G 这类协和音，弱拍才让 D、B 作邻音或经过音。"
       ],
+      guide: {
+        lead: "三对一练换音，四对一练留音。",
+        points: [
+          "三对一：弱拍走换音邻音",
+          "四对一：强拍可留不协和",
+          "留音必须下行级进解决"
+        ],
+        outcome: "听完你能认出强拍留音怎么解决。"
+      },
       quote: 'In third-species counterpoint, the counterpoint line moves in quarter notes against a cantus firmus in whole notes.',
       cite: 'thirdSpecies.md'
     }
@@ -1990,10 +2008,19 @@ var ROOMS = [
     teach: {
       title: '数字与倾向音',
       body: [
-        '数字低音用数字标出低音上方的音程，演奏者据此补出上三声部。',
-        '四声部里最重要的是倾向音：导音向上解决，七音向下解决。这两条决定了大多数和弦接续。',
-        '装饰音则是在骨架音之间加进去的，它们不改变骨架，只改变表面。'
+        "低音 C 上标 6 表示第一转位：低音 C 上方补 E、A（A–C–E 的六三和弦）。",
+        "低音 G 上标 7 表示属七：补 B、D、F；B 是导音上行到 C，F 是七音下行到 E。",
+        "装饰音只在骨架 C–G 之间加 D、E 经过，像 C–D–E–G，骨架仍是 C 到 G。"
       ],
+      guide: {
+        lead: "数字低音，是把和声写成低音上的数字。",
+        points: [
+          "6 表示三和弦第一转位",
+          "导音上行，七音下行",
+          "装饰音不改骨架音"
+        ],
+        outcome: "读完你能照数字补出三声部。"
+      },
       quote: 'A thoroughbass is a harmonic shorthand of a musical passage or work. It is composed of a bass line, and chord symbols—called figures.',
       cite: 'thoroughbassFigures.md'
     }
@@ -2088,10 +2115,19 @@ var ROOMS = [
     teach: {
       title: '四种收法',
       body: [
-        '正格终止是属到主，最常用。变格终止是下属到主，像一声叹息。',
-        '半终止停在属上，话没说完。假终止是属到六级，账还了，但落点偏了。',
-        '延长则是让一个功能在几小节里持续存在，中间插进来的和弦都算它的注脚。'
+        "C 大调正格终止是 V–I（G–C），变格是 IV–I（F–C），一个落地，一个像叹息。",
+        "半终止停在 V（G），话没说完；假终止是 V–vi（G–Am），账还了但落点偏。",
+        "延长让一个功能持续：C 大调 I 级（C–E–G）可撑几小节，中间插进来的和弦都是注脚。"
       ],
+      guide: {
+        lead: "收账有四种收法，终止各不同。",
+        points: [
+          "正格 V–I，变格 IV–I",
+          "半终止停在 V 级",
+          "假终止 V–vi，延长守一级"
+        ],
+        outcome: "你能听辨四种终止与延长。"
+      },
       quote: 'A cadence is a point of arrival that punctuates the end of a musical unit, such as a phrase, theme, large formal section, or movement.',
       cite: 'cadenceTypes.md'
     }
@@ -2103,10 +2139,19 @@ var ROOMS = [
     teach: {
       title: '借来的属',
       body: [
-        '副属和弦是临时把某个和弦当成主音，在它前面加一个属和弦。它不改变调性，只改变那一步的账期。',
-        '调式交替是从同主音的另一个调借和弦，例如 C 大调借 c 小调的 ♭VI。',
-        '转调则是账本换了一本：新调的属和弦与导音开始承担推进。'
+        "C 大调把 Dm 暂当主音，前面加 A7（V7/ii），A7–Dm 就是副属，不换调。",
+        "调式交替从同主音借和弦：C 大调借 c 小调的 A♭ 大三和弦（♭VI）。",
+        "转调是账本换新：C 大调经 G7 到 G 大调，新导音 F♯ 开始推 G。"
       ],
+      guide: {
+        lead: "借来的属与转调，都是临时立账。",
+        points: [
+          "副属：A7 接 Dm",
+          "交替借 ♭VI（A♭）",
+          "转调到 G：F♯ 成新导音"
+        ],
+        outcome: "你能分清副属、交替与转调。"
+      },
       quote: 'Tonicization is the process of momentarily emphasizing a non-tonic chord by using chords borrowed from the key in which that chord is tonic.',
       cite: 'appliedChords.md'
     }
@@ -2294,10 +2339,19 @@ var ROOMS = [
     teach: {
       title: '模板与即兴',
       body: [
-        '图式是成套的伴奏与旋律模板，例如 Prinner、Monte、Fonte，各有固定的低音走向与和声骨架。',
-        '它们不是抄袭，而是当时的通用语。会用模板的人能在现场把一段句子填完。',
-        '识图式的意义在于：你知道这段音乐为什么听起来是那个年代。'
+        "Prinner 是下行四度骨架：C 大调的低音走 C–B–A–G，即 1–7–6–5。",
+        "Monte 是上行低音模板：C 大调从 C 逐级上行到 F（1–2–3–4），把乐句推高。",
+        "Fonte 把两段下行模板接在一起；识出 C–B–A–G 这类骨架，就知道乐句的来路。"
       ],
+      guide: {
+        lead: "加兰特图式，是成套的乐句模板。",
+        points: [
+          "Prinner1–7–6–5",
+          "Monte1–2–3–4",
+          "模板是通用语，不是抄袭"
+        ],
+        outcome: "你能认出乐句里的图式骨架。"
+      },
       quote: 'Schemata (pl. of schema) are “stock musical phrases” that act as melodic, harmonic, and rhythmic/metric skeletons for passages of music in the Galant style.',
       cite: 'schemataOpensAndCloses.md'
     }
@@ -2344,10 +2398,19 @@ var ROOMS = [
     teach: {
       title: '没有中心',
       body: [
-        '十二音体系把十二个音排成一个序列，全曲中每个音在序列用完之前不重复。',
-        '序列可以平移、倒影、逆行、逆行倒影，四种变换撑起整首曲子的材料。',
-        '原形与集合是两套工具：一个管序列的写法，一个管纵向的音集内容。'
+        "十二音序列如 C–E–G–B♭–D–F♯–A–C♯–F–A♭–B–E♭，十二个音级各用一次，重复前不换序。",
+        "倒影以 C 为轴：上行 D（+2 半音）在倒影里变成下行 B♭（-2）；逆行把 C–E–G 读成 G–E–C。",
+        "原形管横向序列，集合管纵向音集；例如 C–E–G 三个音可看作大三和弦集合 {0,4,7}。"
       ],
+      guide: {
+        lead: "十二音各用一次，没有中心音。",
+        points: [
+          "原形、倒影、逆行、倒逆",
+          "C 的倒影 D→B♭",
+          "集合看纵向，序列看横向"
+        ],
+        outcome: "你能分清序列写法与音集内容。"
+      },
       quote: 'Twelve-tone composition refers more specifically to music based on orderings of the twelve pitch classes.',
       cite: 'twelveToneBasics.md'
     }
@@ -2385,10 +2448,19 @@ var ROOMS = [
     teach: {
       title: '容器与功能',
       body: [
-        '流行曲式的段落在英文里叫 container，主歌、副歌、桥段各有固定功能。',
-        'lament 与 blues 的循环比 doo-wop 更老，切分让弱拍变成重心。',
-        '分析时要先标容器，再标功能，最后才谈和声。'
+        "流行曲式的段落叫 container：主歌 verse 铺陈故事，副歌 chorus 集中情绪，桥段 bridge 换材料，例如 C 大调主歌用 I–V–vi–IV。",
+        "十二小节 blues 用 I–IV–V：C 大调可写成 C7–F7–C7–G7–F7–C7，弱拍切分把重心拉偏。",
+        "lament 的低音常走 1–7–6–5（C–B–A–G），比 doo-wop 的 I–vi–IV–V 更早，也更适合哀歌。"
       ],
+      guide: {
+        lead: "街歌的段落，是装情绪的容器。",
+        points: [
+          "主歌 verse、副歌",
+          "Blues 十二小节循环",
+          "先标容器，再标功能"
+        ],
+        outcome: "你能给街歌画出段落容器。"
+      },
       quote: 'Pop/rock songs of the late twentieth century tend to follow one of three large-scale structural patterns.',
       cite: 'popRockForm.md'
     }
@@ -5506,264 +5578,954 @@ var CONCRETE_ANCHORS = {
 };
 
 var CONCRETE_ROOMS = {
-  'r-c-major': {
-    district: 'quarry', cast: 'vis',
-    mission: {
-      summary: "在五度环上挑出 C 大调的七块石头，再点出主音。",
-      detail: "这圈十二块石按五度排成一圈，大调音阶就是环上连续的七块。先选出 C、D、E、F、G、A、B，再点其中一块定为主音。"
+  "r-c-major": {
+    "district": "quarry",
+    "cast": "vis",
+    "mission": {
+      "summary": "选齐 C 大调七块石，主音落在 C。",
+      "detail": "五度环上十二块石，选出 C、D、E、F、G、A、B 七块；七块齐后点 C 定主音。七块一块不多一块不少、主音在 C 才过。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "你就是新来的记谱学徒？正好，采石场这圈石头还没编号，先帮我把十二块认全。" },
-      { beat: '疑', mood: 'frown', text: "别照着音名死背。多挑或少挑一块，整座城的墙都会歪；主音也常常被点错。" },
-      { beat: '解', mood: 'calm', text: "先听相邻两块贴不贴；大调就是环上连着走七块，七块齐了再点 C 当主音。" },
-      { beat: '认', mood: 'nod', text: "七块挑了，主音也落在 C 上。维斯拍掉手上的石粉，这一页我记下了。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "新来的学徒？先别急着铺桥，把采石场这十二块石头认全，给 C 大调挑七块。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "别照音名死背。多挑一块少挑一块，城墙都会歪，主音也常点偏。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先听相邻两块贴不贴；顺着环挑出 C、D、E、F、G、A、B，再把主音点 C。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "七块齐了，主音落在 C。维斯把锤子一搁：这一页石头认对了。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先摸一摸 C 到 G 那块石，听听五度有多贴。"
+      }
     ]
   },
-  'r-meter': {
-    district: 'quarry', cast: 'vis',
-    mission: {
-      summary: "给两小节 4/4 的桥铺满，四个拍点都要落音。",
-      detail: "每小节十六个最小单位，可以放音符或休止；每一拍的开头必须有落音。铺满两小节、拍点都落音后再呈交。"
+  "r-meter": {
+    "district": "quarry",
+    "cast": "vis",
+    "mission": {
+      "summary": "把两小节桥板铺满，四个拍点都得起块。",
+      "detail": "桥面两小节 4/4，每小节十六个最小单位，用音符或休止填满；第 0、4、8、12 格各须起一块，不能由前块跨过；先听完骨架，两节满格再呈交。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "今天修桥，两小节 4/4 的桥板等着铺满，一小节十六个最小单位，一格都不能空。" },
-      { beat: '疑', mood: 'frown', text: "最常见的是每小节没铺满，或者拍点 1、2、3、4 上没落音，看着满其实走不稳。" },
-      { beat: '解', mood: 'calm', text: "先点「听骨架」数四拍，再选小节，用四分音符四块刚好铺满，四个拍点都落音。" },
-      { beat: '认', mood: 'nod', text: "两小节都满，四个拍点都响过。维斯把桥板踩实：这桥能过人，记下这一页。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "今天修桥，两小节 4/4 的桥板等着铺满，一小节十六个最小单位，一格都不能空。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见的是每小节没铺满，或拍点被一整块跨过去，看着满其实踩不稳。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先点「听骨架」数四拍，再选小节，把 0、4、8、12 四格都起块铺满。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "两小节都满，四个拍点都起了块。维斯把桥板踩实：这桥能过人。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "第一拍别留空，先试铺一块四分桥板。"
+      }
     ]
   },
-  'r-g-major': {
-    district: 'quarry', cast: 'vis',
-    mission: {
-      summary: "拼出 G 大调的七个音，找出必须升的那一块。",
-      detail: "G 大调的第七级要升成 F♯。选出 G、A、B、C、D、E、F♯ 七块后，再点 G 定为主音；听最后两块是否贴紧。"
+  "r-g-major": {
+    "district": "quarry",
+    "cast": "vis",
+    "mission": {
+      "summary": "给东墙配 G 大调七块石，F 得升半格。",
+      "detail": "G 大调的七块是 G、A、B、C、D、E、F♯；F 要升半格。七块选齐后点 G 定主音，音名与主音都对才过。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "今天要给城东那排墙配一组 G 大调的石头，七块里有一块得抬高半格，你先找出来。" },
-      { beat: '疑', mood: 'frown', text: "最容易把 F 忘了升，直接拿 C 大调那七块来用，最后一步就少了半格，墙也歪了。" },
-      { beat: '解', mood: 'calm', text: "先在环上点出 G A B C D E F♯，再点 G 当主音；听最后两块贴不贴。" },
-      { beat: '认', mood: 'nod', text: "七块都对，主音在 G。维斯把锤子一放：升号不是装饰，这一页收工。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "城东那排墙要配一组 G 大调的石头，七块里有一块得升半格，你先找出来。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最容易把 F 忘了升，直接拿 C 大调那七块来用，最后一步就短半格，墙也歪。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "在环上点 G、A、B、C、D、E、F♯，七块齐了把主音点 G，听最后两块贴不贴。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "七块都对，主音在 G。维斯把锤子一放：升号不是装饰，这一页收工。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先找 F 那块石，听听 F 与 F♯ 差多少。"
+      }
     ]
   },
-  'r-meter2': {
-    district: 'quarry', cast: 'vis',
-    mission: {
-      summary: "给两小节 6/8 的桥铺满，两大组都要落音且不跨组。",
-      detail: "每小节十二个单位分两大组，每组六个单位。每组开头都要有落音，音符不能跨过组界；两小节都满后呈交。"
+  "r-meter2": {
+    "district": "quarry",
+    "cast": "vis",
+    "mission": {
+      "summary": "把两小节 6/8 桥板铺满，两大组都不跨线。",
+      "detail": "桥面两小节 6/8，每小节十二个最小单位，分两组各六格；第 0、6 格各须起一块，任何一块不能跨过第 6 格；先听完骨架，两节满格再呈交。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "这回桥面是 6/8：每小节十二格，两大组每组三个八分，别铺成一排平砖。" },
-      { beat: '疑', mood: 'frown', text: "最常见的错是铺成 4+4+4 匀速，或者让一块石头跨过两大组中间，重音就散了。" },
-      { beat: '解', mood: 'calm', text: "先点「听骨架」数 1-2-3、4-5-6；每组用六格长石，或四格加两格拼满。" },
-      { beat: '认', mood: 'nod', text: "两小节都满，两大组都落音，也没有跨界的石头。维斯点头：这桥踩上去稳。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "这回桥面是 6/8：每小节十二格，两大组每组三个八分，别铺成一排平砖。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见的错是铺成 4+4+4 匀速，或者让一块石头跨过两大组中间，重音就散了。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先点「听骨架」数 1-2-3、4-5-6；每组用六格长石，或四格加两格拼满。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "两小节都满，两大组都起块，也没有跨界的石头。维斯点头：这桥踩上去稳。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先数 1-2-3、4-5-6，找一块六格长石试铺。"
+      }
     ]
   },
-  'r-d-dorian': {
-    district: 'quarry', cast: 'vis',
-    mission: {
-      summary: "不改七块石头，只把主音从 C 挪到 D。",
-      detail: "同一组七块石可以有不同的落脚点。选出 C 大调那七块后，点 D 定为主音，听它变成 d 多利亚。"
+  "r-d-dorian": {
+    "district": "quarry",
+    "cast": "vis",
+    "mission": {
+      "summary": "不换石头，只把主音从 C 挪到 D。",
+      "detail": "仍是 C 大调那七块石：C、D、E、F、G、A、B，一块不许多也不许少；七块选齐后把主音点到 D，石头与主音都对才过。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "还是这七块石头，一块不换；今天把落脚点从 C 挪到 D，听城变不变样。" },
-      { beat: '疑', mood: 'frown', text: "最容易又去多挑一块 F♯，或者顺手把主音留在 C；石头没变，落脚点一变味道才变。" },
-      { beat: '解', mood: 'calm', text: "先选出 C 大调七块，再点 D 当主音；听 D 到 E 全音，E 到 F 半音。" },
-      { beat: '认', mood: 'nod', text: "石头没多没少，主音挪到 D，城就换了口音。维斯把石头归位：这一页也记下了。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "还是采石场这七块石头，一块不换；今天把落脚点从 C 挪到 D，听城变不变样。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最容易又去多挑一块 F♯，或顺手把主音留在 C；石头没变，落脚点一变味道才变。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先挑 C、D、E、F、G、A、B 七块，再把主音点到 D，听 D 到 E 全音。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "石头没多没少，主音挪到 D，城就换了口音。维斯把石头归位：这一页也记下了。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先把主音点在 D，再听 D 到 E 的全音。"
+      }
     ]
   },
-  'r-cp1': {
-    district: 'masonry', cast: 'elaine',
-    mission: {
-      summary: "在固定旋律上方补一条一音对一音的线，收尾回到 do。",
-      detail: "首音与固定旋律成纯一度、纯五度或纯八度，末音回到 do；最后两音反向级进收束。十个音全部合上、页边没有违例再呈交。"
+  "r-cp1": {
+    "district": "masonry",
+    "cast": "elaine",
+    "mission": {
+      "summary": "在固定旋律上方补一条线，首尾都得站住。",
+      "detail": "上方声部一音对一音，共十个音；首音与固定旋律成纯一度、纯五度或纯八度，末音回到 do，最后两音反向级进，倒数第二音为小三度或大六度；十个音无违例再呈交。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "今天先画第一条线：固定旋律已经躺在纸上，你要在它上方补十个音，一个音对一个人。" },
-      { beat: '疑', mood: 'frown', text: "最常见是起手落在 mi 或 fa，或收尾没回到 do；头尾一松，中间全白搭。" },
-      { beat: '解', mood: 'calm', text: "先点「试听固定旋律」，再按格点音高：首音 do 或 sol，末两音反向回 do。" },
-      { beat: '认', mood: 'nod', text: "十个音都落好，页边一条红线也没有。伊莲拿尺一量：尺寸合上了，这一页通过。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "先画第一条线：固定旋律已躺在纸上，你在它上方补十个音，一个音对一个音。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见是起手落在 mi 或 fa，或收尾没回到 do；头尾一松，中间全白搭。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先听旋律，首音 do 或 sol，末两音反向回 do，倒数第二音为三度或六度。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "十个音都落好，页边一条红线也没有。伊莲拿尺一量：尺寸合上了，这一页通过。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先拿墨线量第一条：首音只许 do 或 sol。"
+      }
     ]
   },
-  'r-cp2': {
-    district: 'masonry', cast: 'vis',
-    mission: {
-      summary: "在 d 小调固定旋律上方补声部，导音只在收尾前出现。",
-      detail: "中途只用调内音，别提前用升七级；最后两格从升七级级进到 do，与固定旋律反向收束。十一个音全部合上再呈交。"
+  "r-cp2": {
+    "district": "masonry",
+    "cast": "vis",
+    "mission": {
+      "summary": "在 d 小调旋律上方补十一个音，收尾要稳。",
+      "detail": "上方声部共十一个音；首音与固定旋律成纯一度、纯五度或纯八度，末音回主音 D，最后两音反向级进，倒数第二音为小三度或大六度；全部填满且无违例再呈交。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "这条固定旋律在 d 小调上走，你要在上方补十一个音，收尾前才准抬高第七级。" },
-      { beat: '疑', mood: 'frown', text: "最常见的错是中途就把升七级拿出来用，听的人以为要收尾，整条线提前泄了气。" },
-      { beat: '解', mood: 'calm', text: "先听固定旋律，前面照着调内音放；最后两格用升七级到 do，和下面反向收束。" },
-      { beat: '认', mood: 'nod', text: "十一个音都站住，升七级只在收尾前露了面。维斯敲了敲石板：这回收得干净。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "这条固定旋律在 d 小调上走，你要在上方补十一个音，收尾前才准抬高第七级。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见的错是中途就把升七级拿出来用，听的人以为要收尾，整条线提前泄了气。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先听固定旋律，前面照着调内音放；最后两格用升七级到 D，和下面反向收束。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "十一个音都站住，升七级只在收尾前露了面。维斯敲了敲石板：这回收得干净。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先听固定旋律两遍，数清十一个空位。"
+      }
     ]
   },
-  'r-cp3': {
-    district: 'masonry', cast: 'elaine',
-    mission: {
-      summary: "在固定旋律下方补声部，第一个音只能是 do。",
-      detail: "写在下方的首音必须是 do；后面逐格按上下距离计算音程，避开不能承重的四度。十二个音全部合上再呈交。"
+  "r-cp3": {
+    "district": "masonry",
+    "cast": "elaine",
+    "mission": {
+      "summary": "在固定旋律下方砌十二个音，首音只能是 do。",
+      "detail": "下方声部共十二个音；写在下方的首音须与固定旋律成纯一度或纯八度（主音 F，即 do），末音回 F，最后两音反向级进，倒数第二音为小三度或大六度；全部填满无违例再呈交。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "这次换你在固定旋律下方砌一条线，共十二个音；第一块石只能放 do，不能先抢上面。" },
-      { beat: '疑', mood: 'frown', text: "最容易把首音放在 sol 或 fa，听着顺，下面却顶出四度或像换了调，后面难补。" },
-      { beat: '解', mood: 'calm', text: "先听固定旋律，再把第一格放 do；后面逐格从下面量距离，倒着量，别照名字抄。" },
-      { beat: '认', mood: 'nod', text: "十二个音都落在下面，第一块也是 do。伊莲拉直墨线量过：上下对齐，这一页收下。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "这次换你在固定旋律下方砌一条线，共十二个音；第一块石只能放 do，不能先抢上面。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最容易把首音放在 sol 或 fa，听着顺，下面却顶出四度或像换了调，后面难补。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先听固定旋律，再把第一格放 do；后面逐格从下面量距离，倒着量，别照名字抄。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "十二个音都落在下面，第一块也是 do。伊莲拉直墨线量过：上下对齐，这一页收下。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先量最下面那格：第一块石只许放 do。"
+      }
     ]
   },
-  'r-cp4': {
-    district: 'masonry', cast: 'vis',
-    mission: {
-      summary: "一个固定旋律音配两个音，弱拍不协和只能是经过音。",
-      detail: "强拍必须协和；弱拍若不协和，要级进进入、级进离开、方向不变，两侧强拍都协和。十七个音全部合上再呈交。"
+  "r-cp4": {
+    "district": "masonry",
+    "cast": "vis",
+    "mission": {
+      "summary": "一个旋律音配两个音，弱拍不协和只能走过去。",
+      "detail": "上方二对一，共十七音；强拍协和，弱拍不协和须同向级进进出、两侧强拍相隔三度；首音合纯一度/五度/八度，末音回 D、末两音反向级进；全部无违例再呈交。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "今天一个固定旋律音要配两个音，一共十七格；强拍得站稳，弱拍才准走一步经过。" },
-      { beat: '疑', mood: 'frown', text: "最常见的错是把不协和音停在弱拍不动，或者从强拍跳进跳出，靠经过音也救不回来。" },
-      { beat: '解', mood: 'calm', text: "先听固定旋律，每两格一组：强拍选协和音，弱拍若走不协和，前后都级进、方向不变。" },
-      { beat: '认', mood: 'nod', text: "十七格都填满，弱拍的不协和都走过去了。维斯把锤子一收：桥面平，这一页过。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "今天一个固定旋律音要配两个音，一共十七格；强拍得站稳，弱拍才准走一步经过。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见的错是把不协和音停在弱拍不动，或者从强拍跳进跳出，靠经过音也救不回来。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先听固定旋律，每两格一组：强拍选协和音，弱拍若走不协和，前后都级进、方向不变。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "十七格都填满，弱拍的不协和都走过去了。维斯把锤子一收：桥面平，这一页过。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先填第一组强拍，弱拍留空听一听。"
+      }
     ]
   },
-  'r-func': {
-    district: 'hall', cast: 'lotte',
-    mission: {
-      summary: "给三个乐句续和弦，属功能之后必须回到主功能。",
-      detail: "主功能出发、下属准备、属功能推进，再回到主功能收束。属功能不能退回下属；上一和弦的导音要上行解决到主音，七音要下行级进解决。三笔都合法即通过。"
+  "r-func": {
+    "district": "hall",
+    "cast": "lotte",
+    "mission": {
+      "summary": "给三个乐句续和弦，属后不能退回下属。",
+      "detail": "三个乐句各续一个和弦；属功能之后不能接下属；上一和弦带导音，下一和弦须含主音 C；带七音，下一和弦须含它下行半音或全音的解决音；三笔都合法即过。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "今天议事厅的账本翻到 C 大调这一页，三个乐句等着你续，上一笔都停在属功能上。" },
-      { beat: '疑', mood: 'frown', text: "最常见的是让属功能退回下属，或者导音没回主音、七音没往下还，这笔账立刻对不上。" },
-      { beat: '解', mood: 'calm', text: "先看上一笔是不是属，是就只从主功能里挑；有导音就往主音走，七音记得往下落。" },
-      { beat: '认', mood: 'nod', text: "三笔都续平了，账本合上，签章也按好了。洛特推了推圆眼镜：这笔总算对上了。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "议事厅的账本翻到 C 大调这一页，三个乐句等着你续，上一笔都停在属功能上。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见的是让属功能退回下属，或导音没回主音、七音没往下还，这笔账立刻对不上。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先看上一笔是不是属，是就只从主功能里挑；有导音就往 C 走，七音记得往下落。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "三笔都续平了，账本合上，签章也按好了。洛特推了推圆眼镜：这笔总算对上了。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先听上一笔停在哪个和弦，再翻主功能账页。"
+      }
     ]
   },
-  'r-debt': {
-    district: 'hall', cast: 'lotte',
-    mission: {
-      summary: "G 大调属七欠两笔账：导音往上还，七音往下还。",
-      detail: "G 大调的属七里，导音 F♯ 必须向上解决到 G，七音 C 必须向下级进解决。找出同时包含主音和七音解决音的那个和弦，一次还清两笔账。"
+  "r-debt": {
+    "district": "hall",
+    "cast": "lotte",
+    "mission": {
+      "summary": "G 大调属七欠两笔账，导音向上、七音向下。",
+      "detail": "G 大调两个乐句：属七后下一和弦须含主音 G 与七音 C 的下行半音或全音解决音（B 或 B♭）；属三后须含主音 G；属后不得接下属；两笔都合法即过。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "G 大调属七欠两笔账：导音 F♯ 和七音 C，今天你得挑一个能同时还清的和弦。" },
-      { beat: '疑', mood: 'frown', text: "最容易只还一笔：导音没上到 G，或七音没往下走，甚至方向反了，数目对不上。" },
-      { beat: '解', mood: 'calm', text: "先盯住导音要往上、七音要往下，再找同时含主音和七音解决音的那个和弦，一次还清。" },
-      { beat: '认', mood: 'nod', text: "两笔账都销掉了，数字也核过一遍。洛特在册子上盖了章：欠账必还，这一页清了。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "G 大调属七欠两笔账：导音 F♯ 和七音 C，今天你得挑一个能同时还清的和弦。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最容易只还一笔：导音没上到 G，或七音没往下走，甚至方向反了，数目对不上。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先记导音往上、七音往下，再找含 G 与 B（或 B♭）的和弦，一次还清。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "两笔账都销掉了，数字也核过一遍。洛特在册子上盖了章：欠账必还，这一页清了。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先听属七里的 F♯ 与 C，再找 G 在哪。"
+      }
     ]
   },
-  'r-compass1': {
-    district: 'hall', cast: 'lotte',
-    mission: {
-      summary: "从 C 大调沿五度圈走到 A 大调，用最少步数。",
-      detail: "五度圈顺时针每走一步是一个纯五度：C–G–D–A，共三步。不要绕路或翻关系调，保持步数最少才能过账。"
+  "r-compass1": {
+    "district": "hall",
+    "cast": "lotte",
+    "mission": {
+      "summary": "把罗盘从 C 大调到 A 大调，三步别绕路。",
+      "detail": "罗盘每步只能沿五度走到相邻石头，或换关系调；从 C 大调到 A 大调的最短路是 C–G–D–A 三步；到 A 大调且总步数正好三步才过，多一步算绕远。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "账本上要从 C 大调转到 A 大调，五度圈每走一步记一笔，今天先算最短要几步。" },
-      { beat: '疑', mood: 'frown', text: "最常见的是逆着五度走或者绕去翻关系调，路一远，账上就多出好几步，对不上最短数。" },
-      { beat: '解', mood: 'calm', text: "沿顺时针点相邻石头：C、G、D、A；每点一步看最少步数变小，三步到 A 就停。" },
-      { beat: '认', mood: 'nod', text: "三步正好到 A 大调，一笔没多花。洛特扶了扶眼镜：这笔路费算得对，签章。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "账本上要从 C 大调转到 A 大调，五度圈每走一步记一笔，今天先算最短要几步。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见的是逆着五度走或者绕去翻关系调，路一远，账上就多出好几步，对不上最短数。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "沿顺时针点相邻石头：C、G、D、A；三步到 A 就停，别多走一步。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "三步正好到 A 大调，一笔没多花。洛特扶了扶眼镜：这笔路费算得对，签章。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先听 C 到 G 这一步，再看最少还差几步。"
+      }
     ]
   },
-  'r-compass2': {
-    district: 'hall', cast: 'lotte',
-    mission: {
-      summary: "从 C 大调走到 f♯ 小调，沿五度再翻关系调。",
-      detail: "先沿五度圈走三步到 A 大调，再在同一块石头上换关系调，翻成 f♯ 小调，正好四步；同一调号的大调与小调共用一个位置。"
+  "r-compass2": {
+    "district": "hall",
+    "cast": "lotte",
+    "mission": {
+      "summary": "从 C 大调走到 f♯ 小调，四步别绕远。",
+      "detail": "从 C 大调到 f♯ 小调的最短路为四步；每步可沿五度走到相邻石头，或换关系调；到 f♯ 小调且总步数正好四步才过，多走算绕远。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "这回目标藏在同一张调号里：从 C 大调走到 f♯ 小调，不能只盯着石头一路点。" },
-      { beat: '疑', mood: 'frown', text: "最容易忘了翻面，只在五度圈上绕大圈；其实 A 大调和 f♯ 小调共用一个调号。" },
-      { beat: '解', mood: 'calm', text: "先沿五度走三步到 A 大调；再点「换关系调」翻成 f♯ 小调，正好四步。" },
-      { beat: '认', mood: 'nod', text: "四步到 f♯ 小调，调号没换，账也没绕远。洛特核了核：这笔关系调对上了。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "这回目标藏在同一张调号里：从 C 大调走到 f♯ 小调，不能只盯着石头一路点。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最容易忘了翻面，只在五度圈上绕大圈；其实 A 大调和 f♯ 小调共用一个调号。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先沿五度走三步到 A 大调，再点「换关系调」翻成 f♯ 小调，正好四步。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "四步到 f♯ 小调，调号没换，账也没绕远。洛特核了核：这笔关系调对上了。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点「换关系调」看看当前调的关系小调。"
+      }
     ]
   },
-  'r-theme': {
-    district: 'works', cast: 'elaine',
-    mission: {
-      summary: "听八小节，标两半，并点出半终止在第 4 小节。",
-      detail: "前四小节是陈述，基本乐思出现一次并停在属和弦上；后四小节是延续，动机打碎并收在主和弦上。第四小节处是半终止。"
+  "r-theme": {
+    "district": "works",
+    "cast": "elaine",
+    "mission": {
+      "summary": "听八小节，标两段，点出第 4 小节半终止。",
+      "detail": "八小节分两半：前四小节标「陈述」、停在属和弦；后四小节标「延续」、收在主和弦；半终止点在第 4 小节；两段标签与结构点全对再呈交。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "八小节的图纸摊在桌上，先别急着下笔：你听两半，前半陈述、后半延续，先听全曲。" },
-      { beat: '疑', mood: 'frown', text: "最常见的是把后半当成原样重述，或者把半终止点到第四小节之外，尺寸一对就露馅。" },
-      { beat: '解', mood: 'calm', text: "点第一段标「陈述」，再点第二段标「延续」；最后在小节号第 4 小节上点出半终止。" },
-      { beat: '认', mood: 'nod', text: "两段尺寸正好四加四，终止点也落在第四小节。伊莲把图纸一卷：这一页收下。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "八小节的图纸摊在桌上，先别急着下笔：你听两半，前半陈述、后半延续，先听全曲。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见的是把后半当成原样重述，或者把半终止点到第 4 小节之外，尺寸一对就露馅。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "点第一段标「陈述」，再点第二段标「延续」；最后在小节号第 4 小节上点出半终止。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "两段尺寸正好四加四，终止点也落在第 4 小节。伊莲把图纸一卷：这一页收下。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点「试听全曲」，数清第八小节收在哪。"
+      }
     ]
   },
-  'r-sonata': {
-    district: 'works', cast: 'elaine',
-    mission: {
-      summary: "听十二小节，标四段并点出第 9 小节结构终止点。",
-      detail: "前三小节主部在主调陈述并收住，三到五小节过渡把调推向属调，六到八小节副部在属调稳定，九到十一小节结束部作补充；第 9 小节是结构终止点。"
+  "r-sonata": {
+    "district": "works",
+    "cast": "elaine",
+    "mission": {
+      "summary": "听十二小节，标四段，点出第9小节结构终止点。",
+      "detail": "第1–3小节标主部（C大调收住），第4–6小节过渡（推向G大调），第7–9小节副部（G大调稳定），第10–12小节结束部；结构终止点第9小节；全对再呈交。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "十二小节的呈示部要标四段，还要找出副题真正收住的那一小节；先听全曲再落笔。" },
-      { beat: '疑', mood: 'frown', text: "最容易把过渡和副部标反，或把结构终止点放在副部开头，其实要等第 9 小节收住。" },
-      { beat: '解', mood: 'calm', text: "按顺序点四段标：主部、过渡、副部、结束部；再点到第 9 小节，确认副题真正落地。" },
-      { beat: '认', mood: 'nod', text: "主调与属调两条线都量齐了，结构点也落在第 9 小节。伊莲拉直尺：图纸对上了。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "十二小节的呈示部要标四段，还要找出副题真正收住的那一小节；先听全曲再落笔。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最容易把过渡和副部标反，或把结构终止点放在副部开头，其实要等第 9 小节收住。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "按顺序点四段标：主部、过渡、副部、结束部；再点到第 9 小节，确认副题真正落地。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "主调与属调两条线都量齐了，结构点也落在第 9 小节。伊莲拉直尺：图纸对上了。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先听第 7 到第 9 小节，抓住 G 大调落地处。"
+      }
     ]
   },
-  'r-rondo': {
-    district: 'works', cast: 'elaine',
-    mission: {
-      summary: "听十五小节，在第 4、7、10、13 小节前切四条分界。",
-      detail: "五部回旋是 A–B–A–C–A；叠句 A 原样回来两次。需要在第 4、7、10、13 小节之前各切一刀，正好四条分界、五段。"
+  "r-rondo": {
+    "district": "works",
+    "cast": "elaine",
+    "mission": {
+      "summary": "听十五小节，在第4、7、10、13前切四刀。",
+      "detail": "十五小节切成五段，分界必须在第 4、7、10、13 小节之前，正好四条；切出 A–B–A–C–A；四条分界位置全对再呈交。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "十五小节的回旋图纸等你切五段；先听开头那段叠句，记住它原样回来的位置。" },
-      { beat: '疑', mood: 'frown', text: "最常见是分界数量不对，或切在第 5、10 小节；叠句没认准就会多切少切。" },
-      { beat: '解', mood: 'calm', text: "听叠句回来的地方，在小节线第 4、7、10、13 小节前各切一刀，共四条。" },
-      { beat: '认', mood: 'nod', text: "五段 A-B-A-C-A 都切准了。伊莲拿尺一量：尺寸合上了，这一页收工。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "十五小节的回旋图纸等你切五段；先听开头那段叠句，记住它原样回来的位置。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见是分界数量不对，或切在第 5、10 小节；叠句没认准就会多切少切。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "听叠句回来的地方，在小节线第 4、7、10、13 小节前各切一刀，共四条。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "五段 A-B-A-C-A 都切准了。伊莲拿尺一量：尺寸合上了，这一页收工。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点播放，再默数第 4、7、10、13 小节前。"
+      }
     ]
   },
-  'r-normal': {
-    district: 'frontier', cast: 'noor',
-    mission: {
-      summary: "把四个音转成最紧的排列，找出跨度最小的起点。",
-      detail: "正常序要把每个音都当一次起点，算首尾之间的跨度，取最小者；这样才看得出这组音的原形。"
+  "r-normal": {
+    "district": "frontier",
+    "cast": "noor",
+    "mission": {
+      "summary": "把四块亮石转到最紧，找出跨度最小的起点。",
+      "detail": "四个亮音 D、F、A、B 中任选一个起点，按半音顺序读一圈，首尾跨度为所有起点里最小才过；本题最小 8 个半音，并列最小任一可过。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "边区这组四个音摆在桌上，先听一遍，再从它们里面挑一个音当起点。" },
-      { beat: '疑', mood: 'frown', text: "最常见的错是随手选第一个音就交，没把四个起点都比过，跨度往往偏大。" },
-      { beat: '解', mood: 'calm', text: "把这四个音轮流当起点，分别读一圈并记下跨度；留跨度最小的那个再呈交。" },
-      { beat: '认', mood: 'nod', text: "跨度量准了，最紧的起点就这一个。努尔点头：准，没有偏。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "边区这组四个音摆在桌上，先听一遍，再从它们里面挑一个音当起点。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见的错是随手选第一个音就交，没把四个起点都比过，跨度往往偏大。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "把这四个音轮流当起点，分别读一圈并记下跨度；留跨度最小的那个再呈交。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "跨度量准了，最紧的起点就这一个。努尔点头：准，没有偏。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先把四个起点都读一遍，记下各自跨度。"
+      }
     ]
   },
-  'r-common': {
-    district: 'frontier', cast: 'noor',
-    mission: {
-      summary: "找出两组音里同时在两边的那几个音。",
-      detail: "第二组是第一组整体平移后的结果。逐一念出两组，只点同时在两边出现的音；点多了或漏了都不算交集。"
+  "r-common": {
+    "district": "frontier",
+    "cast": "noor",
+    "mission": {
+      "summary": "找出两组音里同时在两边的那几个音。",
+      "detail": "第一组 C、E♭、G、B♭，第二组由第一组整体平移 5 个半音得 F、A♭、C、E♭；只点两组都有的音，不多不漏（本题 C、E♭ 两个）才算对。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "两组音已经移到同一张图上，你要把两边都亮着的石头点出来，别漏也别多。" },
-      { beat: '疑', mood: 'frown', text: "最常见的错是把只在一组里出现的音也算进来，或者漏掉同时出现的那几个，交集就偏了。" },
-      { beat: '解', mood: 'calm', text: "先把第一组四个音念一遍，再听第二组；只在两组都出现的石头上各点一下，点完呈交。" },
-      { beat: '认', mood: 'nod', text: "两边都亮的音正好点齐，一个不多一个不少。努尔说：准，没偏。" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "两组音已经移到同一张图上，你要把两边都亮着的石头点出来，别漏也别多。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最常见的错是把只在一组里出现的音也算进来，或者漏掉同时出现的那几个，交集就偏了。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先把第一组四个音念一遍，再听第二组；只在两组都出现的石头上各点一下，点完呈交。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "两边都亮的音正好点齐，一个不多一个不少。努尔说：准，没偏。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先听第一组，再听第二组，比一比哪几块重叠。"
+      }
     ]
   },
-  'r-doowop': {
-    district: 'market', cast: 'aji',
-    mission: {
-      summary: "按 I–vi–IV–V 的顺序把循环接上三步。",
-      detail: "四块循环和弦固定为 I–vi–IV–V；每一步只挑循环中的下一块，接三步回到主和弦，循环不断。"
+  "r-doowop": {
+    "district": "market",
+    "cast": "aji",
+    "mission": {
+      "summary": "从I接三步：vi、IV、V，街口循环续上。",
+      "detail": "循环固定为 I–vi–IV–V；起点停在 I，依次接 vi、IV、V 三步，每一步只许选循环里的下一块；三步都接对即过，提前回 I 或跳块都算断。"
     },
-    dialogue: [
-      { beat: '起', mood: 'calm', text: "街口要一段循环，四块和弦砖：I、vi、IV、V。今天你接着往下铺三步。" },
-      { beat: '疑', mood: 'frown', text: "最容易跳拍：没按 I-vi-IV-V 走，提前回 I 或跳过下一块，循环就断了。" },
-      { beat: '解', mood: 'calm', text: "先打拍子念 I、vi、IV、V，再点循环里的下一块；一步一块，接三步走完一圈。" },
-      { beat: '认', mood: 'nod', text: "接上了！街上的人跟着拍手。阿吉一打响指：这段循环稳，走起！" }
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "街口要一段循环，四块和弦砖：I、vi、IV、V。今天你接着往下铺三步。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最容易跳拍：没按 I-vi-IV-V 走，提前回 I 或跳过下一块，循环就断了。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先打拍子念 I、vi、IV、V，再点循环里的下一块；一步一块，接三步走完。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "接上了！街上的人跟着拍手。阿吉一打响指：这段循环稳，走起！"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先敲一下拍子，念 I、vi、IV、V 再落手。"
+      }
     ]
   }
 };
 
 var CONCRETE_LECTURES = {
-  'r-interval': { district: 'quarry', cast: 'vis' },
-  'r-species34': { district: 'masonry', cast: 'vis' },
-  'r-thoroughbass': { district: 'masonry', cast: 'vis' },
-  'r-cadence': { district: 'hall', cast: 'lotte' },
-  'r-applied': { district: 'hall', cast: 'lotte' },
-  'r-schema': { district: 'works', cast: 'elaine' },
-  'r-twelve': { district: 'frontier', cast: 'noor' },
-  'r-containers': { district: 'market', cast: 'aji' }
+  "r-interval": {
+    "district": "quarry",
+    "cast": "vis",
+    "mission": {
+      "summary": "认清能承重的音程，和三度叠成的三和弦。",
+      "detail": "这一章只读不答：先量两石之间的距离，认纯五度 C–G、纯八度 C–C 能承重；再看 C–E–G 这类三度叠置怎样叠成三和弦，能分清协和与不协和就算读懂。"
+    },
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "石头认全了再谈音程；先把这两块石头摆上，量一量它们之间到底隔着多少。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "别把距离当承重：有的音程站得稳，有的只是路过，硬拿来撑墙就会塌。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先看 C–G 纯五度和 C–C 纯八度，再看 C–E–G 三度叠起来的三和弦。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "协和与不协和分清了。维斯把两块石头并拢：这三和弦才算立住。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点「这一章的讲解」，听一遍 C–E–G。"
+      }
+    ]
+  },
+  "r-species34": {
+    "district": "masonry",
+    "cast": "vis",
+    "mission": {
+      "summary": "看清三对一的换音，和四对一的留音。",
+      "detail": "这一章只读不答：第三类对位在固定旋律上方写四分音符的换音与邻音；第四类让前一小节的音延到强拍成留音，不协和须下行级进解决；能分出换音与留音就算读懂。"
+    },
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "三对一考换音，四对一考留音；今天不写新线，先把这两套走法看明白。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "别把留音当成随便停住：它从前一小节延过来，落在强拍上，还得往下走。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先看固定旋律 C 长音时，上声部 D 延到强拍再下行 C；这就是留音解决。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "换音与留音分清了。维斯在石板上敲了两下：三对一与四对一，各有各的走法。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点「这一章的讲解」，听一遍 D 留到 C 的解决。"
+      }
+    ]
+  },
+  "r-thoroughbass": {
+    "district": "masonry",
+    "cast": "vis",
+    "mission": {
+      "summary": "读懂数字低音，照着数字补出上方三声部。",
+      "detail": "这一章只读不答：低音上方的 6 表示第一转位、6/4 表示第二转位；四声部里导音上行解决、七音下行解决；装饰音只改表面不换骨架音；能照数字读和声就算读懂。"
+    },
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "从两条线到四个声部，规则开始互相打架；今天先学会看低音上面的数字。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "别把数字当装饰：低音 C 上写 6，上面的和弦就换了位置，乱补会撞声部。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "低音 C 上标 6，补出 A–C–E；导音 B 上到 C、七音 F 下到 E。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "四声部能照数字补出来了。维斯把石板一放：数字不是花活，是和声的速记。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点「这一章的讲解」，读一遍 C 上的 6 与 6/4。"
+      }
+    ]
+  },
+  "r-cadence": {
+    "district": "hall",
+    "cast": "lotte",
+    "mission": {
+      "summary": "分清正格、变格、半收、假收四种收法。",
+      "detail": "这一章只读不答：正格 V–I、变格 IV–I、半终止停在 V、假终止 V–vi；延长是让一个功能在几小节里持续；能听辨四种终止与延长就算读懂。"
+    },
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "收账的方式不止一种；今天议事厅不记账，先分清正格、变格、半收、假收四本账。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "别把半终止当收完：它停在属上，话还没说完；假终止虽落到主，却拐去六级。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先听 C 大调：G–C 正格，F–C 变格，停 G 是半收，G–Am 是假收。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "四种收法都分清了。洛特合上册子：收账要收得明白，不能一把抓。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点「这一章的讲解」，听一遍 G–C 与 G–Am。"
+      }
+    ]
+  },
+  "r-applied": {
+    "district": "hall",
+    "cast": "lotte",
+    "mission": {
+      "summary": "看清借来的属、调式交替与转调三笔账。",
+      "detail": "这一章只读不答：副属是把某和弦临时当主音，在它前面加属和弦；交替是从同主音调借和弦；转调是新调真正接管；能分清三者就算读懂。"
+    },
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "账本进阶：借别的调的属和弦用一用，账还记在临时主音头上；今天把三种借法分开。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "最容易把副属当转调：副属只借一步就回来，转调是新调真正接管后面的账。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "C 大调：A7 接 Dm 是副属，借 A♭ 是交替，G7 到 G 大调是转调。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "三种账分清了。洛特把算盘一推：借归借，别把临时主音写成新家。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点「这一章的讲解」，听 A7 接 Dm 那一步。"
+      }
+    ]
+  },
+  "r-schema": {
+    "district": "works",
+    "cast": "elaine",
+    "mission": {
+      "summary": "认出加兰特图式里的模板与骨架。",
+      "detail": "这一章只读不答：图式是成套的旋律与和声模板，如 Prinner、Monte、Fonte；模板提供低音与和声骨架，不是抄袭；能认出乐句用了哪套模板就算读懂。"
+    },
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "这一章讲现成模板；十八世纪的乐手能照着模板当场把一段即兴填完。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "别把它当抄袭：模板只是骨架，旋律和装饰还得按当场的话去填。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "C 大调：Prinner 低音 C–B–A–G，Monte 从 C 逐级上行。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "模板认出来了。伊莲把墨线一收：骨架对了，句子才站得稳。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点讲解，读一遍 Prinner 的 C–B–A–G。"
+      }
+    ]
+  },
+  "r-twelve": {
+    "district": "frontier",
+    "cast": "noor",
+    "mission": {
+      "summary": "听十二音序列：各用一次，没有中心。",
+      "detail": "这一章只读不答：十二个音排成序列，每个音在序列用完前不重复；序列可平移、倒影、逆行、倒影逆行；能分清序列写法与音集内容就算读懂。"
+    },
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "边区册子的最后一页：十二个音各用一次，谁也不是中心。今天把它读完。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "别急着找主音：这里没有主和弦，只有序列；重复一个音就破了规矩。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先看序列 C–E–G 的读法，再试倒影：C 为轴，D 往上就变 B♭ 往下。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "序列与集合分清了。努尔把册子合上：没有中心，也能听得出方向。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点「这一章的讲解」，把十二个音名念一遍。"
+      }
+    ]
+  },
+  "r-containers": {
+    "district": "market",
+    "cast": "aji",
+    "mission": {
+      "summary": "给街歌的主歌、副歌、桥段画容器。",
+      "detail": "这一章只读不答：流行曲式的段落叫 container，主歌、副歌、桥段各有功能；先标容器，再标功能，最后看和声；能说出段落分工就算读懂。"
+    },
+    "dialogue": [
+      {
+        "beat": "起",
+        "mood": "calm",
+        "text": "副歌、主歌、桥段——街上的房子也有图纸，只是没人写进公会的册子。"
+      },
+      {
+        "beat": "疑",
+        "mood": "frown",
+        "text": "别把主歌和副歌混着听：主歌铺话，副歌抬情绪，桥段负责拐弯。"
+      },
+      {
+        "beat": "解",
+        "mood": "calm",
+        "text": "先听 C 大调十二小节 blues：I–IV–V 三句，主歌副歌各占几小节。"
+      },
+      {
+        "beat": "认",
+        "mood": "nod",
+        "text": "容器画出来了。阿吉拨了一下琴弦：先有段落的房子，才装得下情绪。"
+      },
+      {
+        "beat": "怠",
+        "mood": "calm",
+        "text": "先点「这一章的讲解」，数一遍 blues 的十二小节。"
+      }
+    ]
+  }
 };
 
 var concreteUi = { roomId: null, mode: 'entry', index: 0, attempts: 0, heard: {}, failState: {}, passTimer: null };
