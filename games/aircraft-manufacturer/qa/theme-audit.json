@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T15:58:31.248Z",
-  "buildHash": "59b62d51a0fc6738",
-  "method": "Chromium 可见文本节点遍历：文字 alpha 与祖先透明度合成后，按 WCAG sRGB 相对亮度对最近不透明祖先背景（含半透明背景叠层）计算对比度；正文 ≥4.5:1，≥18px 或 bold ≥14px ≥3:1。paper 为逐字节锁定的线上基线不设门槛，sky 为强制审计主题。",
+  "generatedAt": "2026-12-29T23:12:00.803Z",
+  "buildHash": "68e6a29a27ffff0d",
+  "method": "Chromium 可见文本节点遍历：文字 alpha 与祖先透明度合成后，按 WCAG sRGB 相对亮度对最近不透明祖先背景（含半透明背景叠层）计算对比度；正文 ≥4.5:1，≥18px 或 bold ≥14px ≥3:1。paper 为逐字节锁定的线上基线不设门槛，sky 与 industrial 为强制审计主题。",
   "pass": true,
   "themes": {
     "paper": {
@@ -1091,6 +1091,71 @@
       "decorativeSkipped": 5,
       "disabledSkipped": 0,
       "transparentSkipped": 0,
+      "failureCount": 0,
+      "failures": [],
+      "minContrast": null,
+      "legacyLowContrast": 0
+    },
+    "industrial": {
+      "theme": "industrial",
+      "viewport": "1440x900",
+      "frozen": false,
+      "enforced": true,
+      "pass": true,
+      "checked": 170,
+      "focus": {
+        ".dept .dn": {
+          "text": "设计部",
+          "contrast": 8.69,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(231,238,244,1.00)",
+          "background": "rgb(43,68,82)"
+        },
+        ".dept .dc": {
+          "text": "2/2",
+          "contrast": 6.02,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(231,238,244,0.78)",
+          "background": "rgb(43,68,82)"
+        },
+        ".dept .ds": {
+          "text": "1项可推进",
+          "contrast": 6.02,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(231,238,244,0.78)",
+          "background": "rgb(43,68,82)"
+        },
+        ".dept.on .dn": {
+          "text": "设计部",
+          "contrast": 8.69,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(231,238,244,1.00)",
+          "background": "rgb(43,68,82)"
+        },
+        ".dept.on .dc": {
+          "text": "2/2",
+          "contrast": 6.02,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(231,238,244,0.78)",
+          "background": "rgb(43,68,82)"
+        },
+        ".dept.on .ds": {
+          "text": "1项可推进",
+          "contrast": 6.02,
+          "required": 4.5,
+          "pass": true,
+          "color": "rgba(231,238,244,0.78)",
+          "background": "rgb(43,68,82)"
+        }
+      },
+      "decorativeSkipped": 11,
+      "disabledSkipped": 0,
+      "transparentSkipped": 1,
       "failureCount": 0,
       "failures": [],
       "minContrast": null,

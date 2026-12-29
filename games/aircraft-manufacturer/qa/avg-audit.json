@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T16:02:26.775Z",
-  "buildHash": "59b62d51a0fc6738",
+  "generatedAt": "2026-12-29T23:14:13.926Z",
+  "buildHash": "68e6a29a27ffff0d",
   "buildPagesSha": "9241015a490ecaebab4453253fbacf78a28c81f8695a9f6f68c0c579b5d5abeb",
   "buildPagesOk": true,
   "pass": true,
@@ -150,9 +150,9 @@
     "coverHidden": true,
     "noPrologue": true,
     "nextDisabled": true,
-    "canvasW": 1118,
-    "canvasH": 326,
-    "dialogH": 109.5,
+    "canvasW": 320,
+    "canvasH": 180,
+    "dialogH": 52.5,
     "vh": 900,
     "dialogMaxOk": true,
     "scrollWidth": 1440,
@@ -183,7 +183,7 @@
   },
   "mobileRail": {
     "count": 14,
-    "scrollWidth": 948,
+    "scrollWidth": 696,
     "clientWidth": 370,
     "overflowX": "auto",
     "flexWrap": "nowrap",
@@ -191,7 +191,7 @@
     "nodeFont": 11,
     "singleRow": true,
     "docNoHScroll": true,
-    "dialogH": 187.5,
+    "dialogH": 88,
     "vh": 844,
     "dialogMaxOk": true
   },
@@ -332,7 +332,7 @@
     "ghost": true,
     "dropOver": true,
     "wrong": {
-      "feedback": "第 3 季见底，董事会注资、声望 −1。下一步：把签预售合同提前，扩产别硬塞进季度格。",
+      "feedback": "第 3 季见底，董事会注资、声望 −1。",
       "tone": "avg-feedback bad",
       "hasSeeBottom": true,
       "placedCount": 4,
@@ -782,7 +782,7 @@
     "cardGone": true,
     "undoEnabled": true,
     "docNoHScroll": true,
-    "dialogH": 187.5,
+    "dialogH": 88,
     "vh": 844,
     "dialogMaxOk": true
   },
@@ -802,7 +802,7 @@
     "cardGone": true,
     "undoEnabled": true,
     "docNoHScroll": true,
-    "dialogH": 187.5,
+    "dialogH": 88,
     "vh": 844,
     "dialogMaxOk": true
   },
@@ -810,20 +810,20 @@
     "desktop": {
       "storyNoHScroll": true,
       "classicNoHScroll": true,
-      "dialogH": 109.5,
+      "dialogH": 52.5,
       "vh": 900,
       "dialogMaxOk": true
     },
     "mobile": {
       "storyNoHScroll": true,
       "classicNoHScroll": true,
-      "dialogH": 187.5,
+      "dialogH": 88,
       "vh": 844,
       "dialogMaxOk": true
     }
   },
   "mobileStory": {
-    "dialogH": 187.5,
+    "dialogH": 88,
     "vh": 844,
     "dialogMaxOk": true,
     "railCount": 14
@@ -861,23 +861,23 @@
     }
   },
   "shots": {
-    "avg14-c2.png": 240005,
-    "avg14-c5.png": 169206,
-    "avg14-c12.png": 213911,
-    "avg14-c14.png": 153438,
-    "avg14-rail.png": 236307,
-    "390-c2.png": 101981,
-    "390-c5.png": 85410,
-    "390-rail.png": 98025
+    "avg14-c2.png": 243170,
+    "avg14-c5.png": 152381,
+    "avg14-c12.png": 204456,
+    "avg14-c14.png": 141354,
+    "avg14-rail.png": 157485,
+    "390-c2.png": 120437,
+    "390-c5.png": 87479,
+    "390-rail.png": 105762
   },
   "screenshots": {
-    "avg14-c2.png": 240005,
-    "avg14-c5.png": 169206,
-    "avg14-c12.png": 213911,
-    "avg14-c14.png": 153438,
-    "avg14-rail.png": 236307,
-    "390-c2.png": 101981,
-    "390-c5.png": 85410,
-    "390-rail.png": 98025
+    "avg14-c2.png": 243170,
+    "avg14-c5.png": 152381,
+    "avg14-c12.png": 204456,
+    "avg14-c14.png": 141354,
+    "avg14-rail.png": 157485,
+    "390-c2.png": 120437,
+    "390-c5.png": 87479,
+    "390-rail.png": 105762
   }
 }

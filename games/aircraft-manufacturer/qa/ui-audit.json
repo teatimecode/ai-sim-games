@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T15:58:36.510Z",
-  "buildHash": "59b62d51a0fc6738",
+  "generatedAt": "2026-12-29T23:12:06.791Z",
+  "buildHash": "68e6a29a27ffff0d",
   "pass": true,
   "combos": {
     "paper-1440": {
@@ -43,7 +43,7 @@
       "contrastCountAll": 110,
       "frozenFontCount": 160,
       "frozenContrastCount": 110,
-      "sha256": "f79d579919aefd8981c9729d4684b5168a147298f68d6bc6447b9dad84d06dd2",
+      "sha256": "31fdbf200872004b036b2e4f8ca943daa68180b276184fee9625d292c661498f",
       "pass": true
     },
     "paper-390": {
@@ -85,7 +85,7 @@
       "contrastCountAll": 37,
       "frozenFontCount": 49,
       "frozenContrastCount": 37,
-      "sha256": "26e25c62519f604416dd4917afc8d4f2cd5fdacdacfcbf3acb078f9186b9b4f0",
+      "sha256": "56e7ab7ac8ec5758026fae7b60ce624c524a4cca8d32cc6da71fb3d142ef6ed2",
       "pass": true
     },
     "sky-1440": {
@@ -125,7 +125,7 @@
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "01ec25d653842921d71d127ac147da525a82e9eadc64ef44b30a3bb1e9c01201",
+      "sha256": "6ae12be751a2988423f2dc7a0c397187f1961e66159b2820cd393c2b1205b377",
       "pass": true
     },
     "sky-390": {
@@ -165,7 +165,7 @@
       "frozen": false,
       "fontCountAll": 0,
       "contrastCountAll": 0,
-      "sha256": "ec9d6ed33c88d07e07c7f703a992734d0399a63eb48f7386065509ded3d86ec0",
+      "sha256": "6b8b7b01e92e05c1549e4d30c65c98f667613d65dad4a51ff7a5b015df243c68",
       "pass": true
     }
   },
