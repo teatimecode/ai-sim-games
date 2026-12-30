@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T23:14:13.926Z",
-  "buildHash": "68e6a29a27ffff0d",
+  "generatedAt": "2026-12-30T01:03:42.357Z",
+  "buildHash": "11d604ac32220ba3",
   "buildPagesSha": "9241015a490ecaebab4453253fbacf78a28c81f8695a9f6f68c0c579b5d5abeb",
   "buildPagesOk": true,
   "pass": true,
@@ -152,7 +152,7 @@
     "nextDisabled": true,
     "canvasW": 320,
     "canvasH": 180,
-    "dialogH": 52.5,
+    "dialogH": 48.5,
     "vh": 900,
     "dialogMaxOk": true,
     "scrollWidth": 1440,
@@ -810,7 +810,7 @@
     "desktop": {
       "storyNoHScroll": true,
       "classicNoHScroll": true,
-      "dialogH": 52.5,
+      "dialogH": 48.5,
       "vh": 900,
       "dialogMaxOk": true
     },
@@ -861,23 +861,23 @@
     }
   },
   "shots": {
-    "avg14-c2.png": 243170,
-    "avg14-c5.png": 152381,
-    "avg14-c12.png": 204456,
-    "avg14-c14.png": 141354,
-    "avg14-rail.png": 157485,
+    "avg14-c2.png": 241931,
+    "avg14-c5.png": 150571,
+    "avg14-c12.png": 203190,
+    "avg14-c14.png": 139993,
+    "avg14-rail.png": 158282,
     "390-c2.png": 120437,
-    "390-c5.png": 87479,
-    "390-rail.png": 105762
+    "390-c5.png": 86460,
+    "390-rail.png": 92890
   },
   "screenshots": {
-    "avg14-c2.png": 243170,
-    "avg14-c5.png": 152381,
-    "avg14-c12.png": 204456,
-    "avg14-c14.png": 141354,
-    "avg14-rail.png": 157485,
+    "avg14-c2.png": 241931,
+    "avg14-c5.png": 150571,
+    "avg14-c12.png": 203190,
+    "avg14-c14.png": 139993,
+    "avg14-rail.png": 158282,
     "390-c2.png": 120437,
-    "390-c5.png": 87479,
-    "390-rail.png": 105762
+    "390-c5.png": 86460,
+    "390-rail.png": 92890
   }
 }

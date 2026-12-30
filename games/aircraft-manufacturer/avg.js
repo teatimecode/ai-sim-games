@@ -563,7 +563,7 @@ export function mountAVG(opts) {
     const more = cur < maxLine;
     return shown.map(function (text, i) {
       return '<p class="avg-line">' + (i === 0 ? '<b>林工</b>' : '') + esc(text) + '</p>';
-    }).join('') + (more ? '<button type="button" class="avg-line-more" data-avg-line-next>▾ 点这里听下一句（' + (cur + 1) + '/' + lines.length + '）</button>' : '');
+    }).join('') + (more ? '<button type="button" class="avg-line-more" data-avg-line-next title="下一句（' + (cur + 1) + '/' + lines.length + '）" aria-label="听下一句，第 ' + (cur + 1) + ' 句，共 ' + lines.length + ' 句"><span aria-hidden="true">▾</span><em aria-hidden="true">' + (cur + 1) + '/' + lines.length + '</em></button>' : '');
   }
   function paintLines(ch, line) {
     const art = root.querySelector('.avg-chapter');
@@ -572,7 +572,7 @@ export function mountAVG(opts) {
     if (host) host.innerHTML = dialogLinesHtml(ch, line);
     art.dataset.line = String(line);
   }
-  function blueprintSvg() {
+  function blueprintSvg(hotHtml) {
     return '<div class="bp">' +
       '<div class="bp-grid" aria-hidden="true"></div>' +
       '<svg class="bp-svg" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
@@ -600,20 +600,24 @@ export function mountAVG(opts) {
       '</g>' +
       '</svg>' +
       '<span class="bp-tag">方案图 · 设计冻结前</span>' +
+      (hotHtml || '') +
       '</div>';
   }
   function hotspotsHtml(ch, p) {
     const it = ch.interaction;
-    return '<div class="avg-hots">' + it.zones.map(function (z) {
+    return '<div class="avg-hots">' + it.zones.map(function (z, zi) {
       const done = !!(p.zones && p.zones[z.id]);
       const xy = (z.x != null && z.y != null) ? [Number(z.x), Number(z.y)] : (HOT_XY[z.id] || [50, 50]);
       const x = xy[0], y = xy[1];
       return '<button type="button" class="avg-hot' + (done ? ' is-done' : '') + '" data-avg-zone="' + esc(z.id) + '" style="left:' + x + '%;top:' + y + '%" aria-label="' + esc(z.label + ' · ' + z.owner) + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
-        '<i aria-hidden="true">' + (done ? '✓' : '') + '</i><b>' + esc(z.label) + '</b></button>';
-    }).join('') + '</div>' +
-      '<div class="avg-hot-legend">' + it.zones.map(function (z) {
+        '<i aria-hidden="true">' + (done ? '✓' : String(zi + 1)) + '</i><b>' + esc(z.label) + '</b></button>';
+    }).join('') + '</div>';
+  }
+  function legendHtml(ch, p) {
+    const it = ch.interaction;
+    return '<div class="avg-hot-legend" aria-label="责任方图例，可点选">' + it.zones.map(function (z, zi) {
         const done = !!(p.zones && p.zones[z.id]);
-        return '<span class="avg-hot-chip' + (done ? ' is-done' : '') + '">' + esc(z.label) + ' · ' + esc(z.owner) + '</span>';
+        return '<button type="button" class="avg-hot-chip' + (done ? ' is-done' : '') + '" data-avg-zone="' + esc(z.id) + '" aria-label="' + esc(z.label + ' · ' + z.owner) + '" aria-pressed="' + (done ? 'true' : 'false') + '"><i aria-hidden="true">' + (done ? '✓' : String(zi + 1)) + '</i>' + esc(z.label) + ' · ' + esc(z.owner) + '</button>';
       }).join('') + '</div>';
   }
   function renderChapter(ch) {
@@ -630,7 +634,7 @@ export function mountAVG(opts) {
     return '<article class="avg-chapter' + (review ? ' is-review' : '') + '" data-chapter="' + ch.id + '" data-chapter-index="' + ch.num + '"' + (review ? ' data-review="1"' : '') + ' data-line="' + line + '" data-lines="' + lines.length + '">' +
       '<div class="avg-shot shotwrap' + (bp ? ' is-blueprint' : '') + '" data-shot="' + shotName + '" data-shot-mode="' + (ch.band ? 'band' : 'still') + '">' +
       (bp
-        ? blueprintSvg() + hotspotsHtml(ch, p) + '<canvas class="avg-canvas shotcanvas is-offscreen" width="320" height="180" data-avg-canvas aria-hidden="true"></canvas>'
+        ? blueprintSvg(hotspotsHtml(ch, p)) + legendHtml(ch, p) + '<canvas class="avg-canvas shotcanvas is-offscreen" width="320" height="180" data-avg-canvas aria-hidden="true"></canvas>'
         : '<canvas class="avg-canvas shotcanvas" data-avg-canvas></canvas>') + '</div>' +
       '<div class="avg-dock">' +
       '<section class="avg-dialog" aria-label="林工对话"><div class="avg-avatar">' + avatar(30) + '</div><div class="avg-lines">' + lineHtml + '</div></section>' +
@@ -924,7 +928,7 @@ export function mountAVG(opts) {
       return;
     }
     if (reviewId) return;
-    if (ev.target.closest && !ev.target.closest('.avg-hot') && (ev.target.closest('[data-avg-line-next]') || ev.target.closest('.avg-shot') || ev.target.closest('.avg-dialog'))) {
+    if (ev.target.closest && !ev.target.closest('[data-avg-zone]') && (ev.target.closest('[data-avg-line-next]') || ev.target.closest('.avg-shot') || ev.target.closest('.avg-dialog'))) {
       const cc = currentChapter(), lns = cc.dialogue || [];
       const maxL = Math.max(0, lns.length - 1), pp = prog(cc.id);
       const curL = Math.min(Number(pp.line) || 0, maxL);
