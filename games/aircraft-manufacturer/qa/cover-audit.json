@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T23:13:15.753Z",
-  "buildHash": "68e6a29a27ffff0d",
+  "generatedAt": "2026-12-30T01:02:41.788Z",
+  "buildHash": "11d604ac32220ba3",
   "pass": true,
   "background": {
     "ok": true,
@@ -59,7 +59,7 @@
     },
     {
       "index": 3,
-      "mean": 0.936,
+      "mean": 0.937,
       "p10": 0.801,
       "nearBlack": 0,
       "blockRatio": 0.0525,
@@ -177,7 +177,7 @@
     {
       "index": 7,
       "mean": 0.973,
-      "p10": 0.992,
+      "p10": 0.996,
       "nearBlack": 0,
       "blockRatio": 0.0081,
       "w": 640,
@@ -1035,14 +1035,14 @@
     "cardDisplay": "block",
     "headH": 37.5,
     "headW": 364,
-    "leadLen": 21,
+    "leadLen": 23,
     "headDisplay": "flex",
     "cardFull": true,
     "options": 3,
     "optionTexts": [
-      "1推广工法写进工艺卡，全班组受益。产能 +0.12 架/季",
-      "2奖励师傅奖金发下去，大家更愿意动脑子。−0.12 亿声望 +1",
-      "3记下来记下经验，降低风险。+0.04 亿固定成本 −0.01 亿/季风险 −1"
+      "1只报 96 座先做熟一个座级，口碑更稳。−0.12 亿",
+      "2主推 130 座大座级单价高，装配也更费工。−0.20 亿产能 +0.06 架/季",
+      "3两个都报两套构型并行，产线停一季。+0.10 亿固定成本 −0.01 亿/季风险 +1停线 1 季"
     ],
     "optionsFit": true,
     "stageCount": 6,
@@ -1057,7 +1057,7 @@
     "chipsPerOption": [
       1,
       2,
-      3
+      4
     ],
     "optionNoDot": true,
     "chipFit": true,
@@ -1066,15 +1066,15 @@
     "hasNoLimit": true,
     "hasDeliver": true,
     "hasRep": true,
-    "cardType": "story-card-head event",
-    "kind": "事件牌 · 常见",
+    "cardType": "story-card-head",
+    "kind": "主线 · 本季唯一决定",
     "hasCurve": true,
     "zeroDashed": "4px, 4px",
     "lineOk": true
   },
   "storyModal": {
     "open": true,
-    "headBg": "rgb(176, 112, 28)",
+    "headBg": "rgb(10, 87, 184)",
     "bodyBg": "rgba(255, 255, 255, 0.92)",
     "w": 358,
     "h": 386.1,
@@ -1096,7 +1096,7 @@
     "hasCashDelta": true
   },
   "storyNext": {
-    "seasonText": "季数第 2 季无回合上限现金0.90 亿在制0.34 架当量已交付0 / 25声望●●●○○",
+    "seasonText": "季数第 2 季无回合上限现金0.78 亿在制0.22 架当量已交付0 / 25声望●●●○○",
     "cardBack": true,
     "saveMode": "story",
     "saveSeason": 1

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "runId": "main-path",
-  "buildHash": "68e6a29a27ffff0d",
+  "buildHash": "11d604ac32220ba3",
   "environment": "Linux 本机 Chromium（SwiftShader WebGL），1440x900，本地静态服务器；经典模式 seed 14508，绕过序章与封面（skipIntro=1&skipCover=1&mode=classic），真实 DOM 与引擎状态逐步驱动（截图不入库，按需本地生成）",
   "startedAt": "2026-11-27T09:00:00Z",
-  "rerunAt": "2026-12-30T07:10:00+08:00",
-  "rerunNote": "issue #21 工业主题（html[data-theme=\"industrial\"]）落地：只新增变量块与主题解析，引擎数值逻辑未改动；本轮在 Chromium（SwiftShader）实机用 ?theme=paper 与 ?theme=industrial 各重跑一次 18 季主线策略（seed 20260419 / route clean），两主题结果完全一致（win、交付 27、净现金 0.36 亿、TC 12 / PC 13），零 pageerror；重开回到第 1 季 cash 2 亿、交付 0、财务未选。delivered / cash / history / 停线季为本次实机结果，launch/render/input/scene 定性字段沿用上一轮记录。",
+  "rerunAt": "2026-12-30T09:20:00+08:00",
+  "rerunNote": "剧情模式交互修正：对白推进器由大虚线按钮改为小图标 pill（▾ 2/5，桌面 41×24、移动端 44×44 触控圆），蓝图热区加序号圆点、移动端收敛为数字圆点并隐藏图例条。只动 avg.js / game-wo55.css，引擎数值逻辑未改动；本轮在 Chromium（SwiftShader）实机重跑 18 季主线（seed 20260419 / route clean）结果与上一构建完全一致（win、交付 27、净现金 0.36 亿、TC 12 / PC 13，停线第 9、10 季自动继续），重开回第 1 季初态，零 pageerror。",
   "inputTrace": [
     {
       "step": 1,
